@@ -66,7 +66,8 @@ const PendingScreen = ({ status }) => {
   );
 };
 
-// AuthGate schützt die komplette App hinter Login + Admin-Freigabe.
+// AuthGate schützt die komplette App hinter Login (+ Admin-Freigabe für
+// alle Bereiche ausser dem Gastmodus, siehe GuestMode.jsx).
 // Wenn Firebase (noch) nicht konfiguriert ist, wird die App ohne Login angezeigt,
 // damit lokale Entwicklung ohne Firebase-Setup weiterhin funktioniert.
 // Läuft gerade die interaktive App-Tour, wird die Sperre vorübergehend
@@ -80,7 +81,10 @@ const AuthGate = ({ children }) => {
   if (!isFirebaseConfigured) return children;
   if (loading) return <Spinner />;
   if (!user) return <Login />;
-  if (!profile || profile.status === 'pending') return <PendingScreen status="pending" />;
+  if (!profile) return <PendingScreen status="pending" />;
+  // Noch nicht freigeschaltet: Gastmodus (Schnuppern im Lesemodus) statt
+  // Warte-Bildschirm. Welche Bereiche offen sind, regelt GuestMode.jsx.
+  if (profile.status === 'pending') return children;
   if (profile.status === 'rejected') return <PendingScreen status="rejected" />;
 
   return children;

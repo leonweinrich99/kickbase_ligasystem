@@ -35,6 +35,38 @@ const MenuItem = ({ onClick, children, danger, accent }) => (
   </button>
 );
 
+const EXPERIENCE_LABELS = { new: 'Neu bei Kickbase', some: 'Schon mal gespielt', pro: 'Spielt jede Saison' };
+
+// Bewerbung aus der Neulings-Reise (users/{uid}.application).
+const ApplicationCard = ({ application }) => {
+  const submitted = application.submittedAt?.toDate ? application.submittedAt.toDate() : null;
+  const facts = [
+    ['Kickbase', application.kickbaseName],
+    ['Erfahrung', EXPERIENCE_LABELS[application.experience] || '–'],
+    ['Regel-Check', application.quizTotal ? `${application.quizScore}/${application.quizTotal}` : '–'],
+    ['Quelle', application.source || '–'],
+  ];
+  return (
+    <div className="bg-[#ff5c3e]/5 border border-[#ff5c3e]/30 rounded-xl px-3.5 py-3">
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <span className="text-[9px] font-black uppercase tracking-widest text-[#ff5c3e]">Bewerbung · {application.name}</span>
+        {submitted && <span className="text-[9px] text-[#8b92a5] tabular-nums">{formatRelativeTime(submitted)}</span>}
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1.5">
+        {facts.map(([label, value]) => (
+          <div key={label} className="min-w-0">
+            <div className="text-[8px] font-bold uppercase tracking-widest text-[#626978]">{label}</div>
+            <div className="text-[11px] font-bold text-gray-200 truncate">{value}</div>
+          </div>
+        ))}
+      </div>
+      {application.message && (
+        <p className="mt-2 text-[11px] text-[#a1a8b8] leading-snug whitespace-pre-line">„{application.message}“</p>
+      )}
+    </div>
+  );
+};
+
 const UserRow = ({ u, isSelf, onSetStatus, onSetRole, onApproveKickbaseChange, onRejectKickbaseChange, menuOpen, onToggleMenu, menuRef }) => {
   const isPending = u.status === 'pending';
   const changeRequest = u.kickbaseChangeRequest;
@@ -123,6 +155,8 @@ const UserRow = ({ u, isSelf, onSetStatus, onSetRole, onApproveKickbaseChange, o
         </div>
       )}
     </div>
+
+    {u.application && u.status !== 'approved' && <ApplicationCard application={u.application} />}
 
     {changeRequest && (
       <div className="bg-yellow-500/5 border border-yellow-500/30 rounded-xl px-3.5 py-2.5 flex items-center gap-3 flex-wrap">

@@ -1,0 +1,226 @@
+import React, { useEffect, useState } from 'react';
+import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { db } from '../firebase';
+import { useAuth } from '../AuthContext';
+import { Check, CheckCircle2 } from '../ui/icons';
+
+// Bewerbung am Ende der Neulings-Reise.
+//
+// Gespeichert wird als Feld `application` am EIGENEN Nutzerprofil
+// (users/{uid}). Das erlauben die bestehenden firestore.rules bereits
+// (Self-Update ohne role/status-Änderung) – keine neue Collection, keine neue
+// Vercel-Funktion. Admins sehen die Bewerbung im Admin-Panel unter
+// "Ausstehend" und schalten wie gewohnt frei.
+//
+// Ohne Login kann nicht gespeichert werden: Das Formular wird zuerst
+// ausgefüllt, danach meldet man sich an und die Bewerbung wird automatisch
+// abgeschickt, sobald das Profil angelegt ist.
+
+const EXPERIENCE_LABELS = { new: 'Neu bei Kickbase', some: 'Schon mal gespielt', pro: 'Spielt jede Saison' };
+const SOURCES = ['Freunde / Liga-Mitglied', 'Arbeit / Uni', 'Social Media', 'Anders'];
+
+const inputClass = 'w-full bg-black/60 border border-[#2e2e2e] rounded-xl px-3 py-2.5 text-sm text-white placeholder-[#626978] outline-none focus:border-[#ff5c3e] transition-colors';
+const labelClass = 'block text-[9px] font-black uppercase tracking-widest text-[#8b92a5] mb-1.5';
+const primaryBtn = 'w-full py-3 text-[11px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 rounded-xl transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
+
+export default function ApplicationStep({ answers, quizScore, quizTotal, onDone }) {
+  const { user, profile, isApproved, signInWithGoogle, signInWithEmail, signUpWithEmail, authError } = useAuth();
+  const existing = profile?.application;
+
+  const [form, setForm] = useState(() => ({
+    name: existing?.name || profile?.displayName || '',
+    kickbaseName: existing?.kickbaseName || '',
+    source: existing?.source || '',
+    message: existing?.message || '',
+    rulesAccepted: Boolean(existing?.rulesAccepted),
+  }));
+  const [view, setView] = useState(existing ? 'sent' : 'form'); // form | auth | sending | sent
+  const [pendingSubmit, setPendingSubmit] = useState(false);
+  const [emailMode, setEmailMode] = useState('signup'); // signup | signin
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState(null);
+
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+  const isValid = form.name.trim().length >= 2 && form.kickbaseName.trim().length >= 2 && form.rulesAccepted;
+
+  // Abschicken, sobald Login + Profil-Dokument vorhanden sind (das Profil
+  // wird vom AuthContext beim ersten Login als 'pending' angelegt).
+  useEffect(() => {
+    if (!pendingSubmit || !user || !profile) return;
+    let cancelled = false;
+    (async () => {
+      setView('sending');
+      try {
+        await updateDoc(doc(db, 'users', user.uid), {
+          application: {
+            name: form.name.trim().slice(0, 80),
+            kickbaseName: form.kickbaseName.trim().slice(0, 60),
+            experience: answers?.experience || null,
+            source: form.source || null,
+            message: form.message.trim().slice(0, 600),
+            rulesAccepted: true,
+            quizScore,
+            quizTotal,
+            submittedAt: serverTimestamp(),
+          },
+        });
+        if (!cancelled) setView('sent');
+      } catch (e) {
+        console.error('Bewerbung konnte nicht gespeichert werden:', e);
+        if (!cancelled) {
+          setError('Bewerbung konnte nicht gespeichert werden. Bitte versuch es nochmal.');
+          setView('form');
+        }
+      } finally {
+        if (!cancelled) setPendingSubmit(false);
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingSubmit, user, profile]);
+
+  const submit = () => {
+    setError(null);
+    if (!isValid) return;
+    setPendingSubmit(true);
+    if (!user) setView('auth');
+  };
+
+  const handleGoogle = async () => {
+    setError(null);
+    try { await signInWithGoogle(); } catch { /* authError wird angezeigt */ }
+  };
+
+  const handleEmail = async (e) => {
+    e.preventDefault();
+    setError(null);
+    try {
+      if (emailMode === 'signup') await signUpWithEmail(email, password, form.name.trim());
+      else await signInWithEmail(email, password);
+    } catch { /* authError wird angezeigt */ }
+  };
+
+  if (isApproved) {
+    return (
+      <div className="text-center py-2">
+        <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+          <CheckCircle2 size={24} strokeWidth={2.5} />
+        </div>
+        <h3 className="text-base font-black uppercase text-white mb-1.5">Du bist schon dabei</h3>
+        <p className="text-xs text-[#8b92a5] leading-relaxed mb-5">Dein Account ist bereits freigeschaltet, eine Bewerbung brauchst du nicht.</p>
+        <button onClick={onDone} className={primaryBtn}>Weiter</button>
+      </div>
+    );
+  }
+
+  if (view === 'sent' || view === 'sending') {
+    return (
+      <div className="text-center py-2">
+        <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#ff5c3e]/10 text-[#ff5c3e] flex items-center justify-center">
+          {view === 'sending' ? <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : <Check size={24} strokeWidth={3} />}
+        </div>
+        <h3 className="text-base font-black uppercase text-white mb-1.5">{view === 'sending' ? 'Wird gesendet …' : 'Bewerbung ist raus'}</h3>
+        <p className="text-xs text-[#8b92a5] leading-relaxed mb-5">
+          Die Admins schauen sie sich an und schalten dich frei. Bis dahin kannst du im Gastmodus Liga, Pokal und Live verfolgen.
+        </p>
+        {view === 'sent' && (
+          <div className="space-y-2">
+            <button onClick={onDone} className={primaryBtn}>Weiter</button>
+            <button onClick={() => setView('form')} className="w-full py-2 text-[10px] font-black uppercase tracking-widest text-[#8b92a5] hover:text-white cursor-pointer">
+              Angaben bearbeiten
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (view === 'auth') {
+    return (
+      <div>
+        <h3 className="text-base font-black uppercase text-white mb-1">Letzter Schritt: Login</h3>
+        <p className="text-xs text-[#8b92a5] leading-relaxed mb-4">Damit wir dich erreichen und später freischalten können. Deine Bewerbung wird danach automatisch abgeschickt.</p>
+
+        {user && !profile ? (
+          <div className="text-center text-xs text-[#8b92a5] py-6">Profil wird angelegt …</div>
+        ) : (
+          <>
+            <button onClick={handleGoogle} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-white text-black text-[11px] font-black uppercase tracking-widest hover:bg-gray-200 transition-colors cursor-pointer mb-3">
+              Mit Google fortfahren
+            </button>
+            <div className="flex items-center gap-2 my-3 text-[9px] font-bold uppercase tracking-widest text-[#626978]">
+              <span className="flex-1 h-px bg-[#2e2e2e]" />oder per E-Mail<span className="flex-1 h-px bg-[#2e2e2e]" />
+            </div>
+            <form onSubmit={handleEmail} className="space-y-2">
+              <input type="email" required autoComplete="email" placeholder="E-Mail" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
+              <input type="password" required minLength={6} autoComplete={emailMode === 'signup' ? 'new-password' : 'current-password'} placeholder="Passwort" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+              <button type="submit" className={primaryBtn}>{emailMode === 'signup' ? 'Account anlegen & bewerben' : 'Einloggen & bewerben'}</button>
+            </form>
+            <button
+              onClick={() => setEmailMode((m) => (m === 'signup' ? 'signin' : 'signup'))}
+              className="w-full mt-2 py-1.5 text-[10px] font-bold text-[#8b92a5] hover:text-white cursor-pointer"
+            >
+              {emailMode === 'signup' ? 'Ich habe schon einen Account' : 'Neuen Account anlegen'}
+            </button>
+          </>
+        )}
+        {(authError || error) && <p className="text-[11px] text-red-400 mt-2 text-center">{error || authError}</p>}
+        <button onClick={() => { setPendingSubmit(false); setView('form'); }} className="w-full mt-2 py-1.5 text-[10px] font-black uppercase tracking-widest text-[#626978] hover:text-white cursor-pointer">
+          ← Zurück zum Formular
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <h3 className="text-base font-black uppercase text-white mb-1">Deine Bewerbung</h3>
+      <p className="text-xs text-[#8b92a5] leading-relaxed mb-4">Kurz & schmerzlos. Die Admins melden sich bei dir.</p>
+
+      <div className="space-y-3">
+        <div>
+          <label className={labelClass}>Wie heißt du?</label>
+          <input value={form.name} onChange={set('name')} maxLength={80} placeholder="Vor- und Nachname" className={inputClass} />
+        </div>
+        <div>
+          <label className={labelClass}>Dein Kickbase-Name</label>
+          <input value={form.kickbaseName} onChange={set('kickbaseName')} maxLength={60} placeholder="So heißt du in der Kickbase-App" className={inputClass} />
+        </div>
+        <div>
+          <label className={labelClass}>Woher kennst du uns?</label>
+          <div className="grid grid-cols-2 gap-1.5">
+            {SOURCES.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setForm((f) => ({ ...f, source: f.source === s ? '' : s }))}
+                className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${form.source === s ? 'bg-[#ff5c3e]/15 border-[#ff5c3e] text-white' : 'bg-[#171717] border-[#2e2e2e] text-[#8b92a5] hover:text-white'}`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <label className={labelClass}>Noch was? <span className="normal-case tracking-normal font-semibold text-[#626978]">(optional)</span></label>
+          <textarea value={form.message} onChange={set('message')} maxLength={600} rows={2} placeholder="Lieblingsverein, Kampfansage, …" className={`${inputClass} resize-none`} />
+        </div>
+
+        {answers?.experience && (
+          <div className="text-[10px] text-[#626978]">Erfahrung: <span className="text-[#a1a8b8] font-bold">{EXPERIENCE_LABELS[answers.experience]}</span>{quizTotal > 0 && <> · Regel-Check: <span className="text-[#a1a8b8] font-bold">{quizScore}/{quizTotal}</span></>}</div>
+        )}
+
+        <label className="flex items-start gap-2.5 cursor-pointer select-none">
+          <input type="checkbox" checked={form.rulesAccepted} onChange={set('rulesAccepted')} className="mt-0.5 accent-[#ff5c3e] w-4 h-4 shrink-0" />
+          <span className="text-[11px] text-[#a1a8b8] leading-snug">Ich habe die Liga-Regeln gelesen und halte mich dran.</span>
+        </label>
+      </div>
+
+      {error && <p className="text-[11px] text-red-400 mt-3">{error}</p>}
+      <button onClick={submit} disabled={!isValid} className={`${primaryBtn} mt-4`}>
+        {user ? 'Bewerbung abschicken' : 'Weiter zum Login'}
+      </button>
+    </div>
+  );
+}

@@ -7,6 +7,7 @@ import { AuthProvider } from './AuthContext';
 import AuthGate from './AuthGate';
 import { TourProvider } from './Tour';
 import PushPromptModal from './PushPromptModal';
+import { GuestBanner, GuestRouteGuard } from './GuestMode';
 import { useAppAnalytics } from './appAnalytics';
 import { isMatchdayWindowBerlin } from './matchdaySchedule';
 import { readCachedSnapshot } from './livePointsStore';
@@ -154,6 +155,8 @@ function App() {
             <AuthGate>
               <AppAnalyticsTracker />
               <div style={{ paddingBottom: 'calc(68px + env(safe-area-inset-bottom, 0px))' }}>
+                <GuestBanner />
+                <GuestRouteGuard>
                 <RouteErrorBoundary>
                 <Suspense fallback={<RouteFallback />}>
                   <Routes>
@@ -193,6 +196,7 @@ function App() {
                   </Routes>
                 </Suspense>
                 </RouteErrorBoundary>
+                </GuestRouteGuard>
               </div>
               <TabBar />
               <PushPromptModal />
