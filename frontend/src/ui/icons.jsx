@@ -40,6 +40,7 @@ import {
   Newspaper as LucideNewspaper,
   Pause as LucidePause,
   Pencil as LucidePencil,
+  Pin as LucidePin,
   Play as LucidePlay,
   Plus as LucidePlus,
   PlusSquare as LucidePlusSquare,
@@ -569,6 +570,14 @@ export const CalendarRange = createKickbaseIcon('CalendarRange', () => (
     <rect x="6.5" y="16.8" width="6.5" height="2" fill="currentColor" opacity="0.65" />
   </>
 ), LucideCalendarRange);
+
+export const Pin = createKickbaseIcon('Pin', ({ fill }) => (
+  <>
+    <path d="M9 3h6l-1 5 3.5 3.5v1.5h-11v-1.5L10 8 9 3z" fill={fill && fill !== 'none' ? fill : 'currentColor'} opacity={fill && fill !== 'none' ? '0.85' : '0.28'} />
+    <path d="M9 3h6l-1 5 3.5 3.5v1.5h-11v-1.5L10 8 9 3z" />
+    <line x1="12" y1="13" x2="12" y2="21" />
+  </>
+), LucidePin);
 
 export const MapPin = createKickbaseIcon('MapPin', () => (
   <>

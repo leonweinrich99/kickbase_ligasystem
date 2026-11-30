@@ -6,7 +6,7 @@ import LiveMinuteScrubber from './LiveMinuteScrubber';
 import LiveHighlightOverlay from './LiveHighlightOverlay';
 import { HighlightEventIcon } from './icons';
 import {
-  classifyHighlightEvent,
+  extractNetHighlightEvents,
   HIGHLIGHT_ACCENT_COLOR,
   HIGHLIGHT_PRIORITY,
 } from '../liveLineupUtils';
@@ -106,14 +106,14 @@ const LiveLineupPitch = ({ lineup, totalPoints, prevPointsMap, animId, onPlayerC
           const m = Math.max(0, Math.min(120, typeof ev.minute === 'number' ? ev.minute : 0));
           if (m > maxEventMin) maxEventMin = m;
           minuteDeltas.set(m, (minuteDeltas.get(m) || 0) + (ev.points || 0));
+        }
 
-          const hlType = classifyHighlightEvent(ev);
-          if (hlType) {
-            const item = { type: hlType, player: p, points: ev.points, minute: m };
-            highlightsByType[hlType].push(item);
-            if (!minuteHighlights.has(m)) minuteHighlights.set(m, []);
-            minuteHighlights.get(m).push(item);
-          }
+        for (const { type: hlType, ev } of extractNetHighlightEvents(p.events)) {
+          const m = Math.max(0, Math.min(120, typeof ev.minute === 'number' ? ev.minute : 0));
+          const item = { type: hlType, player: p, points: ev.points, minute: m };
+          highlightsByType[hlType].push(item);
+          if (!minuteHighlights.has(m)) minuteHighlights.set(m, []);
+          minuteHighlights.get(m).push(item);
         }
       }
     }
@@ -244,18 +244,31 @@ const LiveLineupPitch = ({ lineup, totalPoints, prevPointsMap, animId, onPlayerC
   const avatarRefs = useRef(new Map());
   const highlightIdRef = useRef(0);
   const landedTimerRef = useRef(null);
+  const queueTimerRef = useRef(null);
   const lastScrubHighlightRef = useRef('');
   const seenLiveHighlightsRef = useRef(null);
-  const highlightCycleRef = useRef({ goal: 0, assist: 0, penalty_save: 0 });
+  const highlightQueueRef = useRef([]);
+  const activeQueueTypeRef = useRef(null);
 
   const [activeHighlight, setActiveHighlight] = useState(null);
   const [landedHighlight, setLandedHighlight] = useState(null);
+  const [playingQueueType, setPlayingQueueType] = useState(null);
 
   const registerAvatarRef = useCallback((id, el) => {
     if (el) {
       avatarRefs.current.set(id, el);
     } else {
       avatarRefs.current.delete(id);
+    }
+  }, []);
+
+  const clearHighlightQueue = useCallback(() => {
+    highlightQueueRef.current = [];
+    activeQueueTypeRef.current = null;
+    setPlayingQueueType(null);
+    if (queueTimerRef.current) {
+      window.clearTimeout(queueTimerRef.current);
+      queueTimerRef.current = null;
     }
   }, []);
 
@@ -309,10 +322,22 @@ const LiveLineupPitch = ({ lineup, totalPoints, prevPointsMap, animId, onPlayerC
 
   const handleHighlightComplete = useCallback(() => {
     setActiveHighlight(null);
-  }, []);
+    if (highlightQueueRef.current.length > 0) {
+      const nextEv = highlightQueueRef.current.shift();
+      if (queueTimerRef.current) window.clearTimeout(queueTimerRef.current);
+      queueTimerRef.current = window.setTimeout(() => {
+        queueTimerRef.current = null;
+        triggerHighlight(nextEv.type, nextEv.player, nextEv.points, nextEv.minute);
+      }, 180);
+    } else {
+      activeQueueTypeRef.current = null;
+      setPlayingQueueType(null);
+    }
+  }, [triggerHighlight]);
 
   useEffect(() => () => {
     if (landedTimerRef.current) window.clearTimeout(landedTimerRef.current);
+    if (queueTimerRef.current) window.clearTimeout(queueTimerRef.current);
   }, []);
 
   // Auto-Trigger 1: Beim Scrubben/Abspielen der Minuten-Timeline
@@ -331,10 +356,11 @@ const LiveLineupPitch = ({ lineup, totalPoints, prevPointsMap, animId, onPlayerC
     lastScrubHighlightRef.current = dedupKey;
 
     const rafId = window.requestAnimationFrame(() => {
+      clearHighlightQueue();
       triggerHighlight(best.type, best.player, best.points, best.minute);
     });
     return () => window.cancelAnimationFrame(rafId);
-  }, [isScrubbing, activeMinute, timelineMeta.minuteHighlights, triggerHighlight]);
+  }, [isScrubbing, activeMinute, timelineMeta.minuteHighlights, clearHighlightQueue, triggerHighlight]);
 
   // Auto-Trigger 2: Bei Live-Updates, sobald ein neues Tor / eine neue Vorlage / ein gehaltener 11m eintrifft
   useEffect(() => {
@@ -345,9 +371,7 @@ const LiveLineupPitch = ({ lineup, totalPoints, prevPointsMap, animId, onPlayerC
     let newestBest = null;
 
     for (const p of realPlayers) {
-      for (const ev of p.events || []) {
-        const type = classifyHighlightEvent(ev);
-        if (!type) continue;
+      for (const { type, ev } of extractNetHighlightEvents(p.events || [])) {
         const minute = Math.max(0, Math.min(120, typeof ev.minute === 'number' ? ev.minute : 0));
         const key = `${p.id}:${minute}:${ev.points ?? 0}:${type}`;
         currentKeys.add(key);
@@ -371,14 +395,17 @@ const LiveLineupPitch = ({ lineup, totalPoints, prevPointsMap, animId, onPlayerC
     if (!newestBest || isScrubbing) return undefined;
 
     const rafId = window.requestAnimationFrame(() => {
+      clearHighlightQueue();
       triggerHighlight(newestBest.type, newestBest.player, newestBest.points, newestBest.minute);
     });
     return () => window.cancelAnimationFrame(rafId);
-  }, [lineup, animId, isScrubbing, triggerHighlight]);
+  }, [lineup, animId, isScrubbing, clearHighlightQueue, triggerHighlight]);
 
   // Interaktive Highlight-Buttons unten links:
-  // - Bei echten Spieltags-Aktionen werden diese der Reihe nach abgespielt (mit Anzahl-Zaehler).
-  // - Bei 0 Aktionen dient der Button als Vorschau mit einem passenden Spieler aus dem Kader.
+  // - Bei 0 echten Spieltags-Aktionen ist der Button deaktiviert (keine Demo-/Zufalls-Animation).
+  // - Bei >= 1 echten Aktionen werden ALLE Aktionen dieser Kategorie chronologisch
+  //   nacheinander abgespielt. Ein erneuter Klick waehrend der Wiedergabe springt
+  //   direkt zur naechsten Aktion in der Warteschlange.
   const realPlayers = useMemo(
     () => computed.players.filter((p) => !p.isDummy),
     [computed.players],
@@ -386,62 +413,62 @@ const LiveLineupPitch = ({ lineup, totalPoints, prevPointsMap, animId, onPlayerC
 
   const handleHighlightButtonClick = useCallback((type) => {
     const realEvents = timelineMeta.highlightsByType[type] || [];
-    if (realEvents.length > 0) {
-      const idx = highlightCycleRef.current[type] % realEvents.length;
-      highlightCycleRef.current[type] = (idx + 1) % realEvents.length;
-      const ev = realEvents[idx];
-      triggerHighlight(ev.type, ev.player, ev.points, ev.minute);
+    if (realEvents.length === 0) return;
+
+    if (queueTimerRef.current) {
+      window.clearTimeout(queueTimerRef.current);
+      queueTimerRef.current = null;
+    }
+
+    // Wenn dieselbe Kategorie bereits laeuft und noch Events in der Queue warten,
+    // direkt das naechste Event starten; sonst komplette Sequenz von vorne abspielen.
+    if (activeQueueTypeRef.current === type && highlightQueueRef.current.length > 0) {
+      const nextEv = highlightQueueRef.current.shift();
+      triggerHighlight(nextEv.type, nextEv.player, nextEv.points, nextEv.minute);
       return;
     }
 
-    if (realPlayers.length === 0) return;
-    const realSt = realPlayers.filter((p) => p.position === 4);
-    const realMf = realPlayers.filter((p) => p.position === 3 || p.position === 0);
-    const realAw = realPlayers.filter((p) => p.position === 2);
-    const realTw = realPlayers.filter((p) => p.position === 1);
-
-    let target = realPlayers[0];
-    let demoPoints = 100;
-    if (type === 'goal') {
-      target = realSt[0] || realMf[0] || realAw[0] || realPlayers[0];
-      demoPoints = 100;
-    } else if (type === 'assist') {
-      target = realMf[0] || realSt[1] || realAw[0] || realPlayers[0];
-      demoPoints = 40;
-    } else if (type === 'penalty_save') {
-      target = realTw[0] || realPlayers[0];
-      demoPoints = 75;
-    }
-    triggerHighlight(type, target, demoPoints, null);
-  }, [timelineMeta.highlightsByType, realPlayers, triggerHighlight]);
+    const [first, ...rest] = realEvents;
+    highlightQueueRef.current = rest;
+    activeQueueTypeRef.current = type;
+    setPlayingQueueType(type);
+    triggerHighlight(first.type, first.player, first.points, first.minute);
+  }, [timelineMeta.highlightsByType, triggerHighlight]);
 
   const handleSelectHighlightMinute = useCallback((minute, hl) => {
     if (!hl?.player) return;
+    clearHighlightQueue();
     lastScrubHighlightRef.current = `${minute}:${hl.player.id}:${hl.type}`;
     triggerHighlight(hl.type, hl.player, hl.points, minute);
-  }, [triggerHighlight]);
+  }, [clearHighlightQueue, triggerHighlight]);
 
   const highlightButtons = [
     {
       type: 'goal',
       label: 'Tore',
+      emptyLabel: 'Keine Tore',
       count: timelineMeta.highlightsByType.goal.length,
       activeStyle: 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/25',
-      idleStyle: 'border-transparent text-gray-400 opacity-55 hover:opacity-100 hover:bg-emerald-500/15',
+      playingStyle: 'bg-emerald-500/25 border-emerald-400 text-emerald-200 shadow-[0_0_12px_rgba(34,197,94,0.35)]',
+      idleStyle: 'border-transparent text-[#525866] opacity-35 cursor-default',
     },
     {
       type: 'assist',
       label: 'Vorlagen',
+      emptyLabel: 'Keine Vorlagen',
       count: timelineMeta.highlightsByType.assist.length,
       activeStyle: 'bg-sky-500/15 border-sky-400/40 text-sky-300 hover:bg-sky-500/25',
-      idleStyle: 'border-transparent text-gray-400 opacity-55 hover:opacity-100 hover:bg-sky-500/15',
+      playingStyle: 'bg-sky-500/25 border-sky-400 text-sky-200 shadow-[0_0_12px_rgba(56,189,248,0.35)]',
+      idleStyle: 'border-transparent text-[#525866] opacity-35 cursor-default',
     },
     {
       type: 'penalty_save',
       label: 'Elfmeter gehalten',
+      emptyLabel: 'Kein gehaltener Elfmeter',
       count: timelineMeta.highlightsByType.penalty_save.length,
       activeStyle: 'bg-amber-500/15 border-amber-400/40 text-amber-300 hover:bg-amber-500/25',
-      idleStyle: 'border-transparent text-gray-400 opacity-55 hover:opacity-100 hover:bg-amber-500/15',
+      playingStyle: 'bg-amber-500/25 border-amber-400 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.35)]',
+      idleStyle: 'border-transparent text-[#525866] opacity-35 cursor-default',
     },
   ];
 
@@ -501,33 +528,42 @@ const LiveLineupPitch = ({ lineup, totalPoints, prevPointsMap, animId, onPlayerC
             {/* Highlight-Buttons unten links (mit Anzahl-Zaehler bei echten Spieltags-Aktionen) */}
             {realPlayers.length > 0 ? (
               <div className="flex items-center gap-1 bg-black/55 border border-white/10 rounded-full oct-pill p-1 backdrop-blur-md">
-                {highlightButtons.map((btn) => (
-                  <button
-                    key={btn.type}
-                    type="button"
-                    onClick={() => handleHighlightButtonClick(btn.type)}
-                    title={
-                      btn.count > 0
-                        ? `${btn.label} abspielen (${btn.count})`
-                        : `${btn.label}-Animation testen`
-                    }
-                    aria-label={
-                      btn.count > 0
-                        ? `${btn.label} abspielen (${btn.count})`
-                        : `${btn.label}-Animation testen`
-                    }
-                    className={`h-7 ${btn.count > 0 ? 'px-2 gap-1' : 'w-7 justify-center'} rounded-full oct-sm border flex items-center text-sm active:scale-90 transition-all cursor-pointer ${
-                      btn.count > 0 ? btn.activeStyle : btn.idleStyle
-                    }`}
-                  >
-                    <HighlightEventIcon type={btn.type} size={14} className="shrink-0" />
-                    {btn.count > 0 && (
-                      <span className="text-[11px] font-bold tabular-nums leading-none">
-                        {btn.count}
-                      </span>
-                    )}
-                  </button>
-                ))}
+                {highlightButtons.map((btn) => {
+                  const hasEvents = btn.count > 0;
+                  const isPlayingThis = hasEvents && playingQueueType === btn.type;
+                  return (
+                    <button
+                      key={btn.type}
+                      type="button"
+                      disabled={!hasEvents}
+                      onClick={() => hasEvents && handleHighlightButtonClick(btn.type)}
+                      title={
+                        hasEvents
+                          ? `${btn.label} nacheinander abspielen (${btn.count})`
+                          : btn.emptyLabel
+                      }
+                      aria-label={
+                        hasEvents
+                          ? `${btn.label} nacheinander abspielen (${btn.count})`
+                          : btn.emptyLabel
+                      }
+                      className={`h-7 ${hasEvents ? 'px-2 gap-1 active:scale-90 cursor-pointer' : 'w-7 justify-center'} rounded-full oct-sm border flex items-center text-sm transition-all ${
+                        isPlayingThis
+                          ? btn.playingStyle
+                          : hasEvents
+                            ? btn.activeStyle
+                            : btn.idleStyle
+                      }`}
+                    >
+                      <HighlightEventIcon type={btn.type} size={14} className="shrink-0" />
+                      {hasEvents && (
+                        <span className="text-[11px] font-bold tabular-nums leading-none">
+                          {btn.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             ) : (
               <div />

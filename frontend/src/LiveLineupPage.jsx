@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { RefreshCw, ChevronDown, Radio } from './ui/icons';
+import { useSearchParams } from 'react-router-dom';
+import { RefreshCw, Radio, Pin, X } from './ui/icons';
 import { useAuth } from './AuthContext';
 import ManagerAvatar from './ui/ManagerAvatar';
 import TabPageHeader from './ui/TabPageHeader';
@@ -52,6 +53,56 @@ const LEAGUE_COLORS = {
   L2: '#ff5c3e',
   L3: '#22c55e',
 };
+
+const LEAGUE_OPTIONS = [
+  { key: 'L1', label: 'Liga 1', color: '#4ba6ff' },
+  { key: 'L2', label: 'Liga 2', color: '#ff5c3e' },
+  { key: 'L3', label: 'Liga 3', color: '#22c55e' },
+];
+
+const LEAGUE_LABEL_BY_KEY = {
+  L1: 'Liga 1',
+  L2: 'Liga 2',
+  L3: 'Liga 3',
+};
+
+const PINNED_MANAGERS_STORAGE_KEY = 'kickbase_pinned_live_managers_v1';
+
+const readPinnedManagers = () => {
+  try {
+    const raw = window.localStorage.getItem(PINNED_MANAGERS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((m) => m && m.userId && m.name && LEAGUE_LABEL_BY_KEY[m.leagueKey])
+      .map((m) => ({
+        userId: String(m.userId),
+        name: String(m.name),
+        leagueKey: String(m.leagueKey),
+      }));
+  } catch {
+    return [];
+  }
+};
+
+const savePinnedManagers = (list) => {
+  try {
+    window.localStorage.setItem(PINNED_MANAGERS_STORAGE_KEY, JSON.stringify(list));
+  } catch {
+    // Private-Browsing / Quota ignorieren
+  }
+};
+
+// Deutscher Genitiv fuer Manager-Tabs: "Esels Spieltag", bei s/ß/x/z -> "Max' Spieltag"
+const formatManagerMatchdayLabel = (name) => {
+  const trimmed = String(name || '').trim();
+  if (!trimmed) return 'Spieltag';
+  const endsWithSibilant = /[sßxz]$/i.test(trimmed);
+  return `${trimmed}${endsWithSibilant ? "'" : 's'} Spieltag`;
+};
+
+const isValidLeagueKeyLocal = (val) => val === 'L1' || val === 'L2' || val === 'L3';
 
 const KICKBASE_POLL_INTERVAL_MS = 60 * 1000;
 const KICKBASE_MIN_GAP_MS = 25 * 1000;
@@ -116,18 +167,20 @@ const mergePartialLineupPlayers = (existingPlayers, updatedPlayers) => {
   return existingPlayers.map((p) => byId.get(String(p.playerId)) || p);
 };
 
-// Einheitliche Karten-Darstellung fuer das Live-Ranking, identisch zur
-// UserRow im Liga-Tab (Dashboard.jsx): einzelne card-surface-Kacheln mit
-// Rang, 40px Avatar, Manager-Name und rechts Punktzahl + "PUNKTE"-Untertitel.
-const RankingList = ({ ranking, selectedUserId, onSelect, prevPointsMap, animId, accentColor = '#ff5c3e' }) => (
+// Einheitliche Karten-Darstellung fuer das Live-Ranking (ausschliesslich Live-Stats):
+// Rang, 40px Avatar, Manager-Name und rechts Live-Punktzahl + "LIVE"-Untertitel.
+const RankingList = ({ ranking, selectedUserId, ownUserId, pinnedIds, onSelect, prevPointsMap, animId, accentColor = '#ff5c3e' }) => (
   <div className="flex flex-col">
     {ranking.map((r, i) => {
-      const isSelected = r.userId === selectedUserId;
+      const uid = String(r.userId);
+      const isSelected = uid === String(selectedUserId || '');
+      const isOwn = ownUserId != null && uid === String(ownUserId);
+      const isPinned = pinnedIds?.has(uid);
       return (
         <button
-          key={r.userId}
+          key={uid}
           type="button"
-          onClick={() => onSelect(r.userId)}
+          onClick={() => onSelect(r)}
           className={`w-full flex items-center p-3 mb-2.5 card-surface rounded-[14px] shadow-sm text-left relative overflow-hidden transition-all active:scale-[0.99] cursor-pointer ${
             isSelected ? 'border-[#ff5c3e]/60 bg-[#1e1e1e]' : 'hover:border-[#ff5c3e]/50 hover:bg-[#202020]'
           }`}
@@ -136,40 +189,36 @@ const RankingList = ({ ranking, selectedUserId, onSelect, prevPointsMap, animId,
             {i + 1}
           </div>
           <div className="w-10 h-10 rounded-full ml-2 overflow-hidden border border-white/10 shrink-0">
-            <ManagerAvatar name={r.name} size={40} ringColor={isSelected ? '#ff5c3e' : undefined} />
+            <ManagerAvatar name={r.name} size={40} ringColor={isSelected || isOwn ? accentColor : undefined} />
           </div>
-          <div className="ml-3 flex-1 flex flex-col justify-center min-w-0">
+          <div className="ml-3 flex-1 flex items-center gap-1.5 min-w-0">
             <div className="text-[15px] font-semibold tracking-wide text-gray-100 truncate">{r.name}</div>
+            {isOwn && (
+              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-gray-300 shrink-0">
+                Du
+              </span>
+            )}
+            {isPinned && !isOwn && (
+              <Pin size={11} className="text-[#ff5c3e] shrink-0" fill="#ff5c3e" />
+            )}
           </div>
           <div className="text-right mr-2 shrink-0">
             <div className="text-[17px] font-bold leading-none" style={{ color: accentColor }}>
               <AnimatedPoints
                 value={r.livePoints}
-                previousValue={prevPointsMap?.[String(r.userId)]}
-                animKey={animId != null ? `${animId}:rank:${r.userId}` : null}
+                previousValue={prevPointsMap?.[uid]}
+                animKey={animId != null ? `${animId}:rank:${uid}` : null}
                 format={(n) => n.toLocaleString('de-DE')}
                 className="text-[17px] font-bold"
                 deltaPlacement="left"
               />
             </div>
-            <div className="text-[10px] font-semibold text-[#626978] tracking-widest mt-1 uppercase">Punkte</div>
+            <div className="text-[10px] font-semibold text-[#626978] tracking-widest mt-1 uppercase">Live</div>
           </div>
         </button>
       );
     })}
   </div>
-);
-
-// Kompakte Auswahl-Zeile fuer die Manager-Auswahl im Liga-Ranking.
-const SelectorButton = ({ onClick, children }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className="w-full flex items-center gap-3 card-surface rounded-[14px] px-4 py-3 mb-4 hover:border-[#ff5c3e]/50 hover:bg-[#1a1a1a] transition-colors"
-  >
-    {children}
-    <ChevronDown size={16} className="text-[#626978] shrink-0" />
-  </button>
 );
 
 const ModeSwitch = ({ mode, onChange }) => (
@@ -197,31 +246,99 @@ const ModeSwitch = ({ mode, onChange }) => (
 
 const LiveLineupPage = () => {
   const { profile } = useAuth();
-  const kickbaseId = profile?.kickbaseId;
+  const kickbaseId = profile?.kickbaseId ? String(profile.kickbaseId) : null;
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Initialzustand aus URL-Parametern wiederherstellen (damit Zurueck-Navigation
+  // aus PlayerLiveDetailPage / PlayerDetailPage exakt auf den zuvor betrachteten
+  // Manager-Kader oder das Bundesliga-Team zurueckkehrt statt auf den eigenen Kader).
+  const initialUrlState = useMemo(() => {
+    const tabParam = searchParams.get('tab');
+    const viewParam = searchParams.get('view');
+    const leagueParam = searchParams.get('league');
+    const mgrIdParam = searchParams.get('mgr');
+    const mgrLeagueParam = searchParams.get('mgrLeague');
+    const mgrNameParam = searchParams.get('mgrName');
+    const teamParam = searchParams.get('team');
+
+    const resolvedMode =
+      tabParam === 'own' || tabParam === 'live' || tabParam === 'teams'
+        ? tabParam
+        : isMatchdayWindowBerlin()
+          ? 'live'
+          : 'own';
+
+    const initialMgr =
+      mgrIdParam && isValidLeagueKeyLocal(mgrLeagueParam)
+        ? {
+            userId: String(mgrIdParam),
+            leagueKey: mgrLeagueParam,
+            name: mgrNameParam || '',
+          }
+        : null;
+
+    const resolvedSubView =
+      viewParam === 'ranking'
+        ? 'ranking'
+        : viewParam === 'manager' && initialMgr
+          ? 'manager'
+          : 'own';
+
+    return {
+      mode: resolvedMode,
+      liveSubView: resolvedSubView,
+      rankingLeague: isValidLeagueKeyLocal(leagueParam) ? leagueParam : null,
+      activeManager: initialMgr,
+      selectedTeamId: teamParam || null,
+    };
+    // Nur beim ersten Mount auswerten
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Zeitgesteuerter Standard-Tab (Europe/Berlin):
   // - Dienstag 00:00 bis Freitag 17:59 -> "Mein Kader" ('own')
   // - Freitag 18:00 bis Montag 23:59   -> "Live" ('live')
-  const [mode, setMode] = useState(() => (isMatchdayWindowBerlin() ? 'live' : 'own'));
-  const [liveSubView, setLiveSubView] = useState('own'); // 'own' (Spieltagself) | 'ranking' (Liga-Ranking)
+  const [mode, setMode] = useState(initialUrlState.mode);
+  const [liveSubView, setLiveSubView] = useState(initialUrlState.liveSubView); // 'ranking' | 'own' | 'manager'
 
   const [leagueKey, setLeagueKey] = useState(null);
+  const [rankingLeagueKey, setRankingLeagueKey] = useState(initialUrlState.rankingLeague || 'L1');
+  const rankingLeaguePickedByUserRef = useRef(Boolean(initialUrlState.rankingLeague));
   const [playerMap, setPlayerMap] = useState(null);
   const [teamLogoMap, setTeamLogoMap] = useState(null);
   const [blKickbaseTeams, setBlKickbaseTeams] = useState([]);
   const [setupError, setSetupError] = useState(null);
 
-  const [ranking, setRanking] = useState(null);
-  const [rankingPrevPoints, setRankingPrevPoints] = useState(null);
-  const [rankingAnimId, setRankingAnimId] = useState(null);
-  const [matchday, setMatchday] = useState(null);
+  // Live-Rankings fuer alle 3 Ligen (L1, L2, L3) getrennt vorhalten & cachen
+  const [rankingsByLeague, setRankingsByLeague] = useState(() => {
+    const initial = {};
+    for (const opt of LEAGUE_OPTIONS) {
+      const snap = readCachedSnapshot(`ranking:${opt.key}`);
+      if (snap?.ranking) {
+        initial[opt.key] = snap.ranking;
+      }
+    }
+    return initial;
+  });
+  const [rankingPrevByLeague, setRankingPrevByLeague] = useState({});
+  const [rankingAnimByLeague, setRankingAnimByLeague] = useState({});
+  const [rankingLoadingLeague, setRankingLoadingLeague] = useState(null);
+  const [matchday, setMatchday] = useState(() => {
+    for (const opt of LEAGUE_OPTIONS) {
+      const snap = readCachedSnapshot(`ranking:${opt.key}`);
+      if (snap?.matchday != null) return snap.matchday;
+    }
+    return readCachedSnapshot('ranking')?.matchday ?? null;
+  });
+
+  // Angeheftete Manager-Tabs fuer schnelles Umschalten ("Esels Spieltag")
+  const [pinnedManagers, setPinnedManagers] = useState(() => readPinnedManagers());
 
   // Zwischengespeicherte Staende fuer sofortige Anzeige beim Oeffnen.
   const cachedOwn = useMemo(
     () => (kickbaseId ? readCachedSnapshot(`own:${kickbaseId}`) : null),
     [kickbaseId]
   );
-  const cachedRanking = useMemo(() => readCachedSnapshot('ranking'), []);
   const cachedSquad = useMemo(
     () => (kickbaseId ? readCachedSnapshot(`squad:${kickbaseId}`) : null),
     [kickbaseId]
@@ -237,21 +354,28 @@ const LiveLineupPage = () => {
   const [ownAnimId, setOwnAnimId] = useState(null);
   const [ownLoading, setOwnLoading] = useState(true);
 
-  // Optional im "Live"-Tab: Liga-Ranking & Startelf eines anderen Managers.
-  const [selectedManagerId, setSelectedManagerId] = useState(null);
+  // Ausgewaehlter anderer Manager (aus eigener ODER anderer Liga)
+  const [activeManager, setActiveManager] = useState(initialUrlState.activeManager);
   const [managerData, setManagerData] = useState(null);
-  const [managerCached, setManagerCached] = useState(null);
+  const [managerCached, setManagerCached] = useState(() =>
+    initialUrlState.activeManager?.userId
+      ? readCachedSnapshot(`mgr:${initialUrlState.activeManager.userId}`)
+      : null
+  );
   const [managerPrevPoints, setManagerPrevPoints] = useState(null);
   const [managerAnimId, setManagerAnimId] = useState(null);
   const [managerLoading, setManagerLoading] = useState(false);
-  const [managerPickerOpen, setManagerPickerOpen] = useState(true);
   const managerReqRef = useRef(0);
 
   // "teams" ("Spieltag"): Bundesliga-Partien (OpenLigaDB) + optionale Team-Startelf aus einer Partie.
   const [teamsList, setTeamsList] = useState(null);
-  const [selectedTeamId, setSelectedTeamId] = useState(null);
+  const [selectedTeamId, setSelectedTeamId] = useState(initialUrlState.selectedTeamId);
   const [teamData, setTeamData] = useState(null);
-  const [teamCached, setTeamCached] = useState(null);
+  const [teamCached, setTeamCached] = useState(() =>
+    initialUrlState.selectedTeamId
+      ? readCachedSnapshot(`team:${BUNDESLIGA_COMPETITION_ID}:${initialUrlState.selectedTeamId}`)
+      : null
+  );
   const [teamPrevPoints, setTeamPrevPoints] = useState(null);
   const [teamAnimId, setTeamAnimId] = useState(null);
   const [teamLoading, setTeamLoading] = useState(false);
@@ -304,17 +428,40 @@ const LiveLineupPage = () => {
     [teamsList, blKickbaseTeams]
   );
 
+  // URL-Search-Params synchron halten, damit Zurueck-Navigation aus
+  // /live-player oder /player/:id exakt denselben fremden Manager-Kader
+  // bzw. dasselbe Bundesliga-Team wiederherstellt.
+  useEffect(() => {
+    const next = new URLSearchParams();
+    next.set('tab', mode);
+    if (mode === 'live') {
+      next.set('view', liveSubView);
+      if (rankingLeagueKey) next.set('league', rankingLeagueKey);
+      if (activeManager?.userId && isValidLeagueKeyLocal(activeManager.leagueKey)) {
+        next.set('mgr', String(activeManager.userId));
+        next.set('mgrLeague', activeManager.leagueKey);
+        if (activeManager.name) next.set('mgrName', activeManager.name);
+      }
+    } else if (mode === 'teams' && selectedTeamId) {
+      next.set('team', String(selectedTeamId));
+    }
+    const nextStr = next.toString();
+    if (nextStr !== searchParams.toString()) {
+      setSearchParams(next, { replace: true });
+    }
+  }, [mode, liveSubView, rankingLeagueKey, activeManager, selectedTeamId, searchParams, setSearchParams]);
+
   // Aktueller View-Snapshot als Ref fuer zeitversetzte Live-Sync-Callbacks.
   const viewStateRef = useRef({});
   useEffect(() => {
     viewStateRef.current = {
       mode,
       liveSubView,
+      rankingLeagueKey,
       blMatchday,
       blCurrentMatchday,
       selectedTeamId,
-      selectedManagerId,
-      managerPickerOpen,
+      activeManager,
       leagueKey,
       kickbaseId,
       ownData,
@@ -326,11 +473,11 @@ const LiveLineupPage = () => {
   }, [
     mode,
     liveSubView,
+    rankingLeagueKey,
     blMatchday,
     blCurrentMatchday,
     selectedTeamId,
-    selectedManagerId,
-    managerPickerOpen,
+    activeManager,
     leagueKey,
     kickbaseId,
     ownData,
@@ -385,28 +532,35 @@ const LiveLineupPage = () => {
     return res.json();
   }, [isClientRateLimited, handleRateLimitResponse]);
 
-  // Liga-weites Ranking laden (ohne nutzerspezifische userId im Query-Key,
-  // damit alle Manager derselben Liga 1 gemeinsamen Edge-Cache teilen).
+  // Liga-weites Live-Ranking fuer eine beliebige Liga (L1/L2/L3) laden und cachen.
   const refreshRankingOnly = useCallback(async (league) => {
     if (!league || isClientRateLimited()) return null;
-    const rankingRes = await fetch(`/api/live-ranking?leagueKey=${encodeURIComponent(league)}`);
-    if (handleRateLimitResponse(rankingRes)) return null;
-    if (!rankingRes.ok) return null;
-    const rankingJson = await rankingRes.json();
-    const nextRanking = rankingJson.ranking || [];
-    const prevRank = diffAndSavePoints(
-      `ranking:md${rankingJson.matchday ?? 'cur'}:${league}`,
-      buildRankingPointsMap(nextRanking)
-    );
-    setRankingPrevPoints(prevRank);
-    setRankingAnimId(nextAnimId());
-    setRanking(nextRanking);
-    setMatchday(rankingJson.matchday);
-    saveCachedSnapshot('ranking', {
-      ranking: nextRanking,
-      matchday: rankingJson.matchday ?? null,
-    });
-    return nextRanking;
+    setRankingLoadingLeague((cur) => cur || league);
+    try {
+      const rankingRes = await fetch(`/api/live-ranking?leagueKey=${encodeURIComponent(league)}`);
+      if (handleRateLimitResponse(rankingRes)) return null;
+      if (!rankingRes.ok) return null;
+      const rankingJson = await rankingRes.json();
+      const nextRanking = rankingJson.ranking || [];
+      const prevRank = diffAndSavePoints(
+        `ranking:md${rankingJson.matchday ?? 'cur'}:${league}`,
+        buildRankingPointsMap(nextRanking)
+      );
+      const nextAnim = nextAnimId();
+      setRankingPrevByLeague((prev) => ({ ...prev, [league]: prevRank }));
+      setRankingAnimByLeague((prev) => ({ ...prev, [league]: nextAnim }));
+      setRankingsByLeague((prev) => ({ ...prev, [league]: nextRanking }));
+      if (rankingJson.matchday != null) {
+        setMatchday(rankingJson.matchday);
+      }
+      saveCachedSnapshot(`ranking:${league}`, {
+        ranking: nextRanking,
+        matchday: rankingJson.matchday ?? null,
+      });
+      return nextRanking;
+    } finally {
+      setRankingLoadingLeague((cur) => (cur === league ? null : cur));
+    }
   }, [isClientRateLimited, handleRateLimitResponse]);
 
   // Eigene Spieltagself neu laden (vollstaendig oder nur fuer `onlyPlayerIds`).
@@ -484,15 +638,10 @@ const LiveLineupPage = () => {
     }
   }, [kickbaseId, isClientRateLimited, handleRateLimitResponse]);
 
-  // Grundsetup beim Oeffnen: Liga ermitteln, Spieler-/Vereinswappen laden,
+  // Grundsetup beim Oeffnen: Spieler-/Vereinswappen laden, eigene Liga ermitteln,
   // aktuellen Kader + Live-Ranking + eigene Spieltagself abrufen.
   const loadAll = useCallback(async () => {
-    if (!kickbaseId) {
-      setOwnLoading(false);
-      setSquadLoading(false);
-      return;
-    }
-    setOwnLoading(true);
+    setOwnLoading(Boolean(kickbaseId));
     setSetupError(null);
     try {
       const [ratingsRes, catalogBundle] = await Promise.all([
@@ -504,13 +653,26 @@ const LiveLineupPage = () => {
       setTeamLogoMap(catalogBundle.teamLogosById);
       setBlKickbaseTeams(buildKickbaseTeamsFromPlayers(catalogBundle.allPlayersRaw));
 
+      if (!kickbaseId) {
+        setSquadLoading(false);
+        await refreshRankingOnly(viewStateRef.current.rankingLeagueKey || 'L1');
+        return;
+      }
+
       const resolvedLeague = ratings[kickbaseId]?.league;
       if (!resolvedLeague) throw new Error('Liga konnte nicht ermittelt werden');
       setLeagueKey(resolvedLeague);
+      if (!rankingLeaguePickedByUserRef.current && isValidLeagueKeyLocal(resolvedLeague)) {
+        setRankingLeagueKey(resolvedLeague);
+      }
+
+      const rankingTarget = rankingLeaguePickedByUserRef.current
+        ? (viewStateRef.current.rankingLeagueKey || resolvedLeague)
+        : resolvedLeague;
 
       await Promise.all([
         loadCurrentSquad(resolvedLeague),
-        refreshRankingOnly(resolvedLeague),
+        refreshRankingOnly(rankingTarget),
         refreshOwnOnly(resolvedLeague),
       ]);
     } catch (e) {
@@ -522,12 +684,32 @@ const LiveLineupPage = () => {
 
   useEffect(() => { loadAll(); }, [loadAll]);
 
-  const selectManager = useCallback(async (userId, forceRefresh = false, { onlyPlayerIds = null } = {}) => {
-    setManagerPickerOpen(false);
-    setSelectedManagerId(userId);
-    if (!leagueKey || isClientRateLimited()) return null;
-    if (!forceRefresh && userId === selectedManagerId && managerData) {
-      return sumPlayersPoints(managerData.players);
+  // Liga-Ranking beim Wechsel in den "Liga-Ranking"-Tab oder bei Liga-Wechsel nachladen
+  useEffect(() => {
+    if (mode !== 'live' || liveSubView !== 'ranking') return;
+    refreshRankingOnly(rankingLeagueKey);
+  }, [mode, liveSubView, rankingLeagueKey, refreshRankingOnly]);
+
+  const selectManager = useCallback(async (managerInput, forceRefresh = false, { onlyPlayerIds = null } = {}) => {
+    if (!managerInput) return null;
+    const userId = String(managerInput.userId ?? managerInput);
+    const mgrLeague = managerInput.leagueKey || viewStateRef.current.activeManager?.leagueKey || rankingLeagueKey || leagueKey;
+    const mgrName = managerInput.name || viewStateRef.current.activeManager?.name || '';
+
+    // Klick auf sich selbst im Ranking springt direkt zur eigenen Spieltagself
+    if (kickbaseId && userId === String(kickbaseId)) {
+      setLiveSubView('own');
+      return null;
+    }
+
+    const nextMgr = { userId, name: mgrName, leagueKey: mgrLeague };
+    setActiveManager(nextMgr);
+    setLiveSubView('manager');
+
+    if (!mgrLeague || isClientRateLimited()) return null;
+    const currentMgrData = viewStateRef.current.managerData;
+    if (!forceRefresh && currentMgrData?._userId === userId && currentMgrData?.players?.length) {
+      return sumPlayersPoints(currentMgrData.players);
     }
 
     const reqId = ++managerReqRef.current;
@@ -539,19 +721,20 @@ const LiveLineupPage = () => {
       setManagerLoading(!cached);
     }
     try {
-      const lineupJson = await loadLineup(leagueKey, userId, { onlyPlayerIds });
+      const lineupJson = await loadLineup(mgrLeague, userId, { onlyPlayerIds });
       if (!lineupJson || managerReqRef.current !== reqId) return null;
 
-      const currentMgr = viewStateRef.current.managerData;
+      const latestMgr = viewStateRef.current.managerData;
       const mergedPlayers =
-        lineupJson.partial && currentMgr?._userId === userId && currentMgr?.players?.length
-          ? mergePartialLineupPlayers(currentMgr.players, lineupJson.players)
+        lineupJson.partial && latestMgr?._userId === userId && latestMgr?.players?.length
+          ? mergePartialLineupPlayers(latestMgr.players, lineupJson.players)
           : lineupJson.players;
       const nextMgrData = {
-        ...(currentMgr?._userId === userId ? currentMgr : {}),
+        ...(latestMgr?._userId === userId ? latestMgr : {}),
         ...lineupJson,
         players: mergedPlayers,
         _userId: userId,
+        _leagueKey: mgrLeague,
       };
 
       const prevMgr = diffAndSavePoints(
@@ -571,7 +754,51 @@ const LiveLineupPage = () => {
         setManagerLoading(false);
       }
     }
-  }, [leagueKey, selectedManagerId, managerData, isClientRateLimited, loadLineup]);
+  }, [kickbaseId, rankingLeagueKey, leagueKey, isClientRateLimited, loadLineup]);
+
+  // Beim Wiederherstellen eines fremden Manager-Kaders aus der URL (z.B. Zurueck-Button
+  // aus PlayerLiveDetailPage) sofort dessen Live-Daten frisch nachladen.
+  const initialManagerLoadedRef = useRef(false);
+  useEffect(() => {
+    if (initialManagerLoadedRef.current) return;
+    if (initialUrlState.mode === 'live' && initialUrlState.liveSubView === 'manager' && initialUrlState.activeManager) {
+      initialManagerLoadedRef.current = true;
+      selectManager(initialUrlState.activeManager, true);
+    }
+  }, [initialUrlState, selectManager]);
+
+  const pinnedIdSet = useMemo(
+    () => new Set(pinnedManagers.map((m) => String(m.userId))),
+    [pinnedManagers]
+  );
+
+  const togglePinManager = useCallback((mgr) => {
+    if (!mgr?.userId || !mgr?.name || !isValidLeagueKeyLocal(mgr.leagueKey)) return;
+    const uid = String(mgr.userId);
+    setPinnedManagers((prev) => {
+      const exists = prev.some((m) => String(m.userId) === uid);
+      const next = exists
+        ? prev.filter((m) => String(m.userId) !== uid)
+        : [...prev, { userId: uid, name: mgr.name, leagueKey: mgr.leagueKey }];
+      savePinnedManagers(next);
+      return next;
+    });
+  }, []);
+
+  const unpinManager = useCallback((userId) => {
+    const uid = String(userId);
+    setPinnedManagers((prev) => {
+      const next = prev.filter((m) => String(m.userId) !== uid);
+      savePinnedManagers(next);
+      return next;
+    });
+    if (viewStateRef.current.activeManager?.userId === uid) {
+      setActiveManager(null);
+      if (viewStateRef.current.liveSubView === 'manager') {
+        setLiveSubView('ranking');
+      }
+    }
+  }, []);
 
   // Bundesliga-Teamliste (Wappen + Team-IDs) einmalig im Hintergrund laden,
   // damit aus den Partien direkt die Kickbase-Startelf geoeffnet werden kann.
@@ -635,6 +862,17 @@ const LiveLineupPage = () => {
     setTeamLoading(false);
   }, []);
 
+  // Beim Wiederherstellen eines Bundesliga-Teams aus der URL (Zurueck-Button
+  // aus PlayerLiveDetailPage) dessen Live-Daten direkt frisch nachladen.
+  const initialTeamLoadedRef = useRef(false);
+  useEffect(() => {
+    if (initialTeamLoadedRef.current) return;
+    if (initialUrlState.mode === 'teams' && initialUrlState.selectedTeamId) {
+      initialTeamLoadedRef.current = true;
+      selectTeam(initialUrlState.selectedTeamId, true);
+    }
+  }, [initialUrlState, selectTeam]);
+
   const flashMatchHighlights = useCallback((changedMatchIds, newEventIds) => {
     if (changedMatchIds.size === 0 && newEventIds.size === 0) return;
     setBlChangedMatchIds(changedMatchIds);
@@ -678,9 +916,8 @@ const LiveLineupPage = () => {
     setBgSyncing(true);
     try {
       if (state.mode === 'live') {
-        if (!state.leagueKey) return;
         if (state.liveSubView === 'own') {
-          if (!state.kickbaseId || !state.ownData?.players?.length) return;
+          if (!state.leagueKey || !state.kickbaseId || !state.ownData?.players?.length) return;
           const liveIds = getActivePlayerIdsForLineup(
             state.ownData.players,
             state.playerMap,
@@ -690,10 +927,12 @@ const LiveLineupPage = () => {
           if (liveIds.length === 0) return;
           lastKickbaseTickAtRef.current = Date.now();
           await refreshOwnOnly(state.leagueKey, { onlyPlayerIds: liveIds });
-        } else {
+        } else if (state.liveSubView === 'manager' && state.activeManager?.userId) {
           lastKickbaseTickAtRef.current = Date.now();
-          const tasks = [refreshRankingOnly(state.leagueKey)];
-          if (!state.managerPickerOpen && state.selectedManagerId && state.managerData?.players?.length) {
+          const targetLeague = state.activeManager.leagueKey || state.leagueKey;
+          const tasks = [];
+          if (targetLeague) tasks.push(refreshRankingOnly(targetLeague));
+          if (state.managerData?.players?.length) {
             const liveIds = getActivePlayerIdsForLineup(
               state.managerData.players,
               state.playerMap,
@@ -701,10 +940,14 @@ const LiveLineupPage = () => {
               state.allBlKickbaseTeams
             );
             if (liveIds.length > 0) {
-              tasks.push(selectManager(state.selectedManagerId, true, { onlyPlayerIds: liveIds }));
+              tasks.push(selectManager(state.activeManager, true, { onlyPlayerIds: liveIds }));
             }
           }
-          await Promise.all(tasks);
+          if (tasks.length > 0) await Promise.all(tasks);
+        } else if (state.liveSubView === 'ranking') {
+          const targetLeague = state.rankingLeagueKey || state.leagueKey || 'L1';
+          lastKickbaseTickAtRef.current = Date.now();
+          await refreshRankingOnly(targetLeague);
         }
       } else if (state.mode === 'teams') {
         if (!state.selectedTeamId) return;
@@ -732,15 +975,14 @@ const LiveLineupPage = () => {
     let primaryTrigger = triggeredMatches[0];
 
     if (state.mode === 'live') {
-      if (!state.leagueKey) return;
       if (state.liveSubView === 'own') {
-        if (!state.kickbaseId || !state.ownData?.players?.length) return;
+        if (!state.leagueKey || !state.kickbaseId || !state.ownData?.players?.length) return;
         const relevantIds = collectLineupTeamIds(state.ownData.players, state.playerMap);
         const hits = matchTriggeredEventsToTeamIds(triggeredMatches, relevantIds, state.allBlKickbaseTeams);
         if (hits.length === 0) return;
         primaryTrigger = hits[0];
         action = 'own_live';
-      } else if (!state.managerPickerOpen && state.selectedManagerId && state.managerData?.players?.length) {
+      } else if (state.liveSubView === 'manager' && state.activeManager?.userId && state.managerData?.players?.length) {
         const relevantIds = collectLineupTeamIds(state.managerData.players, state.playerMap);
         const hits = matchTriggeredEventsToTeamIds(triggeredMatches, relevantIds, state.allBlKickbaseTeams);
         if (hits.length > 0) {
@@ -804,7 +1046,7 @@ const LiveLineupPage = () => {
           return { performed: true, beforePoints, afterPoints };
         }
 
-        if (action === 'manager_lineup' && current.mode === 'live' && current.liveSubView === 'ranking' && current.selectedManagerId && current.leagueKey) {
+        if (action === 'manager_lineup' && current.mode === 'live' && current.liveSubView === 'manager' && current.activeManager?.userId) {
           const beforePoints = sumPlayersPoints(current.managerData?.players);
           const liveIds = getActivePlayerIdsForLineup(
             current.managerData?.players,
@@ -812,17 +1054,22 @@ const LiveLineupPage = () => {
             blMatches,
             current.allBlKickbaseTeams
           );
+          const targetLeague = current.activeManager.leagueKey || current.leagueKey;
           const [afterPoints] = await Promise.all([
-            selectManager(current.selectedManagerId, true, {
+            selectManager(current.activeManager, true, {
               onlyPlayerIds: liveIds.length > 0 ? liveIds : null,
             }),
-            refreshRankingOnly(current.leagueKey),
+            targetLeague ? refreshRankingOnly(targetLeague) : Promise.resolve(null),
           ]);
           return { performed: true, beforePoints, afterPoints };
         }
 
-        if (action === 'ranking_only' && current.mode === 'live' && current.liveSubView === 'ranking' && current.leagueKey) {
-          await refreshRankingOnly(current.leagueKey);
+        if (action === 'ranking_only' && current.mode === 'live') {
+          const targetLeague =
+            current.liveSubView === 'manager' && current.activeManager?.leagueKey
+              ? current.activeManager.leagueKey
+              : (current.rankingLeagueKey || current.leagueKey || 'L1');
+          await refreshRankingOnly(targetLeague);
           return { performed: true, beforePoints: null, afterPoints: null };
         }
 
@@ -1021,25 +1268,32 @@ const LiveLineupPage = () => {
     pollCurrentBundesliga({ checkLastChangeOnly: false, allowTrigger: false });
   }, [pollCurrentBundesliga]);
 
-  // OpenLigaDB-Partien nachladen, sobald im "Spieltag"-Tab der Spieltag gewechselt wird.
+  // OpenLigaDB-Partien nachladen, sobald der "Spieltag"-Tab geoeffnet oder der Spieltag gewechselt wird.
+  // Auf dem aktuellen Spieltag immer frisch (nocache: true) im Hintergrund abgleichen,
+  // damit laufende Ergebnisse niemals veraltet bleiben.
   useEffect(() => {
     if (mode !== 'teams') return;
-    if (blMatchday == null && blMatchesDataRef.current) return;
-    loadBundesligaMatches(blMatchday, { silent: false, nocache: false });
-  }, [mode, blMatchday, loadBundesligaMatches]);
+    const isCurrent = blMatchday == null || (blCurrentMatchday != null && blMatchday === blCurrentMatchday);
+    const hasExisting = Boolean(blMatchesDataRef.current && isCurrent);
+    loadBundesligaMatches(blMatchday, { silent: hasExisting, nocache: isCurrent });
+  }, [mode, blMatchday, blCurrentMatchday, loadBundesligaMatches]);
 
-  // Zentrales 30s-OpenLigaDB-Live-Polling ueber den gesamten Live-Tab.
+  // Zentrales 30s-OpenLigaDB-Live-Polling ueber den gesamten Live-Tab
+  // (plus 60s-Watchdog waehrend des Spieltagsfensters, damit ein Spielbeginn
+  // bei bereits geoeffneter App sofort erkannt wird).
   const blLiveActive = Boolean(blLiveWatcherMeta.hasLiveMatch || blLiveWatcherMeta.hasImminentMatch);
 
   useEffect(() => {
-    if (!blLiveActive) return undefined;
+    const shouldWatchMatchday = blLiveActive || isMatchdayWindowBerlin();
+    if (!shouldWatchMatchday) return undefined;
 
+    const intervalMs = blLiveActive ? OPENLIGA_POLL_INTERVAL_MS : 60 * 1000;
     const tick = () => {
       if (document.visibilityState !== 'visible') return;
-      pollCurrentBundesliga({ checkLastChangeOnly: true, allowTrigger: true });
+      pollCurrentBundesliga({ checkLastChangeOnly: !blLiveActive, allowTrigger: true });
     };
 
-    const intervalId = window.setInterval(tick, OPENLIGA_POLL_INTERVAL_MS);
+    const intervalId = window.setInterval(tick, intervalMs);
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         pollCurrentBundesliga({ checkLastChangeOnly: false, allowTrigger: true });
@@ -1181,9 +1435,28 @@ const LiveLineupPage = () => {
 
   const managerLineup = useMemo(() => enrichKickbaseLineup(managerData), [managerData, enrichKickbaseLineup]);
   const managerTotalPoints = sumPlayersPoints(managerData?.players);
-  const displayedRanking = ranking || cachedRanking?.ranking || null;
-  const displayedMatchday = matchday ?? cachedOwn?.matchday ?? cachedRanking?.matchday ?? null;
-  const selectedManagerName = displayedRanking?.find((r) => r.userId === selectedManagerId)?.name;
+  const activeRankingList = rankingsByLeague[rankingLeagueKey] || null;
+  const activeRankingPrev = rankingPrevByLeague[rankingLeagueKey] || null;
+  const activeRankingAnimId = rankingAnimByLeague[rankingLeagueKey] || null;
+  const displayedMatchday = matchday ?? cachedOwn?.matchday ?? null;
+
+  // Name des aktuell gewaehlten Managers (auch nach Reload/URL-Wiederherstellung)
+  const activeManagerResolved = useMemo(() => {
+    if (!activeManager?.userId) return null;
+    const uid = String(activeManager.userId);
+    const pinnedMatch = pinnedManagers.find((m) => String(m.userId) === uid);
+    const rankingListForMgr = rankingsByLeague[activeManager.leagueKey] || [];
+    const rankingMatch = rankingListForMgr.find((r) => String(r.userId) === uid);
+    return {
+      userId: uid,
+      leagueKey: activeManager.leagueKey,
+      name: activeManager.name || pinnedMatch?.name || rankingMatch?.name || 'Manager',
+    };
+  }, [activeManager, pinnedManagers, rankingsByLeague]);
+
+  const isActiveManagerPinned = Boolean(
+    activeManagerResolved && pinnedIdSet.has(String(activeManagerResolved.userId))
+  );
   const selectedTeam = allBlKickbaseTeams.find((t) => String(t.id) === String(selectedTeamId));
 
   const teamLineup = useMemo(() => {
@@ -1258,7 +1531,8 @@ const LiveLineupPage = () => {
     if (!selectedTeam || !displayedBlMatches?.matches) return null;
     return findOpenLigaMatchForKickbaseTeam(displayedBlMatches.matches, selectedTeam);
   }, [selectedTeam, displayedBlMatches]);
-  const leagueAccentColor = LEAGUE_COLORS[leagueKey] || '#4ba6ff';
+  const rankingAccentColor = LEAGUE_COLORS[rankingLeagueKey] || '#4ba6ff';
+  const activeManagerAccentColor = LEAGUE_COLORS[activeManagerResolved?.leagueKey] || '#ff5c3e';
   const blAutoPollingActive = Boolean(
     mode === 'teams' &&
     blLiveActive &&
@@ -1356,25 +1630,15 @@ const LiveLineupPage = () => {
           </>
         )}
 
-        {/* TAB 2: LIVE (Spieltagself mit Live-Punkten + optionales Liga-Ranking) */}
+        {/* TAB 2: LIVE (Liga-Ranking + eigene Spieltagself + angeheftete / gewaehlte Manager-Spieltage) */}
         {mode === 'live' && (
           <>
-            <div className="flex gap-2 mb-3">
-              <button
-                type="button"
-                onClick={() => setLiveSubView('own')}
-                className={`px-3.5 py-1.5 rounded-full whitespace-nowrap text-xs border transition-colors cursor-pointer ${
-                  liveSubView === 'own'
-                    ? 'bg-[#ef4444]/15 border-[#ef4444] text-white font-semibold'
-                    : 'border-[#2e2e2e] text-[#8b92a5] font-medium hover:text-white'
-                }`}
-              >
-                Meine Spieltagself
-              </button>
+            <div className="flex items-center gap-2 mb-3 overflow-x-auto no-scrollbar pb-0.5">
+              {/* 1. Liga-Ranking (immer zuerst) */}
               <button
                 type="button"
                 onClick={() => setLiveSubView('ranking')}
-                className={`px-3.5 py-1.5 rounded-full whitespace-nowrap text-xs border transition-colors cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full whitespace-nowrap text-xs border transition-colors cursor-pointer shrink-0 ${
                   liveSubView === 'ranking'
                     ? 'bg-[#ef4444]/15 border-[#ef4444] text-white font-semibold'
                     : 'border-[#2e2e2e] text-[#8b92a5] font-medium hover:text-white'
@@ -1382,6 +1646,92 @@ const LiveLineupPage = () => {
               >
                 Liga-Ranking
               </button>
+
+              {/* 2. Meine Spieltagself */}
+              <button
+                type="button"
+                onClick={() => setLiveSubView('own')}
+                className={`px-3.5 py-1.5 rounded-full whitespace-nowrap text-xs border transition-colors cursor-pointer shrink-0 ${
+                  liveSubView === 'own'
+                    ? 'bg-[#ef4444]/15 border-[#ef4444] text-white font-semibold'
+                    : 'border-[#2e2e2e] text-[#8b92a5] font-medium hover:text-white'
+                }`}
+              >
+                Meine Spieltagself
+              </button>
+
+              {/* 3. Angeheftete Manager-Tabs (schnelles Umschalten) */}
+              {pinnedManagers.map((pm) => {
+                const isActiveTab =
+                  liveSubView === 'manager' &&
+                  String(activeManagerResolved?.userId || '') === String(pm.userId);
+                return (
+                  <div
+                    key={pm.userId}
+                    className={`inline-flex items-center rounded-full border transition-colors shrink-0 ${
+                      isActiveTab
+                        ? 'bg-[#ef4444]/15 border-[#ef4444] text-white'
+                        : 'border-[#2e2e2e] text-[#8b92a5] hover:text-white'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => selectManager(pm)}
+                      className={`inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 whitespace-nowrap text-xs cursor-pointer ${
+                        isActiveTab ? 'font-semibold text-white' : 'font-medium'
+                      }`}
+                    >
+                      <Pin size={11} className="text-[#ff5c3e] shrink-0" fill="#ff5c3e" />
+                      <span>{formatManagerMatchdayLabel(pm.name)}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        unpinManager(pm.userId);
+                      }}
+                      title={`${pm.name} lösen`}
+                      aria-label={`${pm.name} lösen`}
+                      className="pr-2.5 pl-0.5 py-1.5 text-[#626978] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <X size={11} />
+                    </button>
+                  </div>
+                );
+              })}
+
+              {/* 4. Aktuell ausgewaehlter (noch nicht angehefteter) Manager-Tab */}
+              {activeManagerResolved && !isActiveManagerPinned && (
+                <div
+                  className={`inline-flex items-center rounded-full border transition-colors shrink-0 ${
+                    liveSubView === 'manager'
+                      ? 'bg-[#ef4444]/15 border-[#ef4444] text-white'
+                      : 'border-[#2e2e2e] text-[#8b92a5] hover:text-white'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => selectManager(activeManagerResolved)}
+                    className={`pl-3.5 pr-1.5 py-1.5 whitespace-nowrap text-xs cursor-pointer ${
+                      liveSubView === 'manager' ? 'font-semibold text-white' : 'font-medium'
+                    }`}
+                  >
+                    {formatManagerMatchdayLabel(activeManagerResolved.name)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      togglePinManager(activeManagerResolved);
+                    }}
+                    title="Anheften für schnelleres Umschalten"
+                    aria-label={`${formatManagerMatchdayLabel(activeManagerResolved.name)} anheften`}
+                    className="pr-2.5 pl-1 py-1.5 text-[#8b92a5] hover:text-[#ff5c3e] transition-colors cursor-pointer"
+                  >
+                    <Pin size={11} />
+                  </button>
+                </div>
+              )}
             </div>
 
             {liveSubView === 'own' ? (
@@ -1404,33 +1754,111 @@ const LiveLineupPage = () => {
               ) : ownLoading ? (
                 <div className="text-center text-[#8b92a5] text-sm py-10">Lade Live-Daten…</div>
               ) : null
-            ) : managerPickerOpen ? (
-              displayedRanking && displayedRanking.length > 0 ? (
-                <RankingList
-                  ranking={displayedRanking}
-                  selectedUserId={selectedManagerId}
-                  onSelect={selectManager}
-                  prevPointsMap={ranking ? rankingPrevPoints : null}
-                  animId={ranking ? rankingAnimId : null}
-                  accentColor={leagueAccentColor}
-                />
-              ) : (
-                <div className="text-center text-[#8b92a5] text-sm py-6">Lade Liga-Ranking…</div>
-              )
+            ) : liveSubView === 'ranking' ? (
+              <>
+                {/* Liga-Umschalter im Live-Ranking (Liga 1 / Liga 2 / Liga 3) */}
+                <div className="grid grid-cols-3 gap-1.5 bg-[#121212] border border-[#242424] rounded-xl p-1 mb-3">
+                  {LEAGUE_OPTIONS.map((opt) => {
+                    const active = rankingLeagueKey === opt.key;
+                    const isOwnLeague = leagueKey === opt.key;
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => {
+                          rankingLeaguePickedByUserRef.current = true;
+                          setRankingLeagueKey(opt.key);
+                        }}
+                        className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#1f1f1f] text-white font-semibold shadow-sm border border-white/10'
+                            : 'text-[#8b92a5] font-medium hover:text-white border border-transparent'
+                        }`}
+                      >
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: opt.color, opacity: active ? 1 : 0.45 }}
+                        />
+                        <span>{opt.label}</span>
+                        {isOwnLeague && (
+                          <span className="text-[9px] text-[#626978] font-bold uppercase hidden sm:inline">· Du</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {activeRankingList && activeRankingList.length > 0 ? (
+                  <RankingList
+                    ranking={activeRankingList}
+                    selectedUserId={activeManagerResolved?.userId}
+                    ownUserId={kickbaseId}
+                    pinnedIds={pinnedIdSet}
+                    onSelect={(r) =>
+                      selectManager({
+                        userId: String(r.userId),
+                        name: r.name,
+                        leagueKey: rankingLeagueKey,
+                      })
+                    }
+                    prevPointsMap={activeRankingPrev}
+                    animId={activeRankingAnimId}
+                    accentColor={rankingAccentColor}
+                  />
+                ) : rankingLoadingLeague === rankingLeagueKey ? (
+                  <div className="text-center text-[#8b92a5] text-sm py-8">
+                    Lade {LEAGUE_LABEL_BY_KEY[rankingLeagueKey] || 'Liga'}-Ranking…
+                  </div>
+                ) : (
+                  <div className="card-surface rounded-2xl p-5 text-center text-sm text-[#8b92a5]">
+                    Noch keine Live-Daten für {LEAGUE_LABEL_BY_KEY[rankingLeagueKey] || 'diese Liga'} verfügbar.
+                  </div>
+                )}
+              </>
             ) : (
               <>
-                <SelectorButton onClick={() => setManagerPickerOpen(true)}>
-                  <div className="w-8 h-8 rounded-full overflow-hidden border border-white/10 shrink-0">
-                    <ManagerAvatar name={selectedManagerName} size={32} />
-                  </div>
-                  <span className="text-[15px] font-semibold text-gray-100 flex-1 text-left truncate">
-                    {selectedManagerName || 'Manager wählen'}
-                  </span>
-                </SelectorButton>
+                {activeManagerResolved && (
+                  <div className="card-surface rounded-[14px] px-3.5 py-2.5 mb-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-full overflow-hidden border border-white/10 shrink-0">
+                        <ManagerAvatar
+                          name={activeManagerResolved.name}
+                          size={32}
+                          ringColor={activeManagerAccentColor}
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-gray-100 truncate">
+                          {formatManagerMatchdayLabel(activeManagerResolved.name)}
+                        </div>
+                        <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: activeManagerAccentColor }}>
+                          {LEAGUE_LABEL_BY_KEY[activeManagerResolved.leagueKey] || activeManagerResolved.leagueKey}
+                        </div>
+                      </div>
+                    </div>
 
-                {displayedManagerLineup ? (
+                    <button
+                      type="button"
+                      onClick={() => togglePinManager(activeManagerResolved)}
+                      className={`oct-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer shrink-0 ${
+                        isActiveManagerPinned
+                          ? 'bg-[#ff5c3e]/15 border-[#ff5c3e]/50 text-[#ff5c3e] hover:bg-[#ff5c3e]/25'
+                          : 'bg-[#171717] border-[#2e2e2e] text-gray-300 hover:text-white hover:border-white/25'
+                      }`}
+                    >
+                      <Pin size={12} fill={isActiveManagerPinned ? '#ff5c3e' : 'none'} />
+                      <span>{isActiveManagerPinned ? 'Angeheftet' : 'Anheften'}</span>
+                    </button>
+                  </div>
+                )}
+
+                {managerData?.players?.length === 0 ? (
+                  <div className="card-surface rounded-2xl p-5 text-center text-sm text-[#8b92a5]">
+                    {managerData.note || 'Keine Startelf-Daten verfügbar.'}
+                  </div>
+                ) : displayedManagerLineup ? (
                   <LiveLineupPitch
-                    key={`mgr-${selectedManagerId}`}
+                    key={`mgr-${activeManagerResolved?.userId}`}
                     lineup={displayedManagerLineup}
                     totalPoints={displayedManagerTotalPoints}
                     prevPointsMap={managerLineup ? managerPrevPoints : null}

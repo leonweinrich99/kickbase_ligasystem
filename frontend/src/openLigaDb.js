@@ -54,9 +54,12 @@ const normalizeOpenLigaMatch = (m, nowMs) => {
 
   const results = Array.isArray(m.matchResults) ? m.matchResults : [];
   const halfTimeRes = results.find((r) => r.resultTypeID === 1 || r.resultTypeKind === 'HalfTime') || null;
-  const finalRes =
-    results.find((r) => r.resultTypeID === 2 || r.resultTypeKind === 'After90Minutes') ||
-    [...results].sort((a, b) => (b.resultOrderID ?? 0) - (a.resultOrderID ?? 0))[0] ||
+  const after90Res = results.find((r) => r.resultTypeID === 2 || r.resultTypeKind === 'After90Minutes') || null;
+  const highestNonHalfTimeRes =
+    after90Res ||
+    [...results]
+      .filter((r) => r.resultTypeID !== 1 && r.resultTypeKind !== 'HalfTime')
+      .sort((a, b) => (b.resultOrderID ?? 0) - (a.resultOrderID ?? 0))[0] ||
     null;
 
   const rawGoals = Array.isArray(m.goals) ? [...m.goals] : [];
@@ -115,22 +118,40 @@ const normalizeOpenLigaMatch = (m, nowMs) => {
     };
   });
 
-  let score = null;
-  if (finalRes && typeof finalRes.pointsTeam1 === 'number' && typeof finalRes.pointsTeam2 === 'number') {
-    score = { home: finalRes.pointsTeam1, away: finalRes.pointsTeam2 };
-  } else if (events.length > 0) {
-    const last = events[events.length - 1];
-    score = { home: last.scoreHome, away: last.scoreAway };
-  } else if (halfTimeRes && typeof halfTimeRes.pointsTeam1 === 'number' && typeof halfTimeRes.pointsTeam2 === 'number') {
-    score = { home: halfTimeRes.pointsTeam1, away: halfTimeRes.pointsTeam2 };
-  } else if (isLive) {
-    score = { home: 0, away: 0 };
-  }
-
   const halfTimeScore =
     halfTimeRes && typeof halfTimeRes.pointsTeam1 === 'number' && typeof halfTimeRes.pointsTeam2 === 'number'
       ? { home: halfTimeRes.pointsTeam1, away: halfTimeRes.pointsTeam2 }
       : null;
+
+  const after90Score =
+    highestNonHalfTimeRes &&
+    typeof highestNonHalfTimeRes.pointsTeam1 === 'number' &&
+    typeof highestNonHalfTimeRes.pointsTeam2 === 'number'
+      ? { home: highestNonHalfTimeRes.pointsTeam1, away: highestNonHalfTimeRes.pointsTeam2 }
+      : null;
+
+  const goalScore =
+    events.length > 0
+      ? { home: events[events.length - 1].scoreHome, away: events[events.length - 1].scoreAway }
+      : null;
+
+  // Waehrend einer laufenden Partie darf das Halbzeitergebnis (resultTypeID=1)
+  // NIE den neueren Live-Spielstand aus `goals` ueberschreiben. Bei Live-Spielen
+  // bevorzugen wir `goalScore` (bzw. `after90Score`, falls dort mehr Tore stehen).
+  let score = null;
+  if (isFinished) {
+    score = after90Score || goalScore || halfTimeScore || { home: 0, away: 0 };
+  } else if (isLive) {
+    if (after90Score && goalScore) {
+      const a90Total = after90Score.home + after90Score.away;
+      const gTotal = goalScore.home + goalScore.away;
+      score = a90Total > gTotal ? after90Score : goalScore;
+    } else {
+      score = goalScore || after90Score || halfTimeScore || { home: 0, away: 0 };
+    }
+  } else {
+    score = after90Score || goalScore || halfTimeScore || null;
+  }
 
   return {
     matchId: m.matchID,

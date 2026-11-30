@@ -101,7 +101,7 @@ export default async function handler(req, res) {
         points: pc?.p ?? null,
         events: (pc?.events || [])
           .filter((e) => e.p !== 0)
-          .map((e) => ({ label: eventTypeMap.get(e.eti) || 'Aktion', points: e.p, minute: e.mt }))
+          .map((e) => ({ eti: e.eti, label: eventTypeMap.get(e.eti) || 'Aktion', points: e.p, minute: e.mt }))
           .sort((a, b) => b.minute - a.minute),
         goalsFor: ownGoals ?? null,
         goalsAgainst: opponentGoals ?? null,

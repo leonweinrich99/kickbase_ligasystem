@@ -154,7 +154,7 @@ const AdminPanel = () => {
   const goBack = useBackNavigation('/account');
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('users');
+  const [activeTab, setActiveTab] = useState('analytics');
   const [filter, setFilter] = useState('pending');
   const [isUpdating, setIsUpdating] = useState(false);
   const [updateStatus, setUpdateStatus] = useState(null);
@@ -296,20 +296,8 @@ const AdminPanel = () => {
           </div>
         </div>
 
-        {/* Haupt-Tabs: Nutzer, Nutzung & Artikel, Admin-Push */}
+        {/* Haupt-Tabs: Nutzung, Nutzer, Push */}
         <div className="grid grid-cols-3 gap-2 mb-6">
-          <button
-            type="button"
-            onClick={() => setActiveTab('users')}
-            className={`flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-[10px] sm:text-[11px] font-black uppercase tracking-widest border transition-all cursor-pointer ${
-              activeTab === 'users'
-                ? 'bg-[#ff5c3e] text-white border-[#ff5c3e]'
-                : 'bg-[#171717] border-[#2e2e2e] text-[#8b92a5] hover:text-white'
-            }`}
-          >
-            <Users size={14} className="shrink-0" />
-            <span className="truncate">Nutzer ({users.length})</span>
-          </button>
           <button
             type="button"
             onClick={() => setActiveTab('analytics')}
@@ -321,6 +309,18 @@ const AdminPanel = () => {
           >
             <BarChart3 size={14} className="shrink-0" />
             <span className="truncate">Nutzung</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('users')}
+            className={`flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-[10px] sm:text-[11px] font-black uppercase tracking-widest border transition-all cursor-pointer ${
+              activeTab === 'users'
+                ? 'bg-[#ff5c3e] text-white border-[#ff5c3e]'
+                : 'bg-[#171717] border-[#2e2e2e] text-[#8b92a5] hover:text-white'
+            }`}
+          >
+            <Users size={14} className="shrink-0" />
+            <span className="truncate">Nutzer ({users.length})</span>
           </button>
           <button
             type="button"

@@ -156,10 +156,17 @@ function classifyLivePushEvent(ev) {
       /(gehalten|pariert|saved).*(elfmeter|strafstoß|strafstoss|penalty)/i.test(label));
   if (isPenaltySave) return 'penalty_save';
 
-  // 3) Tor
-  const excludedGoal = /(gegentor|kassiert|eigentor|conceded|own goal|vorlage|assist|parade|gehalten|saved|torschuss|schuss|abgewehrt|verhindert|zu null|clean sheet)/i;
-  const matchesGoal = /(\btor\b|tor erzielt|elfmetertor|freistoßtor|freistosstor|kopfballtor|weitschusstor|\bgoal\b|penalty scored)/i;
-  if (ev.points >= 40 && !excludedGoal.test(label) && (matchesGoal.test(label) || ev.points >= 70)) {
+  // 3) Tor (ausschliesslich ueber eindeutige Tor-Bezeichnungen, NIE nur ueber Punkte)
+  if (
+    /(korrektur|zurückgenommen|zurueckgenommen|storniert|revoked|cancelled|canceled|rote karte|gelb-rot|gelb\/rot|gelbe karte|platzverweis|red card|yellow card|second yellow|startelf|sieg-?bonus|zu-?null-?bonus|minuten-?bonus|unentschieden|eingewechselt|ausgewechselt)/i.test(label)
+  ) {
+    return null;
+  }
+  const excludedGoal =
+    /(gegentor|kassiert|eigentor|conceded|own goal|vorlage|assist|parade|gehalten|saved|torschuss|schuss|abgewehrt|verhindert|zu null|clean sheet|torwart|torhüter|torhueter|torlinie|geklärt|geklaert|block|herausgeholt|verursacht|verschossen|vergeben|abseits|foul)/i;
+  const matchesGoal =
+    /(\btor\b|tor erzielt|elfmetertor|freistoßtor|freistosstor|kopfballtor|weitschusstor|fallrückziehertor|fallrueckziehertor|\bgoal\b|goal scored|penalty scored|penalty goal)/i;
+  if (ev.points >= 40 && !excludedGoal.test(label) && matchesGoal.test(label)) {
     return 'goal';
   }
 

@@ -1,5 +1,5 @@
-import React, { Component, Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import React, { Component, Suspense, lazy, useEffect, useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import SeasonView from './SeasonView';
 import TabBar from './TabBar';
 import ScrollToTop from './ScrollToTop';
@@ -8,10 +8,42 @@ import AuthGate from './AuthGate';
 import { TourProvider } from './Tour';
 import PushPromptModal from './PushPromptModal';
 import { useAppAnalytics } from './appAnalytics';
+import { isMatchdayWindowBerlin } from './matchdaySchedule';
+import { readCachedSnapshot } from './livePointsStore';
+import { markSplashShown } from './appLoadState';
 
 function AppAnalyticsTracker() {
   useAppAnalytics();
   return null;
+}
+
+// Einmalig beim App-Start auswerten: Wenn die App an Spieltagszeiten
+// (Fr 18:00 – Mo 23:59 oder laufende/anstehende BL-Partie im Cache) auf "/"
+// geoeffnet wird, direkt auf /live starten statt auf der Liga-Ansicht.
+const SHOULD_START_ON_LIVE = (() => {
+  if (typeof window === 'undefined') return false;
+  if (window.location.pathname !== '/') return false;
+  const cachedBl = readCachedSnapshot('openliga:bl1:current');
+  const hasLiveBl = Boolean(cachedBl?.hasLiveMatch || cachedBl?.hasImminentMatch);
+  return isMatchdayWindowBerlin() || hasLiveBl;
+})();
+
+function RootSeasonRoute({ initialLiveRedirectPending, onConsumeInitialLiveRedirect }) {
+  const { pathname } = useLocation();
+  const shouldRedirect = initialLiveRedirectPending && pathname === '/';
+
+  useEffect(() => {
+    if (shouldRedirect) {
+      markSplashShown();
+      onConsumeInitialLiveRedirect();
+    }
+  }, [shouldRedirect, onConsumeInitialLiveRedirect]);
+
+  if (shouldRedirect) {
+    return <Navigate to="/live" replace />;
+  }
+
+  return <SeasonView dataBase="" routeBase="" mode="live" />;
 }
 
 // Schuetzt alle lazy()-Routen vor veralteten Chunk-Hashes nach einem neuen
@@ -92,6 +124,8 @@ const Reminders = lazyWithRetry(() => import('./Reminders'));
 const RouteFallback = () => <div className="min-h-screen bg-[#000000]" />;
 
 function App() {
+  const [initialLiveRedirectPending, setInitialLiveRedirectPending] = useState(SHOULD_START_ON_LIVE);
+
   useEffect(() => {
     if ('clearAppBadge' in navigator) {
       navigator.clearAppBadge().catch(() => {});
@@ -149,7 +183,12 @@ function App() {
                     {/* Live: neues, unabhängiges Ligasystem 26/27 */}
                     <Route
                       path="/*"
-                      element={<SeasonView dataBase="" routeBase="" mode="live" />}
+                      element={(
+                        <RootSeasonRoute
+                          initialLiveRedirectPending={initialLiveRedirectPending}
+                          onConsumeInitialLiveRedirect={() => setInitialLiveRedirectPending(false)}
+                        />
+                      )}
                     />
                   </Routes>
                 </Suspense>

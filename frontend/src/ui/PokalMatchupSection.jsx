@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Trophy } from './icons';
 import ManagerAvatar from './ManagerAvatar';
 import LiveLineupPitch from './LiveLineupGrid';
@@ -59,13 +59,24 @@ function findPokalMatch(pokalData, matchId, name1, name2) {
 
 const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [pokalData, setPokalData] = useState(null);
   const [lineupsFile, setLineupsFile] = useState(null);
   const [catalogBundle, setCatalogBundle] = useState(null);
   const [loadedKey, setLoadedKey] = useState(null);
 
   // 'u1' = user1 (links, #ff5c3e), 'u2' = user2 (rechts, #3b82f6)
-  const [activeSide, setActiveSide] = useState('u1');
+  // Per URL-Parameter `side` synchronisiert, damit Zurueck-Navigation aus
+  // /live-player oder /player/:id exakt auf dem zuvor betrachteten Kader bleibt.
+  const activeSide = searchParams.get('side') === 'u2' ? 'u2' : 'u1';
+  const setActiveSide = useCallback((nextSide) => {
+    const normalized = nextSide === 'u2' ? 'u2' : 'u1';
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('side', normalized);
+      return next;
+    }, { replace: true });
+  }, [setSearchParams]);
   // On-demand Live-/Fallback-Ergebnisse pro userId, damit Hin- und Herschalten sofort geht
   const [liveByUserId, setLiveByUserId] = useState({});
   const inFlightIdsRef = useRef(new Set());

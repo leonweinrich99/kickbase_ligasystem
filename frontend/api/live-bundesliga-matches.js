@@ -1,9 +1,113 @@
 // Live Bundesliga-Partien, Ergebnisse & Spielereignisse ueber die freie
-// OpenLigaDB-API (https://api.openligadb.de) - ohne API-Key, ohne Kickbase-Login.
-// Wird vom "Echte Teams"-Bereich auf der Live-Seite genutzt (On-Demand +
-// automatisches Live-Polling waehrend laufender Bundesliga-Spiele).
+// OpenLigaDB-API (https://api.openligadb.de), bei laufenden Partien automatisch
+// abgeglichen mit Kickbases Live-Spielstaenden (/v4/competitions/1/matchdays),
+// damit Ergebnisse und Spielminuten waehrend Live-Spielen immer aktuell sind.
+import {
+  API_BASE,
+  COMPETITION_ID,
+  getJson,
+  isRateLimited,
+  loginAny,
+} from './_kickbaseClient.js';
 
 const OPENLIGA_BASE = 'https://api.openligadb.de';
+
+const KB_MATCHDAYS_TTL_MS = 25 * 1000;
+const KB_TEAMS_TTL_MS = 60 * 60 * 1000;
+let kbMatchdaysCache = { data: null, expiresAt: 0 };
+let kbTeamsCache = { byId: null, expiresAt: 0 };
+
+const CLUB_ALIAS_GROUPS = [
+  ['gladbach', 'moenchengladbach', 'm gladbach', 'bmg'],
+  ['hamburg', 'hamburger', 'hsv'],
+  ['schalke', 's04'],
+  ['bayern', 'fcb', 'muenchen'],
+  ['dortmund', 'bvb'],
+  ['leverkusen', 'bayer 04', 'b04'],
+  ['frankfurt', 'eintracht', 'sge'],
+  ['leipzig', 'rb leipzig', 'rbl'],
+  ['union berlin', 'union'],
+  ['koeln', 'fc koeln'],
+  ['mainz', 'fsv mainz'],
+  ['stuttgart', 'vfb'],
+  ['bremen', 'werder'],
+  ['freiburg', 'sc freiburg'],
+  ['augsburg', 'fca'],
+  ['hoffenheim', 'tsg'],
+  ['paderborn', 'sc paderborn'],
+  ['elversberg', 'sv 07 elversberg'],
+  ['wolfsburg', 'vfl wolfsburg'],
+  ['heidenheim', 'fch'],
+  ['bochum', 'vfl bochum'],
+  ['pauli', 'st pauli'],
+  ['kiel', 'holstein'],
+  ['hertha', 'hertha bsc'],
+];
+
+function normalizeClubName(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/ä/g, 'ae')
+    .replace(/ö/g, 'oe')
+    .replace(/ü/g, 'ue')
+    .replace(/ß/g, 'ss')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function getClubCanonicalKey(name) {
+  const norm = normalizeClubName(name);
+  if (!norm) return null;
+  for (let i = 0; i < CLUB_ALIAS_GROUPS.length; i += 1) {
+    if (CLUB_ALIAS_GROUPS[i].some((alias) => norm === alias || norm.includes(alias))) {
+      return `g${i}`;
+    }
+  }
+  return norm;
+}
+
+async function fetchKickbaseLiveMatchdayOverlay(targetMatchday) {
+  if (!targetMatchday || isRateLimited()) return null;
+  try {
+    const token = await loginAny();
+    if (!token || isRateLimited()) return null;
+
+    const now = Date.now();
+    let teamsById = kbTeamsCache.expiresAt > now ? kbTeamsCache.byId : null;
+    if (!teamsById) {
+      const teamsRes = await getJson(`${API_BASE}/base/predictions/teams/${COMPETITION_ID}`, token);
+      if (Array.isArray(teamsRes?.tms) && teamsRes.tms.length > 0) {
+        teamsById = new Map(teamsRes.tms.map((t) => [String(t.tid), t.tn]));
+        kbTeamsCache = { byId: teamsById, expiresAt: now + KB_TEAMS_TTL_MS };
+      }
+    }
+
+    let matchdaysData = kbMatchdaysCache.expiresAt > now ? kbMatchdaysCache.data : null;
+    if (!matchdaysData) {
+      matchdaysData = await getJson(`${API_BASE}/competitions/${COMPETITION_ID}/matchdays`, token);
+      if (matchdaysData) {
+        kbMatchdaysCache = { data: matchdaysData, expiresAt: now + KB_MATCHDAYS_TTL_MS };
+      }
+    }
+
+    const mdObj = (matchdaysData?.it || []).find((md) => Number(md.day) === Number(targetMatchday));
+    if (!mdObj || !Array.isArray(mdObj.it)) return null;
+
+    const byPairKey = new Map();
+    for (const km of mdObj.it) {
+      const t1Name = km.t1n || teamsById?.get(String(km.t1)) || km.t1s || '';
+      const t2Name = km.t2n || teamsById?.get(String(km.t2)) || km.t2s || '';
+      const k1 = getClubCanonicalKey(t1Name);
+      const k2 = getClubCanonicalKey(t2Name);
+      if (k1 && k2) {
+        byPairKey.set(`${k1}|${k2}`, km);
+      }
+    }
+    return byPairKey;
+  } catch {
+    return null;
+  }
+}
 
 function getDefaultBundesligaSeason(now = new Date()) {
   return now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
@@ -55,9 +159,12 @@ function normalizeMatch(m, nowMs) {
 
   const results = Array.isArray(m.matchResults) ? m.matchResults : [];
   const halfTimeRes = results.find((r) => r.resultTypeID === 1 || r.resultTypeKind === 'HalfTime') || null;
-  const finalRes =
-    results.find((r) => r.resultTypeID === 2 || r.resultTypeKind === 'After90Minutes') ||
-    [...results].sort((a, b) => (b.resultOrderID ?? 0) - (a.resultOrderID ?? 0))[0] ||
+  const after90Res = results.find((r) => r.resultTypeID === 2 || r.resultTypeKind === 'After90Minutes') || null;
+  const highestNonHalfTimeRes =
+    after90Res ||
+    [...results]
+      .filter((r) => r.resultTypeID !== 1 && r.resultTypeKind !== 'HalfTime')
+      .sort((a, b) => (b.resultOrderID ?? 0) - (a.resultOrderID ?? 0))[0] ||
     null;
 
   const rawGoals = Array.isArray(m.goals) ? [...m.goals] : [];
@@ -116,22 +223,39 @@ function normalizeMatch(m, nowMs) {
     };
   });
 
-  let score = null;
-  if (finalRes && typeof finalRes.pointsTeam1 === 'number' && typeof finalRes.pointsTeam2 === 'number') {
-    score = { home: finalRes.pointsTeam1, away: finalRes.pointsTeam2 };
-  } else if (events.length > 0) {
-    const last = events[events.length - 1];
-    score = { home: last.scoreHome, away: last.scoreAway };
-  } else if (halfTimeRes && typeof halfTimeRes.pointsTeam1 === 'number' && typeof halfTimeRes.pointsTeam2 === 'number') {
-    score = { home: halfTimeRes.pointsTeam1, away: halfTimeRes.pointsTeam2 };
-  } else if (isLive) {
-    score = { home: 0, away: 0 };
-  }
-
   const halfTimeScore =
     halfTimeRes && typeof halfTimeRes.pointsTeam1 === 'number' && typeof halfTimeRes.pointsTeam2 === 'number'
       ? { home: halfTimeRes.pointsTeam1, away: halfTimeRes.pointsTeam2 }
       : null;
+
+  const after90Score =
+    highestNonHalfTimeRes &&
+    typeof highestNonHalfTimeRes.pointsTeam1 === 'number' &&
+    typeof highestNonHalfTimeRes.pointsTeam2 === 'number'
+      ? { home: highestNonHalfTimeRes.pointsTeam1, away: highestNonHalfTimeRes.pointsTeam2 }
+      : null;
+
+  const goalScore =
+    events.length > 0
+      ? { home: events[events.length - 1].scoreHome, away: events[events.length - 1].scoreAway }
+      : null;
+
+  // Waehrend einer laufenden Partie darf das Halbzeitergebnis (resultTypeID=1)
+  // NIE den neueren Live-Spielstand aus `goals` ueberschreiben.
+  let score = null;
+  if (isFinished) {
+    score = after90Score || goalScore || halfTimeScore || { home: 0, away: 0 };
+  } else if (isLive) {
+    if (after90Score && goalScore) {
+      const a90Total = after90Score.home + after90Score.away;
+      const gTotal = goalScore.home + goalScore.away;
+      score = a90Total > gTotal ? after90Score : goalScore;
+    } else {
+      score = goalScore || after90Score || halfTimeScore || { home: 0, away: 0 };
+    }
+  } else {
+    score = after90Score || goalScore || halfTimeScore || null;
+  }
 
   return {
     matchId: m.matchID,
@@ -271,6 +395,54 @@ export default async function handler(req, res) {
   const resolvedMatchday = parsedDay ?? first?.group?.groupOrderID ?? null;
   const currentMatchday = currentGroup?.groupOrderID ?? (parsedDay ? null : resolvedMatchday);
   const seasonValue = first?.leagueSeason ?? resolvedSeason;
+
+  // Bei laufenden, unmittelbar bevorstehenden oder kuerzlich angepfiffenen Partien
+  // zusaetzlich Kickbase Live-Spielstaende (/competitions/1/matchdays, 25s gecacht)
+  // drueberlegen, falls OpenLigaDB waehrend des Spiels nachhaengt.
+  const shouldCrossCheckKickbase =
+    resolvedMatchday != null &&
+    matches.some((m) => {
+      if (m.isLive || m.isImminent) return true;
+      const koMs = m.kickoffUtc ? Date.parse(m.kickoffUtc) : NaN;
+      return Number.isFinite(koMs) && nowMs >= koMs - 15 * 60 * 1000 && nowMs <= koMs + 210 * 60 * 1000;
+    });
+
+  if (shouldCrossCheckKickbase) {
+    const kbOverlay = await fetchKickbaseLiveMatchdayOverlay(resolvedMatchday);
+    if (kbOverlay && kbOverlay.size > 0) {
+      for (const m of matches) {
+        const hk = getClubCanonicalKey(m.home.shortName || m.home.name) || getClubCanonicalKey(m.home.name);
+        const ak = getClubCanonicalKey(m.away.shortName || m.away.name) || getClubCanonicalKey(m.away.name);
+        const km = (hk && ak && kbOverlay.get(`${hk}|${ak}`)) || null;
+        if (!km) continue;
+
+        const kbLive = km.il === true || km.st === 1;
+        const kbFinished = km.st === 2;
+        const hasKbGoals = typeof km.t1g === 'number' && typeof km.t2g === 'number';
+
+        if (kbLive) {
+          m.isLive = true;
+          m.isFinished = false;
+          m.status = 'live';
+          if (hasKbGoals) {
+            m.score = { home: km.t1g, away: km.t2g };
+          } else if (!m.score) {
+            m.score = { home: 0, away: 0 };
+          }
+          if (typeof km.mt === 'number' && km.mt > 0) {
+            m.liveClock = formatEventMinute(km.mt, false);
+          }
+        } else if (kbFinished && hasKbGoals) {
+          m.isLive = false;
+          m.isFinished = true;
+          m.status = 'finished';
+          m.liveClock = null;
+          m.score = { home: km.t1g, away: km.t2g };
+        }
+      }
+    }
+  }
+
   const hasLiveMatch = matches.some((m) => m.isLive);
   const hasImminentMatch = matches.some((m) => m.isImminent);
 

@@ -42,11 +42,19 @@ export const buildTeamLogoMap = (allPlayers) => {
 };
 
 // Erkennt besondere Spielaktionen (Tor, Vorlage, Elfmeter gehalten) aus den
-// Kickbase-Events (deutsch & englisch, abgesichert ueber Mindestpunktzahl,
-// damit Torschuesse, Schussvorlagen oder Gegentore nie faelschlich ausloesen).
+// Kickbase-Events (deutsch & englisch). WICHTIG: Niemals blind ueber eine
+// reine Punktzahl-Schwelle (z.B. >= 70) raten - sonst werden Korrektur-Buchungen
+// wie eine zurueckgenommene Rote Karte (+100/+150 Pkt.) faelschlich als Tor
+// gewertet!
 export const classifyHighlightEvent = (ev) => {
   if (!ev || typeof ev.points !== 'number' || ev.points <= 0) return null;
-  const label = String(ev.label || '').toLowerCase();
+  const label = String(ev.label || '').trim().toLowerCase();
+  if (!label || label === 'aktion') return null;
+
+  // Korrekturen, Stornierungen, Karten & Boni duerfen nie als Highlight zaehlen
+  const isCorrectionOrCard =
+    /(korrektur|zurückgenommen|zurueckgenommen|storniert|revoked|cancelled|canceled|rote karte|gelb-rot|gelb\/rot|gelbe karte|platzverweis|red card|yellow card|second yellow|startelf|sieg-?bonus|zu-?null-?bonus|minuten-?bonus|unentschieden|eingewechselt|ausgewechselt)/i;
+  if (isCorrectionOrCard.test(label)) return null;
 
   // 1. Elfmeter gehalten (TW)
   const isPenaltySave =
@@ -55,21 +63,81 @@ export const classifyHighlightEvent = (ev) => {
       /(gehalten|pariert|saved).*(elfmeter|strafstoß|strafstoss|penalty)/.test(label));
   if (isPenaltySave) return 'penalty_save';
 
-  // 2. Tor
-  const excludedGoal = /(gegentor|kassiert|eigentor|conceded|own goal|vorlage|assist|parade|gehalten|saved|torschuss|schuss|abgewehrt|verhindert|zu null|clean sheet)/i;
-  const matchesGoal = /(\btor\b|tor erzielt|elfmetertor|freistoßtor|freistosstor|kopfballtor|weitschusstor|\bgoal\b|penalty scored)/i;
-  if (ev.points >= 40 && !excludedGoal.test(label) && (matchesGoal.test(label) || ev.points >= 70)) {
+  // 2. Tor (ausschliesslich ueber eindeutige Tor-Bezeichnungen, NIE nur ueber Punkte)
+  const excludedGoal =
+    /(gegentor|kassiert|eigentor|conceded|own goal|vorlage|assist|parade|gehalten|saved|torschuss|schuss|abgewehrt|verhindert|zu null|clean sheet|torwart|torhüter|torhueter|torlinie|geklärt|geklaert|block|herausgeholt|verursacht|verschossen|vergeben|abseits|foul)/i;
+  const matchesGoal =
+    /(\btor\b|tor erzielt|elfmetertor|freistoßtor|freistosstor|kopfballtor|weitschusstor|fallrückziehertor|fallrueckziehertor|\bgoal\b|goal scored|penalty scored|penalty goal)/i;
+  if (ev.points >= 40 && !excludedGoal.test(label) && matchesGoal.test(label)) {
     return 'goal';
   }
 
   // 3. Torvorlage
-  const excludedAssist = /(torschussvorlage|schussvorlage|shot assist)/i;
+  const excludedAssist = /(torschussvorlage|schussvorlage|shot assist|gegentor|eigentor)/i;
   const matchesAssist = /(torvorlage|\bvorlage\b|\bassist\b)/i;
   if (ev.points >= 20 && !excludedAssist.test(label) && matchesAssist.test(label)) {
     return 'assist';
   }
 
   return null;
+};
+
+// Filtert stornierte/zurueckgenommene Ereignisse (z.B. VAR-Tor aberkannt: +100
+// und -100 mit gleichem eti/Label, oder zurueckgenommene Rote Karte: -150 und +150)
+// heraus, bevor die verbleibenden Events klassifiziert werden.
+export const extractNetHighlightEvents = (events) => {
+  if (!Array.isArray(events) || events.length === 0) return [];
+
+  const normKey = (ev) => {
+    if (ev?.eti != null) return `eti:${ev.eti}`;
+    return `lbl:${String(ev?.label || '').trim().toLowerCase()}`;
+  };
+
+  // Negative Events zaehlen, die ein positives Gegenstueck mit identischer
+  // Punktzahl & Event-Typ aufheben (z.B. VAR-Korrektur).
+  const cancelledIndices = new Set();
+  const negIndices = [];
+  for (let i = 0; i < events.length; i += 1) {
+    if (typeof events[i]?.points === 'number' && events[i].points < 0) {
+      negIndices.push(i);
+    }
+  }
+
+  for (const negIdx of negIndices) {
+    const neg = events[negIdx];
+    const negKey = normKey(neg);
+    const targetPts = -neg.points;
+
+    let matchIdx = -1;
+    let bestMinDiff = Infinity;
+    for (let j = 0; j < events.length; j += 1) {
+      if (cancelledIndices.has(j)) continue;
+      const cand = events[j];
+      if (!cand || cand.points !== targetPts) continue;
+      if (normKey(cand) !== negKey) continue;
+      const diff = Math.abs((cand.minute || 0) - (neg.minute || 0));
+      if (diff < bestMinDiff) {
+        bestMinDiff = diff;
+        matchIdx = j;
+      }
+    }
+
+    if (matchIdx !== -1) {
+      cancelledIndices.add(negIdx);
+      cancelledIndices.add(matchIdx);
+    }
+  }
+
+  const results = [];
+  for (let i = 0; i < events.length; i += 1) {
+    if (cancelledIndices.has(i)) continue;
+    const ev = events[i];
+    const type = classifyHighlightEvent(ev);
+    if (type) {
+      results.push({ type, ev });
+    }
+  }
+  return results;
 };
 
 export const HIGHLIGHT_ACCENT_COLOR = {
