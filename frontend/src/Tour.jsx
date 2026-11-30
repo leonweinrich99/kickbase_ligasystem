@@ -7,7 +7,7 @@ import { useAuth } from './AuthContext';
 import InstallGuide from './onboarding/InstallGuide';
 import ApplicationStep from './onboarding/ApplicationStep';
 import {
-  WelcomeCard, QuestionCard, InfoCard, RuleCard, PyramidCard, RuleDoneCard, FinishCard,
+  WelcomeCard, QuestionCard, InfoCard, StationCard, RuleCard, PyramidCard, RuleDoneCard, FinishCard, BrandIcon,
 } from './onboarding/JourneyCards';
 import { Compass, ArrowRight } from './ui/icons';
 
@@ -251,6 +251,19 @@ const ChapterBar = ({ tour }) => {
   );
 };
 
+// Pausieren-Button sitzt IN der Karte (nicht fix in der Ecke), damit er
+// keine Spotlights oben rechts (Top Elf, Vergleichen) verdeckt.
+const PauseButton = ({ onClick }) => (
+  <button
+    onClick={onClick}
+    className="absolute top-3 right-3 z-10 text-[#8b92a5] hover:text-white transition-colors bg-[#171717] border border-[#2e2e2e] rounded-full w-7 h-7 flex items-center justify-center cursor-pointer"
+    aria-label="Reise pausieren"
+    title="Pausieren – beim nächsten Start geht's hier weiter"
+  >
+    <CloseIcon />
+  </button>
+);
+
 const btnPrimary = 'text-[11px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 transition-colors px-5 py-2.5 rounded-xl cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed';
 const btnGhost = 'text-[10px] font-black uppercase tracking-widest text-[#8b92a5] hover:text-white transition-colors px-2 py-2 cursor-pointer';
 
@@ -272,11 +285,14 @@ const JourneyCard = ({ tour }) => {
       nextLabel = "Los geht's";
       break;
     case 'question':
-      body = <QuestionCard questionKey={step.key} value={tour.answers[step.key]} onAnswer={(v) => tour.answer(step.key, v)} />;
+      body = <QuestionCard questionKey={step.key} icon={step.icon} value={tour.answers[step.key]} onAnswer={(v) => tour.answer(step.key, v)} />;
       nextDisabled = !tour.answers[step.key];
       break;
     case 'info':
       body = <InfoCard step={step} rules={tour.rules} />;
+      break;
+    case 'station':
+      body = <StationCard step={step} />;
       break;
     case 'rule':
       body = <RuleCard step={step} rules={tour.rules} chosen={tour.quiz[step.id]} onChoose={(v) => tour.chooseQuiz(step.id, v)} />;
@@ -488,8 +504,9 @@ const SpotTooltip = ({ tour, rect, notFound }) => {
     <Motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="card-surface rounded-2xl shadow-2xl p-4"
+      className="relative card-surface rounded-2xl shadow-2xl p-4"
     >
+      <PauseButton onClick={tour.stop} />
       <ChapterBar tour={tour} />
       {notFound ? (
         <>
@@ -499,7 +516,10 @@ const SpotTooltip = ({ tour, rect, notFound }) => {
         </>
       ) : (
         <>
-          <h3 className="text-[15px] font-black uppercase text-white mb-1.5 leading-tight">{step.title}</h3>
+          <div className="flex items-center gap-2.5 mb-1.5">
+            {step.icon && <BrandIcon name={step.icon} size={34} />}
+            <h3 className="text-[15px] font-black uppercase text-white leading-tight">{step.title}</h3>
+          </div>
           <p className="text-[13px] text-[#a1a8b8] leading-relaxed">{step.text}</p>
           <div className="flex items-center gap-1 mt-4">
             <button onClick={tour.prev} className={btnGhost}>Zurück</button>
@@ -560,21 +580,12 @@ const TourOverlay = () => {
         <div className={`absolute inset-0 ${isSpot ? 'bg-black/50' : 'bg-black/70 backdrop-blur-md'}`} onClick={absorb} />
       )}
 
-      <button
-        onClick={tour.stop}
-        className="fixed text-[#8b92a5] hover:text-white transition-colors bg-[#171717] border border-[#2e2e2e] rounded-full w-8 h-8 flex items-center justify-center shadow-lg z-[220] cursor-pointer"
-        style={{ top: safeTop + 16, right: 16 }}
-        aria-label="Reise pausieren"
-        title="Pausieren – beim nächsten Start geht's hier weiter"
-      >
-        <CloseIcon />
-      </button>
-
       {isSpot ? (
         rect || notFound ? (
           <SpotTooltip tour={tour} rect={rect} notFound={notFound} />
         ) : (
           <div className="absolute left-1/2 -translate-x-1/2 bottom-[30%] flex items-center gap-2 px-4 py-2 rounded-full bg-[#171717] border border-[#2e2e2e] text-[10px] font-black uppercase tracking-widest text-[#8b92a5]">
+            {step.icon ? <BrandIcon name={step.icon} size={22} /> : null}
             <span className="w-3 h-3 border-2 border-[#ff5c3e] border-t-transparent rounded-full animate-spin" />
             {step.title}
           </div>
@@ -587,6 +598,7 @@ const TourOverlay = () => {
             className="relative card-surface rounded-3xl shadow-2xl p-5 sm:p-6 w-full max-w-[420px] max-h-[88vh] overflow-y-auto pointer-events-auto"
             style={{ marginTop: safeTop }}
           >
+            <PauseButton onClick={tour.stop} />
             <JourneyCard tour={tour} />
           </Motion.div>
         </div>

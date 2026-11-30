@@ -2,6 +2,7 @@ import React from 'react';
 import { motion as Motion } from 'framer-motion';
 import { Check, X, Trophy, Users, RuleLoansIcon, RuleBudgetIcon, RuleArenaIcon, RuleFairplayIcon, MessageCircle, Flame, AlertTriangle, ArrowRight, Info, Clock, Sparkles } from '../ui/icons';
 import { QUESTIONS } from './journey';
+import { BRAND_ICONS } from './brandIcons';
 
 // Farbtöne: Tour-Töne (cyan/emerald/amber) + Regel-Farben aus rulesConfig (blue/green/orange).
 const TONES = {
@@ -39,31 +40,61 @@ export const Body = ({ children }) => <p className="text-[13px] text-[#a1a8b8] l
 
 const findRule = (rules, id, cup = false) => (cup ? rules?.cup : rules?.league)?.find((r) => r.id === id);
 
+// Eigenes Hexagon-Icon mit kleinem Pop-in.
+export const BrandIcon = ({ name, size = 44, className = '', delay = 0, animate = true }) => {
+  const src = BRAND_ICONS[name];
+  if (!src) return null;
+  const img = <img src={src} alt="" aria-hidden="true" className="w-full h-full object-contain" draggable={false} />;
+  if (!animate) return <div className={`shrink-0 ${className}`} style={{ width: size, height: size }}>{img}</div>;
+  return (
+    <Motion.div
+      initial={{ scale: 0.5, opacity: 0, rotate: -8 }}
+      animate={{ scale: 1, opacity: 1, rotate: 0 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 16, delay }}
+      className={`shrink-0 ${className}`}
+      style={{ width: size, height: size }}
+    >
+      {img}
+    </Motion.div>
+  );
+};
+
+// Kopfzeile mit Icon links, Tag + Titel rechts.
+const IconHeader = ({ icon, tag, title }) => (
+  <div className="flex items-center gap-3 mb-2.5">
+    <BrandIcon name={icon} size={48} />
+    <div className="min-w-0">
+      {tag && <Tag className="mb-0.5">{tag}</Tag>}
+      <h3 className="text-lg font-black uppercase text-white leading-tight">{title}</h3>
+    </div>
+  </div>
+);
+
 // ── Willkommen ────────────────────────────────────────────────────────
 export const WelcomeCard = ({ seasonLabel }) => (
   <div className="text-center pt-1">
-    <Motion.div
-      initial={{ scale: 0.6, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-      className="flex items-end justify-center gap-1.5 h-16 mb-4"
-    >
-      {[{ h: 'h-10', c: 'bg-[#3b82f6]' }, { h: 'h-16', c: 'bg-[#ff5c3e]' }, { h: 'h-7', c: 'bg-[#22c55e]' }].map((b, i) => (
-        <Motion.div
-          key={i}
-          initial={{ scaleY: 0 }}
-          animate={{ scaleY: 1 }}
-          transition={{ delay: 0.15 + i * 0.1, type: 'spring', stiffness: 200, damping: 16 }}
-          style={{ originY: 1 }}
-          className={`w-8 ${b.h} ${b.c} rounded-t-md oct-sm`}
-        />
-      ))}
-    </Motion.div>
+    <div className="relative h-28 mb-3 flex items-center justify-center">
+      {['news', 'pokal', 'spielplan', 'rules'].map((name, i) => {
+        const pos = [{ x: -110, y: 18 }, { x: -62, y: -22 }, { x: 62, y: -22 }, { x: 110, y: 18 }][i];
+        return (
+          <Motion.div
+            key={name}
+            className="absolute"
+            initial={{ x: 0, y: 0, opacity: 0, scale: 0.4 }}
+            animate={{ x: pos.x, y: pos.y, opacity: 0.9, scale: 1 }}
+            transition={{ delay: 0.35 + i * 0.07, type: 'spring', stiffness: 170, damping: 15 }}
+          >
+            <BrandIcon name={name} size={40} animate={false} />
+          </Motion.div>
+        );
+      })}
+      <BrandIcon name="liga" size={96} className="relative z-10 drop-shadow-[0_8px_24px_rgba(255,92,62,0.35)]" />
+    </div>
     <Tag>{seasonLabel || 'Kickbase Ligasystem'}</Tag>
     <Title>Willkommen im Ligasystem</Title>
     <Body>3 Ligen, Auf- und Abstieg, ein Pokal und eine Menge Ehrgeiz. In ein paar Minuten weißt du, wie bei uns gespielt wird.</Body>
     <div className="flex items-center justify-center gap-3 mt-4 text-[10px] font-bold text-[#626978]">
-      <span className="flex items-center gap-1"><Clock size={11} /> ca. 3 Min.</span>
+      <span className="flex items-center gap-1"><Clock size={11} /> ca. 4 Min.</span>
       <span>·</span>
       <span>Jederzeit pausierbar</span>
     </div>
@@ -71,11 +102,11 @@ export const WelcomeCard = ({ seasonLabel }) => (
 );
 
 // ── Check-in-Frage ────────────────────────────────────────────────────
-export const QuestionCard = ({ questionKey, value, onAnswer }) => {
+export const QuestionCard = ({ questionKey, icon, value, onAnswer }) => {
   const q = QUESTIONS[questionKey];
   return (
     <div>
-      <Title>{q.title}</Title>
+      <IconHeader icon={icon} tag="Check-in" title={q.title} />
       <Body>{q.text}</Body>
       <div className="space-y-2 mt-4">
         {q.options.map((opt, i) => {
@@ -106,37 +137,71 @@ export const QuestionCard = ({ questionKey, value, onAnswer }) => {
 };
 
 // ── Kacheln (Info-Karten) ─────────────────────────────────────────────
-const Tiles = ({ tiles, rules }) => (
-  <div className="space-y-1.5 mt-4">
-    {tiles.map((t, i) => {
-      const c = tone(t.tone);
-      const rule = t.ruleId ? findRule(rules, t.ruleId, t.cup) : null;
-      const IconComp = t.ruleId ? RULE_ICONS[t.ruleId] : null;
-      return (
-        <Motion.div
-          key={i}
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.08 * i + 0.1 }}
-          className="rounded-xl bg-white/[0.04] border border-white/[0.07] px-3 py-2.5 oct-md"
-        >
-          <div className="flex items-center gap-1.5 mb-0.5">
-            {IconComp ? <IconComp size={12} className={c.text} strokeWidth={2.5} /> : <span className={`w-1.5 h-1.5 rounded-full ${c.dot}`} />}
-            <span className={`text-[11px] font-black uppercase tracking-wider ${c.text}`}>{t.label}</span>
+const Tiles = ({ tiles, rules, compact = false }) => {
+  if (compact) {
+    return (
+      <div className="grid grid-cols-5 gap-1.5 mt-4">
+        {tiles.map((t, i) => (
+          <div key={i} className="flex flex-col items-center text-center gap-1">
+            <BrandIcon name={t.icon} size={40} delay={0.08 * i + 0.1} />
+            <span className="text-[8.5px] font-black uppercase tracking-wide text-[#a1a8b8] leading-tight">{t.label}</span>
           </div>
-          <div className="text-[12px] text-gray-300 leading-snug whitespace-pre-line">{rule ? rule.text : t.text}</div>
-        </Motion.div>
-      );
-    })}
-  </div>
-);
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-1.5 mt-4">
+      {tiles.map((t, i) => {
+        const c = tone(t.tone);
+        const rule = t.ruleId ? findRule(rules, t.ruleId, t.cup) : null;
+        const IconComp = t.ruleId ? RULE_ICONS[t.ruleId] : null;
+        return (
+          <Motion.div
+            key={i}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.08 * i + 0.1 }}
+            className={`rounded-xl bg-white/[0.04] border border-white/[0.07] px-3 py-2.5 oct-md ${t.icon ? 'flex items-center gap-3' : ''}`}
+          >
+            {t.icon && <BrandIcon name={t.icon} size={34} animate={false} />}
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 mb-0.5">
+                {t.icon ? null : IconComp ? <IconComp size={12} className={c.text} strokeWidth={2.5} /> : <span className={`w-1.5 h-1.5 rounded-full ${c.dot}`} />}
+                <span className={`text-[11px] font-black uppercase tracking-wider ${t.icon ? 'text-white' : c.text}`}>{t.label}</span>
+              </div>
+              <div className="text-[12px] text-gray-300 leading-snug whitespace-pre-line">{rule ? rule.text : t.text}</div>
+            </div>
+          </Motion.div>
+        );
+      })}
+    </div>
+  );
+};
 
 export const InfoCard = ({ step, rules }) => (
   <div>
-    {step.tag && <Tag>{step.tag}</Tag>}
-    <Title>{step.title}</Title>
+    {step.icon ? <IconHeader icon={step.icon} tag={step.tag} title={step.title} /> : (
+      <>
+        {step.tag && <Tag>{step.tag}</Tag>}
+        <Title>{step.title}</Title>
+      </>
+    )}
     {step.text && <Body>{step.text}</Body>}
-    {step.tiles && <Tiles tiles={step.tiles} rules={rules} />}
+    {step.tiles && <Tiles tiles={step.tiles} rules={rules} compact={step.compactTiles} />}
+  </div>
+);
+
+// ── Station (App-Kapitel) ─────────────────────────────────────────────
+export const StationCard = ({ step, total = 7 }) => (
+  <div>
+    <div className="flex flex-col items-center text-center mb-3">
+      <BrandIcon name={step.icon} size={76} className="mb-2 drop-shadow-[0_6px_20px_rgba(255,92,62,0.25)]" />
+      <Tag className="mb-0.5">Station {step.station} / {total}</Tag>
+      <Title>{step.title}</Title>
+      {step.text && <Body>{step.text}</Body>}
+    </div>
+    {step.tiles && <Tiles tiles={step.tiles} />}
   </div>
 );
 
@@ -194,14 +259,17 @@ export const RuleCard = ({ step, rules, chosen, onChoose }) => {
   return (
     <div>
       <div className="flex items-center gap-3 mb-3">
-        <Motion.div
-          initial={{ rotate: -12, scale: 0.7 }}
-          animate={{ rotate: 0, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 15 }}
-          className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 oct-md ${c.bg} ${c.border} ${c.text}`}
-        >
-          <IconComp size={20} strokeWidth={2.5} />
-        </Motion.div>
+        <div className="relative shrink-0">
+          <BrandIcon name={step.icon || 'rules'} size={48} />
+          <Motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.2, type: 'spring', stiffness: 300, damping: 14 }}
+            className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-md border flex items-center justify-center bg-[#111] ${c.border} ${c.text}`}
+          >
+            <IconComp size={11} strokeWidth={2.8} />
+          </Motion.div>
+        </div>
         <div className="min-w-0">
           <Tag className="mb-0.5">{step.tag || rule?.section || 'Regel'}</Tag>
           <h3 className="text-lg font-black uppercase text-white leading-tight">{step.title || rule?.title}</h3>
@@ -223,8 +291,7 @@ export const PyramidCard = ({ rules }) => {
   ];
   return (
     <div>
-      <Tag>Das System</Tag>
-      <Title>3 Ligen. Rauf oder runter.</Title>
+      <IconHeader icon="liga" tag="Das System" title="3 Ligen. Rauf oder runter." />
       <div className="my-4 flex flex-col items-center gap-1.5">
         {tiers.map((t, i) => (
           <Motion.div
@@ -252,14 +319,7 @@ export const RuleDoneCard = ({ score, total }) => {
   const perfect = total > 0 && score === total;
   return (
     <div className="text-center pt-1">
-      <Motion.div
-        initial={{ scale: 0, rotate: -30 }}
-        animate={{ scale: 1, rotate: 0 }}
-        transition={{ type: 'spring', stiffness: 220, damping: 12 }}
-        className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-[#ff5c3e]/15 border border-[#ff5c3e]/40 text-[#ff5c3e] flex items-center justify-center oct-md"
-      >
-        <Trophy size={30} strokeWidth={2.3} />
-      </Motion.div>
+      <div className="flex justify-center mb-2"><BrandIcon name="rules" size={80} /></div>
       <Tag>Regel-Check</Tag>
       <div className="text-4xl font-black text-white tabular-nums mb-1">{score}<span className="text-[#626978]">/{total}</span></div>
       <Title>{perfect ? 'Regelfest!' : score >= total / 2 ? 'Gut dabei' : 'Das wird schon'}</Title>
@@ -283,15 +343,9 @@ export const FinishCard = ({ goal, applied }) => {
       : { title: 'Viel Erfolg!', text: 'Du kannst die Neulings-Tour jederzeit im Account-Tab neu starten.' };
   return (
     <div className="text-center pt-1">
-      <Motion.div
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 200, damping: 16 }}
-        className="text-5xl mb-3"
-        aria-hidden="true"
-      >
-        ⚽
-      </Motion.div>
+      <div className="flex justify-center mb-3">
+        <BrandIcon name={goal === 'join' ? 'account' : goal === 'look' ? 'liga' : 'app'} size={84} />
+      </div>
       <Title>{content.title}</Title>
       <Body>{content.text}</Body>
     </div>

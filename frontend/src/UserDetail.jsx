@@ -566,12 +566,14 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
       {/* Moderner Detail-Header im normalen Fluss (kein sticky-Ruckeln beim Scrollen) */}
       <div className="max-w-3xl w-full mx-auto px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-2">
         <IconBackButton onClick={goBack} />
-        <SubpageActionButton
-          onClick={() => setIsModalOpen(true)}
-          icon={Users}
-          iconClassName="text-[#ff5c3e]"
-          label="Vergleichen"
-        />
+        <div data-tour="compare-button">
+          <SubpageActionButton
+            onClick={() => setIsModalOpen(true)}
+            icon={Users}
+            iconClassName="text-[#ff5c3e]"
+            label="Vergleichen"
+          />
+        </div>
       </div>
 
       <div className="max-w-3xl w-full mx-auto pt-3 sm:pt-5 pb-8 px-4 sm:px-6">
@@ -610,6 +612,7 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
             {managerRating && (
               <Link
                 to={`/manager-rating/${userData.id}`}
+                data-tour="manager-rating"
                 aria-label={`Manager Rating ${managerRating.score} von ${userData.name} anzeigen`}
                 title={`Manager Rating ${managerRating.score} (${managerRating.level}) – Details anzeigen`}
                 className="absolute bottom-0 right-1 z-20 flex items-center justify-center leading-none transition-transform hover:scale-110 active:scale-95"

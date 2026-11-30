@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import appLogo from '../assets/app_logo.png';
 
 // PWA-Installationsanleitung (iOS-Screenshots / Android-Auto-Install).
 // Unverändert aus der alten Neulings-Tour übernommen, jetzt als eigener Baustein
@@ -178,8 +179,9 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
             <div>
               {selectedOS === null && (
                 <div className="text-center">
+                  <img src={appLogo} alt="" aria-hidden="true" className="w-20 h-20 mx-auto mb-2 rounded-2xl object-contain shadow-[0_8px_24px_rgba(255,92,62,0.25)]" />
                   <div className="text-[10px] font-black uppercase tracking-widest text-[#ff5c3e] mb-1">
-                    Fast geschafft 📲
+                    Fast geschafft
                   </div>
                   <h3 className="text-base font-black uppercase text-white mb-2">
                     App auf Home-Bildschirm speichern

@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from '../AuthContext';
-import { Check, CheckCircle2 } from '../ui/icons';
+import { Check } from '../ui/icons';
+import { BRAND_ICONS } from './brandIcons';
 
 // Bewerbung am Ende der Neulings-Reise.
 //
@@ -104,9 +105,7 @@ export default function ApplicationStep({ answers, quizScore, quizTotal, onDone 
   if (isApproved) {
     return (
       <div className="text-center py-2">
-        <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-          <CheckCircle2 size={24} strokeWidth={2.5} />
-        </div>
+        <img src={BRAND_ICONS.liga} alt="" aria-hidden="true" className="w-16 h-16 mx-auto mb-3 object-contain" />
         <h3 className="text-base font-black uppercase text-white mb-1.5">Du bist schon dabei</h3>
         <p className="text-xs text-[#8b92a5] leading-relaxed mb-5">Dein Account ist bereits freigeschaltet, eine Bewerbung brauchst du nicht.</p>
         <button onClick={onDone} className={primaryBtn}>Weiter</button>
@@ -117,8 +116,11 @@ export default function ApplicationStep({ answers, quizScore, quizTotal, onDone 
   if (view === 'sent' || view === 'sending') {
     return (
       <div className="text-center py-2">
-        <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#ff5c3e]/10 text-[#ff5c3e] flex items-center justify-center">
-          {view === 'sending' ? <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : <Check size={24} strokeWidth={3} />}
+        <div className="relative w-16 h-16 mx-auto mb-3">
+          <img src={BRAND_ICONS.account} alt="" aria-hidden="true" className="w-full h-full object-contain" />
+          <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#111] border border-[#ff5c3e]/50 text-[#ff5c3e] flex items-center justify-center">
+            {view === 'sending' ? <span className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" /> : <Check size={13} strokeWidth={3.5} />}
+          </span>
         </div>
         <h3 className="text-base font-black uppercase text-white mb-1.5">{view === 'sending' ? 'Wird gesendet …' : 'Bewerbung ist raus'}</h3>
         <p className="text-xs text-[#8b92a5] leading-relaxed mb-5">
@@ -175,8 +177,13 @@ export default function ApplicationStep({ answers, quizScore, quizTotal, onDone 
 
   return (
     <div>
-      <h3 className="text-base font-black uppercase text-white mb-1">Deine Bewerbung</h3>
-      <p className="text-xs text-[#8b92a5] leading-relaxed mb-4">Kurz & schmerzlos. Die Admins melden sich bei dir.</p>
+      <div className="flex items-center gap-3 mb-4">
+        <img src={BRAND_ICONS.account} alt="" aria-hidden="true" className="w-12 h-12 object-contain shrink-0" />
+        <div className="min-w-0">
+          <h3 className="text-base font-black uppercase text-white leading-tight">Deine Bewerbung</h3>
+          <p className="text-xs text-[#8b92a5] leading-relaxed">Kurz & schmerzlos. Die Admins melden sich bei dir.</p>
+        </div>
+      </div>
 
       <div className="space-y-3">
         <div>

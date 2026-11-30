@@ -5,6 +5,7 @@ import { useTour } from './Tour';
 import { Clock, CheckCircle2, Compass, Eye } from './ui/icons';
 import PageHeader from './ui/PageHeader';
 import StatusPill from './ui/StatusPill';
+import { BRAND_ICONS } from './onboarding/brandIcons';
 
 // ============================================================================
 // Gastmodus ("Schnuppern")
@@ -90,9 +91,7 @@ const GuestLocked = () => {
   return (
     <div className="min-h-[80vh] bg-[#000000] flex items-center justify-center p-4">
       <div className="max-w-sm w-full text-center card-surface rounded-3xl p-7">
-        <div className="w-12 h-12 mx-auto mb-4 rounded-2xl bg-[#ff5c3e]/10 text-[#ff5c3e] flex items-center justify-center">
-          <Eye size={22} strokeWidth={2.5} />
-        </div>
+        <img src={BRAND_ICONS.liga} alt="" aria-hidden="true" className="w-16 h-16 mx-auto mb-4 object-contain" />
         <h1 className="text-base font-black uppercase text-white mb-2">Nur für Manager</h1>
         <p className="text-xs text-[#8b92a5] leading-relaxed mb-5">
           Dieser Bereich öffnet sich nach deiner Freischaltung. Als Gast kannst du Liga, Pokal und Live verfolgen.
