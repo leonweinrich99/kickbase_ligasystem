@@ -167,9 +167,7 @@ const AdminPanel = () => {
   const menuRef = useRef(null);
 
   const handleManualUpdate = async () => {
-    const password = window.prompt("Bitte Admin-Passwort eingeben:");
-    if (!password) return;
-
+    if (isUpdating || !user) return;
     setIsUpdating(true);
     setUpdateStatus("Update wird gestartet...");
 
@@ -178,8 +176,10 @@ const AdminPanel = () => {
       // in der URL landet im Klartext im Browser-Netzwerk-Tab UND in Vercels
       // eigenen HTTP-Zugriffslogs (die volle URLs inkl. Query-String loggen) -
       // der Header wird dort nicht mitgeloggt.
+      // Statt Passwort: Firebase-ID-Token, der Server prüft role === 'admin'.
+      const token = await user.getIdToken();
       const res = await fetch('/api/cron', {
-        headers: { Authorization: `Bearer ${password}` }
+        headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
         setUpdateStatus("Update erfolgreich angestoßen! Der Workflow läuft.");
@@ -296,9 +296,31 @@ const AdminPanel = () => {
             <PageHeader eyebrow="ADMIN" title="Panel" />
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleManualUpdate}
+              disabled={isUpdating}
+              aria-label="Kickbase-Daten jetzt aktualisieren"
+              title="Kickbase-Daten jetzt aktualisieren (GitHub-Workflow)"
+              className={`w-10 h-10 rounded-full flex items-center justify-center border transition-colors cursor-pointer disabled:cursor-default ${
+                updateStatus && !isUpdating
+                  ? updateStatusOk ? 'bg-green-500/10 border-green-500/40 text-green-400' : 'bg-red-500/10 border-red-500/40 text-red-400'
+                  : 'bg-[#171717] border-[#2e2e2e] text-[#ff5c3e] hover:border-[#ff5c3e]/60'
+              }`}
+            >
+              {updateStatus && !isUpdating
+                ? (updateStatusOk ? <CheckCircle2 size={17} strokeWidth={2.5} /> : <XCircle size={17} strokeWidth={2.5} />)
+                : <RefreshCw size={17} strokeWidth={2.5} className={isUpdating ? 'animate-spin' : ''} />}
+            </button>
             <CloseButton onClick={goBack} />
           </div>
         </div>
+
+        {updateStatus && (
+          <div className={`-mt-3 mb-5 text-[11px] font-bold text-right ${isUpdating ? 'text-[#8b92a5]' : updateStatusOk ? 'text-green-400' : 'text-red-400'}`}>
+            {updateStatus}
+          </div>
+        )}
 
         {/* Haupt-Tabs: Nutzung, Nutzer, Bewerbungen, Push */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
@@ -427,25 +449,6 @@ const AdminPanel = () => {
           </>
         )}
 
-        {/* Kickbase-Daten aktualisieren: bewusst ganz unten, als klar klickbarer
-            Abschluss der Seite statt einer kleinen Kachel oben zwischen den Filtern. */}
-        <div className="mt-10 pt-6 border-t border-[#2e2e2e]">
-          <button
-            onClick={handleManualUpdate}
-            disabled={isUpdating}
-            className="w-full flex items-center justify-center gap-2 bg-[#171717] border border-[#ff5c3e]/30 text-[#ff5c3e] font-black uppercase tracking-widest text-xs py-4 rounded-2xl hover:bg-[#ff5c3e]/10 hover:border-[#ff5c3e] transition-all disabled:opacity-50 shadow-lg"
-          >
-            {updateStatus ? (
-              updateStatusOk ? <CheckCircle2 size={16} strokeWidth={2.5} className="text-green-400" /> : <XCircle size={16} strokeWidth={2.5} className="text-red-400" />
-            ) : (
-              <RefreshCw size={16} strokeWidth={2.5} className={isUpdating ? 'animate-spin' : ''} />
-            )}
-            <span className={updateStatus ? (updateStatusOk ? 'text-green-400' : 'text-red-400') : ''}>
-              {updateStatus ? updateStatus : isUpdating ? 'Läuft...' : 'Kickbase-Daten jetzt aktualisieren'}
-            </span>
-          </button>
-          <p className="text-[10px] text-[#8b92a5] text-center mt-3">Stößt den GitHub-Actions-Workflow zum Abruf der Ligadaten manuell an.</p>
-        </div>
       </div>
     </div>
   );
