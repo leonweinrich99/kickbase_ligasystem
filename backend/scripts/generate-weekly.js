@@ -32,6 +32,20 @@ const LOOKAHEAD_MATCHDAYS = 3;
 const MAX_STORED_EDITIONS = 16;
 const OPENLIGA_BASE = 'https://api.openligadb.de';
 
+// Point-in-Time xP v2 Konstanten (identisch zu backend/scripts/calculate-ratings.js)
+const PROB_WEIGHT_BY_CODE = {
+  1: 1.0,  // Sicher
+  2: 0.85, // Erwartet
+  3: 0.5,  // Unsicher
+  4: 0.15, // Unwahrscheinlich
+  5: 0.0,  // Ausgeschlossen
+};
+const PRIOR_START_PROB = 0.55;
+const PRIOR_START_PTS = 82;
+const PRIOR_JOKER_PTS = 26;
+const XP_SHRINKAGE_WEIGHT = 4.0;
+const XP_RECENCY_DECAY = 0.95;
+
 const POS_CODE_TO_LABEL = { 1: 'TW', 2: 'ABW', 3: 'MF', 4: 'ST' };
 const STATUS_LABELS = {
   0: 'Fit',
@@ -330,6 +344,311 @@ function buildCatalogMap(allPlayersRaw) {
     }
   }
   return { map, teamLogos };
+}
+
+function parsePlayedMinutes(mp) {
+  return parseInt(String(mp || '0'), 10) || 0;
+}
+
+function lookupMvOnOrBefore(entries, isoDate) {
+  if (!Array.isArray(entries) || entries.length === 0 || !isoDate) return null;
+  let lo = 0;
+  let hi = entries.length - 1;
+  let best = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const d = Array.isArray(entries[mid]) ? entries[mid][0] : entries[mid]?.date;
+    if (d && d <= isoDate) {
+      best = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  if (best < 0) return null;
+  const hit = entries[best];
+  const val = Array.isArray(hit) ? hit[1] : hit?.mv;
+  return typeof val === 'number' && val > 0 ? val : null;
+}
+
+function getPreMatchdayMarketValue(mvHistory, playerId, kickoffDate) {
+  if (!mvHistory || !kickoffDate) return null;
+  const ms = kickoffDate instanceof Date ? kickoffDate.getTime() : Date.parse(kickoffDate);
+  if (!Number.isFinite(ms)) return null;
+  const dayBeforeIso = new Date(ms - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const entries = mvHistory[String(playerId)];
+  return lookupMvOnOrBefore(entries, dayBeforeIso);
+}
+
+/**
+ * Erstellt fuer genau einen Spieltag `day` den Point-in-Time-xP-Evaluator
+ * (identisch zu calculate-ratings.js: nutzt strikt nur Spiele < day + Vorsaison,
+ * Pre-Matchday-Marktwert und ggf. kickoff-squads/md{day}.json).
+ */
+function buildPreMatchdayXpEvaluator(allPlayersRaw, catalogMap, mvHistory, preKickoffMap, day, kickoffDate) {
+  const parsedPlayers = (allPlayersRaw || []).map((p) => {
+    const pid = String(p?.i ?? p?.id ?? '');
+    const seasons = Array.isArray(p?.performance?.it) ? p.performance.it : [];
+    const curSeason = seasons.length > 0 ? seasons[seasons.length - 1] : null;
+    const prevSeason = seasons.length >= 2 ? seasons[seasons.length - 2] : null;
+    const prevEntries = (Array.isArray(prevSeason?.ph) ? prevSeason.ph : [])
+      .filter((e) => e.st === 5 || (e.st === 3 && parsePlayedMinutes(e.mp) > 0) || e.st === 4);
+    const curPh = Array.isArray(curSeason?.ph) ? curSeason.ph : [];
+    return { pid, prevEntries, curPh };
+  });
+
+  // 1. Liga-Kontext aus allen Spielen vor `day` + Vorsaison
+  const teamFor = new Map();
+  const teamOpp = new Map();
+  const prevTeamFor = new Map();
+  const prevTeamOpp = new Map();
+  const mdKickoffs = new Map();
+  let curHomeSum = 0; let curHomeN = 0; let curAwaySum = 0; let curAwayN = 0;
+  let prevHomeSum = 0; let prevHomeN = 0; let prevAwaySum = 0; let prevAwayN = 0;
+  let curAllSum = 0; let curAllN = 0; let prevAllSum = 0; let prevAllN = 0;
+  const mvSamples = [];
+
+  for (const { curPh } of parsedPlayers) {
+    for (const e of curPh) {
+      if (typeof e.day === 'number' && e.md) {
+        const ts = Date.parse(e.md);
+        if (Number.isFinite(ts)) {
+          const prev = mdKickoffs.get(e.day);
+          if (prev == null || ts < prev) mdKickoffs.set(e.day, ts);
+        }
+      }
+    }
+  }
+
+  for (const { pid, prevEntries, curPh } of parsedPlayers) {
+    for (const e of prevEntries) {
+      if (e.st !== 5 || typeof e.p !== 'number') continue;
+      prevAllSum += e.p;
+      prevAllN += 1;
+      const pt = String(e.pt || '');
+      const t1 = String(e.t1 || '');
+      const t2 = String(e.t2 || '');
+      if (pt && t1 && t2) {
+        const isHome = pt === t1;
+        const opp = isHome ? t2 : t1;
+        if (isHome) { prevHomeSum += e.p; prevHomeN += 1; } else { prevAwaySum += e.p; prevAwayN += 1; }
+        const tf = prevTeamFor.get(pt) || { sum: 0, n: 0 }; tf.sum += e.p; tf.n += 1; prevTeamFor.set(pt, tf);
+        const to = prevTeamOpp.get(opp) || { sum: 0, n: 0 }; to.sum += e.p; to.n += 1; prevTeamOpp.set(opp, to);
+      }
+    }
+    for (const e of curPh) {
+      if (typeof e.day !== 'number' || e.day >= day || e.st !== 5 || typeof e.p !== 'number') continue;
+      curAllSum += e.p;
+      curAllN += 1;
+      const pt = String(e.pt || '');
+      const t1 = String(e.t1 || '');
+      const t2 = String(e.t2 || '');
+      if (pt && t1 && t2) {
+        const isHome = pt === t1;
+        const opp = isHome ? t2 : t1;
+        if (isHome) { curHomeSum += e.p; curHomeN += 1; } else { curAwaySum += e.p; curAwayN += 1; }
+        const tf = teamFor.get(pt) || { sum: 0, n: 0 }; tf.sum += e.p; tf.n += 1; teamFor.set(pt, tf);
+        const to = teamOpp.get(opp) || { sum: 0, n: 0 }; to.sum += e.p; to.n += 1; teamOpp.set(opp, to);
+      }
+      const eKo = mdKickoffs.get(e.day);
+      const mv = eKo ? getPreMatchdayMarketValue(mvHistory, pid, new Date(eKo)) : null;
+      if (mv && mv >= 500_000) {
+        mvSamples.push({ x: Math.log10(mv / 1_000_000), y: e.p });
+      }
+    }
+  }
+
+  const leagueMean = curAllN >= 100
+    ? curAllSum / curAllN
+    : (prevAllN > 0 ? prevAllSum / prevAllN : PRIOR_START_PTS);
+
+  const homeAvg = (curHomeSum + 0.25 * prevHomeSum) / Math.max(1, curHomeN + 0.25 * prevHomeN);
+  const awayAvg = (curAwaySum + 0.25 * prevAwaySum) / Math.max(1, curAwayN + 0.25 * prevAwayN);
+  const haMean = (homeAvg + awayAvg) / 2 || leagueMean;
+  const homeMult = haMean > 0 ? homeAvg / haMean : 1.0;
+  const awayMult = haMean > 0 ? awayAvg / haMean : 1.0;
+
+  if (mvSamples.length < 80) {
+    const md1Ko = mdKickoffs.get(1) ? new Date(mdKickoffs.get(1)) : kickoffDate;
+    for (const { pid, prevEntries } of parsedPlayers) {
+      const mv = getPreMatchdayMarketValue(mvHistory, pid, md1Ko);
+      if (!mv || mv < 500_000) continue;
+      const starts = prevEntries.filter((e) => e.st === 5 && typeof e.p === 'number');
+      if (starts.length >= 5) {
+        const avg = starts.reduce((s, e) => s + e.p, 0) / starts.length;
+        mvSamples.push({ x: Math.log10(mv / 1_000_000), y: avg });
+      }
+    }
+  }
+
+  let mvA = 65;
+  let mvB = 52;
+  if (mvSamples.length >= 20) {
+    const mx = mvSamples.reduce((s, o) => s + o.x, 0) / mvSamples.length;
+    const my = mvSamples.reduce((s, o) => s + o.y, 0) / mvSamples.length;
+    let num = 0; let den = 0;
+    for (const o of mvSamples) {
+      num += (o.x - mx) * (o.y - my);
+      den += (o.x - mx) ** 2;
+    }
+    if (den > 0) {
+      mvB = num / den;
+      mvA = my - mvB * mx;
+    }
+  }
+
+  const getTeamForAvg = (tid) => {
+    const key = String(tid || '');
+    const c = teamFor.get(key) || { sum: 0, n: 0 };
+    const pr = prevTeamFor.get(key) || { sum: 0, n: 0 };
+    const prW = Math.min(25, pr.n * 0.12);
+    const prMean = pr.n > 0 ? pr.sum / pr.n : leagueMean;
+    return (c.sum + prW * prMean + 15 * leagueMean) / (c.n + prW + 15);
+  };
+
+  const getOppAllowedRatio = (oppTid) => {
+    const key = String(oppTid || '');
+    const c = teamOpp.get(key) || { sum: 0, n: 0 };
+    const pr = prevTeamOpp.get(key) || { sum: 0, n: 0 };
+    const prW = Math.min(25, pr.n * 0.12);
+    const prMean = pr.n > 0 ? pr.sum / pr.n : leagueMean;
+    const allowed = (c.sum + prW * prMean + 25 * leagueMean) / (c.n + prW + 25);
+    return leagueMean > 0 ? (allowed / leagueMean) : 1.0;
+  };
+
+  const predictFromMV = (mv) => {
+    if (!mv || mv < 500_000) return leagueMean;
+    return Math.max(45, Math.min(185, mvA + mvB * Math.log10(mv / 1_000_000)));
+  };
+
+  // 2. Einzelspieler-Erwartungswert vor Spieltag `day`
+  return function estimatePlayerXp(playerId) {
+    const pid = String(playerId);
+    const player = catalogMap.get(pid);
+    const preSnap = preKickoffMap ? preKickoffMap[pid] : null;
+    const preMV = getPreMatchdayMarketValue(mvHistory, pid, kickoffDate);
+
+    if (!player) {
+      if (preMV && preMV >= 2_000_000) {
+        const mvPts = predictFromMV(preMV);
+        const pStart = 0.35;
+        const expectedPoints = pStart * mvPts + (1 - pStart) * 0.25 * PRIOR_JOKER_PTS;
+        return { pStart, expectedPoints };
+      }
+      return { pStart: 0, expectedPoints: 0 };
+    }
+
+    const seasons = Array.isArray(player?.performance?.it) ? player.performance.it : [];
+    const curSeason = seasons.length > 0 ? seasons[seasons.length - 1] : null;
+    const prevSeason = seasons.length >= 2 ? seasons[seasons.length - 2] : null;
+    const prevSeasonEntries = (Array.isArray(prevSeason?.ph) ? prevSeason.ph : [])
+      .filter((e) => e.st === 5 || (e.st === 3 && parsePlayedMinutes(e.mp) > 0) || e.st === 4);
+
+    const curPh = Array.isArray(curSeason?.ph) ? curSeason.ph : [];
+    const curBefore = curPh
+      .filter((e) => typeof e.day === 'number' && e.day < day && (e.st === 5 || e.st === 3 || e.st === 4 || e.st === 1))
+      .sort((a, b) => a.day - b.day);
+    const matchEntry = curPh.find((e) => e.day === day) || null;
+
+    let pStart;
+    if (preSnap) {
+      if (typeof preSnap.st === 'number' && preSnap.st !== 0) {
+        pStart = 0;
+      } else if (preSnap.prob != null && Object.prototype.hasOwnProperty.call(PROB_WEIGHT_BY_CODE, Math.round(preSnap.prob))) {
+        pStart = PROB_WEIGHT_BY_CODE[Math.round(preSnap.prob)];
+      } else {
+        pStart = PRIOR_START_PROB;
+      }
+    } else {
+      const last3 = curBefore.slice(-3);
+      const last2 = curBefore.slice(-2);
+      const last1 = curBefore.slice(-1)[0];
+      if (last3.length === 3 && last3.every((e) => e.st === 5)) {
+        pStart = 1.0;
+      } else if (last2.length === 2 && last2.every((e) => e.st === 5)) {
+        pStart = 0.95;
+      } else if (last1 && last1.st === 5) {
+        const recent5 = curBefore.slice(-5);
+        const fit5 = recent5.filter((e) => e.st !== 1);
+        const rate = fit5.length > 0 ? fit5.filter((e) => e.st === 5).length / fit5.length : 0.8;
+        pStart = Math.max(0.8, Math.min(0.95, 0.5 + 0.5 * rate));
+      } else if (curBefore.length > 0) {
+        const recent5 = curBefore.slice(-5);
+        let weightedStarts = 0;
+        let weightTotal = 0;
+        recent5.forEach((e, idx) => {
+          const w = idx >= recent5.length - 2 ? 1.6 : 1.0;
+          if (e.st === 5) weightedStarts += w;
+          weightTotal += w;
+        });
+        pStart = weightTotal > 0 ? Math.max(0, Math.min(1, weightedStarts / weightTotal)) : PRIOR_START_PROB;
+      } else if (prevSeasonEntries.length > 0) {
+        pStart = prevSeasonEntries.filter((e) => e.st === 5).length / prevSeasonEntries.length;
+      } else if (preMV) {
+        if (preMV >= 20_000_000) pStart = 0.92;
+        else if (preMV >= 10_000_000) pStart = 0.82;
+        else if (preMV >= 5_000_000) pStart = 0.68;
+        else if (preMV < 1_500_000) pStart = 0.30;
+        else pStart = PRIOR_START_PROB;
+      } else {
+        pStart = PRIOR_START_PROB;
+      }
+    }
+
+    const curStartPts = curBefore.filter((e) => e.st === 5 && typeof e.p === 'number').map((e) => e.p);
+    const prevStartPts = prevSeasonEntries.filter((e) => e.st === 5 && typeof e.p === 'number').map((e) => e.p);
+    const ownTid = matchEntry?.pt ? String(matchEntry.pt) : String(player.tid || '');
+
+    let priorAnchor = leagueMean;
+    if (preMV && ownTid) {
+      priorAnchor = 0.7 * predictFromMV(preMV) + 0.3 * getTeamForAvg(ownTid);
+    } else if (preMV) {
+      priorAnchor = predictFromMV(preMV);
+    } else if (ownTid) {
+      priorAnchor = getTeamForAvg(ownTid);
+    }
+
+    let startPtsSum = XP_SHRINKAGE_WEIGHT * priorAnchor;
+    let startPtsWeight = XP_SHRINKAGE_WEIGHT;
+    if (prevStartPts.length > 0) {
+      const prevAvg = prevStartPts.reduce((a, b) => a + b, 0) / prevStartPts.length;
+      const wPrev = curStartPts.length >= 5 ? 0.5 : Math.min(2, prevStartPts.length * 0.2);
+      startPtsSum += wPrev * prevAvg;
+      startPtsWeight += wPrev;
+    }
+    curStartPts.forEach((pts, idx) => {
+      const recW = Math.pow(XP_RECENCY_DECAY, curStartPts.length - 1 - idx);
+      startPtsSum += recW * pts;
+      startPtsWeight += recW;
+    });
+    let avgStartPts = Math.max(0, startPtsSum / startPtsWeight);
+
+    if (matchEntry && matchEntry.pt && matchEntry.t1 && matchEntry.t2) {
+      const pt = String(matchEntry.pt);
+      const t1 = String(matchEntry.t1);
+      const t2 = String(matchEntry.t2);
+      const isHome = pt === t1;
+      const oppTid = isHome ? t2 : t1;
+      avgStartPts *= (isHome ? homeMult : awayMult) * getOppAllowedRatio(oppTid);
+    }
+
+    const allBefore = [...prevSeasonEntries.slice(-8), ...curBefore];
+    const subEntries = allBefore.filter((e) => e.st === 3 && parsePlayedMinutes(e.mp) > 0 && typeof e.p === 'number');
+    const unusedEntries = allBefore.filter((e) => e.st === 4 || (e.st === 3 && parsePlayedMinutes(e.mp) === 0));
+    const nonStartGames = subEntries.length + unusedEntries.length;
+    const pJoker = nonStartGames >= 2 ? (subEntries.length + 0.5) / (nonStartGames + 1.5) : 0.3;
+
+    let jokerPtsSum = PRIOR_JOKER_PTS;
+    let jokerPtsWeight = 1.0;
+    subEntries.forEach((e) => {
+      jokerPtsSum += Math.max(-10, Math.min(120, e.p));
+      jokerPtsWeight += 1;
+    });
+    const avgSubPts = Math.max(0, jokerPtsSum / jokerPtsWeight);
+
+    const expectedPoints = Math.max(0, pStart * avgStartPts + (1 - pStart) * pJoker * avgSubPts);
+    return { pStart, expectedPoints };
+  };
 }
 
 function enrichPlayer(entry, catalogMap) {
@@ -631,13 +950,27 @@ function buildFormAndScheduleRadar(spielplan, blData, advisorPlayers, catalogMap
 }
 
 /**
- * Baut pro Manager strikt persoenliche Daten fuer Spieltag (nur Startelf!),
- * Transfers (exakt Freitag 20:30 -> Freitag 20:30) und Ausblick/Empfehlungen.
+ * Baut pro Manager strikt persoenliche Daten fuer Spieltag (nur Startelf! inkl.
+ * Point-in-Time xP fuer Geholt vs. Erwartet, Over- & Underperformer),
+ * Transfers (exakt Freitag 20:30 -> Freitag 20:30) sowie Kader- & Markt-Check.
  */
-function buildPersonalizedManagers(dataJson, startelfJson, transfersRaw, advisorData, catalogMap, formRadar, techAccounts, transferWindow) {
-  const matchday = dataJson.matchday || 0;
+function buildPersonalizedManagers(dataJson, startelfJson, transfersRaw, advisorData, catalogMap, formRadar, techAccounts, transferWindow, estimatePlayerXp, targetMatchday = null) {
+  const matchday = targetMatchday || dataJson.matchday || 0;
   const windowStartMs = transferWindow.start.getTime();
   const windowEndMs = transferWindow.end.getTime();
+
+  const resolveLineupPlayerMeta = (p) => {
+    const raw = catalogMap.get(String(p.id));
+    const fullFromCatalog = raw ? [raw.fn, raw.ln].filter(Boolean).join(' ').trim() : '';
+    const cleanedName = String(p.name || p.lastName || '').replace(/\s+/g, ' ').trim();
+    const name = fullFromCatalog || cleanedName || `Spieler ${p.id}`;
+    const rawTeam = p.teamName && p.teamName !== 'Unknown' ? p.teamName : raw?.tn || null;
+    return {
+      id: String(p.id),
+      name,
+      team: normalizeTeamName(rawTeam),
+    };
+  };
 
   // 1. Manager-Grundliste + Spieltags-Auswertung (nur aktueller Spieltag, nur Startelf!)
   const managersList = [];
@@ -645,15 +978,22 @@ function buildPersonalizedManagers(dataJson, startelfJson, transfersRaw, advisor
 
   for (const lg of dataJson.leagues || []) {
     const leagueKey = normalizeLeagueKey(lg.name);
-    const users = (lg.users || []).map((u) => ({
-      id: String(u.id),
-      name: u.name,
-      leagueKey,
-      leagueName: leagueDisplayName(leagueKey),
-      leagueColor: lg.color,
-      seasonRank: u.rank,
-      matchdayPoints: parseGermanInt(u.pointsMatchday),
-    }));
+    const users = (lg.users || []).map((u) => {
+      const startelfPts = startelfJson?.managers?.[String(u.id)]?.pointsMatchday;
+      const mdPts =
+        targetMatchday && targetMatchday !== dataJson.matchday && typeof startelfPts === 'number'
+          ? startelfPts
+          : parseGermanInt(u.pointsMatchday);
+      return {
+        id: String(u.id),
+        name: u.name,
+        leagueKey,
+        leagueName: leagueDisplayName(leagueKey),
+        leagueColor: lg.color,
+        seasonRank: u.rank,
+        matchdayPoints: mdPts,
+      };
+    });
 
     const sortedByMd = [...users].sort((a, b) => b.matchdayPoints - a.matchdayPoints);
     const leagueAvg = users.length > 0
@@ -678,7 +1018,8 @@ function buildPersonalizedManagers(dataJson, startelfJson, transfersRaw, advisor
       // Falls eine aeltere Datei noch ungepruefte Schaetzungen enthaelt, keine 0-Punkte-Bankspieler
       // faelschlich als Startelf-Flops ausweisen.
       const lineupSum = rawLineup.reduce((s, p) => s + (p.points || 0), 0);
-      const emptyPenalty = Math.max(0, 11 - rawLineup.length) * 100;
+      const missingSlots = Math.max(0, 11 - rawLineup.length);
+      const emptyPenalty = missingSlots * 100;
       const lineupVerified =
         startelfEntry?.source === 'official_lp' ||
         startelfEntry?.source === 'subset_sum' ||
@@ -689,46 +1030,118 @@ function buildPersonalizedManagers(dataJson, startelfJson, transfersRaw, advisor
         ? rawLineup
         : rawLineup.filter((p) => (p.points || 0) !== 0);
 
-      const sortedLineup = [...lineup].sort((a, b) => (b.points || 0) - (a.points || 0));
+      // Regel-Pruefung identisch zu calculate-ratings.js (Im-Minus-Spieltag / leere Positionen)
+      const isNegativeBudgetDay =
+        rawLineup.length > 0 &&
+        u.matchdayPoints === 0 &&
+        Math.abs(lineupSum - emptyPenalty) >= 50;
+      const confirmedEmptySlots =
+        !isNegativeBudgetDay &&
+        rawLineup.length > 0 &&
+        missingSlots > 0 &&
+        u.matchdayPoints <= lineupSum - emptyPenalty + 25
+          ? missingSlots
+          : 0;
 
-      const topPlayers = sortedLineup.slice(0, 3).map((p) => ({
-        id: String(p.id),
-        name: p.name || p.lastName,
-        team: normalizeTeamName(p.teamName),
-        points: p.points || 0,
-      }));
+      // Pro Startelf-Spieler erwartete Punkte (xP vor Anstoss) & Differenz berechnen
+      let expectedPointsSum = 0;
+      const enrichedLineup = lineup.map((p) => {
+        const meta = resolveLineupPlayerMeta(p);
+        const pts = p.points || 0;
+        const xpRaw = typeof estimatePlayerXp === 'function' ? estimatePlayerXp(p.id)?.expectedPoints : null;
+        const xpRounded = typeof xpRaw === 'number' && Number.isFinite(xpRaw) ? Math.round(xpRaw) : null;
+        if (typeof xpRaw === 'number' && Number.isFinite(xpRaw)) {
+          expectedPointsSum += xpRaw;
+        }
+        return {
+          ...meta,
+          points: pts,
+          expectedPoints: xpRounded,
+          xpDelta: xpRounded != null ? pts - xpRounded : null,
+        };
+      });
+
+      const hasExpected = enrichedLineup.length > 0 && typeof estimatePlayerXp === 'function';
+      let expectedPoints = null;
+      if (hasExpected) {
+        if (isNegativeBudgetDay) {
+          expectedPoints = 0;
+        } else {
+          expectedPoints = Math.round(expectedPointsSum - confirmedEmptySlots * 100);
+        }
+      }
+      const xpDiff = expectedPoints != null ? u.matchdayPoints - expectedPoints : null;
+
+      const sortedLineup = [...enrichedLineup].sort((a, b) => (b.points || 0) - (a.points || 0));
+
+      const topPlayers = sortedLineup.slice(0, 3);
       const flopPlayers = sortedLineup
         .filter((p) => (lineupVerified ? (p.points || 0) <= 10 : (p.points || 0) < 0))
         .slice(-2)
-        .reverse()
-        .map((p) => ({
-          id: String(p.id),
-          name: p.name || p.lastName,
-          team: normalizeTeamName(p.teamName),
-          points: p.points || 0,
-        }));
+        .reverse();
+
+      const withXpDelta = enrichedLineup.filter((p) => typeof p.xpDelta === 'number');
+      const strongOver = [...withXpDelta]
+        .filter((p) => p.xpDelta >= 15)
+        .sort((a, b) => b.xpDelta - a.xpDelta);
+      const overperformers = (strongOver.length > 0
+        ? strongOver
+        : [...withXpDelta].filter((p) => p.xpDelta > 0).sort((a, b) => b.xpDelta - a.xpDelta)
+      ).slice(0, 3);
+
+      const strongUnder = [...withXpDelta]
+        .filter((p) => p.xpDelta <= -15)
+        .sort((a, b) => a.xpDelta - b.xpDelta);
+      const underperformers = (strongUnder.length > 0
+        ? strongUnder
+        : [...withXpDelta].filter((p) => p.xpDelta < 0).sort((a, b) => a.xpDelta - b.xpDelta)
+      ).slice(0, 3);
 
       const diffToAvg = u.matchdayPoints - leagueAvg;
       const top1 = topPlayers[0];
-      const flop1 = flopPlayers[0];
-      let note = `Mit ${formatPoints(u.matchdayPoints)} Punkten landest du an Spieltag ${matchday} auf Platz ${mdRank} von ${users.length} in ${u.leagueName} (${diffToAvg >= 0 ? '+' : ''}${formatPoints(diffToAvg)} vs. Ligaschnitt).`;
-      if (top1) {
-        note += ` Bester Scorer deiner Startelf war ${top1.name} (${top1.points} Pkt)`;
-        if (flop1 && flop1.points <= 0) {
-          note += `, während ${flop1.name} (${flop1.points} Pkt) Punkte liegen ließ.`;
+      const over1 = overperformers[0];
+      const under1 = underperformers[0];
+
+      let note = `Mit ${formatPoints(u.matchdayPoints)} Punkten landest du an Spieltag ${matchday} auf Platz ${mdRank} (${diffToAvg >= 0 ? '+' : ''}${formatPoints(diffToAvg)} vs. Ligaschnitt)`;
+      if (expectedPoints != null && xpDiff != null) {
+        if (xpDiff >= 20) {
+          note += ` und übertriffst deine erwarteten ${formatPoints(expectedPoints)} xP um +${formatPoints(xpDiff)} Punkte.`;
+        } else if (xpDiff <= -20) {
+          note += ` und bleibst ${formatPoints(Math.abs(xpDiff))} Punkte unter deinen erwarteten ${formatPoints(expectedPoints)} xP.`;
         } else {
-          note += '.';
+          note += ` – nahezu exakt auf Kurs deiner erwarteten ${formatPoints(expectedPoints)} xP.`;
+        }
+      } else {
+        note += '.';
+      }
+
+      if (top1 && over1 && under1 && over1.id === top1.id) {
+        note += ` Bester Scorer deiner Startelf war ${top1.name} (${top1.points} Pkt, +${over1.xpDelta} über xP), während ${under1.name} (${under1.points} Pkt bei ${under1.expectedPoints} xP) unter den Erwartungen blieb.`;
+      } else {
+        if (top1) {
+          note += ` Bester Scorer deiner Startelf war ${top1.name} (${top1.points} Pkt).`;
+        }
+        if (over1 && under1) {
+          note += ` Deutlich über Erwartung punktete ${over1.name} (${over1.points} Pkt bei ${over1.expectedPoints} xP), während ${under1.name} (${under1.points} Pkt bei ${under1.expectedPoints} xP) unter den Erwartungen blieb.`;
+        } else if (over1 && (!top1 || over1.id !== top1.id)) {
+          note += ` Deutlich über Erwartung punktete vor allem ${over1.name} (${over1.points} Pkt bei ${over1.expectedPoints} xP).`;
+        } else if (under1) {
+          note += ` Unter den Erwartungen blieb vor allem ${under1.name} (${under1.points} Pkt bei ${under1.expectedPoints} xP).`;
         }
       }
 
       mdByManagerId[u.id] = {
         points: u.matchdayPoints,
+        expectedPoints,
+        xpDiff,
         leagueAvg,
         diffToAvg,
         matchdayRank: mdRank,
         leagueSize: users.length,
         lineupVerified,
         topPlayers,
+        overperformers,
+        underperformers,
         flopPlayers,
         note,
       };
@@ -970,14 +1383,16 @@ async function maybeEnhanceWithGemini(byManagerId, formRadar, matchday) {
   const compactManagers = Object.values(byManagerId).map((m) => ({
     id: m.managerId,
     name: m.managerName,
-    league: m.leagueName,
     mdPoints: m.matchday.points,
+    mdExpectedPoints: m.matchday.expectedPoints,
+    mdXpDiff: m.matchday.xpDiff,
     mdDiffAvg: m.matchday.diffToAvg,
-    mdRank: `${m.matchday.matchdayRank}/${m.matchday.leagueSize}`,
-    top: m.matchday.topPlayers.slice(0, 2).map((p) => `${p.name} (${p.points})`),
-    flop: m.matchday.flopPlayers.slice(0, 1).map((p) => `${p.name} (${p.points})`),
+    mdRank: m.matchday.matchdayRank,
+    top: m.matchday.topPlayers.slice(0, 2).map((p) => `${p.name} (${p.points} Pkt)`),
+    overperformer: (m.matchday.overperformers || []).slice(0, 1).map((p) => `${p.name} (${p.points} Pkt bei ${p.expectedPoints} xP, +${p.xpDelta})`),
+    underperformer: (m.matchday.underperformers || []).slice(0, 1).map((p) => `${p.name} (${p.points} Pkt bei ${p.expectedPoints} xP, ${p.xpDelta})`),
     deals: `${m.transfers.buyCount}K/${m.transfers.sellCount}V`,
-    realized: m.transfers.realizedCount > 0 ? formatEuroSigned(m.transfers.realizedProfit) : null,
+    realizedProfit: m.transfers.realizedCount > 0 ? formatEuroSigned(m.transfers.realizedProfit) : null,
     injured: m.outlook.injuredCount,
     alerts: m.outlook.squadAlerts.slice(0, 2).map((a) => `${a.name} (${a.sellReasonLabels[0] || a.statusLabel})`),
     topPick: m.outlook.marketPicks[0] ? `${m.outlook.marketPicks[0].name} (${m.outlook.marketPicks[0].team})` : null,
@@ -985,33 +1400,17 @@ async function maybeEnhanceWithGemini(byManagerId, formRadar, matchday) {
 
   const facts = {
     matchday,
-    upcomingMatchdays: formRadar.upcomingMatchdays.map((m) => m.number),
-    hotTeams: formRadar.hotTeams.map((t) => ({
-      team: t.team,
-      rank: t.rank,
-      points: t.points,
-      form: t.formString,
-      formPoints: t.formPoints,
-      fixtures: t.fixtures.map((f) => `${f.isHome ? 'H' : 'A'} ${f.opponent} (#${f.opponentRank})`),
-    })),
-    toughTeams: formRadar.toughTeams.map((t) => ({
-      team: t.team,
-      rank: t.rank,
-      form: t.formString,
-      fixtures: t.fixtures.map((f) => `${f.isHome ? 'H' : 'A'} ${f.opponent} (#${f.opponentRank})`),
-    })),
     managers: compactManagers,
   };
 
   const prompt = [
     'Du schreibst sehr kompakte, persönliche deutsche Weekly-Notizen für Kickbase-Manager (Du-Anrede).',
     'Erfinde KEINE Fakten oder Zahlen. Nutze ausschließlich die übergebenen Daten.',
+    'WICHTIG: Nenne bei der Platzierung NUR "Platz X" – NICHT "von 9", NICHT "von 8" und NICHT den Liganamen (Liga 1/2/3).',
     'Für jeden Manager:',
-    '- matchdayNote: 1-2 knackige Sätze NUR zu seinem eigenen Spieltag (Punkte, Top-/Flop-Spieler). Kein allgemeiner Liga-Gesamtbericht!',
-    '- outlookNote: 1-2 konkrete Sätze zu seinen Kader-Baustellen / Markt-Chancen für die nächste Woche.',
-    'Außerdem formSummary: 2 kurze Sätze, warum die hotTeams anhand ihrer aktuellen Bundesliga-Tabellenposition und 5-Spiele-Form jetzt besonders spannend sind.',
+    '- matchdayNote: 2 knackige Sätze NUR zu seinem eigenen Spieltag: geholte Punkte vs. erwartete Punkte (xP), bester Scorer sowie wer übertroffen hat bzw. unter Erwartung blieb.',
     'Antworte ausschließlich als valides JSON:',
-    '{"formSummary":"...","managers":{"<id>":{"matchdayNote":"...","outlookNote":"..."}}}',
+    '{"managers":{"<id>":{"matchdayNote":"..."}}}',
     '',
     'FAKTEN:',
     JSON.stringify(facts),
@@ -1082,8 +1481,13 @@ async function main() {
     process.exit(1);
   }
 
-  const matchday = dataJson.matchday || 0;
+  const mdArg = process.argv.find((a) => a.startsWith('--matchday='));
+  const overrideMd = mdArg ? parseInt(mdArg.split('=')[1], 10) : null;
+  const matchday = Number.isFinite(overrideMd) && overrideMd > 0 ? overrideMd : (dataJson.matchday || 0);
+
   const startelfJson = readJsonSafe(path.join(HISTORY_DIR, `startelf-md${matchday}.json`));
+  const preKickoffJson = readJsonSafe(path.join(HISTORY_DIR, 'kickoff-squads', `md${matchday}.json`), null);
+  const mvHistory = readJsonSafe(path.join(PUBLIC_DIR, 'player-history.json'), {});
   const transfersRaw = readJsonSafe(path.join(HISTORY_DIR, 'transfers.json'), []);
   const allPlayersRaw = readJsonSafe(path.join(HISTORY_DIR, 'all_players.json'), []);
   const advisorData = readJsonSafe(path.join(PUBLIC_DIR, 'advisor-data.json'), {});
@@ -1097,6 +1501,15 @@ async function main() {
   const transferWindow = resolveFridayTransferWindow(allPlayersRaw, spielplan, matchday, fallbackRefDate);
   const seasonYear = getBundesligaSeasonYear(spielplan, transferWindow.end);
 
+  const estimatePlayerXp = buildPreMatchdayXpEvaluator(
+    allPlayersRaw,
+    catalogMap,
+    mvHistory,
+    preKickoffJson?.playerPreKickoff || null,
+    matchday,
+    transferWindow.end,
+  );
+
   const blData = await fetchOpenLigaFormAndTable(seasonYear);
   const formRadar = buildFormAndScheduleRadar(spielplan, blData, advisorData?.players || [], catalogMap, matchday);
   const { managersList, byManagerId } = buildPersonalizedManagers(
@@ -1108,15 +1521,25 @@ async function main() {
     formRadar,
     techAccounts,
     transferWindow,
+    estimatePlayerXp,
+    matchday,
   );
 
   const { hasAiCommentary, formSummary } = await maybeEnhanceWithGemini(byManagerId, formRadar, matchday);
 
-  const isoWeek = getIsoWeekNumber(fallbackRefDate);
+  const existing = readJsonSafe(OUTPUT_PATH, null);
+  const existingSameSlug = Array.isArray(existing?.editions)
+    ? existing.editions.find((e) => e && e.slug === `weekly-st-${matchday}`)
+    : null;
+  const refDateForEdition =
+    overrideMd && existingSameSlug?.date
+      ? new Date(`${existingSameSlug.date}T12:00:00Z`)
+      : fallbackRefDate;
+
+  const isoWeek = getIsoWeekNumber(refDateForEdition);
   const nextMds = formRadar.upcomingMatchdays.map((m) => m.number);
-  const nextRange = nextMds.length > 1 ? `ST ${nextMds[0]}–${nextMds[nextMds.length - 1]}` : `ST ${matchday + 1}`;
   const slug = `weekly-st-${matchday}`;
-  const isoDate = fallbackRefDate.toISOString().slice(0, 10);
+  const isoDate = refDateForEdition.toISOString().slice(0, 10);
 
   const newEdition = {
     slug,
@@ -1127,7 +1550,7 @@ async function main() {
     isoWeek,
     kicker: `DEIN WEEKLY · KW ${isoWeek}`,
     title: `Dein Weekly zu Spieltag ${matchday}`,
-    subtitle: `Dein Startelf-Rückblick, Transferbilanz (${transferWindow.label}) & Form-Ausblick (${nextRange})`,
+    subtitle: 'Geholte vs. erwartete Punkte, deine Transferbilanz sowie Kader- und Markt-Check auf einen Blick.',
     author: 'Ligasystem Weekly',
     edition: `KW ${isoWeek} · ST ${matchday}`,
     readTimeMin: 2,
@@ -1153,7 +1576,6 @@ async function main() {
   };
 
   // Bestehende aeltere Ausgaben im Archiv erhalten (gleichen Slug aktualisieren)
-  const existing = readJsonSafe(OUTPUT_PATH, null);
   const prevEditions = Array.isArray(existing?.editions)
     ? existing.editions.filter((e) => e && e.slug && e.slug !== slug)
     : [];

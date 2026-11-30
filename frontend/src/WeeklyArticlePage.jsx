@@ -5,7 +5,6 @@ import {
   Clock,
   Flame,
   ArrowLeftRight,
-  Compass,
   AlertTriangle,
   ShieldCheck,
   Sparkles,
@@ -53,28 +52,6 @@ const tierPillClass = (tier) => {
   if (tier === 'easy') return 'oct-sm oct-bd-green bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
   if (tier === 'hard') return 'oct-sm oct-bd-red bg-red-500/15 text-red-300 border-red-500/30';
   return 'oct-sm oct-bd-yellow bg-amber-500/15 text-amber-300 border-amber-500/30';
-};
-
-const FormDots = ({ form = [] }) => {
-  if (!Array.isArray(form) || form.length === 0) return null;
-  return (
-    <span className="inline-flex items-center gap-0.5">
-      {form.map((res, idx) => (
-        <span
-          key={idx}
-          className={`oct-sm oct-bd-none inline-flex items-center justify-center w-4 h-4 rounded text-[9px] font-black ${
-            res === 'S'
-              ? 'bg-emerald-500/20 text-emerald-300'
-              : res === 'U'
-                ? 'bg-amber-500/20 text-amber-300'
-                : 'bg-red-500/20 text-red-300'
-          }`}
-        >
-          {res}
-        </span>
-      ))}
-    </span>
-  );
 };
 
 const CompactPlayerRow = ({ player, teamLogo, badge, badgeTone = 'emerald', onClick }) => {
@@ -264,7 +241,15 @@ const WeeklyArticlePage = () => {
   const out = mgr?.outlook || null;
   const teamLogos = edition.teamLogos || {};
   const visibleDeals = showAllDeals ? (tr?.events || []) : (tr?.events || []).slice(0, 5);
-  const nextMds = (edition.formRadar?.upcomingMatchdays || []).map((m) => m.number);
+  const hasXpComparison = typeof md?.expectedPoints === 'number';
+  const xpDelta = typeof md?.xpDiff === 'number'
+    ? md.xpDiff
+    : (hasXpComparison ? (md?.points || 0) - md.expectedPoints : null);
+  const xpMaxRef = hasXpComparison
+    ? Math.max(md?.points || 0, md.expectedPoints || 0, 1)
+    : 1;
+  const overperformers = md?.overperformers || [];
+  const underperformers = md?.underperformers || [];
 
   return (
     <div className="min-h-screen bg-[#000000] text-white pb-14">
@@ -296,11 +281,11 @@ const WeeklyArticlePage = () => {
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-bold leading-tight tracking-tight text-white mb-2.5">
+          <h1 className="text-2xl sm:text-3xl font-bold leading-tight tracking-tight text-white mb-2">
             {edition.title}
           </h1>
 
-          <p className="text-sm sm:text-[15px] text-gray-300 leading-relaxed mb-4">
+          <p className="text-sm sm:text-[15px] text-[#a1a8b8] leading-relaxed mb-4">
             {edition.subtitle}
           </p>
 
@@ -394,15 +379,17 @@ const WeeklyArticlePage = () => {
         {mgr && (
           <div className="space-y-7">
             {/* ============================================================= */}
-            {/* 1. DEIN SPIELTAG (nur dieser Manager, nur dieser Spieltag)    */}
+            {/* 1. DEIN SPIELTAG (nur dieser Manager, inkl. xP-Vergleich)     */}
             {/* ============================================================= */}
             <section className="space-y-3">
               <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
                 <Flame size={16} className="text-[#ff5c3e] shrink-0" />
                 <span>Dein Spieltag {edition.matchday}</span>
-                <span className="text-[11px] font-semibold text-[#8b92a5] tabular-nums ml-auto">
-                  #{md?.matchdayRank} von {md?.leagueSize} ({mgr.leagueName})
-                </span>
+                {md?.matchdayRank != null && (
+                  <span className="text-[11px] font-semibold text-[#8b92a5] tabular-nums ml-auto">
+                    Platz {md.matchdayRank}
+                  </span>
+                )}
               </h2>
 
               {md?.note && (
@@ -411,45 +398,143 @@ const WeeklyArticlePage = () => {
                 </p>
               )}
 
-              {(md?.topPlayers?.length > 0 || md?.flopPlayers?.length > 0) && (
-                <div className="card-surface rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1.5">
-                      Top-Scorer (Startelf)
+              {/* Geholte vs. Erwartete Punkte (xP) */}
+              {hasXpComparison && (
+                <div className="card-surface rounded-2xl p-3.5 space-y-3">
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div>
+                      <div className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#8b92a5]">
+                        Geholt
+                      </div>
+                      <div className="text-base sm:text-lg font-bold text-white tabular-nums mt-0.5">
+                        {formatPts(md.points)}
+                      </div>
                     </div>
-                    <div className="space-y-1">
-                      {md.topPlayers.map((p) => (
-                        <div key={p.id} className="flex items-center justify-between text-xs">
-                          <span className="text-gray-200 truncate">
-                            {p.name} {p.team && <span className="text-[#8b92a5] text-[10px]">({p.team})</span>}
-                          </span>
-                          <span className="font-bold text-emerald-400 tabular-nums ml-2 shrink-0">
-                            {p.points} Pkt
-                          </span>
-                        </div>
-                      ))}
+                    <div className="border-x border-white/10">
+                      <div className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#8b92a5]">
+                        Erwartet (xP)
+                      </div>
+                      <div className="text-base sm:text-lg font-bold text-gray-300 tabular-nums mt-0.5">
+                        {formatPts(md.expectedPoints)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#8b92a5]">
+                        Differenz
+                      </div>
+                      <div className={`text-base sm:text-lg font-bold tabular-nums mt-0.5 ${(xpDelta || 0) >= 0 ? 'text-emerald-400' : 'text-[#ff5c3e]'}`}>
+                        {(xpDelta || 0) >= 0 ? '+' : ''}{formatPts(xpDelta)}
+                      </div>
                     </div>
                   </div>
 
-                  {md.flopPlayers?.length > 0 && (
-                    <div className="sm:border-l sm:border-white/10 sm:pl-3">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#ff5c3e] mb-1.5">
-                        Schwächste Startelf-Spieler
+                  <div className="space-y-1.5 pt-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-semibold text-[#8b92a5] w-14 shrink-0">Geholt</span>
+                      <div className="flex-1 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${(xpDelta || 0) >= 0 ? 'bg-emerald-400' : 'bg-[#ff5c3e]'}`}
+                          style={{ width: `${Math.max(4, Math.min(100, Math.round(((md.points || 0) / xpMaxRef) * 100)))}%` }}
+                        />
                       </div>
-                      <div className="space-y-1">
-                        {md.flopPlayers.map((p) => (
-                          <div key={p.id} className="flex items-center justify-between text-xs">
-                            <span className="text-gray-300 truncate">
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-semibold text-[#8b92a5] w-14 shrink-0">Erwartet</span>
+                      <div className="flex-1 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-white/35"
+                          style={{ width: `${Math.max(4, Math.min(100, Math.round(((md.expectedPoints || 0) / xpMaxRef) * 100)))}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Top-Scorer (Startelf) */}
+              {md?.topPlayers?.length > 0 && (
+                <div className="card-surface rounded-2xl p-3.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1.5">
+                    Top-Scorer (Startelf)
+                  </div>
+                  <div className="space-y-1">
+                    {md.topPlayers.map((p) => (
+                      <div key={p.id} className="flex items-center justify-between text-xs gap-2">
+                        <span className="text-gray-200 truncate">
+                          {p.name} {p.team && <span className="text-[#8b92a5] text-[10px]">({p.team})</span>}
+                        </span>
+                        <span className="flex items-center gap-2 shrink-0 tabular-nums">
+                          {typeof p.expectedPoints === 'number' && (
+                            <span className="text-[10px] text-[#8b92a5]">
+                              xP {p.expectedPoints}
+                            </span>
+                          )}
+                          <span className="font-bold text-emerald-400">
+                            {p.points} Pkt
+                          </span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Erwartung uebertroffen vs. Unter Erwartung */}
+              {(overperformers.length > 0 || underperformers.length > 0) && (
+                <div className="card-surface rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1.5">
+                      Erwartung übertroffen
+                    </div>
+                    {overperformers.length > 0 ? (
+                      <div className="space-y-1.5">
+                        {overperformers.map((p) => (
+                          <div key={p.id} className="flex items-center justify-between text-xs gap-2">
+                            <span className="text-gray-200 truncate">
                               {p.name} {p.team && <span className="text-[#8b92a5] text-[10px]">({p.team})</span>}
                             </span>
-                            <span className="font-bold text-[#ff5c3e] tabular-nums ml-2 shrink-0">
-                              {p.points} Pkt
+                            <span className="flex items-center gap-1.5 shrink-0 tabular-nums">
+                              <span className="text-[10px] text-[#8b92a5]">
+                                {p.points}/{p.expectedPoints}
+                              </span>
+                              <span className="font-bold text-emerald-400">
+                                +{p.xpDelta}
+                              </span>
                             </span>
                           </div>
                         ))}
                       </div>
+                    ) : (
+                      <div className="text-[11px] text-[#8b92a5]">Kein klarer Ausreißer nach oben.</div>
+                    )}
+                  </div>
+
+                  <div className="sm:border-l sm:border-white/10 sm:pl-3">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#ff5c3e] mb-1.5">
+                      Unter Erwartung
                     </div>
-                  )}
+                    {underperformers.length > 0 ? (
+                      <div className="space-y-1.5">
+                        {underperformers.map((p) => (
+                          <div key={p.id} className="flex items-center justify-between text-xs gap-2">
+                            <span className="text-gray-300 truncate">
+                              {p.name} {p.team && <span className="text-[#8b92a5] text-[10px]">({p.team})</span>}
+                            </span>
+                            <span className="flex items-center gap-1.5 shrink-0 tabular-nums">
+                              <span className="text-[10px] text-[#8b92a5]">
+                                {p.points}/{p.expectedPoints}
+                              </span>
+                              <span className="font-bold text-[#ff5c3e]">
+                                {p.xpDelta}
+                              </span>
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-[11px] text-[#8b92a5]">Kein Starter deutlich unter xP.</div>
+                    )}
+                  </div>
                 </div>
               )}
             </section>
@@ -495,7 +580,7 @@ const WeeklyArticlePage = () => {
                 </div>
 
                 <div className="card-surface rounded-xl px-3 py-2.5">
-                  <div className="text-[9px] uppercase tracking-wider text-[#8b92a5] font-semibold">Realisiert</div>
+                  <div className="text-[9px] uppercase tracking-wider text-[#8b92a5] font-semibold">Realisierter Gewinn</div>
                   <div className={`text-sm font-bold tabular-nums mt-0.5 ${(tr?.realizedProfit || 0) >= 0 ? 'text-emerald-400' : 'text-[#ff5c3e]'}`}>
                     {tr?.realizedCount > 0 ? formatMoneySigned(tr.realizedProfit) : '–'}
                   </div>
@@ -570,151 +655,65 @@ const WeeklyArticlePage = () => {
             </section>
 
             {/* ============================================================= */}
-            {/* 3. FORM-AUSBLICK & EMPFEHLUNGEN (TABELLE + 5-SPIELE-FORM)     */}
+            {/* 3. DEIN KADER-CHECK                                           */}
             {/* ============================================================= */}
-            <section className="space-y-4">
-              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                <Compass size={16} className="text-purple-400 shrink-0" />
-                <span>Ausblick & Empfehlungen (ST {nextMds.join('–')})</span>
-              </h2>
-
-              {out?.note && (
-                <p className="text-sm sm:text-[15px] text-gray-200/95 leading-relaxed">
-                  {out.note}
-                </p>
-              )}
-
-              {/* Kader-Hinweise (Verletzt / Verkauf) */}
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                    <AlertTriangle size={12} />
-                    Dein Kader-Check
+            <section className="space-y-3">
+              <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                  <AlertTriangle size={16} className="text-amber-400 shrink-0" />
+                  <span>Dein Kader-Check</span>
+                </h2>
+                {out?.availableBudget != null && (
+                  <span className="text-[11px] text-[#8b92a5] tabular-nums">
+                    Budget: <strong className="text-white">{formatMoney(out.availableBudget)}</strong>
                   </span>
-                  {out?.availableBudget != null && (
-                    <span className="text-[11px] text-[#8b92a5] tabular-nums">
-                      Budget: <strong className="text-white">{formatMoney(out.availableBudget)}</strong>
-                    </span>
-                  )}
-                </div>
-
-                {out?.squadAlerts?.length > 0 ? (
-                  <div className="space-y-1.5">
-                    {out.squadAlerts.map((p) => (
-                      <CompactPlayerRow
-                        key={p.playerId}
-                        player={p}
-                        teamLogo={teamLogos[p.team]}
-                        badge={p.sellReasonLabels?.[0] || p.statusLabel}
-                        badgeTone={p.status !== 0 ? 'red' : 'amber'}
-                        onClick={() => openInAdvisor(p.playerId)}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="card-surface rounded-xl px-3.5 py-2.5 text-xs text-emerald-300 flex items-center gap-2">
-                    <ShieldCheck size={14} className="shrink-0" />
-                    <span>Alle Kaderspieler fit und ohne akutes Verkaufssignal.</span>
-                  </div>
                 )}
               </div>
 
-              {/* Bezahlbare Markt-Empfehlungen aus der eigenen Liga */}
-              {out?.marketPicks?.length > 0 && (
-                <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5 mb-2">
-                    <Sparkles size={12} />
-                    Interessant auf deinem Markt ({mgr.leagueName})
-                  </div>
-                  <div className="space-y-1.5">
-                    {out.marketPicks.map((p) => (
-                      <CompactPlayerRow
-                        key={p.playerId}
-                        player={p}
-                        teamLogo={teamLogos[p.team]}
-                        badge={p.playRecommended ? 'Startelf + Trend' : 'Trading-Trend'}
-                        badgeTone="emerald"
-                        onClick={() => openInAdvisor(p.playerId)}
-                      />
-                    ))}
-                  </div>
+              {out?.squadAlerts?.length > 0 ? (
+                <div className="space-y-1.5">
+                  {out.squadAlerts.map((p) => (
+                    <CompactPlayerRow
+                      key={p.playerId}
+                      player={p}
+                      teamLogo={teamLogos[p.team]}
+                      badge={p.sellReasonLabels?.[0] || p.statusLabel}
+                      badgeTone={p.status !== 0 ? 'red' : 'amber'}
+                      onClick={() => openInAdvisor(p.playerId)}
+                    />
+                  ))}
                 </div>
-              )}
-
-              {/* Form- & Tabellen-Check (begruendet ueber echte Bundesliga-Tabelle + 5-Spiele-Form) */}
-              {edition.formRadar?.hotTeams?.length > 0 && (
-                <div className="card-surface rounded-2xl p-4 space-y-3">
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-purple-300 mb-1">
-                      Form & Tabellen-Trend (nächste {nextMds.length} Spieltage)
-                    </div>
-                    {edition.formSummary && (
-                      <p className="text-xs text-gray-300 leading-relaxed">
-                        {edition.formSummary}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Top 3 Form-Teams */}
-                  <div className="space-y-2.5 pt-1">
-                    {edition.formRadar.hotTeams.map((t) => (
-                      <div key={t.team} className="rounded-xl bg-white/[0.03] border border-white/[0.07] p-3">
-                        <div className="flex items-center justify-between gap-2 flex-wrap mb-1.5">
-                          <div className="flex items-center gap-2">
-                            {teamLogos[t.team] && (
-                              <img src={teamLogos[t.team]} alt={t.team} className="w-4 h-4 object-contain" />
-                            )}
-                            <span className="text-xs font-bold text-white">{t.team}</span>
-                            {t.rank != null && (
-                              <span className="text-[10px] font-semibold text-emerald-300 tabular-nums">
-                                Platz {t.rank} · {t.points} Pkt
-                              </span>
-                            )}
-                          </div>
-                          <FormDots form={t.form} />
-                        </div>
-
-                        <div className="flex items-center gap-1.5 flex-wrap mb-1.5">
-                          {(t.fixtures || []).map((f) => (
-                            <span
-                              key={f.matchday}
-                              className={`text-[10px] font-bold px-1.5 py-0.5 rounded border tabular-nums ${tierPillClass(f.tier)}`}
-                            >
-                              {f.isHome ? 'H' : 'A'} {f.opponentShort}
-                              {f.opponentRank ? ` (#${f.opponentRank})` : ''}
-                            </span>
-                          ))}
-                        </div>
-
-                        {t.reason && (
-                          <p className="text-[11px] text-[#a1a8b8] leading-snug">{t.reason}</p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Vorsicht-Teams kompakt */}
-                  {edition.formRadar.toughTeams?.length > 0 && (
-                    <div className="pt-2 border-t border-white/10">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#ff5c3e] mb-1.5">
-                        Schwache Form / schweres Programm
-                      </div>
-                      <div className="space-y-1.5">
-                        {edition.formRadar.toughTeams.slice(0, 2).map((t) => (
-                          <div key={t.team} className="text-[11px] text-gray-300 flex items-start justify-between gap-2">
-                            <span>
-                              <strong className="text-white">{t.team}</strong>
-                              {t.rank != null ? ` (#${t.rank})` : ''}: {t.toughReason}
-                            </span>
-                            <FormDots form={t.form} />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+              ) : (
+                <div className="card-surface rounded-xl px-3.5 py-2.5 text-xs text-emerald-300 flex items-center gap-2">
+                  <ShieldCheck size={14} className="shrink-0" />
+                  <span>Alle Kaderspieler fit und ohne akutes Verkaufssignal.</span>
                 </div>
               )}
             </section>
+
+            {/* ============================================================= */}
+            {/* 4. INTERESSANT AUF DEM MARKT                                  */}
+            {/* ============================================================= */}
+            {out?.marketPicks?.length > 0 && (
+              <section className="space-y-3">
+                <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                  <Sparkles size={16} className="text-cyan-400 shrink-0" />
+                  <span>Interessant auf dem Markt</span>
+                </h2>
+                <div className="space-y-1.5">
+                  {out.marketPicks.map((p) => (
+                    <CompactPlayerRow
+                      key={p.playerId}
+                      player={p}
+                      teamLogo={teamLogos[p.team]}
+                      badge={p.playRecommended ? 'Startelf + Trend' : 'Trading-Trend'}
+                      badgeTone="emerald"
+                      onClick={() => openInAdvisor(p.playerId)}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         )}
 
