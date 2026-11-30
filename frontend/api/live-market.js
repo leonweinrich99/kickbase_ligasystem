@@ -68,13 +68,15 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: 'Transfermarkt konnte nicht geladen werden' });
   }
 
-  const hoursTo22 = getHoursUntilNext22Berlin();
+  const fetchedAtMs = Date.now();
+  const hoursTo22 = getHoursUntilNext22Berlin(new Date(fetchedAtMs));
   const players = raw.it
     .map((p) => {
       const id = p.i ?? p.pi ?? p.id;
       if (id == null) return null;
       const exs = typeof p.exs === 'number' ? p.exs : null;
       const hoursToExpiry = exs != null ? Math.round((exs / 3600) * 100) / 100 : null;
+      const expiresAtMs = exs != null ? fetchedAtMs + exs * 1000 : null;
       return {
         playerId: String(id),
         firstName: p.fn || null,
@@ -94,6 +96,7 @@ export default async function handler(req, res) {
         teamOfTheWeek: Boolean(p.iotm),
         imagePath: p.pim || null,
         hoursToExpiry,
+        expiresAtMs,
         expiringToday: hoursToExpiry != null ? hoursToExpiry < hoursTo22 : false,
         sellerId: p.u?.i != null ? String(p.u.i) : null,
         sellerName: p.u?.n || null,
@@ -104,7 +107,7 @@ export default async function handler(req, res) {
 
   const payload = {
     leagueKey,
-    fetchedAt: new Date().toISOString(),
+    fetchedAt: new Date(fetchedAtMs).toISOString(),
     count: players.length,
     players,
   };

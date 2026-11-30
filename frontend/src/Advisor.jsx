@@ -24,6 +24,7 @@ import {
   getEffectiveXp,
   buildLeagueBiddingProfile,
   computeSmartBidStrategy,
+  getMarketExpiryDisplay,
 } from './advisorSquadEval';
 import {
   loadPlayerCatalogBundle,
@@ -559,7 +560,7 @@ const normalizeLeagueLabel = (raw) => {
   return String(raw).toUpperCase().trim();
 };
 
-export const PlayerDetailView = ({ player, teamLogos = {}, onClose, leagueKey = null }) => {
+export const PlayerDetailView = ({ player, teamLogos = {}, onClose, leagueKey = null, nowMs }) => {
   const { profile } = useAuth();
   const pointsScrollRef = useRef(null);
 
@@ -704,6 +705,7 @@ export const PlayerDetailView = ({ player, teamLogos = {}, onClose, leagueKey = 
   const showTradeBadge = !player.inSquad && (squadEval?.tier === 'trading' || (!squadEval && player.onMarket && player.tradeRecommended));
   const showSellBadge = player.inSquad && player.sellRecommended;
   const reasons = (player.inSquad ? player.sellReasons : player.buyReasons) || [];
+  const marketExpiry = player.onMarket && !player.inSquad ? getMarketExpiryDisplay(player, nowMs) : null;
 
   return (
     <div className="w-full bg-[#000000] min-h-screen relative flex flex-col pb-10">
@@ -852,8 +854,17 @@ export const PlayerDetailView = ({ player, teamLogos = {}, onClose, leagueKey = 
           </div>
 
           {/* Badges / Trading Recommendations (Startelf-Kreis sitzt jetzt neben dem Namen) */}
-          {(showStartelfBadge || showPlayBadge || showTradeBadge || showSellBadge || player.squadAction || !isFit || player.teamOfTheWeek) && (
+          {(showStartelfBadge || showPlayBadge || showTradeBadge || showSellBadge || player.squadAction || !isFit || player.teamOfTheWeek || marketExpiry) && (
             <div className="px-4 sm:px-6 mb-5 flex flex-wrap items-center gap-2">
+              {marketExpiry && (
+                <div className={`px-2 py-1 rounded-md text-[10px] sm:text-xs font-semibold tabular-nums border ${
+                  marketExpiry.isUrgent
+                    ? 'bg-red-500/15 text-red-400 border-red-500/35'
+                    : 'bg-white/5 text-gray-200 border-white/15'
+                }`}>
+                  Ablauf: {marketExpiry.label}
+                </div>
+              )}
               {player.inSquad && player.squadAction ? (
                 <div className={`px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-semibold border ${
                   player.squadAction.tone === 'red'
@@ -1547,6 +1558,12 @@ const Advisor = () => {
   const [catalogBundle, setCatalogBundle] = useState(null);
   const [allTransfers, setAllTransfers] = useState([]);
   const [liveMarketByLeague, setLiveMarketByLeague] = useState({});
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
   const nextMatchdayInfo = useNextMatchday();
   const daysToNextMatchday = useMemo(() => {
     const targetDate = nextMatchdayInfo?.startDate;
@@ -1763,12 +1780,20 @@ const Advisor = () => {
     if (!activeLiveMarket?.players?.length) return staticList;
 
     const staticById = new Map(staticList.map((p) => [String(p.playerId), p]));
+    const fetchedAtMs = activeLiveMarket.fetchedAt ? Date.parse(activeLiveMarket.fetchedAt) : NaN;
     return activeLiveMarket.players.map((liveItem) => {
       const pid = String(liveItem.playerId);
       const base = staticById.get(pid) || completePlayersById.get(pid) || {};
+      const derivedExpiresAtMs =
+        typeof liveItem.expiresAtMs === 'number'
+          ? liveItem.expiresAtMs
+          : Number.isFinite(fetchedAtMs) && typeof liveItem.hoursToExpiry === 'number'
+            ? fetchedAtMs + liveItem.hoursToExpiry * 3_600_000
+            : null;
       return {
         ...base,
         ...liveItem,
+        expiresAtMs: derivedExpiresAtMs,
         // ML-Prognosen & Historie aus dem taeglichen Lauf beibehalten
         predictedChange: base.predictedChange ?? 0,
         predictedChange3d: base.predictedChange3d,
@@ -1870,13 +1895,14 @@ const Advisor = () => {
 
   // Nur die "Alle Spieler"-Datenbank enthaelt Spieler unabhaengig von Markt-/
   // Kaderstatus - hier um Markt-, Besitzer-, Kader-Bewertung & Overpay-Strategie ergaenzt.
-  const marketPlayerIds = useMemo(
-    () => new Set(marketPlayersAnnotated.map((p) => String(p.playerId))),
+  const marketPlayersById = useMemo(
+    () => new Map(marketPlayersAnnotated.map((p) => [String(p.playerId), p])),
     [marketPlayersAnnotated]
   );
   const dbPlayersAnnotated = useMemo(
     () => completePlayers.map((p) => {
-      const onMarket = marketPlayerIds.has(String(p.playerId));
+      const marketMatch = marketPlayersById.get(String(p.playerId)) || null;
+      const onMarket = Boolean(marketMatch);
       const squadEval = evaluatePlayerForSquad({ ...p, onMarket }, ownSquadAnalysis, { daysToNextMatchday });
       const bidStrategy = computeSmartBidStrategy({ ...p, onMarket }, {
         squadEval,
@@ -1889,6 +1915,8 @@ const Advisor = () => {
       return {
         ...p,
         onMarket,
+        hoursToExpiry: marketMatch?.hoursToExpiry ?? p.hoursToExpiry,
+        expiresAtMs: marketMatch?.expiresAtMs ?? p.expiresAtMs,
         ownedByAccount: Boolean(playerManagerMap[p.playerId]),
         squadEval,
         bidStrategy,
@@ -1899,7 +1927,7 @@ const Advisor = () => {
     }),
     [
       completePlayers,
-      marketPlayerIds,
+      marketPlayersById,
       playerManagerMap,
       ownSquadAnalysis,
       daysToNextMatchday,
@@ -2068,6 +2096,7 @@ const Advisor = () => {
           teamLogos={teamLogos}
           onClose={handleClosePlayerDetail}
           leagueKey={activeLeague}
+          nowMs={nowMs}
         />
       </div>
     );
@@ -2212,7 +2241,7 @@ const Advisor = () => {
                     {filteredMarket.length ? (
                       <div className="mb-10">
                         {filteredMarket.map((entry, index) => (
-                          <PlayerCard key={`${entry.playerId ?? entry.name}-${index}`} entry={entry} ownerName={entry.sellerName || playerManagerMap[entry.playerId]} teamLogo={teamLogos[entry.team]} onClick={() => setSelectedPlayer(entry)} />
+                          <PlayerCard key={`${entry.playerId ?? entry.name}-${index}`} entry={entry} ownerName={entry.sellerName || playerManagerMap[entry.playerId]} teamLogo={teamLogos[entry.team]} nowMs={nowMs} onClick={() => setSelectedPlayer(entry)} />
                         ))}
                       </div>
                     ) : (
@@ -2465,7 +2494,7 @@ const Advisor = () => {
                       <>
                         <div>
                           {filteredDb.slice(0, dbVisibleCount).map((entry, index) => (
-                            <PlayerCard key={`${entry.playerId ?? entry.name}-${index}`} entry={entry} ownerName={playerManagerMap[entry.playerId]} teamLogo={teamLogos[entry.team]} onClick={() => setSelectedPlayer(entry)} />
+                            <PlayerCard key={`${entry.playerId ?? entry.name}-${index}`} entry={entry} ownerName={playerManagerMap[entry.playerId]} teamLogo={teamLogos[entry.team]} nowMs={nowMs} onClick={() => setSelectedPlayer(entry)} />
                           ))}
                         </div>
                         {dbVisibleCount < filteredDb.length && (

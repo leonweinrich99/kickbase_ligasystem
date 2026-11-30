@@ -1,5 +1,6 @@
 import React from 'react';
 import PlayerRowCard from './PlayerRowCard';
+import { getMarketExpiryDisplay } from '../advisorSquadEval';
 
 const formatCompactMoney = (val) => {
   if (val === null || val === undefined) return '–';
@@ -16,6 +17,7 @@ const AdvisorPlayerCard = ({
   ownerName,
   onClick,
   showGenericBadges = false,
+  nowMs,
 }) => {
   const rising = (entry.predictedChange || 0) >= 0;
   const isBuyContext = Boolean(entry.onMarket || showGenericBadges);
@@ -76,15 +78,17 @@ const AdvisorPlayerCard = ({
 
   const metaSecondary = typeof entry.xpSeason === 'number' ? `${entry.xpSeason} xP` : null;
 
+  const marketExpiry = entry.onMarket ? getMarketExpiryDisplay(entry, nowMs) : null;
   let subMetric = null;
-  if (typeof entry.hoursToExpiry === 'number' && entry.onMarket) {
-    subMetric = (
-      <>
-        Ablauf:{' '}
-        <span className="text-white">
-          {entry.hoursToExpiry < 24 ? `${entry.hoursToExpiry}h` : `${Math.round(entry.hoursToExpiry / 24)}d`}
-        </span>
-      </>
+  if (marketExpiry) {
+    subMetric = marketExpiry.isUrgent ? (
+      <span className="text-red-400 tabular-nums">
+        Ablauf: {marketExpiry.label}
+      </span>
+    ) : (
+      <span className="tabular-nums">
+        Ablauf: <span className="text-white">{marketExpiry.label}</span>
+      </span>
     );
   } else if (ownerName) {
     subMetric = (

@@ -1166,3 +1166,42 @@ export const evaluatePlayerForSquad = (entry, squadAnalysis, options = {}) => {
     xpDelta: 0,
   };
 };
+
+// Formatiert die verbleibende Transfermarkt-Ablaufzeit in Stunden & Minuten
+// (z.B. "14h 25m", "1h 05m", "42m", "< 1m") und markiert Werte unter 1 Stunde
+// als dringend (`isUrgent: true` -> rote Darstellung).
+export const getMarketExpiryDisplay = (entry, nowMs = Date.now()) => {
+  if (!entry) return null;
+
+  let totalMinutes = null;
+  let subMinuteRemaining = false;
+
+  if (typeof entry.expiresAtMs === 'number' && Number.isFinite(entry.expiresAtMs)) {
+    const remainingMs = Math.max(0, entry.expiresAtMs - nowMs);
+    if (remainingMs > 0 && remainingMs < 60_000) {
+      totalMinutes = 0;
+      subMinuteRemaining = true;
+    } else {
+      totalMinutes = Math.floor(remainingMs / 60_000);
+    }
+  } else if (typeof entry.hoursToExpiry === 'number' && Number.isFinite(entry.hoursToExpiry)) {
+    const clampedHours = Math.max(0, entry.hoursToExpiry);
+    totalMinutes = Math.round(clampedHours * 60);
+    if (clampedHours > 0 && totalMinutes === 0) {
+      subMinuteRemaining = true;
+    }
+  }
+
+  if (totalMinutes === null) return null;
+
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  const isUrgent = totalMinutes < 60;
+  const label = subMinuteRemaining
+    ? '< 1m'
+    : hours > 0
+      ? `${hours}h ${String(minutes).padStart(2, '0')}m`
+      : `${minutes}m`;
+
+  return { label, isUrgent, totalMinutes };
+};
