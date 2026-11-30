@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { collection, onSnapshot, doc, updateDoc, deleteField, query, orderBy, writeBatch } from 'firebase/firestore';
-import { Check, X, AlertTriangle, MoreVertical, RefreshCw, CheckCircle2, XCircle, Clock, Bell, BarChart3, Users } from './ui/icons';
+import { Check, X, AlertTriangle, MoreVertical, RefreshCw, CheckCircle2, XCircle, Clock, Bell, BarChart3, Users, UserCheck } from './ui/icons';
 import { db } from './firebase';
 import { useAuth } from './AuthContext';
 import PushNotificationCard from './PushNotificationCard';
@@ -15,7 +15,7 @@ import PageHeader from './ui/PageHeader';
 import CloseButton from './ui/CloseButton';
 import StatusPill from './ui/StatusPill';
 import adminLogo from './assets/admin_logo.png';
-import { whatsappLink } from './onboarding/contact';
+import AdminApplicationsCard, { ApplicationCard } from './AdminApplicationsCard';
 
 const STATUS_VARIANTS = { approved: 'green', pending: 'yellow', rejected: 'red' };
 const STATUS_ICONS = { approved: CheckCircle2, pending: Clock, rejected: XCircle };
@@ -35,62 +35,6 @@ const MenuItem = ({ onClick, children, danger, accent }) => (
     {children}
   </button>
 );
-
-const EXPERIENCE_LABELS = { new: 'Neu bei Kickbase', some: 'Schon mal gespielt', pro: 'Spielt jede Saison' };
-
-// Bewerbung aus der Neulings-Reise (users/{uid}.application).
-const ApplicationCard = ({ application }) => {
-  const submitted = application.submittedAt?.toDate ? application.submittedAt.toDate() : null;
-  const facts = [
-    ['Kickbase', application.kickbaseName],
-    ['Erfahrung', EXPERIENCE_LABELS[application.experience] || '–'],
-    ['Regel-Check', application.quizTotal ? `${application.quizScore}/${application.quizTotal}` : '–'],
-    ['Quelle', application.source || '–'],
-  ];
-  return (
-    <div className="bg-[#ff5c3e]/5 border border-[#ff5c3e]/30 rounded-xl px-3.5 py-3">
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <span className="text-[9px] font-black uppercase tracking-widest text-[#ff5c3e]">Bewerbung · {application.name}</span>
-        {submitted && <span className="text-[9px] text-[#8b92a5] tabular-nums">{formatRelativeTime(submitted)}</span>}
-      </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1.5">
-        {facts.map(([label, value]) => (
-          <div key={label} className="min-w-0">
-            <div className="text-[8px] font-bold uppercase tracking-widest text-[#626978]">{label}</div>
-            <div className="text-[11px] font-bold text-gray-200 truncate">{value}</div>
-          </div>
-        ))}
-      </div>
-      {(application.email || application.phone) && (
-        <div className="flex items-center gap-2 flex-wrap mt-2.5">
-          {application.email && (
-            <a href={`mailto:${application.email}`} className="text-[10px] font-bold text-gray-200 bg-[#171717] border border-[#2e2e2e] hover:border-[#404040] rounded-lg px-2 py-1 truncate max-w-full">
-              {application.email}
-            </a>
-          )}
-          {application.phone && (
-            <a
-              href={whatsappLink(application.phone) || `tel:${application.phone}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[10px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 rounded-lg px-2 py-1"
-            >
-              WhatsApp · {application.phone}
-            </a>
-          )}
-          {application.phone && (
-            <span className={`text-[9px] font-black uppercase tracking-widest ${application.whatsappGroup ? 'text-emerald-400' : 'text-[#626978]'}`}>
-              {application.whatsappGroup ? 'Will in die Gruppe' : 'Keine Gruppe gewünscht'}
-            </span>
-          )}
-        </div>
-      )}
-      {application.message && (
-        <p className="mt-2 text-[11px] text-[#a1a8b8] leading-snug whitespace-pre-line">„{application.message}“</p>
-      )}
-    </div>
-  );
-};
 
 const UserRow = ({ u, isSelf, onSetStatus, onSetRole, onApproveKickbaseChange, onRejectKickbaseChange, menuOpen, onToggleMenu, menuRef }) => {
   const isPending = u.status === 'pending';
@@ -314,6 +258,7 @@ const AdminPanel = () => {
 
   const filteredUsers = users.filter(u => filter === 'all' || (filter === 'admin' ? u.role === 'admin' : filter === 'unlinked' ? !u.kickbaseId : filter === 'changeRequests' ? Boolean(u.kickbaseChangeRequest) : u.status === filter));
   const pendingCount = users.filter(u => u.status === 'pending').length;
+  const openApplicationsCount = users.filter(u => u.application && u.status === 'pending').length;
   const adminCount = users.filter(u => u.role === 'admin').length;
   const unlinkedCount = users.filter(u => !u.kickbaseId).length;
   const changeRequestsCount = users.filter(u => u.kickbaseChangeRequest).length;
@@ -355,8 +300,8 @@ const AdminPanel = () => {
           </div>
         </div>
 
-        {/* Haupt-Tabs: Nutzung, Nutzer, Push */}
-        <div className="grid grid-cols-3 gap-2 mb-6">
+        {/* Haupt-Tabs: Nutzung, Nutzer, Bewerbungen, Push */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
           <button
             type="button"
             onClick={() => setActiveTab('analytics')}
@@ -380,6 +325,23 @@ const AdminPanel = () => {
           >
             <Users size={14} className="shrink-0" />
             <span className="truncate">Nutzer ({users.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('applications')}
+            className={`relative flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-[10px] sm:text-[11px] font-black uppercase tracking-widest border transition-all cursor-pointer ${
+              activeTab === 'applications'
+                ? 'bg-[#ff5c3e] text-white border-[#ff5c3e]'
+                : 'bg-[#171717] border-[#2e2e2e] text-[#8b92a5] hover:text-white'
+            }`}
+          >
+            <UserCheck size={14} className="shrink-0" />
+            <span className="truncate">Bewerbungen</span>
+            {openApplicationsCount > 0 && (
+              <span className={`shrink-0 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-black flex items-center justify-center tracking-normal ${activeTab === 'applications' ? 'bg-white text-[#ff5c3e]' : 'bg-[#ff5c3e] text-white'}`}>
+                {openApplicationsCount}
+              </span>
+            )}
           </button>
           <button
             type="button"
@@ -422,6 +384,8 @@ const AdminPanel = () => {
               </div>
             )}
           </div>
+        ) : activeTab === 'applications' ? (
+          <AdminApplicationsCard users={users} loading={loading} onSetStatus={setStatus} />
         ) : activeTab === 'analytics' ? (
           <AdminAnalyticsCard users={users} />
         ) : (
