@@ -60,12 +60,13 @@ export const BrandIcon = ({ name, size = 44, className = '', delay = 0, animate 
 };
 
 // Kopfzeile mit Icon links, Tag + Titel rechts.
-const IconHeader = ({ icon, tag, title }) => (
+// `accent` färbt Tag + Überschrift (z.B. Pokal-Lila).
+const IconHeader = ({ icon, tag, title, accent }) => (
   <div className="flex items-center gap-3 mb-2.5">
     <BrandIcon name={icon} size={48} />
     <div className="min-w-0">
-      {tag && <Tag className="mb-0.5">{tag}</Tag>}
-      <h3 className="text-lg font-black uppercase text-white leading-tight">{title}</h3>
+      {tag && <div className="text-[9px] font-black uppercase tracking-widest mb-0.5" style={{ color: accent || '#ff5c3e' }}>{tag}</div>}
+      <h3 className="text-lg font-black uppercase leading-tight" style={{ color: accent || '#ffffff' }}>{title}</h3>
     </div>
   </div>
 );
@@ -181,7 +182,7 @@ const Tiles = ({ tiles, rules, compact = false }) => {
 
 export const InfoCard = ({ step, rules }) => (
   <div>
-    {step.icon ? <IconHeader icon={step.icon} tag={step.tag} title={step.title} /> : (
+    {step.icon ? <IconHeader icon={step.icon} tag={step.tag} title={step.title} accent={step.accent} /> : (
       <>
         {step.tag && <Tag>{step.tag}</Tag>}
         <Title>{step.title}</Title>
@@ -285,9 +286,11 @@ export const RuleCard = ({ step, rules, chosen, onChoose }) => {
 export const PyramidCard = ({ rules }) => {
   const rule = findRule(rules, 'promotion');
   const tiers = [
-    { label: 'Liga 1', w: '62%', c: '#ff5c3e' },
-    { label: 'Liga 2', w: '81%', c: '#3b82f6' },
-    { label: 'Liga 3', w: '100%', c: '#22c55e' },
+    // Ligafarben wie in der App (data.json): Liga 1 Blau, Liga 2 Orange, Liga 3 Grün
+    // Abstiegsplätze wie in backend/kickbase.js (Liga 2 hat 8 Manager → nur Platz 8).
+    { label: 'Liga 1', w: '62%', c: '#3b82f6', up: '', down: '▼ 8–9' },
+    { label: 'Liga 2', w: '81%', c: '#f97316', up: '▲ 1–2', down: '▼ 8' },
+    { label: 'Liga 3', w: '100%', c: '#22c55e', up: '▲ 1–2', down: '' },
   ];
   return (
     <div>
@@ -300,11 +303,11 @@ export const PyramidCard = ({ rules }) => {
             animate={{ opacity: 1, scaleX: 1 }}
             transition={{ delay: 0.12 * i, type: 'spring', stiffness: 180, damping: 18 }}
             className="relative h-10 rounded-lg flex items-center justify-between px-3 oct-md"
-            style={{ width: t.w, background: `${t.c}22`, border: `1px solid ${t.c}66` }}
+            style={{ width: t.w, background: `${t.c}33`, border: `1px solid ${t.c}aa` }}
           >
-            <span className="text-[10px] font-black text-emerald-400">{i > 0 ? '▲ 1–2' : ''}</span>
+            <span className="text-[10px] font-black text-emerald-400">{t.up}</span>
             <span className="text-xs font-black uppercase tracking-widest text-white">{t.label}</span>
-            <span className="text-[10px] font-black text-red-400">{i < 2 ? '▼ 8–9' : ''}</span>
+            <span className="text-[10px] font-black text-red-400">{t.down}</span>
           </Motion.div>
         ))}
       </div>

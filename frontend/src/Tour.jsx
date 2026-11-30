@@ -540,7 +540,7 @@ const SpotTooltip = ({ tour, rect, notFound }) => {
         <>
           <div className="flex items-center gap-2.5 mb-1.5">
             {step.icon && <BrandIcon name={step.icon} size={34} />}
-            <h3 className="text-[15px] font-black uppercase text-white leading-tight">{step.title}</h3>
+            <h3 className="text-[15px] font-black uppercase leading-tight" style={{ color: step.accent || '#ffffff' }}>{step.title}</h3>
           </div>
           <p className="text-[13px] text-[#a1a8b8] leading-relaxed">{step.text}</p>
           <div className="flex items-center gap-1 mt-4">

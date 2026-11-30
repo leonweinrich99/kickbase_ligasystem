@@ -135,13 +135,14 @@ export function buildJourney(answers = {}) {
     steps.push(step('rules', 'r-penalties', 'rule', { ruleId: 'penalties' }));
     steps.push(step('rules', 'r-cup', 'info', {
       icon: 'pokal',
+      accent: '#8b5cf6',
       tag: 'Pokal',
       title: 'Alle gegen alle im K.-o.',
       text: 'Neben der Liga läuft ein Pokal über alle 3 Ligen hinweg.',
       tiles: [
         { tone: 'purple', label: 'Arena-Modus', ruleId: 'arena', cup: true },
-        { tone: 'amber', label: '250 Mio. €', ruleId: 'budget', cup: true },
-        { tone: 'emerald', label: 'Belohnung', ruleId: 'reward', cup: true },
+        { tone: 'purple', label: '250 Mio. €', ruleId: 'budget', cup: true },
+        { tone: 'purple', label: 'Belohnung', ruleId: 'reward', cup: true },
       ],
     }));
     steps.push(step('rules', 'r-fairplay', 'info', {
@@ -270,6 +271,7 @@ export function buildJourney(answers = {}) {
   // Station 5: Pokal
   steps.push(step('app', 'spot-pokal', 'spot', {
     icon: 'pokal',
+    accent: '#8b5cf6',
     path: '/pokal',
     selector: '[data-tour="pokal-first-match"]',
     title: 'Der Pokalbaum',
