@@ -4,6 +4,7 @@ import {
   CalendarRange,
   Clock,
   Flame,
+  TrendingUp,
   ArrowLeftRight,
   AlertTriangle,
   ShieldCheck,
@@ -237,6 +238,7 @@ const WeeklyArticlePage = () => {
 
   const mgr = edition.byManagerId?.[effectiveManagerId] || null;
   const md = mgr?.matchday || null;
+  const st = mgr?.standings || null;
   const tr = mgr?.transfers || null;
   const out = mgr?.outlook || null;
   const teamLogos = edition.teamLogos || {};
@@ -540,7 +542,193 @@ const WeeklyArticlePage = () => {
             </section>
 
             {/* ============================================================= */}
-            {/* 2. DEINE TRANSFERS & BILANZ (7 TAGE, NUR DIESER MANAGER)      */}
+            {/* 2. TABELLENSITUATION & PROGNOSE (BIS FINALTAG ST 14)          */}
+            {/* ============================================================= */}
+            {st && (
+              <section className="space-y-3">
+                <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                  <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <TrendingUp size={16} className="text-purple-400 shrink-0" />
+                    <span>Tabellensituation &amp; Prognose</span>
+                  </h2>
+                  <span className="text-[11px] font-semibold text-[#8b92a5] tabular-nums">
+                    {st.remainingMatchdays > 0
+                      ? `Noch ${st.remainingMatchdays} ${st.remainingMatchdays === 1 ? 'Spieltag' : 'Spieltage'} bis Finale (ST ${st.finalMatchday})`
+                      : `Finaltag (ST ${st.finalMatchday})`}
+                  </span>
+                </div>
+
+                {st.note && (
+                  <p className="text-sm sm:text-[15px] text-gray-200/95 leading-relaxed">
+                    {st.note}
+                  </p>
+                )}
+
+                {/* Aktuelle Position & Abstand zur Spitze */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="card-surface rounded-xl px-3 py-2.5">
+                    <div className="text-[9px] uppercase tracking-wider text-[#8b92a5] font-semibold">
+                      Tabelle
+                    </div>
+                    <div className="flex items-baseline gap-2 mt-0.5">
+                      <span className="text-base sm:text-lg font-bold text-white tabular-nums">
+                        Platz {st.rank}
+                      </span>
+                      {st.rankDelta !== 0 ? (
+                        <span className={`text-[10px] font-bold tabular-nums ${st.rankDelta > 0 ? 'text-emerald-400' : 'text-[#ff5c3e]'}`}>
+                          {st.rankDelta > 0 ? `▲ +${st.rankDelta}` : `▼ ${st.rankDelta}`}
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-semibold text-[#8b92a5]">= stabil</span>
+                      )}
+                    </div>
+                    <div className="text-[10px] text-[#8b92a5] tabular-nums">
+                      {formatPts(st.totalPoints)} Gesamtpunkte
+                    </div>
+                  </div>
+
+                  <div className="card-surface rounded-xl px-3 py-2.5">
+                    <div className="text-[9px] uppercase tracking-wider text-[#8b92a5] font-semibold truncate">
+                      {st.isLeader ? `Vorsprung auf ${st.secondName || '#2'}` : `Rückstand auf ${st.leaderName || '#1'}`}
+                    </div>
+                    <div className={`text-base sm:text-lg font-bold tabular-nums mt-0.5 ${st.isLeader ? 'text-emerald-400' : 'text-white'}`}>
+                      {st.isLeader
+                        ? `+${formatPts(st.leadOverSecond)} Pkt`
+                        : `-${formatPts(st.gapToLeader)} Pkt`}
+                    </div>
+                    <div className={`text-[10px] font-semibold tabular-nums ${
+                      (st.isLeader ? st.leadOverSecondDelta : st.gapToLeaderDelta) > 0
+                        ? 'text-emerald-400'
+                        : (st.isLeader ? st.leadOverSecondDelta : st.gapToLeaderDelta) < 0
+                          ? 'text-[#ff5c3e]'
+                          : 'text-[#8b92a5]'
+                    }`}>
+                      {st.isLeader
+                        ? st.leadOverSecondDelta > 0
+                          ? `+${formatPts(st.leadOverSecondDelta)} ${st.rankDelta > 0 ? 'gutgemacht' : 'ausgebaut'}`
+                          : st.leadOverSecondDelta < 0
+                            ? `${formatPts(st.leadOverSecondDelta)} eingebüßt`
+                            : 'unverändert'
+                        : st.gapToLeaderDelta > 0
+                          ? `+${formatPts(st.gapToLeaderDelta)} aufgeholt`
+                          : st.gapToLeaderDelta < 0
+                            ? `${formatPts(st.gapToLeaderDelta)} verloren`
+                            : 'unverändert'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Direkte Konkurrenten (Platz darueber & darunter) */}
+                {(st.above || st.below) && (
+                  <div className="card-surface rounded-2xl p-3.5 space-y-2">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#8b92a5]">
+                      Direkte Konkurrenten
+                    </div>
+                    {st.above && (
+                      <div className="flex items-center justify-between text-xs gap-2">
+                        <span className="text-gray-200 truncate">
+                          <span className="text-[#8b92a5] font-semibold mr-1.5">#{st.above.rank}</span>
+                          {st.above.name}
+                        </span>
+                        <span className="flex items-center gap-2 shrink-0 tabular-nums">
+                          <span className="font-bold text-white">-{formatPts(st.above.gap)} Pkt</span>
+                          {st.above.gapDelta !== 0 && (
+                            <span className={`text-[10px] font-semibold ${st.above.gapDelta > 0 ? 'text-emerald-400' : 'text-[#ff5c3e]'}`}>
+                              {st.above.gapDelta > 0 ? `+${formatPts(st.above.gapDelta)}` : formatPts(st.above.gapDelta)}
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                    )}
+                    {st.below && (
+                      <div className={`flex items-center justify-between text-xs gap-2 ${st.above ? 'pt-2 border-t border-white/[0.06]' : ''}`}>
+                        <span className="text-gray-300 truncate">
+                          <span className="text-[#8b92a5] font-semibold mr-1.5">#{st.below.rank}</span>
+                          {st.below.name}
+                        </span>
+                        <span className="flex items-center gap-2 shrink-0 tabular-nums">
+                          <span className="font-bold text-emerald-400">+{formatPts(st.below.gap)} Pkt</span>
+                          {st.below.gapDelta !== 0 && (
+                            <span className={`text-[10px] font-semibold ${st.below.gapDelta > 0 ? 'text-emerald-400' : 'text-[#ff5c3e]'}`}>
+                              {st.below.gapDelta > 0 ? `+${formatPts(st.below.gapDelta)}` : formatPts(st.below.gapDelta)}
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Prognose bis Winterpausen-Finale (14. Spieltag) */}
+                {st.chances?.length > 0 && (
+                  <div className="card-surface rounded-2xl p-3.5 space-y-3">
+                    <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                      <div>
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-purple-300">
+                          Prognose zum Finale (ST {st.finalMatchday})
+                        </div>
+                        <div className="text-sm font-bold text-white mt-0.5 tabular-nums">
+                          Erwarteter Endplatz: Platz {st.projectedRank}
+                          {Array.isArray(st.rankRange) && st.rankRange[0] !== st.rankRange[1] && (
+                            <span className="text-[11px] font-medium text-[#8b92a5] ml-1.5">
+                              (Korridor #{st.rankRange[0]}–#{st.rankRange[1]})
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-right tabular-nums">
+                        <div className="text-xs font-bold text-gray-200">
+                          ~{formatPts(st.expectedFinalPoints)} Pkt
+                        </div>
+                        <div className="text-[10px] text-[#8b92a5]">
+                          Ø ~{formatPts(st.projectedPerMd)} / ST
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 pt-1">
+                      {st.chances.map((c) => {
+                        const barColor =
+                          c.tone === 'emerald'
+                            ? 'bg-emerald-400'
+                            : c.tone === 'cyan'
+                              ? 'bg-cyan-400'
+                              : c.tone === 'amber'
+                                ? 'bg-amber-400'
+                                : 'bg-[#ff5c3e]';
+                        const textColor =
+                          c.tone === 'emerald'
+                            ? 'text-emerald-400'
+                            : c.tone === 'cyan'
+                              ? 'text-cyan-400'
+                              : c.tone === 'amber'
+                                ? 'text-amber-300'
+                                : 'text-[#ff5c3e]';
+                        return (
+                          <div key={c.key} className="space-y-1">
+                            <div className="flex items-center justify-between text-xs gap-2">
+                              <span className="text-gray-200">{c.label}</span>
+                              <span className={`font-bold tabular-nums ${c.pct > 0 ? textColor : 'text-[#626978]'}`}>
+                                {c.pct} %
+                              </span>
+                            </div>
+                            <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                              <div
+                                className={`h-full rounded-full transition-all ${barColor}`}
+                                style={{ width: `${c.pct > 0 ? Math.max(3, c.pct) : 0}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* ============================================================= */}
+            {/* 3. DEINE TRANSFERS & BILANZ (7 TAGE, NUR DIESER MANAGER)      */}
             {/* ============================================================= */}
             <section className="space-y-3">
               <div className="flex items-baseline justify-between gap-2 flex-wrap">

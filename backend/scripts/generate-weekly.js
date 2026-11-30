@@ -30,6 +30,8 @@ const TECHNICAL_ACCOUNTS_PATH = path.join(__dirname, '../technical-accounts.json
 const TRANSFER_WINDOW_DAYS = 7;
 const LOOKAHEAD_MATCHDAYS = 3;
 const MAX_STORED_EDITIONS = 16;
+const FINAL_MATCHDAY = 14; // Hinrunden-Finale vor der Winterpause
+const MONTE_CARLO_RUNS = 5000;
 const OPENLIGA_BASE = 'https://api.openligadb.de';
 
 // Point-in-Time xP v2 Konstanten (identisch zu backend/scripts/calculate-ratings.js)
@@ -331,6 +333,386 @@ function loadTechnicalAccounts() {
     (raw.names || raw.excludedNames || []).forEach((n) => names.add(String(n).toLowerCase()));
   }
   return { names };
+}
+
+function createSeededRng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function sampleStandardNormal(rng) {
+  const u1 = Math.max(1e-12, rng());
+  const u2 = rng();
+  return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+}
+
+function loadHistoricalSpieltage(maxMatchday) {
+  const map = new Map();
+  for (let d = 1; d <= maxMatchday; d += 1) {
+    const snap = readJsonSafe(path.join(HISTORY_DIR, `spieltag-${d}.json`), null);
+    if (snap && Array.isArray(snap.leagues)) {
+      map.set(d, snap);
+    }
+  }
+  return map;
+}
+
+/**
+ * Berechnet fuer alle Manager einer Liga die Tabellensituation nach `matchday`,
+ * die Abstands-Veraenderung zur Spitze und zu den direkten Konkurrenten sowie
+ * eine deterministische Monte-Carlo-Prognose (5.000 Durchlaeufe) bis zum
+ * Finaltag (14. Spieltag / Winterpause).
+ */
+function buildStandingsAndForecastForLeague(leagueUsers, leagueKey, matchday, historicalSpieltage, managerRatings) {
+  const n = leagueUsers.length;
+  const remainingMatchdays = Math.max(0, FINAL_MATCHDAY - matchday);
+  if (n === 0) return {};
+
+  // Historische Einzelspieltags-Punkte & Vorwochen-Gesamtpunkte je Manager sammeln
+  const prevSnap = historicalSpieltage.get(matchday - 1) || null;
+  const prevTotalsById = new Map();
+  if (prevSnap) {
+    for (const lg of prevSnap.leagues || []) {
+      for (const u of lg.users || []) {
+        prevTotalsById.set(String(u.id), parseGermanInt(u.points));
+      }
+    }
+  }
+
+  const mdScoresById = new Map();
+  for (let d = 1; d <= matchday; d += 1) {
+    const snap = historicalSpieltage.get(d);
+    if (!snap) continue;
+    for (const lg of snap.leagues || []) {
+      for (const u of lg.users || []) {
+        const uid = String(u.id);
+        if (!mdScoresById.has(uid)) mdScoresById.set(uid, []);
+        mdScoresById.get(uid).push(parseGermanInt(u.pointsMatchday));
+      }
+    }
+  }
+
+  // Liga-Durchschnittsstreuung als Shrinkage-Anker fuer stabile Simulationen
+  const allValidScores = [];
+  for (const u of leagueUsers) {
+    const rawScores = mdScoresById.get(u.id) || [u.matchdayPoints];
+    const nonZero = rawScores.filter((v) => v !== 0);
+    const valid = nonZero.length >= Math.ceil(rawScores.length * 0.5) ? nonZero : rawScores;
+    allValidScores.push(...valid);
+  }
+  const leagueScoreMean = allValidScores.length > 0
+    ? allValidScores.reduce((s, v) => s + v, 0) / allValidScores.length
+    : 950;
+  const leagueScoreVar = allValidScores.length > 1
+    ? allValidScores.reduce((s, v) => s + (v - leagueScoreMean) ** 2, 0) / (allValidScores.length - 1)
+    : 220 ** 2;
+  const leagueSigma = Math.max(170, Math.min(280, Math.sqrt(leagueScoreVar)));
+
+  const profiles = leagueUsers.map((u) => {
+    const totalPoints = u.totalPoints;
+    const prevTotalPoints = prevTotalsById.has(u.id)
+      ? prevTotalsById.get(u.id)
+      : (totalPoints - u.matchdayPoints);
+
+    const rawScores = mdScoresById.get(u.id) || [u.matchdayPoints];
+    const nonZero = rawScores.filter((v) => v !== 0);
+    const scores = nonZero.length >= Math.ceil(rawScores.length * 0.5) && nonZero.length > 0
+      ? nonZero
+      : rawScores;
+
+    const actualAvg = scores.length > 0
+      ? scores.reduce((s, v) => s + v, 0) / scores.length
+      : leagueScoreMean;
+    const recentSlice = scores.slice(-4);
+    const recentAvg = recentSlice.length > 0
+      ? recentSlice.reduce((s, v) => s + v, 0) / recentSlice.length
+      : actualAvg;
+
+    // Punktgenaue Kaderstaerke (xP) aus manager-ratings.json (nur Spieltage <= matchday)
+    const breakdown = managerRatings?.[u.id]?.calculation?.kad?.matchdayBreakdown;
+    let xpAvg = null;
+    if (Array.isArray(breakdown)) {
+      const relevant = breakdown.filter((b) => typeof b.day === 'number' && b.day <= matchday && !b.isNegativeBudgetDay && typeof b.expectedPoints === 'number' && b.expectedPoints > 0);
+      if (relevant.length > 0) {
+        const recentXp = relevant.slice(-5);
+        xpAvg = recentXp.reduce((s, b) => s + b.expectedPoints, 0) / recentXp.length;
+      }
+    }
+    if (xpAvg == null && typeof managerRatings?.[u.id]?.calculation?.kad?.expectedLineupPoints === 'number') {
+      xpAvg = managerRatings[u.id].calculation.kad.expectedLineupPoints;
+    }
+
+    const projectedPerMd = xpAvg != null && xpAvg > 0
+      ? (0.45 * xpAvg + 0.35 * recentAvg + 0.20 * actualAvg)
+      : (0.55 * recentAvg + 0.45 * actualAvg);
+
+    let empVar = leagueSigma ** 2;
+    if (scores.length >= 2) {
+      const m = actualAvg;
+      empVar = scores.reduce((s, v) => s + (v - m) ** 2, 0) / (scores.length - 1);
+    }
+    const shrunkVar = (scores.length * empVar + 3 * (leagueSigma ** 2)) / (scores.length + 3);
+    const sigma = Math.max(150, Math.min(310, Math.sqrt(shrunkVar)));
+
+    return {
+      ...u,
+      totalPoints,
+      prevTotalPoints,
+      actualAvg: Math.round(actualAvg),
+      recentAvg: Math.round(recentAvg),
+      projectedPerMd: Math.round(projectedPerMd),
+      sigma,
+      expectedFinalPoints: Math.round(totalPoints + remainingMatchdays * projectedPerMd),
+    };
+  });
+
+  const currentSorted = [...profiles].sort((a, b) => b.totalPoints - a.totalPoints || b.matchdayPoints - a.matchdayPoints);
+  const prevSorted = [...profiles].sort((a, b) => b.prevTotalPoints - a.prevTotalPoints);
+
+  const curRankById = new Map(currentSorted.map((p, idx) => [p.id, idx + 1]));
+  const prevRankById = new Map(prevSorted.map((p, idx) => [p.id, idx + 1]));
+
+  // Monte-Carlo-Simulation fuer verbleibende Spieltage bis Finaltag (ST 14)
+  const rankCountsById = new Map(profiles.map((p) => [p.id, new Array(n).fill(0)]));
+  if (remainingMatchdays === 0) {
+    currentSorted.forEach((p, idx) => {
+      rankCountsById.get(p.id)[idx] = MONTE_CARLO_RUNS;
+    });
+  } else {
+    const seed = (matchday * 1009) + (leagueKey.charCodeAt(leagueKey.length - 1) * 97) + 17;
+    const rng = createSeededRng(seed);
+    const simTotals = new Array(n);
+
+    for (let run = 0; run < MONTE_CARLO_RUNS; run += 1) {
+      for (let i = 0; i < n; i += 1) {
+        const p = currentSorted[i];
+        let sum = p.totalPoints;
+        for (let step = 0; step < remainingMatchdays; step += 1) {
+          sum += Math.max(0, p.projectedPerMd + sampleStandardNormal(rng) * p.sigma);
+        }
+        simTotals[i] = { id: p.id, total: sum };
+      }
+      simTotals.sort((a, b) => b.total - a.total);
+      for (let r = 0; r < n; r += 1) {
+        rankCountsById.get(simTotals[r].id)[r] += 1;
+      }
+    }
+  }
+
+  const toPct = (count) => {
+    if (count <= 0) return 0;
+    if (count >= MONTE_CARLO_RUNS) return 100;
+    return Math.max(1, Math.min(99, Math.round((count / MONTE_CARLO_RUNS) * 100)));
+  };
+
+  const leader = currentSorted[0];
+  const second = currentSorted[1] || null;
+  const prevLeader = prevSorted[0];
+  const prevSecond = prevSorted[1] || null;
+
+  const result = {};
+
+  for (let idx = 0; idx < n; idx += 1) {
+    const p = currentSorted[idx];
+    const rank = idx + 1;
+    const prevRank = prevRankById.get(p.id) || rank;
+    const rankDelta = prevRank - rank; // > 0 = Plätze gutgemacht
+
+    // Abstand zur Spitze (bzw. Vorsprung auf Platz 2, wenn man selbst Erster ist)
+    const isLeader = rank === 1;
+    let gapToLeader = 0;
+    let gapToLeaderDelta = 0;
+    let leaderName = leader.name;
+    let leadOverSecond = null;
+    let leadOverSecondDelta = null;
+    let secondName = second?.name || null;
+
+    if (isLeader && second) {
+      leadOverSecond = p.totalPoints - second.totalPoints;
+      const prevReference = prevLeader.id === p.id && prevSecond ? prevSecond.prevTotalPoints : prevLeader.prevTotalPoints;
+      const prevLead = p.prevTotalPoints - prevReference;
+      leadOverSecondDelta = leadOverSecond - prevLead;
+    } else if (!isLeader) {
+      gapToLeader = leader.totalPoints - p.totalPoints;
+      const prevGap = prevLeader.prevTotalPoints - p.prevTotalPoints;
+      gapToLeaderDelta = prevGap - gapToLeader; // > 0 = aufgeholt
+    }
+
+    // Direkte Konkurrenten (Tabellennachbar darueber & darunter)
+    const aboveRaw = idx > 0 ? currentSorted[idx - 1] : null;
+    const belowRaw = idx < n - 1 ? currentSorted[idx + 1] : null;
+
+    const above = aboveRaw
+      ? {
+          id: aboveRaw.id,
+          name: aboveRaw.name,
+          rank: idx,
+          gap: aboveRaw.totalPoints - p.totalPoints,
+          gapDelta: (aboveRaw.prevTotalPoints - p.prevTotalPoints) - (aboveRaw.totalPoints - p.totalPoints),
+        }
+      : null;
+
+    const below = belowRaw
+      ? {
+          id: belowRaw.id,
+          name: belowRaw.name,
+          rank: idx + 2,
+          gap: p.totalPoints - belowRaw.totalPoints,
+          gapDelta: (p.totalPoints - belowRaw.totalPoints) - (p.prevTotalPoints - belowRaw.prevTotalPoints),
+        }
+      : null;
+
+    // Simulations-Auswertung
+    const counts = rankCountsById.get(p.id);
+    let weightedRankSum = 0;
+    let cumulative = 0;
+    let p10Rank = 1;
+    let p90Rank = n;
+    let foundP10 = false;
+    let foundP90 = false;
+
+    for (let r = 0; r < n; r += 1) {
+      weightedRankSum += (r + 1) * counts[r];
+      cumulative += counts[r];
+      if (!foundP10 && cumulative >= MONTE_CARLO_RUNS * 0.1) {
+        p10Rank = r + 1;
+        foundP10 = true;
+      }
+      if (!foundP90 && cumulative >= MONTE_CARLO_RUNS * 0.9) {
+        p90Rank = r + 1;
+        foundP90 = true;
+      }
+    }
+
+    const avgFinalRank = weightedRankSum / MONTE_CARLO_RUNS;
+    const projectedRank = Math.max(1, Math.min(n, Math.round(avgFinalRank)));
+
+    const titlePct = toPct(counts[0] || 0);
+    const top2Pct = toPct((counts[0] || 0) + (counts[1] || 0));
+    const rank3Pct = toPct(counts[2] || 0);
+    const top3Pct = toPct((counts[0] || 0) + (counts[1] || 0) + (counts[2] || 0));
+    const relPlayoffPct = n >= 4 ? toPct(counts[n - 3] || 0) : 0;
+    const relDirectPct = n >= 3 ? toPct((counts[n - 2] || 0) + (counts[n - 1] || 0)) : 0;
+    const dangerPct = n >= 4 ? toPct((counts[n - 3] || 0) + (counts[n - 2] || 0) + (counts[n - 1] || 0)) : relDirectPct;
+
+    let chances;
+    if (leagueKey === 'LIGA1') {
+      chances = [
+        { key: 'title', label: 'Meisterschaft (Platz 1)', pct: titlePct, tone: 'emerald' },
+        { key: 'podium', label: 'Podest (Top 3)', pct: top3Pct, tone: 'cyan' },
+        { key: 'relegationPlayoff', label: `Relegation (Platz ${n - 2})`, pct: relPlayoffPct, tone: 'amber' },
+        { key: 'relegationDirect', label: `Abstieg (Platz ${n - 1}–${n})`, pct: relDirectPct, tone: 'red' },
+      ];
+    } else if (leagueKey === 'LIGA2') {
+      chances = [
+        { key: 'promotionDirect', label: 'Direktaufstieg (Top 2)', pct: top2Pct, tone: 'emerald' },
+        { key: 'promotionPlayoff', label: 'Aufstiegs-Relegation (Platz 3)', pct: rank3Pct, tone: 'cyan' },
+        { key: 'relegationPlayoff', label: `Abstiegs-Relegation (Platz ${n - 2})`, pct: relPlayoffPct, tone: 'amber' },
+        { key: 'relegationDirect', label: `Direktabstieg (Platz ${n - 1}–${n})`, pct: relDirectPct, tone: 'red' },
+      ];
+    } else {
+      chances = [
+        { key: 'title', label: 'Meisterschaft (Platz 1)', pct: titlePct, tone: 'emerald' },
+        { key: 'promotionDirect', label: 'Direktaufstieg (Top 2)', pct: top2Pct, tone: 'cyan' },
+        { key: 'promotionPlayoff', label: 'Aufstiegs-Relegation (Platz 3)', pct: rank3Pct, tone: 'amber' },
+      ];
+    }
+
+    // Persoenlicher 2-Satz-Einordnungstext fuer Tabellensituation & Finale (ST 14)
+    const parts = [];
+    if (rankDelta > 0) {
+      parts.push(`Du kletterst um ${rankDelta} ${rankDelta === 1 ? 'Platz' : 'Plätze'} auf Rang ${rank} (${formatPoints(p.totalPoints)} Pkt)`);
+    } else if (rankDelta < 0) {
+      const drop = Math.abs(rankDelta);
+      parts.push(`Du rutschst um ${drop} ${drop === 1 ? 'Platz' : 'Plätze'} auf Rang ${rank} (${formatPoints(p.totalPoints)} Pkt)`);
+    } else {
+      parts.push(`Du behauptest Platz ${rank} (${formatPoints(p.totalPoints)} Pkt)`);
+    }
+
+    if (isLeader && second) {
+      const leadMove =
+        leadOverSecondDelta > 0
+          ? `+${formatPoints(leadOverSecondDelta)} Pkt ${rankDelta > 0 ? 'gutgemacht' : 'ausgebaut'}`
+          : leadOverSecondDelta < 0
+            ? `${formatPoints(Math.abs(leadOverSecondDelta))} Pkt eingebüßt`
+            : 'unverändert';
+      parts[0] += ` und führst mit ${formatPoints(leadOverSecond)} Punkten vor ${second.name} (${leadMove}).`;
+    } else {
+      const leaderMove =
+        gapToLeaderDelta > 0
+          ? `${formatPoints(gapToLeaderDelta)} Pkt aufgeholt`
+          : gapToLeaderDelta < 0
+            ? `${formatPoints(Math.abs(gapToLeaderDelta))} Pkt verloren`
+            : 'unverändert';
+      let rivalText = '';
+      if (above && above.id !== leader.id) {
+        const abMove =
+          above.gapDelta > 0
+            ? ` (${formatPoints(above.gapDelta)} Pkt aufgeholt)`
+            : above.gapDelta < 0
+              ? ` (${formatPoints(Math.abs(above.gapDelta))} Pkt verloren)`
+              : '';
+        rivalText = ` Auf ${above.name} (Platz ${above.rank}) fehlen noch ${formatPoints(above.gap)} Punkte${abMove}.`;
+      }
+      parts[0] += ` – der Rückstand auf Spitzenreiter ${leader.name} beträgt ${formatPoints(gapToLeader)} Punkte (${leaderMove}).${rivalText}`;
+    }
+
+    if (remainingMatchdays > 0) {
+      const finishLabel = `In den letzten ${remainingMatchdays} ${remainingMatchdays === 1 ? 'Spieltag' : 'Spieltagen'} bis zum Winterpausen-Finale (ST ${FINAL_MATCHDAY})`;
+      if (leagueKey === 'LIGA1') {
+        if (titlePct >= 25) {
+          parts.push(`${finishLabel} peilst du hochgerechnet Platz ${projectedRank} an (${titlePct} % Meisterchance, ${top3Pct} % Podest).`);
+        } else if (dangerPct >= 25) {
+          parts.push(`${finishLabel} landest du laut Prognose auf Platz ${projectedRank} – Abstiegs-/Relegationsrisiko liegt aktuell bei ${dangerPct} %.`);
+        } else {
+          parts.push(`${finishLabel} projiziert das Modell Platz ${projectedRank} (${top3Pct} % Podestchance, ${dangerPct} % Abstiegs-/Relegationsrisiko).`);
+        }
+      } else if (leagueKey === 'LIGA2') {
+        if (top2Pct >= 25 || rank3Pct >= 20) {
+          parts.push(`${finishLabel} liegt deine Prognose bei Platz ${projectedRank} (${top2Pct} % Direktaufstieg, ${top3Pct} % mindestens Relegation).`);
+        } else if (dangerPct >= 25) {
+          parts.push(`${finishLabel} siehst du laut Prognose Platz ${projectedRank} – das Risiko für Relegation oder Abstieg liegt bei ${dangerPct} %.`);
+        } else {
+          parts.push(`${finishLabel} projiziert das Modell Platz ${projectedRank} (${top3Pct} % Aufstiegs-/Relegationschance, ${dangerPct} % Abstiegsrisiko).`);
+        }
+      } else {
+        parts.push(`${finishLabel} steuerst du laut Prognose auf Platz ${projectedRank} zu (${top2Pct} % Direktaufstieg, ${top3Pct} % mindestens Relegation).`);
+      }
+    } else {
+      parts.push(`Der ${FINAL_MATCHDAY}. Spieltag war das Hinrunden-Finale – deine Endplatzierung steht mit Platz ${rank} fest.`);
+    }
+
+    result[p.id] = {
+      rank,
+      prevRank,
+      rankDelta,
+      totalPoints: p.totalPoints,
+      remainingMatchdays,
+      finalMatchday: FINAL_MATCHDAY,
+      isLeader,
+      leaderName,
+      gapToLeader,
+      gapToLeaderDelta,
+      secondName,
+      leadOverSecond,
+      leadOverSecondDelta,
+      above,
+      below,
+      projectedPerMd: p.projectedPerMd,
+      expectedFinalPoints: p.expectedFinalPoints,
+      projectedRank,
+      rankRange: [p10Rank, p90Rank],
+      chances,
+      note: parts.join(' '),
+    };
+  }
+
+  return result;
 }
 
 function buildCatalogMap(allPlayersRaw) {
@@ -954,7 +1336,7 @@ function buildFormAndScheduleRadar(spielplan, blData, advisorPlayers, catalogMap
  * Point-in-Time xP fuer Geholt vs. Erwartet, Over- & Underperformer),
  * Transfers (exakt Freitag 20:30 -> Freitag 20:30) sowie Kader- & Markt-Check.
  */
-function buildPersonalizedManagers(dataJson, startelfJson, transfersRaw, advisorData, catalogMap, formRadar, techAccounts, transferWindow, estimatePlayerXp, targetMatchday = null) {
+function buildPersonalizedManagers(dataJson, startelfJson, transfersRaw, advisorData, catalogMap, formRadar, techAccounts, transferWindow, estimatePlayerXp, targetMatchday = null, historicalSpieltage = new Map(), managerRatings = {}) {
   const matchday = targetMatchday || dataJson.matchday || 0;
   const windowStartMs = transferWindow.start.getTime();
   const windowEndMs = transferWindow.end.getTime();
@@ -975,6 +1357,7 @@ function buildPersonalizedManagers(dataJson, startelfJson, transfersRaw, advisor
   // 1. Manager-Grundliste + Spieltags-Auswertung (nur aktueller Spieltag, nur Startelf!)
   const managersList = [];
   const mdByManagerId = {};
+  const standingsByManagerId = {};
 
   for (const lg of dataJson.leagues || []) {
     const leagueKey = normalizeLeagueKey(lg.name);
@@ -991,9 +1374,15 @@ function buildPersonalizedManagers(dataJson, startelfJson, transfersRaw, advisor
         leagueName: leagueDisplayName(leagueKey),
         leagueColor: lg.color,
         seasonRank: u.rank,
+        totalPoints: parseGermanInt(u.points),
         matchdayPoints: mdPts,
       };
     });
+
+    Object.assign(
+      standingsByManagerId,
+      buildStandingsAndForecastForLeague(users, leagueKey, matchday, historicalSpieltage, managerRatings),
+    );
 
     const sortedByMd = [...users].sort((a, b) => b.matchdayPoints - a.matchdayPoints);
     const leagueAvg = users.length > 0
@@ -1333,6 +1722,7 @@ function buildPersonalizedManagers(dataJson, startelfJson, transfersRaw, advisor
       leagueName: m.leagueName,
       leagueColor: m.leagueColor,
       matchday: mdByManagerId[m.id],
+      standings: standingsByManagerId[m.id] || null,
       transfers: {
         windowDays: TRANSFER_WINDOW_DAYS,
         windowStart: transferWindow.startIso,
@@ -1391,6 +1781,12 @@ async function maybeEnhanceWithGemini(byManagerId, formRadar, matchday) {
     top: m.matchday.topPlayers.slice(0, 2).map((p) => `${p.name} (${p.points} Pkt)`),
     overperformer: (m.matchday.overperformers || []).slice(0, 1).map((p) => `${p.name} (${p.points} Pkt bei ${p.expectedPoints} xP, +${p.xpDelta})`),
     underperformer: (m.matchday.underperformers || []).slice(0, 1).map((p) => `${p.name} (${p.points} Pkt bei ${p.expectedPoints} xP, ${p.xpDelta})`),
+    standingsRank: m.standings?.rank,
+    standingsRankDelta: m.standings?.rankDelta,
+    gapToLeader: m.standings?.isLeader ? `Vorsprung +${m.standings.leadOverSecond} auf ${m.standings.secondName}` : `-${m.standings?.gapToLeader} auf ${m.standings?.leaderName} (Delta ${m.standings?.gapToLeaderDelta})`,
+    projectedRank: m.standings?.projectedRank,
+    remainingMatchdays: m.standings?.remainingMatchdays,
+    chances: (m.standings?.chances || []).map((c) => `${c.label}: ${c.pct}%`),
     deals: `${m.transfers.buyCount}K/${m.transfers.sellCount}V`,
     realizedProfit: m.transfers.realizedCount > 0 ? formatEuroSigned(m.transfers.realizedProfit) : null,
     injured: m.outlook.injuredCount,
@@ -1400,6 +1796,7 @@ async function maybeEnhanceWithGemini(byManagerId, formRadar, matchday) {
 
   const facts = {
     matchday,
+    finalMatchday: FINAL_MATCHDAY,
     managers: compactManagers,
   };
 
@@ -1409,8 +1806,9 @@ async function maybeEnhanceWithGemini(byManagerId, formRadar, matchday) {
     'WICHTIG: Nenne bei der Platzierung NUR "Platz X" – NICHT "von 9", NICHT "von 8" und NICHT den Liganamen (Liga 1/2/3).',
     'Für jeden Manager:',
     '- matchdayNote: 2 knackige Sätze NUR zu seinem eigenen Spieltag: geholte Punkte vs. erwartete Punkte (xP), bester Scorer sowie wer übertroffen hat bzw. unter Erwartung blieb.',
+    '- standingsNote: 1-2 knackige Sätze zur Tabellensituation (Abstand zur Spitze/Konkurrenz) und den Chancen bis zum Winterpausen-Finale am 14. Spieltag.',
     'Antworte ausschließlich als valides JSON:',
-    '{"managers":{"<id>":{"matchdayNote":"..."}}}',
+    '{"managers":{"<id>":{"matchdayNote":"...","standingsNote":"..."}}}',
     '',
     'FAKTEN:',
     JSON.stringify(facts),
@@ -1440,6 +1838,7 @@ async function maybeEnhanceWithGemini(byManagerId, formRadar, matchday) {
       for (const [id, notes] of Object.entries(parsed.managers)) {
         if (!byManagerId[id]) continue;
         if (notes?.matchdayNote) byManagerId[id].matchday.note = String(notes.matchdayNote);
+        if (notes?.standingsNote && byManagerId[id].standings) byManagerId[id].standings.note = String(notes.standingsNote);
         if (notes?.outlookNote) byManagerId[id].outlook.note = String(notes.outlookNote);
       }
     }
@@ -1485,8 +1884,15 @@ async function main() {
   const overrideMd = mdArg ? parseInt(mdArg.split('=')[1], 10) : null;
   const matchday = Number.isFinite(overrideMd) && overrideMd > 0 ? overrideMd : (dataJson.matchday || 0);
 
+  const historicalSpieltage = loadHistoricalSpieltage(matchday);
+  const effectiveDataJson =
+    (overrideMd && historicalSpieltage.get(matchday))
+      ? historicalSpieltage.get(matchday)
+      : dataJson;
+
   const startelfJson = readJsonSafe(path.join(HISTORY_DIR, `startelf-md${matchday}.json`));
   const preKickoffJson = readJsonSafe(path.join(HISTORY_DIR, 'kickoff-squads', `md${matchday}.json`), null);
+  const managerRatings = readJsonSafe(path.join(HISTORY_DIR, 'manager-ratings.json'), {});
   const mvHistory = readJsonSafe(path.join(PUBLIC_DIR, 'player-history.json'), {});
   const transfersRaw = readJsonSafe(path.join(HISTORY_DIR, 'transfers.json'), []);
   const allPlayersRaw = readJsonSafe(path.join(HISTORY_DIR, 'all_players.json'), []);
@@ -1496,7 +1902,7 @@ async function main() {
 
   const { map: catalogMap, teamLogos } = buildCatalogMap(allPlayersRaw);
 
-  const dataTs = Date.parse(dataJson.timestamp || '') || Date.now();
+  const dataTs = Date.parse(effectiveDataJson.timestamp || dataJson.timestamp || '') || Date.now();
   const fallbackRefDate = new Date(dataTs);
   const transferWindow = resolveFridayTransferWindow(allPlayersRaw, spielplan, matchday, fallbackRefDate);
   const seasonYear = getBundesligaSeasonYear(spielplan, transferWindow.end);
@@ -1513,7 +1919,7 @@ async function main() {
   const blData = await fetchOpenLigaFormAndTable(seasonYear);
   const formRadar = buildFormAndScheduleRadar(spielplan, blData, advisorData?.players || [], catalogMap, matchday);
   const { managersList, byManagerId } = buildPersonalizedManagers(
-    dataJson,
+    effectiveDataJson,
     startelfJson,
     transfersRaw,
     advisorData,
@@ -1523,6 +1929,8 @@ async function main() {
     transferWindow,
     estimatePlayerXp,
     matchday,
+    historicalSpieltage,
+    managerRatings,
   );
 
   const { hasAiCommentary, formSummary } = await maybeEnhanceWithGemini(byManagerId, formRadar, matchday);
@@ -1550,7 +1958,7 @@ async function main() {
     isoWeek,
     kicker: `DEIN WEEKLY · KW ${isoWeek}`,
     title: `Dein Weekly zu Spieltag ${matchday}`,
-    subtitle: 'Geholte vs. erwartete Punkte, deine Transferbilanz sowie Kader- und Markt-Check auf einen Blick.',
+    subtitle: 'Spieltag im xP-Check, Tabellensituation bis zum Finale (ST 14), Transfers sowie Kader- und Markt-Check.',
     author: 'Ligasystem Weekly',
     edition: `KW ${isoWeek} · ST ${matchday}`,
     readTimeMin: 2,
