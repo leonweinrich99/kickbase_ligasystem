@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { Info, RefreshCw, CheckCircle2, XCircle, SlidersHorizontal, X, ChevronDown, AlertTriangle, ArrowRight } from './ui/icons';
+import { Info, RefreshCw, CheckCircle2, XCircle, SlidersHorizontal, X, ChevronDown, AlertTriangle, ArrowRight, Radio } from './ui/icons';
 import { useAuth } from './AuthContext';
 import { useBackNavigation } from './useBackNavigation';
 import PageHeader from './ui/PageHeader';
@@ -22,14 +22,18 @@ import {
   computeCleanLeagueBudgets,
   suggestSalesToClearDeficit,
   getEffectiveXp,
+  buildLeagueBiddingProfile,
+  computeSmartBidStrategy,
 } from './advisorSquadEval';
 import {
   loadPlayerCatalogBundle,
   loadPlayerMatchdaysBundle,
   unpackPlayerMatchdaySeasons,
+  loadAllTransfersList,
   loadTransfersByPlayerId,
   loadManagerLeagueMap,
 } from './playerDetailData';
+import { useNextMatchday } from './useNextMatchday';
 import { pointColor } from './ui/LivePlayerCircle';
 import { isOctagonUI } from './ui/shapeTheme';
 import { HexActiveDot, HexSmallDot } from './ui/ChartShapes';
@@ -848,13 +852,29 @@ export const PlayerDetailView = ({ player, teamLogos = {}, onClose, leagueKey = 
           </div>
 
           {/* Badges / Trading Recommendations (Startelf-Kreis sitzt jetzt neben dem Namen) */}
-          {(showStartelfBadge || showPlayBadge || showTradeBadge || showSellBadge || !isFit || player.teamOfTheWeek) && (
-            <div className="px-4 sm:px-6 mb-6 flex flex-wrap items-center gap-2">
-              {showSellBadge && (
+          {(showStartelfBadge || showPlayBadge || showTradeBadge || showSellBadge || player.squadAction || !isFit || player.teamOfTheWeek) && (
+            <div className="px-4 sm:px-6 mb-5 flex flex-wrap items-center gap-2">
+              {player.inSquad && player.squadAction ? (
+                <div className={`px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-semibold border ${
+                  player.squadAction.tone === 'red'
+                    ? 'bg-red-500/15 text-red-400 border-red-500/30'
+                    : player.squadAction.tone === 'amber'
+                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                      : player.squadAction.tone === 'cyan'
+                        ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35'
+                        : player.squadAction.tone === 'orange'
+                          ? 'bg-orange-500/15 text-orange-300 border-orange-500/35'
+                          : player.squadAction.tone === 'emerald'
+                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                            : 'bg-white/5 text-gray-300 border-white/15'
+                }`}>
+                  {player.squadAction.label}
+                </div>
+              ) : showSellBadge ? (
                 <div className="bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-1 rounded-md text-[10px] sm:text-xs font-medium">
                   ⚠ Verkaufen
                 </div>
-              )}
+              ) : null}
               {showStartelfBadge && (
                 <div className="bg-green-500/15 text-green-400 border border-green-500/35 px-2 py-1 rounded-md text-[10px] sm:text-xs font-medium">
                   ★ Startelf-Upgrade
@@ -867,7 +887,7 @@ export const PlayerDetailView = ({ player, teamLogos = {}, onClose, leagueKey = 
               )}
               {showTradeBadge && (
                 <div className="bg-cyan-500/10 text-cyan-400 border border-cyan-500/25 px-2 py-1 rounded-md text-[10px] sm:text-xs font-medium">
-                  📈 Nur Trading
+                  {squadEval?.badgeLabel || '📈 Trading-Flip'}
                 </div>
               )}
               {!isFit && player.statusLabel && (
@@ -880,11 +900,145 @@ export const PlayerDetailView = ({ player, teamLogos = {}, onClose, leagueKey = 
                   ★ S11
                 </div>
               )}
-              {reasons.length > 0 && (
+              {squadEval?.reasonText ? (
+                <div className="w-full text-xs text-gray-300 mt-1 leading-relaxed">
+                  {squadEval.reasonText}
+                </div>
+              ) : reasons.length > 0 ? (
                 <div className="w-full text-[11px] text-[#8b92a5] mt-1">
                   Grund: {reasons.map((r) => REASON_LABELS[r] || r).join(' · ')}
                 </div>
-              )}
+              ) : null}
+            </div>
+          )}
+
+          {/* Smarte Kader- & Timing-Prognose fuer eigene Kader-Spieler */}
+          {player.inSquad && player.squadAction?.timingHint && (
+            <div className="px-4 sm:px-6 mb-6">
+              <div className={`card-surface rounded-2xl p-4 border ${
+                player.squadAction.tone === 'red'
+                  ? 'border-red-500/35 bg-red-500/[0.04]'
+                  : player.squadAction.tone === 'amber'
+                    ? 'border-amber-500/35 bg-amber-500/[0.04]'
+                    : player.squadAction.tone === 'cyan'
+                      ? 'border-cyan-500/35 bg-cyan-500/[0.04]'
+                      : player.squadAction.tone === 'orange'
+                        ? 'border-orange-500/35 bg-orange-500/[0.04]'
+                        : 'border-[#2e2e2e]'
+              }`}>
+                <div className="text-[10px] font-black uppercase tracking-widest text-[#8b92a5] mb-1">
+                  Timing- &amp; Kader-Empfehlung
+                </div>
+                <div className="text-sm font-semibold text-white leading-snug">
+                  {player.squadAction.timingHint}
+                </div>
+                {player.squadAction.expectedExtraProfit > 15_000 && player.squadAction.type === 'hold_until_peak' && (
+                  <div className="text-[11px] text-cyan-300 mt-1.5 tabular-nums">
+                    Restpotenzial bis Peak ({player.squadAction.peakLabel}): +{formatCompactMoney(player.squadAction.expectedExtraProfit)}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Smarte Kaufpreis- & Overpay-Strategie (inkl. Profit-Rechnung & Liga-Bietverhalten) */}
+          {!player.inSquad && player.bidStrategy && (
+            <div className="px-4 sm:px-6 mb-6">
+              <div className="card-surface rounded-2xl p-4 border border-[#2e2e2e]">
+                <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-[#8b92a5]">
+                    Kaufpreis- &amp; Overpay-Strategie
+                  </span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                    player.bidStrategy.verdictTone === 'green'
+                      ? 'bg-green-500/15 text-green-300 border-green-500/35'
+                      : player.bidStrategy.verdictTone === 'emerald'
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                        : player.bidStrategy.verdictTone === 'cyan'
+                          ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35'
+                          : player.bidStrategy.verdictTone === 'amber'
+                            ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                            : 'bg-white/5 text-[#8b92a5] border-white/15'
+                  }`}>
+                    {player.bidStrategy.verdictLabel}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-3">
+                  <div className="bg-black/40 border border-white/[0.06] rounded-xl p-2.5">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-[#8b92a5]">Empf. Gebot</div>
+                    <div className="text-sm sm:text-base font-black text-white tabular-nums mt-0.5">
+                      {formatCompactMoney(player.bidStrategy.recommendedBid)}
+                    </div>
+                    <div className="text-[10px] text-cyan-400 font-semibold tabular-nums mt-0.5">
+                      {player.bidStrategy.recommendedOverpay > 0
+                        ? `+${formatCompactMoney(player.bidStrategy.recommendedOverpay)} (+${player.bidStrategy.recommendedOverpayPct}%)`
+                        : 'Marktwert'}
+                    </div>
+                  </div>
+
+                  <div className="bg-black/40 border border-white/[0.06] rounded-xl p-2.5">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-[#8b92a5]">
+                      {player.bidStrategy.mode === 'trading' ? 'Max. Profit-Grenze' : 'Sicher gewinnen'}
+                    </div>
+                    <div className="text-sm sm:text-base font-black text-gray-200 tabular-nums mt-0.5">
+                      {formatCompactMoney(
+                        player.bidStrategy.mode === 'trading'
+                          ? player.bidStrategy.maxProfitableBid
+                          : player.bidStrategy.safeWinBid
+                      )}
+                    </div>
+                    <div className="text-[10px] text-[#8b92a5] tabular-nums mt-0.5">
+                      {player.bidStrategy.mode === 'trading'
+                        ? `Max. +${formatCompactMoney(player.bidStrategy.maxProfitableOverpay)} Overpay`
+                        : `+${player.bidStrategy.safeOverpayPct}% (Top-25%-Niveau)`}
+                    </div>
+                  </div>
+
+                  <div className="col-span-2 sm:col-span-1 bg-black/40 border border-white/[0.06] rounded-xl p-2.5">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-[#8b92a5]">
+                      MW-Profit ({player.bidStrategy.peakLabel})
+                    </div>
+                    <div className={`text-sm sm:text-base font-black tabular-nums mt-0.5 ${
+                      player.bidStrategy.expectedProfit > 0 ? 'text-green-400' : 'text-[#8b92a5]'
+                    }`}>
+                      {player.bidStrategy.expectedProfit > 0
+                        ? `+${formatCompactMoney(player.bidStrategy.expectedProfit)}`
+                        : '0 €'}
+                    </div>
+                    <div className="text-[10px] text-[#8b92a5] tabular-nums mt-0.5">
+                      {player.bidStrategy.netExpectedProfit >= 0
+                        ? `Netto ca. +${formatCompactMoney(player.bidStrategy.netExpectedProfit)}`
+                        : `Netto-Aufpreis ${formatCompactMoney(Math.abs(player.bidStrategy.netExpectedProfit))}`}
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-xs text-gray-300 leading-relaxed mb-2.5">
+                  {player.bidStrategy.summaryText}
+                </p>
+
+                <div className="pt-2.5 border-t border-white/[0.07] text-[10px] text-[#8b92a5] flex flex-col gap-1">
+                  <div>
+                    <span className="text-gray-300 font-semibold">Liga-Bietverhalten ({player.bidStrategy.bracketLabel}):</span>{' '}
+                    Median +{player.bidStrategy.leagueMedianPct}% · Top 25%: +{player.bidStrategy.leagueP75Pct}%
+                    {player.bidStrategy.leagueSampleCount > 0 ? ` (${player.bidStrategy.leagueSampleCount} Markt-Käufe)` : ''}
+                  </div>
+                  <div>
+                    <span className="text-gray-300 font-semibold">Konkurrenz jetzt:</span>{' '}
+                    {player.bidStrategy.rivalCount > 0 ? (
+                      <>
+                        {player.bidStrategy.rivalCount} Mitspieler zahlungsfähig
+                        {player.bidStrategy.topRivals?.length > 0 && (
+                          <> (u. a. {player.bidStrategy.topRivals.map((r) => `${r.name} Ø +${r.medianPct}%`).join(', ')})</>
+                        )}
+                      </>
+                    ) : (
+                      'Aktuell kaum Konkurrenz mit ausreichend Spielraum'
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
@@ -1326,8 +1480,12 @@ export const PlayerDetailView = ({ player, teamLogos = {}, onClose, leagueKey = 
                 </span>
               </div>
               <div className="flex flex-col">
-                <span className="text-[#8b92a5] text-xs font-medium mb-1">Max-Gebot</span>
-                <span className="text-white font-semibold">{player.maxBid > 0 && player.onMarket ? formatMoney(player.maxBid) : '–'}</span>
+                <span className="text-[#8b92a5] text-xs font-medium mb-1">Empf. Gebot</span>
+                <span className="text-white font-semibold">
+                  {player.bidStrategy?.recommendedBid > 0
+                    ? formatMoney(player.bidStrategy.recommendedBid)
+                    : (player.maxBid > 0 && player.onMarket ? formatMoney(player.maxBid) : '–')}
+                </span>
               </div>
               <div className="flex flex-col">
                 <span className="text-[#8b92a5] text-xs font-medium mb-1">Ø Punkte (bisher)</span>
@@ -1387,6 +1545,18 @@ const Advisor = () => {
   const [showInfo, setShowInfo] = useState(false);
 
   const [catalogBundle, setCatalogBundle] = useState(null);
+  const [allTransfers, setAllTransfers] = useState([]);
+  const [liveMarketByLeague, setLiveMarketByLeague] = useState({});
+  const nextMatchdayInfo = useNextMatchday();
+  const daysToNextMatchday = useMemo(() => {
+    const targetDate = nextMatchdayInfo?.startDate;
+    if (!targetDate) return null;
+    const targetMs = Date.parse(`${targetDate}T18:30:00Z`);
+    if (Number.isNaN(targetMs)) return null;
+    const diffDays = Math.ceil((targetMs - Date.now()) / (24 * 60 * 60 * 1000));
+    return Math.max(0, Math.min(14, diffDays));
+  }, [nextMatchdayInfo]);
+
   const allPlayersRaw = useMemo(() => catalogBundle?.allPlayersRaw || [], [catalogBundle]);
   const catalogMap = useMemo(() => catalogBundle?.catalogMap || new Map(), [catalogBundle]);
   const xpMap = useMemo(() => catalogBundle?.xpMap || new Map(), [catalogBundle]);
@@ -1409,6 +1579,10 @@ const Advisor = () => {
   const loadData = () => {
     loadPlayerCatalogBundle()
       .then((bundle) => { if (bundle) setCatalogBundle(bundle); })
+      .catch(() => {});
+
+    loadAllTransfersList()
+      .then((list) => { if (Array.isArray(list)) setAllTransfers(list); })
       .catch(() => {});
 
     fetch('/history/manager-ratings.json')
@@ -1436,6 +1610,40 @@ const Advisor = () => {
   useEffect(() => {
     loadData();
   }, []);
+
+  // Live-Transfermarkt ueber /api/live-market (1 einziger gecachter Kickbase-Call
+  // pro Liga, 5 Min. Edge-Cache) nachladen, damit der Markt-Tab nicht bis zum
+  // naechsten naechtlichen Advisor-Lauf veraltet bleibt.
+  useEffect(() => {
+    if (!activeLeague) return undefined;
+    const normalizedKey = activeLeague === 'LIGA1' ? 'L1' : activeLeague === 'LIGA2' ? 'L2' : activeLeague === 'LIGA3' ? 'L3' : null;
+    if (!normalizedKey) return undefined;
+
+    let cancelled = false;
+    fetch(`/api/live-market?leagueKey=${encodeURIComponent(normalizedKey)}`)
+      .then((res) => {
+        if (!res.ok) return null;
+        const ct = res.headers.get('content-type') || '';
+        return ct.includes('application/json') ? res.json() : null;
+      })
+      .then((json) => {
+        if (cancelled || !Array.isArray(json?.players)) return;
+        setLiveMarketByLeague((prev) => ({
+          ...prev,
+          [activeLeague]: {
+            fetchedAt: json.fetchedAt || new Date().toISOString(),
+            players: json.players,
+          },
+        }));
+      })
+      .catch(() => {
+        // Stiller Fallback auf statische advisor-data.json
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeLeague]);
 
   const handleAdvisorUpdate = async () => {
     const password = window.prompt("Bitte Admin-Passwort eingeben:");
@@ -1522,32 +1730,130 @@ const Advisor = () => {
     return map;
   }, [effectiveManagerSquads, resolvedManagers]);
 
-  // Eigener Kader + xP-basierte Startelf-Rekonstruktion + smarte Kader-Bewertung
+  // Saubere Bilanz-Budget-Schaetzung fuer den ausgewaehlten Manager:
+  // - rawBudget: Konto-Prognose zum Spieltag (Ziel >= 0 EUR bis Spieltagsanfang!)
+  // - midweekBuyingPower: max. Gebotsspielraum unter der Woche inkl. 33%-Dispo
+  const selectedManagerBudget = cleanBudgets.budgetsById[selectedManagerId] || league?.managerBudgets?.[selectedManagerId] || null;
+  const rawBudget = selectedManagerBudget?.budget ?? 0;
+  const midweekBuyingPower = selectedManagerBudget?.midweekBuyingPower ?? rawBudget;
+  const selectedManagerName = useMemo(
+    () => resolvedManagers.find((m) => String(m.id) === String(selectedManagerId))?.name || null,
+    [resolvedManagers, selectedManagerId]
+  );
+
+  // Historisches Liga-Bietverhalten aus transfers.json fuer den Overpay-Rechner
+  const leagueBiddingProfile = useMemo(
+    () => buildLeagueBiddingProfile(allTransfers, activeLeague),
+    [allTransfers, activeLeague]
+  );
+
+  const completePlayersById = useMemo(() => {
+    const map = new Map();
+    for (const p of completePlayers) {
+      if (p?.playerId != null) map.set(String(p.playerId), p);
+    }
+    return map;
+  }, [completePlayers]);
+
+  // Live-Markt (falls ueber /api/live-market geladen) mit ML-Prognosen aus
+  // advisor-data.json verknuepfen; sonst Fallback auf statische marketRecommendations.
+  const activeLiveMarket = activeLeague ? liveMarketByLeague[activeLeague] : null;
+  const effectiveMarketRaw = useMemo(() => {
+    const staticList = league?.marketRecommendations || [];
+    if (!activeLiveMarket?.players?.length) return staticList;
+
+    const staticById = new Map(staticList.map((p) => [String(p.playerId), p]));
+    return activeLiveMarket.players.map((liveItem) => {
+      const pid = String(liveItem.playerId);
+      const base = staticById.get(pid) || completePlayersById.get(pid) || {};
+      return {
+        ...base,
+        ...liveItem,
+        // ML-Prognosen & Historie aus dem taeglichen Lauf beibehalten
+        predictedChange: base.predictedChange ?? 0,
+        predictedChange3d: base.predictedChange3d,
+        predictedChange7d: base.predictedChange7d,
+        changeLast3Days: base.changeLast3Days,
+        trendLast7DaysPercent: base.trendLast7DaysPercent,
+        history: base.history || [],
+        officialGoals: base.officialGoals,
+        officialAssists: base.officialAssists,
+        totalMinutes: base.totalMinutes,
+        appearances: base.appearances,
+        isInjured: base.isInjured,
+        marketValue: liveItem.marketValue || base.marketValue || 0,
+        changeYesterday: liveItem.changeYesterday ?? base.changeYesterday ?? null,
+        onMarket: true,
+      };
+    });
+  }, [league, activeLiveMarket, completePlayersById]);
+
+  // Eigener Kader + xP-basierte Startelf-Rekonstruktion
   const currentSquadRaw = useMemo(
     () => effectiveManagerSquads[selectedManagerId] || [],
     [effectiveManagerSquads, selectedManagerId]
   );
   const ownSquadAnalysis = useMemo(() => analyzeOwnSquad(currentSquadRaw), [currentSquadRaw]);
-  const currentSquad = useMemo(
-    () => currentSquadRaw.map((p) => evaluateOwnSquadMember(p, ownSquadAnalysis)),
-    [currentSquadRaw, ownSquadAnalysis]
-  );
 
   const marketPlayersAnnotated = useMemo(
-    () => (league?.marketRecommendations || []).map((raw) => {
+    () => effectiveMarketRaw.map((raw) => {
       const enriched = enrichPlayerWithCatalog(raw, catalogMap, xpMap);
-      const squadEval = evaluatePlayerForSquad(enriched, ownSquadAnalysis);
+      const ownedByAccount = Boolean(raw.sellerName || playerManagerMap[enriched.playerId]);
+      const squadEval = evaluatePlayerForSquad(enriched, ownSquadAnalysis, { daysToNextMatchday });
+      const bidStrategy = computeSmartBidStrategy(enriched, {
+        squadEval,
+        leagueBiddingProfile,
+        rivalBudgets: cleanBudgets.budgetsList,
+        myManagerId: selectedManagerId,
+        myManagerName: selectedManagerName,
+        daysToNextMatchday,
+      });
       return {
         ...enriched,
-        ownedByAccount: Boolean(playerManagerMap[enriched.playerId]),
+        ownedByAccount,
         squadEval,
+        bidStrategy,
         buyRecommended: squadEval.isBuyRecommended,
         playRecommended: squadEval.isPlayFit,
         tradeRecommended: squadEval.isTradeOnly,
       };
     }),
-    [league, catalogMap, xpMap, playerManagerMap, ownSquadAnalysis]
+    [
+      effectiveMarketRaw,
+      catalogMap,
+      xpMap,
+      playerManagerMap,
+      ownSquadAnalysis,
+      daysToNextMatchday,
+      leagueBiddingProfile,
+      cleanBudgets.budgetsList,
+      selectedManagerId,
+      selectedManagerName,
+    ]
   );
+
+  // Staerkster unbesetzter Markt-Steiger als Referenz fuer Kaderplatz-Tausch-Hinweise
+  const bestMarketRiser = useMemo(() => {
+    const candidates = marketPlayersAnnotated
+      .filter((p) => !p.ownedByAccount && (p.predictedChange || 0) >= 120_000)
+      .sort((a, b) => (b.predictedChange || 0) - (a.predictedChange || 0));
+    return candidates[0] || null;
+  }, [marketPlayersAnnotated]);
+
+  // Smarte Kader-Bewertung inkl. Trading-Hold-Timing, Spieltags-Abstand & Kaderplatz-Tausch
+  const currentSquad = useMemo(
+    () =>
+      currentSquadRaw.map((p) =>
+        evaluateOwnSquadMember(p, ownSquadAnalysis, {
+          daysToNextMatchday,
+          rawBudget,
+          squadSize: currentSquadRaw.length,
+          bestMarketRiser,
+        })
+      ),
+    [currentSquadRaw, ownSquadAnalysis, daysToNextMatchday, rawBudget, bestMarketRiser]
+  );
+
   const marketTeams = useMemo(
     () => [...new Set(marketPlayersAnnotated.map((p) => p.team).filter(Boolean))].sort(),
     [marketPlayersAnnotated]
@@ -1563,7 +1869,7 @@ const Advisor = () => {
   );
 
   // Nur die "Alle Spieler"-Datenbank enthaelt Spieler unabhaengig von Markt-/
-  // Kaderstatus - hier um Markt-, Besitzer- und eigene Kader-Bewertung ergaenzt.
+  // Kaderstatus - hier um Markt-, Besitzer-, Kader-Bewertung & Overpay-Strategie ergaenzt.
   const marketPlayerIds = useMemo(
     () => new Set(marketPlayersAnnotated.map((p) => String(p.playerId))),
     [marketPlayersAnnotated]
@@ -1571,18 +1877,37 @@ const Advisor = () => {
   const dbPlayersAnnotated = useMemo(
     () => completePlayers.map((p) => {
       const onMarket = marketPlayerIds.has(String(p.playerId));
-      const squadEval = evaluatePlayerForSquad({ ...p, onMarket }, ownSquadAnalysis);
+      const squadEval = evaluatePlayerForSquad({ ...p, onMarket }, ownSquadAnalysis, { daysToNextMatchday });
+      const bidStrategy = computeSmartBidStrategy({ ...p, onMarket }, {
+        squadEval,
+        leagueBiddingProfile,
+        rivalBudgets: cleanBudgets.budgetsList,
+        myManagerId: selectedManagerId,
+        myManagerName: selectedManagerName,
+        daysToNextMatchday,
+      });
       return {
         ...p,
         onMarket,
         ownedByAccount: Boolean(playerManagerMap[p.playerId]),
         squadEval,
+        bidStrategy,
         buyRecommended: squadEval.isBuyRecommended,
         playRecommended: squadEval.isPlayFit,
         tradeRecommended: squadEval.isTradeOnly,
       };
     }),
-    [completePlayers, marketPlayerIds, playerManagerMap, ownSquadAnalysis]
+    [
+      completePlayers,
+      marketPlayerIds,
+      playerManagerMap,
+      ownSquadAnalysis,
+      daysToNextMatchday,
+      leagueBiddingProfile,
+      cleanBudgets.budgetsList,
+      selectedManagerId,
+      selectedManagerName,
+    ]
   );
   const filteredDb = useMemo(() => applyFilters(dbPlayersAnnotated, dbFilters, 'buy'), [dbPlayersAnnotated, dbFilters]);
 
@@ -1590,13 +1915,6 @@ const Advisor = () => {
     () => applyFilters(currentSquad, squadFilters, 'sell'),
     [currentSquad, squadFilters]
   );
-
-  // Saubere Bilanz-Budget-Schaetzung fuer den ausgewaehlten Manager:
-  // - rawBudget: Konto-Prognose zum Spieltag (Ziel >= 0 EUR bis Spieltagsanfang!)
-  // - midweekBuyingPower: max. Gebotsspielraum unter der Woche inkl. 33%-Dispo
-  const selectedManagerBudget = cleanBudgets.budgetsById[selectedManagerId] || league?.managerBudgets?.[selectedManagerId] || null;
-  const rawBudget = selectedManagerBudget?.budget ?? 0;
-  const midweekBuyingPower = selectedManagerBudget?.midweekBuyingPower ?? rawBudget;
 
   // Kader-Vollstaendigkeit: reicht das Budget noch fuer eine volle Elf?
   const squadPositionCounts = useMemo(() => countPositions(currentSquad), [currentSquad]);
@@ -1877,16 +2195,24 @@ const Advisor = () => {
             {league && sectionTab === 'market' && (
               <>
                 <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-                  <h2 className="text-lg font-semibold text-white">Markt-Empfehlungen</h2>
-                  <span className="text-[10px] text-[#8b92a5]">{filteredMarket.length} von {league.marketRecommendations?.length || 0} Spielern</span>
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-lg font-semibold text-white">Markt-Empfehlungen</h2>
+                    {activeLiveMarket && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[9px] font-bold uppercase tracking-wider text-emerald-300">
+                        <Radio size={10} className="animate-pulse" />
+                        Live-Markt
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[10px] text-[#8b92a5]">{filteredMarket.length} von {effectiveMarketRaw.length} Spielern</span>
                 </div>
-                {league.marketRecommendations?.length ? (
+                {effectiveMarketRaw.length ? (
                   <>
                     <FilterBar filters={marketFilters} onChange={setMarketFilters} teams={marketTeams} showTeamFilter showExpirySort defaultSort={DEFAULT_MARKET_FILTERS.sort} recommendationMode="buy" />
                     {filteredMarket.length ? (
                       <div className="mb-10">
                         {filteredMarket.map((entry, index) => (
-                          <PlayerCard key={`${entry.playerId ?? entry.name}-${index}`} entry={entry} ownerName={playerManagerMap[entry.playerId]} teamLogo={teamLogos[entry.team]} onClick={() => setSelectedPlayer(entry)} />
+                          <PlayerCard key={`${entry.playerId ?? entry.name}-${index}`} entry={entry} ownerName={entry.sellerName || playerManagerMap[entry.playerId]} teamLogo={teamLogos[entry.team]} onClick={() => setSelectedPlayer(entry)} />
                         ))}
                       </div>
                     ) : (

@@ -4,6 +4,7 @@ const IMAGE_BASE = 'https://kickbase.b-cdn.net/';
 
 let catalogBundlePromise = null;
 let matchdaysBundlePromise = null;
+let transfersRawPromise = null;
 let transfersByPlayerPromise = null;
 let advisorDataPromise = null;
 let managerLeagueMapPromise = null;
@@ -155,16 +156,32 @@ export function unpackPlayerMatchdaySeasons(bundle, playerId) {
 }
 
 /**
+ * Laedt die komplette Saison-Transferliste (/history/transfers.json) genau einmal
+ * pro Sitzung (wird fuer die Trading-Historie UND fuer das Liga-Bietverhalten
+ * im Overpay-Rechner geteilt).
+ */
+export function loadAllTransfersList() {
+  if (!transfersRawPromise) {
+    transfersRawPromise = fetch('/history/transfers.json')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((raw) => (Array.isArray(raw) ? raw : []))
+      .catch(() => {
+        transfersRawPromise = null;
+        return [];
+      });
+  }
+  return transfersRawPromise;
+}
+
+/**
  * Laedt und indexiert alle Saison-Transfers aus /history/transfers.json nach playerId
  * (neueste zuerst).
  */
 export function loadTransfersByPlayerId() {
   if (!transfersByPlayerPromise) {
-    transfersByPlayerPromise = fetch('/history/transfers.json')
-      .then((res) => (res.ok ? res.json() : []))
-      .then((raw) => {
+    transfersByPlayerPromise = loadAllTransfersList()
+      .then((list) => {
         const map = new Map();
-        const list = Array.isArray(raw) ? raw : [];
         for (const item of list) {
           if (!item || item.playerId == null) continue;
           const pid = String(item.playerId);

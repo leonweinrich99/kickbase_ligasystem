@@ -51,21 +51,29 @@ def get_all_players(token, competition_id):
 
 def get_all_players_raw(token, competition_id):
     """Wie get_all_players, aber mit den vollen Roh-Datensaetzen pro Spieler
-    statt nur der ID. Wird u.a. als Fallback-Marktwert fuer brandneue Spieler
-    genutzt, die noch keine Marktwert-HISTORIE haben (siehe data_handler.py -
-    ohne diesen Fallback fielen ganz frisch verpflichtete Spieler komplett aus
-    der Datenbank, siehe Nutzer-Feedback "Latte Lath fehlt im Advisor")."""
+    statt nur der ID (inkl. _team_id & _team_name aus der Team-Liste).
+    Dadurch koennen wir in data_handler.py auf ~500 redundante
+    get_player_info-Einzelcalls verzichten UND haben fuer brandneue Spieler
+    sofort den aktuellen Marktwert als Fallback."""
 
     all_players = []
-    team_ids = [team.get("tid") for team in get_all_teams(token, competition_id)]
+    teams = get_all_teams(token, competition_id)
 
-    for team_id in team_ids:
+    for team in teams:
+        team_id = team.get("tid")
+        team_name = team.get("tn")
         if not team_id:
             continue
         try:
             url = f"{BASE_URL}/competitions/{competition_id}/teams/{team_id}/teamprofile"
             data = get_json_with_token(url, token)
-            all_players.extend(data.get("it") or [])
+            for p in (data.get("it") or []):
+                if isinstance(p, dict):
+                    enriched = dict(p)
+                    enriched.setdefault("tid", team_id)
+                    if team_name and not enriched.get("tn"):
+                        enriched["tn"] = team_name
+                    all_players.append(enriched)
         except Exception as e:
             print(f"Warning: Team {team_id} in Competition {competition_id} konnte nicht geladen werden: {e}")
 

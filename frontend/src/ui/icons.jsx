@@ -571,11 +571,11 @@ export const CalendarRange = createKickbaseIcon('CalendarRange', () => (
   </>
 ), LucideCalendarRange);
 
-export const Pin = createKickbaseIcon('Pin', ({ fill }) => (
+export const Pin = createKickbaseIcon('Pin', () => (
   <>
-    <path d="M9 3h6l-1 5 3.5 3.5v1.5h-11v-1.5L10 8 9 3z" fill={fill && fill !== 'none' ? fill : 'currentColor'} opacity={fill && fill !== 'none' ? '0.85' : '0.28'} />
-    <path d="M9 3h6l-1 5 3.5 3.5v1.5h-11v-1.5L10 8 9 3z" />
-    <line x1="12" y1="13" x2="12" y2="21" />
+    <polygon points="8.5,3 15.5,3 14.3,8.2 17.8,11.6 17.8,13.6 12,13.6 12,3" fill="currentColor" opacity="0.52" />
+    <polygon points="8.5,3 12,3 12,13.6 6.2,13.6 6.2,11.6 9.7,8.2" fill="currentColor" />
+    <polygon points="11.1,13.6 12.9,13.6 12,21.5" fill="currentColor" />
   </>
 ), LucidePin);
 

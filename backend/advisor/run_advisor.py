@@ -129,6 +129,9 @@ IMAGE_BASE_URL = "https://kickbase.b-cdn.net/"
 IMAGE_CACHE_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "data", "image_cache.json"
 )
+PERF_CACHE_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "data", "perf_cache.json"
+)
 
 # Globaler State fuer den Lauf
 _IMAGE_CACHE = None
@@ -921,8 +924,16 @@ def main():
         print(f"Startelf-Prognosen aus all_players.json geladen: {len(predicted_probabilities)} Spieler")
 
     try:
-        print("Lade Spielerdaten (Marktwert- + Performance-Historie)...")
-        player_df = fetch_player_data(primary_token, COMPETITION_IDS, LAST_MV_VALUES, LAST_PFM_VALUES)
+        print("Lade Spielerdaten (Marktwert- + Performance-Historie, inkrementell gecacht)...")
+        existing_history_for_cache = load_existing_history(HISTORY_OUTPUT_PATH)
+        player_df = fetch_player_data(
+            primary_token,
+            COMPETITION_IDS,
+            LAST_MV_VALUES,
+            LAST_PFM_VALUES,
+            existing_history=existing_history_for_cache,
+            perf_cache_path=PERF_CACHE_PATH,
+        )
 
         if player_df.empty:
             print("Warning: Keine Spielerdaten erhalten, ueberspringe Marktwert-Vorhersagen.")

@@ -60,6 +60,400 @@ const formatPlayerShort = (p) => {
   return p.name || p.firstName || 'deinem Stammspieler';
 };
 
+const formatCompactEur = (val) => {
+  if (val == null || Number.isNaN(Number(val))) return '0 €';
+  const num = Number(val);
+  if (Math.abs(num) >= 1_000_000) return `${(num / 1_000_000).toFixed(2).replace('.', ',')} Mio €`;
+  return `${Math.round(num / 1000)}k €`;
+};
+
+const formatSignedCompactEur = (val) => {
+  if (val == null || Number.isNaN(Number(val))) return '0 €';
+  const num = Number(val);
+  return `${num > 0 ? '+' : ''}${formatCompactEur(num)}`;
+};
+
+// Rechnet erwarteten Marktwert-Profit ueber das realistische Haltefenster
+// (1T, 3T, 7T & Tage bis zum naechsten Spieltag) aus den ML-Prognosen.
+export const estimateTradingProfitWindow = (player, daysToNextMatchday = null) => {
+  const d1 = typeof player?.predictedChange === 'number' ? player.predictedChange : 0;
+  const d3 = typeof player?.predictedChange3d === 'number' ? player.predictedChange3d : d1 * 2.2;
+  const d7 = typeof player?.predictedChange7d === 'number' ? player.predictedChange7d : d3 * 1.4;
+
+  const holdDays =
+    typeof daysToNextMatchday === 'number' && daysToNextMatchday >= 1
+      ? Math.max(1, Math.min(7, Math.round(daysToNextMatchday)))
+      : 5;
+
+  const atDay = (day) => {
+    if (day <= 1) return d1;
+    if (day <= 3) return d1 + ((d3 - d1) * (day - 1)) / 2;
+    return d3 + ((d7 - d3) * (day - 3)) / 4;
+  };
+
+  let peakProfit = 0;
+  let peakDay = 1;
+  for (let day = 1; day <= holdDays; day += 1) {
+    const val = Math.round(atDay(day));
+    if (val > peakProfit) {
+      peakProfit = val;
+      peakDay = day;
+    }
+  }
+
+  const profitAtMatchday = Math.round(atDay(holdDays));
+  const dailyAfterDay1 = (d3 - d1) / 2;
+  const dailyAfterDay3 = (d7 - d3) / 4;
+  const isSlowingSoon = d1 > 0 && dailyAfterDay1 <= 0;
+  const isPeakingMidweek = d3 > d1 && dailyAfterDay3 <= 0;
+
+  let peakLabel = 'in 1–2 Tagen';
+  if (peakDay >= holdDays && typeof daysToNextMatchday === 'number' && daysToNextMatchday <= 6) {
+    peakLabel = `bis Spieltag (${holdDays}T)`;
+  } else if (peakDay >= 4) {
+    peakLabel = `in ~${peakDay} Tagen`;
+  } else if (peakDay >= 2) {
+    peakLabel = `in ~${peakDay} Tagen`;
+  }
+
+  return {
+    d1: Math.round(d1),
+    d3: Math.round(d3),
+    d7: Math.round(d7),
+    holdDays,
+    peakProfit,
+    peakDay,
+    peakLabel,
+    profitAtMatchday,
+    isSlowingSoon,
+    isPeakingMidweek,
+  };
+};
+
+// Macht aus einem runden Ziel-Gebot ein typisches "krummes" Kickbase-Gebot
+// (z.B. 5.200.000 -> 5.211.337), um Manager auszustechen, die glatte Summen bieten.
+const makeOddKickbaseBid = (rawAmount, minFloor = 0) => {
+  const base = Math.max(minFloor, Math.round(rawAmount));
+  if (base <= 0) return 0;
+  // Bereits nicht-rund auf 10.000er Ebene? Nur feine krumme Endung anhaengen.
+  const rounded10k = Math.round(base / 10_000) * 10_000;
+  const isNearRound100k = Math.abs(base - Math.round(base / 100_000) * 100_000) < 15_000;
+  const nudge = base >= 10_000_000
+    ? (isNearRound100k ? 37_777 : 13_337)
+    : base >= 3_000_000
+      ? (isNearRound100k ? 17_777 : 7_331)
+      : (isNearRound100k ? 7_111 : 2_331);
+  return Math.max(minFloor + 1_111, rounded10k + nudge);
+};
+
+const normalizeLeagueKeyForTransfers = (leagueKeyOrName) => {
+  const s = String(leagueKeyOrName || '').toUpperCase().replace(/\s+/g, '');
+  if (s === 'L1' || s === 'LIGA1' || s.includes('1.LIGA')) return 'LIGA1';
+  if (s === 'L2' || s === 'LIGA2' || s.includes('2.LIGA')) return 'LIGA2';
+  if (s === 'L3' || s === 'LIGA3' || s.includes('3.LIGA')) return 'LIGA3';
+  return s;
+};
+
+const percentile = (sortedArr, p) => {
+  if (!sortedArr.length) return 0;
+  const idx = Math.min(sortedArr.length - 1, Math.max(0, Math.floor(sortedArr.length * p)));
+  return sortedArr[idx];
+};
+
+// Analysiert die echte Transferhistorie (transfers.json) der jeweiligen Liga:
+// Wie viel Overpay (%) zahlen die Mitspieler in welcher Preisklasse und welche
+// Manager bieten besonders aggressiv?
+export const buildLeagueBiddingProfile = (transfersList, leagueKeyOrName) => {
+  const targetLeague = normalizeLeagueKeyForTransfers(leagueKeyOrName);
+  const nowMs = Date.now();
+  const recentWindowMs = 45 * 24 * 60 * 60 * 1000;
+
+  const brackets = {
+    low: [],   // < 5 Mio
+    mid: [],   // 5 – 15 Mio
+    high: [],  // >= 15 Mio
+    all: [],
+  };
+  const managerBuckets = new Map();
+
+  for (const t of transfersList || []) {
+    if (!t || !t.buyerName || t.sellerName) continue; // Nur Markt-Kaeufe (Kickbase -> Manager)
+    if (targetLeague && normalizeLeagueKeyForTransfers(t._league) !== targetLeague) continue;
+    const price = Number(t.price);
+    const mv = Number(t.marketValueAtTimeOfTransfer);
+    if (!Number.isFinite(price) || !Number.isFinite(mv) || mv < 500_000 || price <= 0) continue;
+
+    const overpayPct = ((price - mv) / mv) * 100;
+    // Extreme Datenfehler/Ausreisser kappen (-5% bis +60% sind realistische Markt-Kaeufe)
+    if (overpayPct < -2 || overpayPct > 60) continue;
+
+    const ts = t.date ? Date.parse(t.date) : NaN;
+    const isRecent = Number.isFinite(ts) && nowMs - ts <= recentWindowMs;
+    const weight = isRecent ? 2 : 1;
+
+    const bKey = mv < 5_000_000 ? 'low' : mv < 15_000_000 ? 'mid' : 'high';
+    for (let w = 0; w < weight; w += 1) {
+      brackets[bKey].push(overpayPct);
+      brackets.all.push(overpayPct);
+    }
+
+    const mgrKey = String(t.buyerName).trim();
+    if (!managerBuckets.has(mgrKey)) {
+      managerBuckets.set(mgrKey, { name: mgrKey, pcts: [], abs: [], count: 0 });
+    }
+    const mb = managerBuckets.get(mgrKey);
+    mb.count += 1;
+    for (let w = 0; w < weight; w += 1) {
+      mb.pcts.push(overpayPct);
+      mb.abs.push(Math.max(0, price - mv));
+    }
+  }
+
+  const summarize = (arr, fallbackMed, fallbackP75) => {
+    if (!arr.length) {
+      return { medianPct: fallbackMed, p75Pct: fallbackP75, sampleCount: 0 };
+    }
+    const sorted = [...arr].sort((a, b) => a - b);
+    return {
+      medianPct: Math.round(percentile(sorted, 0.5) * 10) / 10,
+      p75Pct: Math.round(percentile(sorted, 0.75) * 10) / 10,
+      sampleCount: arr.length,
+    };
+  };
+
+  const allStats = summarize(brackets.all, 8.5, 16.0);
+  const byBracket = {
+    low: summarize(brackets.low, allStats.medianPct, allStats.p75Pct),
+    mid: summarize(brackets.mid, allStats.medianPct, allStats.p75Pct),
+    high: summarize(brackets.high, Math.max(5.0, allStats.medianPct * 0.85), Math.max(10.0, allStats.p75Pct * 0.85)),
+    all: allStats,
+  };
+
+  const byManagerName = {};
+  for (const [name, mb] of managerBuckets.entries()) {
+    const sortedPct = [...mb.pcts].sort((a, b) => a - b);
+    const med = Math.round(percentile(sortedPct, 0.5) * 10) / 10;
+    const p75 = Math.round(percentile(sortedPct, 0.75) * 10) / 10;
+    byManagerName[name.toLowerCase()] = {
+      name,
+      buysCount: mb.count,
+      medianOverpayPct: med,
+      p75OverpayPct: p75,
+      aggression: med >= 12 ? 'Aggressiv' : med >= 7 ? 'Aktiv' : 'Sparsam',
+    };
+  }
+
+  return {
+    league: targetLeague,
+    byBracket,
+    byManagerName,
+    totalMarketBuys: brackets.all.length,
+  };
+};
+
+// Berechnet eine fundierte Overpay- & Kaufpreis-Empfehlung unter Beruecksichtigung von:
+// 1) Erwartetem Trading-Profit (1T/3T/7T bis Peak bzw. Spieltag),
+// 2) Rolle fuer deinen Kader (Startelf-Upgrade vs. Kader-Ergaenzung vs. reiner Trading-Flip),
+// 3) Realem Bietverhalten & aktuellem Budget/Dispo deiner Liga-Konkurrenz.
+export const computeSmartBidStrategy = (player, options = {}) => {
+  if (!player) return null;
+  const mv = Number(player.marketValue || player.mv || 0);
+  if (mv <= 0) return null;
+
+  const {
+    squadEval = player.squadEval || null,
+    leagueBiddingProfile = null,
+    rivalBudgets = [],
+    myManagerId = null,
+    myManagerName = null,
+    daysToNextMatchday = null,
+  } = options;
+
+  const profit = estimateTradingProfitWindow(player, daysToNextMatchday);
+  const xp = getEffectiveXp(player);
+  const isStartelf = squadEval?.tier === 'startelf';
+  const isKader = squadEval?.tier === 'kader';
+  const isTradeOnly = squadEval?.tier === 'trading' || (!isStartelf && !isKader && profit.peakProfit >= 40_000);
+  const isStarterOrKader = isStartelf || isKader;
+
+  const bracketKey = mv < 5_000_000 ? 'low' : mv < 15_000_000 ? 'mid' : 'high';
+  const bracketLabel = bracketKey === 'low' ? '< 5 Mio €' : bracketKey === 'mid' ? '5–15 Mio €' : '> 15 Mio €';
+  const bracketStats = leagueBiddingProfile?.byBracket?.[bracketKey] || {
+    medianPct: bracketKey === 'high' ? 8.0 : 9.5,
+    p75Pct: bracketKey === 'high' ? 14.5 : 17.0,
+    sampleCount: 0,
+  };
+
+  // Konkurrenz pruefen: Welche anderen Manager der Liga koennen sich den Spieler
+  // (inkl. 33%-Dispo unter der Woche) aktuell ueberhaupt leisten?
+  const myNameLower = myManagerName ? String(myManagerName).toLowerCase() : null;
+  const solventRivals = (rivalBudgets || [])
+    .filter((b) => {
+      if (!b) return false;
+      if (myManagerId && b.managerId && String(b.managerId) === String(myManagerId)) return false;
+      if (myNameLower && b.manager && String(b.manager).toLowerCase() === myNameLower) return false;
+      const power = typeof b.midweekBuyingPower === 'number' ? b.midweekBuyingPower : (b.budget ?? 0);
+      return power >= mv * 1.03;
+    })
+    .map((b) => {
+      const mgrStats = leagueBiddingProfile?.byManagerName?.[String(b.manager || '').toLowerCase()] || null;
+      const power = typeof b.midweekBuyingPower === 'number' ? b.midweekBuyingPower : (b.budget ?? 0);
+      const personalPct = mgrStats ? mgrStats.medianOverpayPct : bracketStats.medianPct;
+      return {
+        name: b.manager,
+        buyingPower: power,
+        budget: b.budget ?? 0,
+        medianPct: personalPct,
+        p75Pct: mgrStats ? mgrStats.p75OverpayPct : bracketStats.p75Pct,
+        aggression: mgrStats?.aggression || 'Aktiv',
+      };
+    })
+    .sort((a, b) => (b.medianPct * 10 + (b.buyingPower > mv * 1.3 ? 15 : 0)) - (a.medianPct * 10 + (a.buyingPower > mv * 1.3 ? 15 : 0)));
+
+  const rivalCount = solventRivals.length;
+  const topRivals = solventRivals.slice(0, 3);
+  const topRivalPct = topRivals.length > 0
+    ? Math.max(...topRivals.map((r) => r.medianPct))
+    : bracketStats.medianPct;
+
+  // Wettbewerbsfaktor je nach Anzahl zahlungsfaehiger Rivalen
+  const competitionFactor =
+    rivalCount === 0 ? 0.15 :
+    rivalCount === 1 ? 0.55 :
+    rivalCount <= 3 ? 0.85 :
+    1.05;
+
+  const maxProfitableOverpay = Math.max(0, Math.round(profit.peakProfit * 0.65));
+  const maxProfitableBid = mv + maxProfitableOverpay;
+
+  let mode = 'avoid';
+  let recommendedBid = mv;
+  let safeWinBid = mv;
+  let verdictLabel = 'Kein Overpay empfohlen';
+  let verdictTone = 'muted';
+  let summaryText = '';
+
+  if (isStarterOrKader) {
+    mode = 'upgrade';
+    // Basis-Overpay aus Liga-Bietverhalten + xP-Qualitaet + Konkurrenzdruck
+    const xpBoost = isStartelf ? (xp >= 120 ? 1.2 : xp >= 90 ? 1.08 : 0.98) : 0.78;
+    const targetPct = Math.min(
+      28,
+      Math.max(1.5, bracketStats.medianPct * competitionFactor * xpBoost)
+    );
+    const safePct = Math.min(
+      34,
+      Math.max(targetPct + 2.5, Math.max(bracketStats.p75Pct, topRivalPct + 1.5) * Math.min(1.1, competitionFactor + 0.1))
+    );
+
+    // Falls der Spieler zusaetzlich stark steigt, federt der erwartete Profit einen Teil ab
+    const profitCushion = Math.max(0, Math.round(profit.peakProfit * 0.45));
+    const rawRec = mv + Math.max(Math.round((mv * targetPct) / 100), profitCushion);
+    const rawSafe = mv + Math.round((mv * safePct) / 100);
+
+    recommendedBid = makeOddKickbaseBid(rawRec, mv);
+    safeWinBid = makeOddKickbaseBid(Math.max(rawSafe, recommendedBid + Math.round(mv * 0.02)), recommendedBid);
+
+    const recOverpay = recommendedBid - mv;
+    const netCost = recOverpay - Math.max(0, profit.peakProfit);
+
+    if (rivalCount === 0) {
+      verdictLabel = 'Kaum Konkurrenz · Günstig sichern';
+      verdictTone = 'green';
+      summaryText = `Aktuell kann kaum ein Mitspieler realistisch mitbieten – kleines krummes Gebot knapp über Marktwert reicht meist aus.`;
+    } else if (netCost <= 0 && profit.peakProfit > 0) {
+      verdictLabel = 'Top-Deal · Steigt Overpay rein';
+      verdictTone = 'green';
+      summaryText = `Startelf-Qualität (${xp} xP) UND der erwartete Marktwertanstieg (${formatSignedCompactEur(profit.peakProfit)} ${profit.peakLabel}) deckt den Overpay komplett ab!`;
+    } else if (isStartelf) {
+      verdictLabel = rivalCount >= 4 ? 'Heißes Bieterduell erwartet' : 'Gezieltes Upgrade-Gebot';
+      verdictTone = 'emerald';
+      summaryText = `In dieser Preisklasse (${bracketLabel}) zahlt deine Liga Ø +${bracketStats.medianPct}% Overpay. ${rivalCount} Mitspieler können mitbieten${profit.peakProfit > 50_000 ? ` · ca. ${formatSignedCompactEur(profit.peakProfit)} MW-Anstieg federn deinen Overpay ab.` : '.'}`;
+    } else {
+      verdictLabel = 'Moderates Kader-Gebot';
+      verdictTone = 'emerald';
+      summaryText = `Solide Ergänzung (${xp} xP) – nicht blind überzahlen, knapp über dem Liga-Schnitt (+${Math.round(targetPct * 10) / 10}%) bleiben.`;
+    }
+  } else if (isTradeOnly) {
+    mode = 'trading';
+    // Typisches Konkurrenz-Gebot fuer Trading-Spieler (orientiert an Liga-Median,
+    // aber gedeckelt an dem, was rational noch Profit bringt)
+    const rawRivalOverpay = Math.round((mv * bracketStats.medianPct * competitionFactor) / 100);
+    const realisticRivalOverpay = Math.min(rawRivalOverpay, Math.round(profit.peakProfit * 0.85));
+
+    if (profit.peakProfit < 120_000) {
+      recommendedBid = makeOddKickbaseBid(mv, mv);
+      safeWinBid = mv + Math.max(5_000, Math.round(profit.peakProfit * 0.5));
+      verdictLabel = 'Nur zum Marktwert bieten';
+      verdictTone = 'amber';
+      summaryText = `Erwarteter Profit (${formatSignedCompactEur(profit.peakProfit)} ${profit.peakLabel}) ist zu klein für Overpay – nur knapp über Marktwert mitnehmen.`;
+    } else if (rawRivalOverpay > profit.peakProfit * 0.8 && rivalCount >= 2) {
+      // Liga ueberbietet in dieser Preisklasse meist mehr als der Trading-Gewinn hergibt
+      recommendedBid = makeOddKickbaseBid(mv + Math.round(profit.peakProfit * 0.55), mv);
+      safeWinBid = maxProfitableBid;
+      verdictLabel = 'Overpay-Grenze strikt halten';
+      verdictTone = 'amber';
+      summaryText = `Erwarteter Profit: ${formatSignedCompactEur(profit.peakProfit)} (${profit.peakLabel}). Deine Liga überbietet in ${bracketLabel} sonst Ø +${bracketStats.medianPct}% – biete max. ${formatCompactEur(maxProfitableBid)}, sonst lohnt der Flip nicht!`;
+    } else {
+      const targetOverpay = Math.min(
+        maxProfitableOverpay,
+        Math.max(
+          Math.round(profit.peakProfit * 0.30),
+          Math.min(realisticRivalOverpay, Math.round(profit.peakProfit * 0.60))
+        )
+      );
+      recommendedBid = makeOddKickbaseBid(mv + targetOverpay, mv);
+      safeWinBid = makeOddKickbaseBid(mv + maxProfitableOverpay, recommendedBid);
+      const netProfit = profit.peakProfit - (recommendedBid - mv);
+      verdictLabel = 'Lohnender Trading-Overpay';
+      verdictTone = 'cyan';
+      summaryText = `Bis Peak (${profit.peakLabel}) ca. ${formatSignedCompactEur(profit.peakProfit)} möglich → nach Overpay bleiben voraussichtlich ${formatSignedCompactEur(netProfit)} Netto-Gewinn.`;
+    }
+  } else {
+    mode = 'avoid';
+    recommendedBid = mv;
+    safeWinBid = mv;
+    verdictLabel = 'Kein Overpay sinnvoll';
+    verdictTone = 'muted';
+    summaryText = profit.d1 < 0
+      ? `Marktwert fällt voraussichtlich (${formatSignedCompactEur(profit.d1)}/Tag) – aktuell kein Kauf-/Overpay-Kandidat.`
+      : `Kein Startelf-Upgrade und kaum Trading-Aufwärtspotenzial – maximal zum Marktwert interessant.`;
+  }
+
+  const recommendedOverpay = Math.max(0, recommendedBid - mv);
+  const recommendedOverpayPct = Math.round((recommendedOverpay / mv) * 1000) / 10;
+  const safeOverpay = Math.max(0, safeWinBid - mv);
+  const safeOverpayPct = Math.round((safeOverpay / mv) * 1000) / 10;
+  const netExpectedProfit = Math.round(profit.peakProfit - recommendedOverpay);
+
+  return {
+    mode,
+    marketValue: mv,
+    recommendedBid,
+    recommendedOverpay,
+    recommendedOverpayPct,
+    safeWinBid,
+    safeOverpay,
+    safeOverpayPct,
+    maxProfitableBid,
+    maxProfitableOverpay,
+    expectedProfit: profit.peakProfit,
+    peakLabel: profit.peakLabel,
+    peakDay: profit.peakDay,
+    netExpectedProfit,
+    worthOverpaying: recommendedOverpay > 15_000,
+    verdictLabel,
+    verdictTone,
+    summaryText,
+    bracketLabel,
+    leagueMedianPct: bracketStats.medianPct,
+    leagueP75Pct: bracketStats.p75Pct,
+    leagueSampleCount: bracketStats.sampleCount,
+    rivalCount,
+    topRivals,
+  };
+};
+
 // Berechnet saubere, konsistente Manager-Budgets per Bilanzgleichung:
 //   Gesamtvermoegen = Startkapital (200M) + Login/Erfolgsboni + Gesamtgewinn + Punkte*1000
 //   Spieltags-Budget (Ziel >= 0) = Gesamtvermoegen - aktueller Teamwert
@@ -356,35 +750,162 @@ export const analyzeOwnSquad = (ownSquad) => {
   };
 };
 
-// Bewertet einen eigenen Kader-Spieler realistisch mit xP-Kontext:
-// Ein gesetzter Top-Starter (in bester 11, fit, prob 1/2, >= 70 xP) wird nicht
-// wegen eines kleinen 3-Tage-Marktwert-Dips fälschlich zum Verkauf empfohlen!
-export const evaluateOwnSquadMember = (entry, squadAnalysis) => {
+// Bewertet einen eigenen Kader-Spieler strategisch (Stammkraft vs. Trading-Hold
+// vs. Kaderplatz-Tausch vs. Kurz-Pause vs. Jetzt verkaufen):
+// Ein reiner Trading-Spieler, der noch steigt, bekommt NICHT mehr blind das
+// "Verkaufen"-Badge, sondern eine konkrete Timing-Prognose (bis zum Minus-Kipppunkt,
+// kurz vor dem Spieltag oder als Kaderplatz-Tausch fuer einen staerkeren Steiger).
+export const evaluateOwnSquadMember = (entry, squadAnalysis, options = {}) => {
   if (!entry) return entry;
+  const {
+    daysToNextMatchday = null,
+    rawBudget = 0,
+    squadSize = 0,
+    bestMarketRiser = null,
+  } = options;
+
   const pid = String(entry.playerId);
   const inBestEleven = Boolean(squadAnalysis?.starterIds?.has(pid));
   const xp = getEffectiveXp(entry);
-  const isFit = (entry.status == null || entry.status === 0) && !entry.isInjured;
+  const avgPts = getEffectiveAvgPoints(entry);
+  const mv = entry.marketValue || 0;
+  const status = entry.status ?? 0;
+  const isFit = (status == null || status === 0) && !entry.isInjured;
+  const isShortTermOut = !entry.isInjured && (status === 2 || status === 4 || status === 32); // Angeschlagen, Aufbautraining, Gelbsperre (1 Spiel)
   const probCode = normalizeStartProbCode(entry.startElfProbability ?? entry.prob);
   const predicted = entry.predictedChange || 0;
+  const profit = estimateTradingProfitWindow(entry, daysToNextMatchday);
 
-  let smartSell = Boolean(entry.sellRecommended);
-  let squadRole = inBestEleven ? 'startelf' : 'bank';
+  const squadRole = inBestEleven ? 'startelf' : 'bank';
+  const isTradingProfile = !inBestEleven && (probCode === 4 || probCode === 5 || xp < 50 || !isFit);
+  const isHighValueStar = avgPts >= 90 || mv >= 22_000_000;
+
+  // Pruefen, ob auf dem Live-Markt ein deutlich staerker steigender Trading-Spieler wartet
+  const betterRiserAvailable =
+    bestMarketRiser &&
+    String(bestMarketRiser.playerId) !== pid &&
+    (bestMarketRiser.predictedChange || 0) >= Math.max(120_000, Math.max(0, predicted) * 2.2);
+
+  let smartSell = false;
+  let actionType = 'bench_hold';
+  let badgeLabel = inBestEleven ? 'Startelf' : 'Bank';
+  let badgeTone = inBestEleven ? 'emerald' : 'muted';
+  let timingHint = null;
   let squadNote = null;
+  let swapTarget = null;
 
   if (!isFit) {
-    smartSell = true;
-    squadNote = `Aktuell nicht einsatzbereit (${entry.statusLabel || 'verletzt/gesperrt'}) – liefert aktuell 0 xP.`;
+    // 1) Kurz-Pause (Gelbsperre / angeschlagen / Aufbautraining) bei Top-Spieler -> im Zweifel halten!
+    if (isShortTermOut && isHighValueStar && predicted > -350_000) {
+      smartSell = false;
+      actionType = 'hold_injury';
+      badgeLabel = 'Kurz-Pause · Halten';
+      badgeTone = 'orange';
+      timingHint = status === 32
+        ? 'Nur 1 Spiel gesperrt – danach wieder Stammkraft.'
+        : 'Kurzzeitig angeschlagen/Aufbautraining – Stammkraft halten.';
+      squadNote = `${entry.statusLabel || 'Kurzzeitig raus'}, aber Leistungsträger (${Math.round(avgPts)} Ø Pkt · ${formatCompactEur(mv)}) – nicht voreilig verkaufen.`;
+    } else if (predicted >= 15_000) {
+      // Verletzter/gesperrter Spieler steigt trotzdem (z.B. Comeback-Hype / Trading-Hold)
+      smartSell = false;
+      actionType = 'hold_until_peak';
+      badgeLabel = 'Halten · Steigt';
+      badgeTone = 'cyan';
+      timingHint = `Steigt trotz ${entry.statusLabel || 'Ausfall'} (${formatSignedCompactEur(predicted)}/Tag) – verkaufen, sobald der Trend ins Minus kippt.`;
+      squadNote = `Aktuell ${entry.statusLabel || 'nicht fit'}, nimmt aber noch ca. ${formatSignedCompactEur(profit.peakProfit)} (${profit.peakLabel}) mit – erst beim ersten Minus-Tag verkaufen.`;
+    } else {
+      smartSell = true;
+      actionType = 'sell_now';
+      badgeLabel = 'Jetzt verkaufen';
+      badgeTone = 'red';
+      timingHint = 'Sofort verkaufen, bevor der Marktwert weiter verliert.';
+      squadNote = `Aktuell nicht einsatzbereit (${entry.statusLabel || 'verletzt/gesperrt'}) und Marktwert ${predicted < 0 ? `fällt (${formatSignedCompactEur(predicted)}/Tag)` : 'stagnierend'} – jetzt abgeben.`;
+    }
   } else if (inBestEleven && xp >= 70 && (probCode === 1 || probCode === 2)) {
-    // Gesetzter Leistungstraeger deiner Startelf -> kein voreiliger Verkaufs-Alarm
+    // 2) Gesetzter Leistungstraeger deiner Startelf -> niemals voreilig verkaufen
     smartSell = false;
+    actionType = 'hold_starter';
+    badgeLabel = 'Stammkraft';
+    badgeTone = 'emerald';
+    timingHint = 'Sicherer Teil deiner besten 11.';
     squadNote = `Stammspieler in deiner stärksten Elf (${xp} xP${entry.nextOpponent ? `, nächster ST: ${entry.xpNext ?? xp} xP ${entry.isHome ? 'vs.' : '@'} ${entry.nextOpponent}` : ''}).`;
-  } else if (!inBestEleven && predicted < -3000 && (probCode === 4 || probCode === 5 || xp < 45)) {
+  } else if (isTradingProfile && predicted >= 15_000) {
+    // 3) Reiner Trading-Spieler, der NOCH STEIGT -> KEIN "Verkaufen"-Tag, sondern smarte Exit-Prognose!
+    if (betterRiserAvailable && predicted < 55_000 && (squadSize >= 14 || rawBudget < (bestMarketRiser.marketValue || 0))) {
+      smartSell = true;
+      actionType = 'swap_slot';
+      badgeLabel = 'Kaderplatz tauschen';
+      badgeTone = 'amber';
+      swapTarget = {
+        playerId: bestMarketRiser.playerId,
+        name: bestMarketRiser.firstName ? `${bestMarketRiser.firstName} ${bestMarketRiser.name}` : bestMarketRiser.name,
+        predictedChange: bestMarketRiser.predictedChange,
+        marketValue: bestMarketRiser.marketValue,
+      };
+      timingHint = `Kaderplatz freimachen für stärkeren Steiger (z. B. ${swapTarget.name}, ${formatSignedCompactEur(swapTarget.predictedChange)}/Tag).`;
+      squadNote = `Steigt nur noch moderat (${formatSignedCompactEur(predicted)}/Tag) – verkaufen lohnt sich, um Budget/Kaderplatz für ${swapTarget.name} (${formatSignedCompactEur(swapTarget.predictedChange)}/Tag) freizumachen.`;
+    } else {
+      smartSell = false;
+      actionType = 'hold_until_peak';
+      badgeLabel = 'Halten · Profit';
+      badgeTone = 'cyan';
+      if (profit.isSlowingSoon) {
+        timingHint = `Peak in ~1–2 Tagen (ca. ${formatSignedCompactEur(profit.peakProfit)}) – verkaufen, sobald er ins Minus dreht.`;
+        squadNote = `Trading-Spieler: Nimmt noch ca. ${formatSignedCompactEur(profit.peakProfit)} mit, verliert danach an Schwung – verkaufen, sobald der Trend kippt.`;
+      } else if (rawBudget < 0 && typeof daysToNextMatchday === 'number' && daysToNextMatchday <= 4) {
+        timingHint = `Bis kurz vor Spieltag halten (in ${daysToNextMatchday}T), dann für Kontoausgleich verkaufen.`;
+        squadNote = `Trading-Profit läuft (${formatSignedCompactEur(predicted)}/Tag, bis ST ca. ${formatSignedCompactEur(profit.peakProfit)}) – spätestens vor Spieltag verkaufen, um Gewinn mitzunehmen & dein Minus auszugleichen.`;
+      } else if (typeof daysToNextMatchday === 'number' && daysToNextMatchday <= 5) {
+        timingHint = `Bis Spieltag (${daysToNextMatchday}T) ca. ${formatSignedCompactEur(profit.peakProfit)} möglich – kurz vor Spieltag oder bei Minus verkaufen.`;
+        squadNote = `Trading-Profit läuft (${formatSignedCompactEur(predicted)}/Tag) – halten und kurz vor dem nächsten Spieltag (in ${daysToNextMatchday}T) oder beim ersten Minus-Tag verkaufen.`;
+      } else {
+        timingHint = `Steigt weiter (3T: ${formatSignedCompactEur(profit.d3)}) – erst verkaufen, wenn er ins Minus geht.`;
+        squadNote = `Trading-Profit läuft (${formatSignedCompactEur(predicted)}/Tag, 3T: ${formatSignedCompactEur(profit.d3)}) – weiter mitnehmen und erst beim Kippen ins Minus verkaufen.`;
+      }
+    }
+  } else if (!inBestEleven && predicted < -3000) {
+    // 4) Bank-/Trading-Spieler kippt ins Minus -> JETZT Profit sichern!
     smartSell = true;
-    squadNote = `Aktuell nur Bank (${xp} xP) bei fallendem Marktwert – guter Verkaufskandidat für Budget.`;
+    actionType = 'sell_now';
+    badgeLabel = 'Jetzt verkaufen';
+    badgeTone = 'red';
+    timingHint = `Trend kippt ins Minus (${formatSignedCompactEur(predicted)}/Tag) – jetzt Profit sichern.`;
+    squadNote = `Aktuell Bank (${xp} xP) und Prognose dreht ins Minus (${formatSignedCompactEur(predicted)}/Tag${profit.d3 < 0 ? `, 3T: ${formatSignedCompactEur(profit.d3)}` : ''}) – jetzt verkaufen, um Gewinn mitzunehmen.`;
+  } else if (!inBestEleven && rawBudget < 0 && predicted < 35_000) {
+    // 5) Bank-Spieler mit wenig Wachstum bei negativem Konto -> vor Spieltag abgeben
+    smartSell = true;
+    actionType = 'sell_before_md';
+    badgeLabel = 'Vor Spieltag abgeben';
+    badgeTone = 'amber';
+    timingHint = 'Optimaler Kandidat zum Kontoausgleich vor dem Spieltag.';
+    squadNote = `Bankspieler (${xp} xP) mit geringem Wachstum – vor dem Spieltag abgeben, um dein Konto (${formatCompactEur(rawBudget)}) ohne xP-Verlust auszugleichen.`;
+  } else if (!inBestEleven && betterRiserAvailable && predicted < 30_000 && squadSize >= 14) {
+    // 6) Stagnierender Bank-Slot blockiert besseren Trading-Steiger
+    smartSell = true;
+    actionType = 'swap_slot';
+    badgeLabel = 'Kaderplatz tauschen';
+    badgeTone = 'amber';
+    swapTarget = {
+      playerId: bestMarketRiser.playerId,
+      name: bestMarketRiser.firstName ? `${bestMarketRiser.firstName} ${bestMarketRiser.name}` : bestMarketRiser.name,
+      predictedChange: bestMarketRiser.predictedChange,
+      marketValue: bestMarketRiser.marketValue,
+    };
+    timingHint = `Stagniert – Platz frei für ${swapTarget.name} (${formatSignedCompactEur(swapTarget.predictedChange)}/Tag).`;
+    squadNote = `Stagnierender Bankplatz (${xp} xP) – verkaufen, um einen Kaderplatz für stärker steigende Marktspieler wie ${swapTarget.name} freizumachen.`;
   } else if (!inBestEleven) {
+    smartSell = false;
+    actionType = 'bench_hold';
+    badgeLabel = 'Bank';
+    badgeTone = 'muted';
+    timingHint = 'Solide Kader-Tiefe – beobachten und bei Minus-Trend abgeben.';
     squadNote = `Aktuell Bank / Rotation (${xp} xP) hinter deiner stärksten 11.`;
   } else {
+    smartSell = false;
+    actionType = 'hold_starter';
+    badgeLabel = 'Startelf';
+    badgeTone = 'emerald';
+    timingHint = 'Aktuell in deiner Startelf, auf dieser Position mittelfristig ausbaufähig.';
     squadNote = `In deiner Startelf (${xp} xP), aber auf dieser Position perspektivisch ausbaufähig.`;
   }
 
@@ -393,13 +914,24 @@ export const evaluateOwnSquadMember = (entry, squadAnalysis) => {
     inBestEleven,
     squadRole,
     sellRecommended: smartSell,
+    squadAction: {
+      type: actionType,
+      label: badgeLabel,
+      tone: badgeTone,
+      timingHint,
+      swapTarget,
+      expectedExtraProfit: profit.peakProfit,
+      peakLabel: profit.peakLabel,
+    },
     squadEval: {
       tier: null,
-      badgeLabel: inBestEleven ? 'S11' : 'Bank',
+      badgeLabel,
+      badgeTone,
       reasonText: squadNote,
+      timingHint,
       isBuyRecommended: false,
       isPlayFit: inBestEleven,
-      isTradeOnly: false,
+      isTradeOnly: actionType === 'hold_until_peak',
       xpDelta: 0,
     },
   };
@@ -418,9 +950,14 @@ export const suggestSalesToClearDeficit = (ownSquad, deficitAmount, squadAnalysi
       const xp = getEffectiveXp(p);
       const mvMio = Math.max(0.5, (p.marketValue || 0) / 1_000_000);
       const inBest = Boolean(squadAnalysis?.starterIds?.has(String(p.playerId)));
-      const sellPenalty = p.sellRecommended ? 0 : 1;
-      // Niedriger Score = zuerst verkaufen (Bank vor Startelf, Verkaufskandidaten zuerst, kleinster xP/Mio)
-      const painScore = (inBest ? 1000 : 0) + sellPenalty * 100 + (xp / mvMio);
+      const actionType = p.squadAction?.type;
+      // Verkaufs-Prioritaet: sell_now / sell_before_md / swap_slot zuerst, steigende Trading-Holds danach (erst kurz vor ST), Stammelf zuletzt
+      const actionPenalty =
+        actionType === 'sell_now' ? 0 :
+        actionType === 'sell_before_md' || actionType === 'swap_slot' ? 20 :
+        actionType === 'hold_until_peak' ? 60 :
+        120;
+      const painScore = (inBest ? 1000 : 0) + actionPenalty + (xp / mvMio);
       return { player: p, xp, painScore };
     })
     .sort((a, b) => a.painScore - b.painScore);
@@ -442,16 +979,26 @@ export const suggestSalesToClearDeficit = (ownSquad, deficitAmount, squadAnalysi
   return chosen;
 };
 
-// Bewertet einen Markt-/Datenbank-Spieler anhand von xP v2 direkt gegen den eigenen Kader.
-export const evaluatePlayerForSquad = (entry, squadAnalysis) => {
-  const isFit = (entry.status == null || entry.status === 0) && !entry.isInjured;
+// Bewertet einen Markt-/Datenbank-Spieler anhand von xP v2, Marktwert-Profit & Comeback-Potenzial direkt gegen den eigenen Kader.
+export const evaluatePlayerForSquad = (entry, squadAnalysis, options = {}) => {
+  const { daysToNextMatchday = null } = options;
+  const status = entry.status ?? 0;
+  const isFit = (status == null || status === 0) && !entry.isInjured;
+  const isRecoveringStar =
+    !entry.isInjured &&
+    (status === 4 || status === 32) &&
+    (getEffectiveAvgPoints(entry) >= 75 || (entry.marketValue || 0) >= 15_000_000);
   const probCode = normalizeStartProbCode(entry.startElfProbability ?? entry.prob);
   const isUnlikelyStarter = probCode === 4 || probCode === 5;
   const predicted = entry.predictedChange || 0;
   const hasRisingValue = predicted >= BUY_MIN_PREDICTED_CHANGE;
+  const profit = estimateTradingProfitWindow(entry, daysToNextMatchday);
   const xp = getEffectiveXp(entry);
   const nextHint = entry.nextOpponent && typeof entry.xpNext === 'number'
     ? ` (nächster ST: ${entry.xpNext} xP ${entry.isHome ? 'vs.' : '@'} ${entry.nextOpponent})`
+    : '';
+  const risingBonusHint = predicted >= 80_000
+    ? ` Plus starker Marktwert-Trend (${formatSignedCompactEur(profit.peakProfit)} ${profit.peakLabel}) – Punkte & Gewinn zugleich!`
     : '';
 
   if (!squadAnalysis) {
@@ -459,7 +1006,7 @@ export const evaluatePlayerForSquad = (entry, squadAnalysis) => {
       return {
         tier: 'kader',
         badgeLabel: '✓ Kader-Potenzial',
-        reasonText: `Starker Stammspieler-Kandidat mit ${xp} xP${nextHint}.`,
+        reasonText: `Starker Stammspieler-Kandidat mit ${xp} xP${nextHint}.${risingBonusHint}`,
         isBuyRecommended: true,
         isPlayFit: true,
         isTradeOnly: false,
@@ -467,10 +1014,11 @@ export const evaluatePlayerForSquad = (entry, squadAnalysis) => {
       };
     }
     if (entry.tradeRecommended || hasRisingValue) {
+      const isTopTrade = profit.peakProfit >= 250_000;
       return {
         tier: 'trading',
-        badgeLabel: '📈 Nur Trading',
-        reasonText: null,
+        badgeLabel: isTopTrade ? '📈 Top-Trade' : '📈 Trading-Flip',
+        reasonText: `Trading-Potenzial: ca. ${formatSignedCompactEur(profit.peakProfit)} ${profit.peakLabel} (${formatSignedCompactEur(predicted)}/Tag).`,
         isBuyRecommended: true,
         isPlayFit: false,
         isTradeOnly: true,
@@ -493,7 +1041,7 @@ export const evaluatePlayerForSquad = (entry, squadAnalysis) => {
       return {
         tier: 'startelf',
         badgeLabel: '★ Startelf-Upgrade',
-        reasonText: `Direkte Verstärkung für deine Startelf: Auf ${pos} fehlt noch ein Pflichtplatz und er bringt ${xp} xP${nextHint}.`,
+        reasonText: `Direkte Verstärkung für deine Startelf: Auf ${pos} fehlt noch ein Pflichtplatz und er bringt ${xp} xP${nextHint}.${risingBonusHint}`,
         isBuyRecommended: true,
         isPlayFit: true,
         isTradeOnly: false,
@@ -509,7 +1057,7 @@ export const evaluatePlayerForSquad = (entry, squadAnalysis) => {
       return {
         tier: 'startelf',
         badgeLabel: '★ Startelf-Upgrade',
-        reasonText: `Starkes Startelf-Upgrade auf ${pos} (+${deltaPos} xP): Mit ${xp} xP${nextHint} liegt er klar vor deinem schwächsten ${pos}-Starter (${refName}, ${Math.round(starterThreshold)} xP).`,
+        reasonText: `Starkes Startelf-Upgrade auf ${pos} (+${deltaPos} xP): Mit ${xp} xP${nextHint} liegt er klar vor deinem schwächsten ${pos}-Starter (${refName}, ${Math.round(starterThreshold)} xP).${risingBonusHint}`,
         isBuyRecommended: true,
         isPlayFit: true,
         isTradeOnly: false,
@@ -530,7 +1078,7 @@ export const evaluatePlayerForSquad = (entry, squadAnalysis) => {
       return {
         tier: 'startelf',
         badgeLabel: '★ Startelf-Upgrade',
-        reasonText: `Startelf-Upgrade (+${deltaFlex} xP per Systemwechsel): Mit ${xp} xP${nextHint} klar vor deinem schwächsten Feld-Starter (${formatPlayerShort(flexWeakest)}, ${Math.round(flexWeakest._xp)} xP).`,
+        reasonText: `Startelf-Upgrade (+${deltaFlex} xP per Systemwechsel): Mit ${xp} xP${nextHint} klar vor deinem schwächsten Feld-Starter (${formatPlayerShort(flexWeakest)}, ${Math.round(flexWeakest._xp)} xP).${risingBonusHint}`,
         isBuyRecommended: true,
         isPlayFit: true,
         isTradeOnly: false,
@@ -543,7 +1091,7 @@ export const evaluatePlayerForSquad = (entry, squadAnalysis) => {
       return {
         tier: 'kader',
         badgeLabel: '✓ Kader-Ergänzung',
-        reasonText: `Solide Kader-Ergänzung auf ${pos}: Mit ${xp} xP${nextHint} liegt er nah an deinem schwächsten ${pos}-Starter (${formatPlayerShort(posInfo.weakestStarter)}, ${Math.round(starterThreshold)} xP).`,
+        reasonText: `Solide Kader-Ergänzung auf ${pos}: Mit ${xp} xP${nextHint} liegt er nah an deinem schwächsten ${pos}-Starter (${formatPlayerShort(posInfo.weakestStarter)}, ${Math.round(starterThreshold)} xP).${risingBonusHint}`,
         isBuyRecommended: true,
         isPlayFit: true,
         isTradeOnly: false,
@@ -552,13 +1100,29 @@ export const evaluatePlayerForSquad = (entry, squadAnalysis) => {
     }
   }
 
-  // 5. Kein Startelf-/Kader-Upgrade, aber steigender Marktwert -> Nur Trading
+  // 4b. Comeback-Chance (Aufbautraining / 1-Spiel-Gelbsperre bei Top-Spieler mit steigendem Marktwert)
+  if (isRecoveringStar && predicted >= 25_000) {
+    return {
+      tier: 'kader',
+      badgeLabel: '⚡ Comeback-Chance',
+      reasonText: `Antizyklische Chance (${entry.statusLabel}, ${Math.round(getEffectiveAvgPoints(entry))} Ø Pkt): Steigt bereits wieder (${formatSignedCompactEur(profit.peakProfit)} ${profit.peakLabel}) – frühzeitig günstig sichern.`,
+      isBuyRecommended: true,
+      isPlayFit: true,
+      isTradeOnly: false,
+      xpDelta: 0,
+    };
+  }
+
+  // 5. Kein Startelf-/Kader-Upgrade, aber steigender Marktwert -> Trading-Flip
   if (hasRisingValue) {
+    const isTopTrade = profit.peakProfit >= 250_000;
+    const tradeBadge = isTopTrade ? '📈 Top-Trade' : '📈 Trading-Flip';
+    const profitText = `Erwarteter Profit: ca. ${formatSignedCompactEur(profit.peakProfit)} (${profit.peakLabel}, ${formatSignedCompactEur(predicted)}/Tag).`;
     if (!isFit) {
       return {
         tier: 'trading',
-        badgeLabel: '📈 Nur Trading',
-        reasonText: `Aktuell nicht einsatzbereit (${entry.statusLabel || 'verletzt/angeschlagen'}, 0 xP), aber durch den Marktwertanstieg fürs Trading interessant.`,
+        badgeLabel: tradeBadge,
+        reasonText: `Aktuell ${entry.statusLabel || 'nicht fit'} (0 xP), aber fürs reine Trading interessant. ${profitText}`,
         isBuyRecommended: true,
         isPlayFit: false,
         isTradeOnly: true,
@@ -568,8 +1132,8 @@ export const evaluatePlayerForSquad = (entry, squadAnalysis) => {
     if (isUnlikelyStarter) {
       return {
         tier: 'trading',
-        badgeLabel: '📈 Nur Trading',
-        reasonText: `Aktuell kaum Startelf-Aussicht (${xp} xP), aber durch das Marktwert-Momentum fürs Trading interessant.`,
+        badgeLabel: tradeBadge,
+        reasonText: `Kaum Startelf-Aussicht (${xp} xP), aber gutes Momentum als Trading-Flip. ${profitText}`,
         isBuyRecommended: true,
         isPlayFit: false,
         isTradeOnly: true,
@@ -581,8 +1145,8 @@ export const evaluatePlayerForSquad = (entry, squadAnalysis) => {
       : '';
     return {
       tier: 'trading',
-      badgeLabel: '📈 Nur Trading',
-      reasonText: `Für deine Startelf kein xP-Upgrade${compareHint} – aber durch den erwarteten Marktwertanstieg fürs Trading interessant.`,
+      badgeLabel: tradeBadge,
+      reasonText: `Für deine Startelf kein xP-Upgrade${compareHint}, aber als Profit-Trade interessant. ${profitText}`,
       isBuyRecommended: true,
       isPlayFit: false,
       isTradeOnly: true,

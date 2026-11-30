@@ -21,24 +21,37 @@ const AdvisorPlayerCard = ({
   const isBuyContext = Boolean(entry.onMarket || showGenericBadges);
   const isSellContext = Boolean(entry.inSquad);
   const squadEval = entry.squadEval;
+  const squadAction = entry.squadAction;
   const showSellBadge = isSellContext && entry.sellRecommended;
   const showStartelfBadge = !isSellContext && squadEval?.tier === 'startelf';
   const showKaderBadge = !isSellContext && (squadEval?.tier === 'kader' || (!squadEval && isBuyContext && entry.playRecommended));
   const showTradeBadge = !isSellContext && (squadEval?.tier === 'trading' || (!squadEval && isBuyContext && entry.tradeRecommended));
   const isFit = entry.status === null || entry.status === undefined || entry.status === 0;
 
-  const accentBorder = showSellBadge
-    ? 'rgba(239,68,68,0.4)'
-    : showStartelfBadge
-      ? 'rgba(34,197,94,0.55)'
-      : showKaderBadge
-        ? 'rgba(16,185,129,0.4)'
-        : showTradeBadge
+  const accentBorder = isSellContext && squadAction
+    ? squadAction.type === 'sell_now'
+      ? 'rgba(239,68,68,0.45)'
+      : squadAction.type === 'swap_slot' || squadAction.type === 'sell_before_md'
+        ? 'rgba(245,158,11,0.42)'
+        : squadAction.type === 'hold_until_peak'
           ? 'rgba(34,211,238,0.38)'
-          : undefined;
+          : squadAction.type === 'hold_injury'
+            ? 'rgba(249,115,22,0.4)'
+            : undefined
+    : showSellBadge
+      ? 'rgba(239,68,68,0.4)'
+      : showStartelfBadge
+        ? 'rgba(34,197,94,0.55)'
+        : showKaderBadge
+          ? 'rgba(16,185,129,0.4)'
+          : showTradeBadge
+            ? 'rgba(34,211,238,0.38)'
+            : undefined;
 
   let metaStatus = null;
-  if (showSellBadge) {
+  if (isSellContext && squadAction?.label) {
+    metaStatus = { label: squadAction.label, tone: squadAction.tone || 'muted' };
+  } else if (showSellBadge) {
     metaStatus = { label: 'Verkaufen', tone: 'red' };
   } else if (isSellContext && entry.inBestEleven) {
     metaStatus = { label: 'Startelf', tone: 'emerald' };
@@ -49,11 +62,14 @@ const AdvisorPlayerCard = ({
     };
   } else if (showKaderBadge) {
     metaStatus = {
-      label: squadEval?.badgeLabel ? squadEval.badgeLabel.replace(/^✓\s*/, '') : 'Kader',
+      label: squadEval?.badgeLabel ? squadEval.badgeLabel.replace(/^[✓⚡]\s*/, '') : 'Kader',
       tone: 'emerald',
     };
   } else if (showTradeBadge) {
-    metaStatus = { label: 'Trading', tone: 'cyan' };
+    metaStatus = {
+      label: squadEval?.badgeLabel ? squadEval.badgeLabel.replace(/^📈\s*/, '') : 'Trading',
+      tone: 'cyan',
+    };
   } else if (entry.statusLabel && !isFit) {
     metaStatus = { label: entry.statusLabel, tone: 'orange' };
   }
