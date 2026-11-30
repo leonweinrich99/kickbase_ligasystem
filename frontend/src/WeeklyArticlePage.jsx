@@ -175,11 +175,12 @@ const WeeklyArticlePage = () => {
 
   const effectiveManagerId = useMemo(() => {
     if (!edition) return '';
-    if (selectedManagerId && edition.byManagerId?.[selectedManagerId]) return selectedManagerId;
+    if (isAdmin && selectedManagerId && edition.byManagerId?.[selectedManagerId]) return selectedManagerId;
     const ownId = profile?.kickbaseId ? String(profile.kickbaseId) : null;
     if (ownId && edition.byManagerId?.[ownId]) return ownId;
-    return edition.managers?.[0]?.id || '';
-  }, [edition, selectedManagerId, profile]);
+    if (isAdmin) return edition.managers?.[0]?.id || '';
+    return '';
+  }, [edition, isAdmin, selectedManagerId, profile]);
 
   const handleBack = () => {
     if (fromCategory && fromCategory !== 'all') {
@@ -190,26 +191,15 @@ const WeeklyArticlePage = () => {
   };
 
   const openInAdvisor = (playerId) => {
-    if (!isAdmin || !playerId) return;
-    navigate(`/admin/advisor?playerId=${encodeURIComponent(String(playerId))}`, {
-      state: { openPlayerId: String(playerId), returnOnClose: true },
-    });
+    if (!playerId) return;
+    if (isAdmin) {
+      navigate(`/admin/advisor?playerId=${encodeURIComponent(String(playerId))}`, {
+        state: { openPlayerId: String(playerId), returnOnClose: true },
+      });
+    } else {
+      navigate(`/player/${encodeURIComponent(String(playerId))}`);
+    }
   };
-
-  if (!isAdmin) {
-    return (
-      <div className="min-h-screen bg-[#000000] text-white px-4 pt-12 max-w-3xl mx-auto text-center">
-        <p className="text-gray-400 mb-4 text-sm">Dieser Weekly-Artikel befindet sich aktuell noch in der Admin-Vorschau.</p>
-        <button
-          type="button"
-          onClick={() => navigate('/feed')}
-          className="px-4 py-2 rounded-full bg-white/10 text-sm font-semibold text-white hover:bg-white/20 cursor-pointer"
-        >
-          Zurück zum Newsfeed
-        </button>
-      </div>
-    );
-  }
 
   if (loading) {
     return (
@@ -278,9 +268,6 @@ const WeeklyArticlePage = () => {
             <span className="text-[11px] font-bold uppercase tracking-widest text-purple-400">
               {edition.kicker}
             </span>
-            <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-400/30">
-              Admin-Vorschau
-            </span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold leading-tight tracking-tight text-white mb-2">
@@ -300,33 +287,35 @@ const WeeklyArticlePage = () => {
               <span>{edition.hasAiCommentary ? 'KI-Redaktion' : 'Auto-Analyse'}</span>
             </div>
 
-            {/* Kompakter Admin-Perspektiven-Umschalter */}
-            <div className="flex items-center gap-1.5">
-              <UserCheck size={13} className="text-purple-400 shrink-0" />
-              <select
-                value={effectiveManagerId}
-                onChange={(e) => {
-                  setSelectedManagerId(e.target.value);
-                  setShowAllDeals(false);
-                }}
-                aria-label="Ansicht als Manager testen"
-                className="bg-white/[0.05] border border-white/15 rounded-lg px-2 py-1 text-[11px] font-semibold text-white focus:outline-none focus:border-purple-400"
-              >
-                {['LIGA1', 'LIGA2', 'LIGA3'].map((lgKey) => {
-                  const members = (edition.managers || []).filter((m) => m.leagueKey === lgKey);
-                  if (members.length === 0) return null;
-                  return (
-                    <optgroup key={lgKey} label={members[0].leagueName}>
-                      {members.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.name}{profile?.kickbaseId === m.id ? ' (Du)' : ''}
-                        </option>
-                      ))}
-                    </optgroup>
-                  );
-                })}
-              </select>
-            </div>
+            {/* Kompakter Admin-Perspektiven-Umschalter (nur fuer Admins sichtbar) */}
+            {isAdmin && (
+              <div className="flex items-center gap-1.5">
+                <UserCheck size={13} className="text-purple-400 shrink-0" />
+                <select
+                  value={effectiveManagerId}
+                  onChange={(e) => {
+                    setSelectedManagerId(e.target.value);
+                    setShowAllDeals(false);
+                  }}
+                  aria-label="Ansicht als Manager testen"
+                  className="bg-white/[0.05] border border-white/15 rounded-lg px-2 py-1 text-[11px] font-semibold text-white focus:outline-none focus:border-purple-400"
+                >
+                  {['LIGA1', 'LIGA2', 'LIGA3'].map((lgKey) => {
+                    const members = (edition.managers || []).filter((m) => m.leagueKey === lgKey);
+                    if (members.length === 0) return null;
+                    return (
+                      <optgroup key={lgKey} label={members[0].leagueName}>
+                        {members.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.name}{profile?.kickbaseId === m.id ? ' (Du)' : ''}
+                          </option>
+                        ))}
+                      </optgroup>
+                    );
+                  })}
+                </select>
+              </div>
+            )}
           </div>
         </header>
 
@@ -334,6 +323,22 @@ const WeeklyArticlePage = () => {
         {edition.image && (
           <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden border border-white/10 mb-5 bg-[#0e0e10]">
             <img src={edition.image} alt={edition.title} className="w-full h-full object-cover" />
+          </div>
+        )}
+
+        {/* Hinweis falls noch kein Kickbase-Account verknuepft ist */}
+        {!mgr && (
+          <div className="card-surface rounded-2xl p-5 text-center space-y-3 mb-7">
+            <p className="text-sm text-gray-300 leading-relaxed">
+              Verbinde deinen Kickbase-Account in deinem Profil, um deinen persönlichen Weekly-Bericht mit Spieltag, Prognose, Transfers und Kader-Check zu sehen.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate('/account/profile')}
+              className="px-4 py-2 rounded-full bg-purple-500/20 border border-purple-400/40 text-xs font-bold text-purple-200 hover:bg-purple-500/30 transition-colors cursor-pointer"
+            >
+              Kickbase-Account verknüpfen
+            </button>
           </div>
         )}
 
@@ -693,17 +698,21 @@ const WeeklyArticlePage = () => {
                             ? 'bg-emerald-400'
                             : c.tone === 'cyan'
                               ? 'bg-cyan-400'
-                              : c.tone === 'amber'
-                                ? 'bg-amber-400'
-                                : 'bg-[#ff5c3e]';
+                              : c.tone === 'slate'
+                                ? 'bg-slate-400'
+                                : c.tone === 'amber'
+                                  ? 'bg-amber-400'
+                                  : 'bg-[#ff5c3e]';
                         const textColor =
                           c.tone === 'emerald'
                             ? 'text-emerald-400'
                             : c.tone === 'cyan'
                               ? 'text-cyan-400'
-                              : c.tone === 'amber'
-                                ? 'text-amber-300'
-                                : 'text-[#ff5c3e]';
+                              : c.tone === 'slate'
+                                ? 'text-slate-300'
+                                : c.tone === 'amber'
+                                  ? 'text-amber-300'
+                                  : 'text-[#ff5c3e]';
                         return (
                           <div key={c.key} className="space-y-1">
                             <div className="flex items-center justify-between text-xs gap-2">

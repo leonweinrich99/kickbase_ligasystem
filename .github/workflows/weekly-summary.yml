@@ -1,15 +1,15 @@
 name: Weekly Summary
 
-# Erscheint ausschließlich Montags um 18:30 Uhr (Europe/Berlin).
-# Da GitHub-Actions-Crons in UTC laufen, sind beide Slots (16:30 UTC für
-# Sommerzeit MESZ/+0200 und 17:30 UTC für Winterzeit MEZ/+0100) eingetragen.
-# Der Zeitzonen-Check im ersten Schritt stellt sicher, dass immer nur der
-# zur aktuellen deutschen Zeit passende Lauf ausgeführt wird (und die
-# Vercel-Cron-Slots auf dem Hobby-Plan unberührt bleiben).
+# Erscheint jeden Montag morgens um 07:30 Uhr (Europe/Berlin) inkl. Push-Benachrichtigung
+# und erhält Montags um 18:30 Uhr (Europe/Berlin) ein automatisches Abend-Update (ohne zweiten Push).
+# Da GitHub-Actions-Crons in UTC laufen, sind jeweils beide Slots für Sommerzeit (MESZ/+0200)
+# und Winterzeit (MEZ/+0100) eingetragen; der Zeitzonen-Check im ersten Schritt filtert exakt.
 on:
   schedule:
-    - cron: '30 16 * * 1' # Montag 18:30 MESZ (Sommerzeit, UTC+2)
-    - cron: '30 17 * * 1' # Montag 18:30 MEZ  (Winterzeit, UTC+1)
+    - cron: '30 5 * * 1'  # Montag 07:30 MESZ (Sommerzeit, UTC+2) – Hauptausgabe
+    - cron: '30 6 * * 1'  # Montag 07:30 MEZ  (Winterzeit, UTC+1) – Hauptausgabe
+    - cron: '30 16 * * 1' # Montag 18:30 MESZ (Sommerzeit, UTC+2) – Abend-Update
+    - cron: '30 17 * * 1' # Montag 18:30 MEZ  (Winterzeit, UTC+1) – Abend-Update
   workflow_dispatch:
 
 concurrency:
@@ -22,12 +22,13 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Prüfe Europe/Berlin Sommer-/Winterzeit
+      - name: Prüfe Europe/Berlin Sommer-/Winterzeit & Slot
         id: tz_check
         run: |
           if [ "${{ github.event_name }}" != "schedule" ]; then
             echo "Manueller Start (workflow_dispatch) – führe aus."
             echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "should_notify=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -35,13 +36,26 @@ jobs:
           SCHEDULE="${{ github.event.schedule }}"
           echo "Aktueller Europe/Berlin-Offset: $OFFSET, ausgelöster Cron: $SCHEDULE"
 
-          if [ "$SCHEDULE" = "30 16 * * 1" ] && [ "$OFFSET" = "+0200" ]; then
+          if [ "$SCHEDULE" = "30 5 * * 1" ] && [ "$OFFSET" = "+0200" ]; then
+            echo "Montag 07:30 MESZ (Hauptausgabe)"
             echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "should_notify=true" >> "$GITHUB_OUTPUT"
+          elif [ "$SCHEDULE" = "30 6 * * 1" ] && [ "$OFFSET" = "+0100" ]; then
+            echo "Montag 07:30 MEZ (Hauptausgabe)"
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "should_notify=true" >> "$GITHUB_OUTPUT"
+          elif [ "$SCHEDULE" = "30 16 * * 1" ] && [ "$OFFSET" = "+0200" ]; then
+            echo "Montag 18:30 MESZ (Abend-Update ohne Doppel-Push)"
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "should_notify=false" >> "$GITHUB_OUTPUT"
           elif [ "$SCHEDULE" = "30 17 * * 1" ] && [ "$OFFSET" = "+0100" ]; then
+            echo "Montag 18:30 MEZ (Abend-Update ohne Doppel-Push)"
             echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "should_notify=false" >> "$GITHUB_OUTPUT"
           else
             echo "Falscher Sommer-/Winterzeit-Slot – überspringe."
             echo "should_run=false" >> "$GITHUB_OUTPUT"
+            echo "should_notify=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Checkout Repository
@@ -114,7 +128,7 @@ jobs:
           git push origin main
 
       - name: Push-Benachrichtigung für neue Weekly-Ausgabe auslösen
-        if: steps.tz_check.outputs.should_run == 'true'
+        if: steps.tz_check.outputs.should_run == 'true' && steps.tz_check.outputs.should_notify == 'true'
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |

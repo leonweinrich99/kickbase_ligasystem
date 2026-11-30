@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Newspaper, Trophy, TrendingUp, Flame, Clock, BarChart3, ChevronRight, CalendarRange, Megaphone, Eye, MessageCircle } from './ui/icons';
 import TabPageHeader from './ui/TabPageHeader';
 import { getCategoryMeta, formatArticleDate, sortArticlesByDateDesc } from './feedMeta';
-import { useAuth } from './AuthContext';
 import { loadAllArticleStats } from './articleEngagement';
 import newsLogo from './assets/news_logo.png';
 import AdBanner from './ui/AdBanner';
@@ -428,10 +427,8 @@ const CategoryShelf = ({ title, categoryId, articles, activeCat, accentColor, on
 };
 
 const FeedPage = () => {
-  const { isAdmin } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const rawCat = searchParams.get('cat') || 'all';
-  const activeCat = rawCat === 'weekly' && !isAdmin ? 'all' : rawCat;
+  const activeCat = searchParams.get('cat') || 'all';
 
   const [feedData, setFeedData] = useState(null);
   const [weeklyEditions, setWeeklyEditions] = useState([]);
@@ -474,7 +471,6 @@ const FeedPage = () => {
   }, []);
 
   useEffect(() => {
-    if (!isAdmin) return;
     let cancelled = false;
     fetch('/weekly-summary.json', { cache: 'no-cache' })
       .then((res) => (res.ok ? res.json() : null))
@@ -498,12 +494,12 @@ const FeedPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [isAdmin]);
+  }, []);
 
   const baseArticles = useMemo(() => sortArticlesByDateDesc(feedData?.articles || []), [feedData]);
   const weeklyArticles = useMemo(
-    () => (isAdmin ? sortArticlesByDateDesc(weeklyEditions) : []),
-    [isAdmin, weeklyEditions],
+    () => sortArticlesByDateDesc(weeklyEditions),
+    [weeklyEditions],
   );
   const articles = useMemo(
     () => sortArticlesByDateDesc([...baseArticles, ...weeklyArticles]),
@@ -526,28 +522,29 @@ const FeedPage = () => {
     return filtered.filter((a) => a.slug !== leadArticle.slug);
   }, [filtered, leadArticle]);
 
-  // "Alle"-Tab: immer die 5 neuesten Artikel oben im Swipe-Karussell,
+  // "Alle"-Tab: immer die 5 neuesten Artikel oben im Swipe-Karussell (inkl. aktuellem Weekly),
   // darunter je Kategorie ein durchscrollbares Regal mit den uebrigen Artikeln.
   const heroArticles = useMemo(
-    () => baseArticles.slice(0, 5),
-    [baseArticles],
+    () => articles.slice(0, 5),
+    [articles],
   );
 
   const heroSlugs = useMemo(() => new Set(heroArticles.map((a) => a.slug)), [heroArticles]);
 
   const shelves = useMemo(() => {
     const byCategory = (catId) => baseArticles.filter((a) => a.category === catId && !heroSlugs.has(a.slug));
-    const list = [
+    const list = [];
+    if (weeklyArticles.length > 0) {
+      list.push({ id: 'weekly', title: 'Dein Weekly', articles: weeklyArticles, accentColor: '#a855f7' });
+    }
+    list.push(
       { id: 'spieltag', title: 'Spieltagsberichte', articles: byCategory('spieltag'), accentColor: '#ff5c3e' },
       { id: 'pokal', title: 'Pokal', articles: byCategory('pokal'), accentColor: '#f59e0b' },
       { id: 'trading', title: 'The Trading Journal', articles: byCategory('trading'), accentColor: '#10b981' },
       { id: 'allgemein', title: 'Allgemein', articles: byCategory('allgemein'), accentColor: '#38bdf8' },
-    ];
-    if (isAdmin && weeklyArticles.length > 0) {
-      list.push({ id: 'weekly', title: 'Weekly', articles: weeklyArticles, accentColor: '#a855f7' });
-    }
+    );
     return list;
-  }, [baseArticles, heroSlugs, isAdmin, weeklyArticles]);
+  }, [baseArticles, heroSlugs, weeklyArticles]);
 
   const setCategory = (catId) => {
     if (catId === 'all') {
@@ -559,7 +556,7 @@ const FeedPage = () => {
 
   const isTradingView = activeCat === 'trading';
   const isAllgemeinView = activeCat === 'allgemein';
-  const isWeeklyView = activeCat === 'weekly' && isAdmin;
+  const isWeeklyView = activeCat === 'weekly';
 
   return (
     <div className="min-h-screen bg-[#000000] text-white px-4 sm:px-6 pt-5 pb-12 max-w-3xl mx-auto">
@@ -570,7 +567,7 @@ const FeedPage = () => {
         logo={<img src={newsLogo} alt="News Logo" className="w-full h-full object-contain" />}
         eyebrow={
           isWeeklyView
-            ? 'ADMIN-VORSCHAU · WOCHENBERICHT'
+            ? 'DEIN PERSÖNLICHER WOCHENBERICHT'
             : isTradingView
               ? 'MARKET DESK & ANALYSEN'
               : isAllgemeinView

@@ -58,7 +58,6 @@ export const FEED_CATEGORIES = [
     pillActiveClass: 'bg-purple-500 text-white border-purple-400',
     borderAccent: 'border-l-purple-400',
     calloutClass: 'bg-purple-500/10 border-purple-400/30',
-    adminOnly: true,
   },
 ];
 

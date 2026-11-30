@@ -515,6 +515,25 @@ function buildStandingsAndForecastForLeague(leagueUsers, leagueKey, matchday, hi
   const prevLeader = prevSorted[0];
   const prevSecond = prevSorted[1] || null;
 
+  // Eindeutige Prognose-Rangliste (1..n) nach durchschnittlichem Simulations-Rang
+  // bestimmen, damit jeder Endplatz genau einmal vergeben wird (z.B. nicht zweimal Platz 2
+  // ohne Platz 1 bei einem engen Dreikampf an der Spitze).
+  const avgFinalRankById = new Map();
+  for (const p of currentSorted) {
+    const counts = rankCountsById.get(p.id);
+    let weightedSum = 0;
+    for (let r = 0; r < n; r += 1) {
+      weightedSum += (r + 1) * (counts[r] || 0);
+    }
+    avgFinalRankById.set(p.id, weightedSum / MONTE_CARLO_RUNS);
+  }
+  const projectedOrder = [...currentSorted].sort((a, b) => {
+    const diff = (avgFinalRankById.get(a.id) || n) - (avgFinalRankById.get(b.id) || n);
+    if (Math.abs(diff) > 1e-6) return diff;
+    return b.expectedFinalPoints - a.expectedFinalPoints;
+  });
+  const projectedRankById = new Map(projectedOrder.map((p, i) => [p.id, i + 1]));
+
   const result = {};
 
   for (let idx = 0; idx < n; idx += 1) {
@@ -590,12 +609,19 @@ function buildStandingsAndForecastForLeague(leagueUsers, leagueKey, matchday, hi
     }
 
     const avgFinalRank = weightedRankSum / MONTE_CARLO_RUNS;
-    const projectedRank = Math.max(1, Math.min(n, Math.round(avgFinalRank)));
+    const projectedRank = projectedRankById.get(p.id) || Math.max(1, Math.min(n, Math.round(avgFinalRank)));
 
     const titlePct = toPct(counts[0] || 0);
     const top2Pct = toPct((counts[0] || 0) + (counts[1] || 0));
     const rank3Pct = toPct(counts[2] || 0);
     const top3Pct = toPct((counts[0] || 0) + (counts[1] || 0) + (counts[2] || 0));
+    const midfieldEnd = Math.max(4, n - 3); // 9er-Liga -> Platz 4-6, 8er-Liga -> Platz 4-5
+    let midfieldCount = 0;
+    for (let r = 3; r <= Math.min(n - 1, midfieldEnd - 1); r += 1) {
+      midfieldCount += counts[r] || 0;
+    }
+    const midfieldPct = n >= 4 ? toPct(midfieldCount) : 0;
+    const midfieldLabel = midfieldEnd > 4 ? `Mittelfeld (Platz 4–${midfieldEnd})` : 'Mittelfeld (Platz 4)';
     const relPlayoffPct = n >= 4 ? toPct(counts[n - 3] || 0) : 0;
     const relDirectPct = n >= 3 ? toPct((counts[n - 2] || 0) + (counts[n - 1] || 0)) : 0;
     const dangerPct = n >= 4 ? toPct((counts[n - 3] || 0) + (counts[n - 2] || 0) + (counts[n - 1] || 0)) : relDirectPct;
@@ -605,6 +631,7 @@ function buildStandingsAndForecastForLeague(leagueUsers, leagueKey, matchday, hi
       chances = [
         { key: 'title', label: 'Meisterschaft (Platz 1)', pct: titlePct, tone: 'emerald' },
         { key: 'podium', label: 'Podest (Top 3)', pct: top3Pct, tone: 'cyan' },
+        { key: 'midfield', label: midfieldLabel, pct: midfieldPct, tone: 'slate' },
         { key: 'relegationPlayoff', label: `Relegation (Platz ${n - 2})`, pct: relPlayoffPct, tone: 'amber' },
         { key: 'relegationDirect', label: `Abstieg (Platz ${n - 1}–${n})`, pct: relDirectPct, tone: 'red' },
       ];
@@ -612,6 +639,7 @@ function buildStandingsAndForecastForLeague(leagueUsers, leagueKey, matchday, hi
       chances = [
         { key: 'promotionDirect', label: 'Direktaufstieg (Top 2)', pct: top2Pct, tone: 'emerald' },
         { key: 'promotionPlayoff', label: 'Aufstiegs-Relegation (Platz 3)', pct: rank3Pct, tone: 'cyan' },
+        { key: 'midfield', label: midfieldLabel, pct: midfieldPct, tone: 'slate' },
         { key: 'relegationPlayoff', label: `Abstiegs-Relegation (Platz ${n - 2})`, pct: relPlayoffPct, tone: 'amber' },
         { key: 'relegationDirect', label: `Direktabstieg (Platz ${n - 1}–${n})`, pct: relDirectPct, tone: 'red' },
       ];
@@ -620,6 +648,7 @@ function buildStandingsAndForecastForLeague(leagueUsers, leagueKey, matchday, hi
         { key: 'title', label: 'Meisterschaft (Platz 1)', pct: titlePct, tone: 'emerald' },
         { key: 'promotionDirect', label: 'Direktaufstieg (Top 2)', pct: top2Pct, tone: 'cyan' },
         { key: 'promotionPlayoff', label: 'Aufstiegs-Relegation (Platz 3)', pct: rank3Pct, tone: 'amber' },
+        { key: 'midfield', label: midfieldLabel, pct: midfieldPct, tone: 'slate' },
       ];
     }
 
