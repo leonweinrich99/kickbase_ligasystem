@@ -6,7 +6,7 @@ import { subscribeToRules, DEFAULT_RULES } from './rulesConfig';
 import { useAuth } from './AuthContext';
 import InstallGuide from './onboarding/InstallGuide';
 import ApplicationStep from './onboarding/ApplicationStep';
-import ContactStep from './onboarding/ContactStep';
+import { ContactFieldStep, WhatsappStep } from './onboarding/ContactStep';
 import {
   WelcomeCard, QuestionCard, InfoCard, StationCard, RuleCard, PyramidCard, RuleDoneCard, FinishCard, BrandIcon,
 } from './onboarding/JourneyCards';
@@ -102,7 +102,7 @@ export const TourProvider = ({ children }) => {
     setAnswers({ experience: s?.answers?.experience || 'some', goal: 'join' });
     setQuiz(s?.quiz || {});
     setContact(s?.contact || {});
-    setStepId(s?.contact?.name ? 'apply' : 'contact');
+    setStepId(s?.contact?.name && s?.contact?.kickbaseName ? 'apply' : 'contact-name');
     setExploring(false);
     setIsActive(true);
   }, []);
@@ -318,8 +318,12 @@ const JourneyCard = ({ tour }) => {
       body = <InstallGuide deferredPrompt={tour.deferredPrompt} onDone={() => tour.next()} doneLabel="Weiter →" />;
       footer = 'none';
       break;
-    case 'contact':
-      body = <ContactStep contact={tour.contact} onChange={tour.setContact} onNext={() => tour.next()} />;
+    case 'contactField':
+      body = <ContactFieldStep field={step.field} contact={tour.contact} onChange={tour.setContact} onNext={() => tour.next()} />;
+      footer = 'none';
+      break;
+    case 'whatsapp':
+      body = <WhatsappStep contact={tour.contact} onChange={tour.setContact} onNext={() => tour.next()} />;
       footer = 'none';
       break;
     case 'apply':
@@ -327,7 +331,7 @@ const JourneyCard = ({ tour }) => {
         <ApplicationStep
           answers={tour.answers}
           contact={tour.contact}
-          onEditContact={() => tour.goTo('contact')}
+          onEditContact={() => tour.goTo('contact-name')}
           quizScore={tour.quizScore}
           quizTotal={tour.quizTotal}
           onDone={() => tour.next()}
@@ -344,7 +348,7 @@ const JourneyCard = ({ tour }) => {
             <button
               onClick={() => {
                 tour.setAnswers({ ...tour.answers, goal: 'join' });
-                tour.goTo(tour.contact?.name ? 'apply' : 'contact');
+                tour.goTo(tour.contact?.name && tour.contact?.kickbaseName ? 'apply' : 'contact-name');
               }}
               className={`${btnPrimary} w-full`}
             >
@@ -352,7 +356,7 @@ const JourneyCard = ({ tour }) => {
             </button>
           )}
           {tour.answers.goal === 'join' && !applied && (
-            <button onClick={() => tour.goTo(tour.contact?.name ? 'apply' : 'contact')} className={`${btnPrimary} w-full`}>Zur Bewerbung</button>
+            <button onClick={() => tour.goTo(tour.contact?.name && tour.contact?.kickbaseName ? 'apply' : 'contact-name')} className={`${btnPrimary} w-full`}>Zur Bewerbung</button>
           )}
           <button
             onClick={() => tour.finish('/')}

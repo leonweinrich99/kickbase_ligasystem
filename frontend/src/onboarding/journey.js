@@ -14,7 +14,8 @@
 //   ruleDone  – Ergebnis des Regel-Checks
 //   spot      – Spotlight auf ein echtes Element in der App
 //   install   – PWA-Installation
-//   contact   – Kontaktdaten (nur Pfad "mitspielen")
+//   contactField – eine Kontaktfrage (Name, Kickbase-Name, E-Mail; nur Pfad "mitspielen")
+//   whatsapp  – WhatsApp-Gruppe ja/nein + Nummer (nur Pfad "mitspielen")
 //   apply     – Bewerbungsformular
 //   finish    – Abschluss
 
@@ -97,8 +98,12 @@ export function buildJourney(answers = {}) {
   if (!experience || !goal) return steps;
 
   // Kontaktdaten NUR für Leute, die wirklich mitspielen wollen.
+  // Eine Frage pro Karte: Name → Kickbase-Name → E-Mail → WhatsApp.
   if (goal === 'join') {
-    steps.push(step('checkin', 'contact', 'contact'));
+    steps.push(step('checkin', 'contact-name', 'contactField', { field: 'name' }));
+    steps.push(step('checkin', 'contact-kickbase', 'contactField', { field: 'kickbaseName' }));
+    steps.push(step('checkin', 'contact-email', 'contactField', { field: 'email' }));
+    steps.push(step('checkin', 'contact-whatsapp', 'whatsapp'));
   }
 
   // ── Kapitel 1: Kickbase-Basics (nicht für Profis) ──────────────────

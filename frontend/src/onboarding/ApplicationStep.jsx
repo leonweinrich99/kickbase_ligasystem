@@ -30,7 +30,6 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
   const existing = profile?.application;
 
   const [form, setForm] = useState(() => ({
-    kickbaseName: existing?.kickbaseName || '',
     source: existing?.source || '',
     message: existing?.message || '',
     rulesAccepted: Boolean(existing?.rulesAccepted),
@@ -46,7 +45,8 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
   const name = (contact.name || existing?.name || profile?.displayName || '').trim();
   const phone = normalizePhone(contact.phone) || existing?.phone || null;
   const contactEmail = user?.email || contact.email || existing?.email || null;
-  const isValid = name.length >= 2 && form.kickbaseName.trim().length >= 2 && form.rulesAccepted;
+  const kickbaseName = (contact.kickbaseName || existing?.kickbaseName || '').trim();
+  const isValid = name.length >= 2 && kickbaseName.length >= 2 && form.rulesAccepted;
 
   // Abschicken, sobald Login + Profil-Dokument vorhanden sind (das Profil
   // wird vom AuthContext beim ersten Login als 'pending' angelegt).
@@ -62,7 +62,7 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
             email: (contactEmail || '').slice(0, 120) || null,
             phone,
             whatsappGroup: Boolean(phone && (contact.phone ? contact.whatsapp : existing?.whatsappGroup)),
-            kickbaseName: form.kickbaseName.trim().slice(0, 60),
+            kickbaseName: kickbaseName.slice(0, 60),
             experience: answers?.experience || null,
             source: form.source || null,
             message: form.message.trim().slice(0, 600),
@@ -194,7 +194,10 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
       <div className="space-y-3">
         <div className="flex items-center gap-2 rounded-xl bg-white/[0.04] border border-white/[0.07] px-3 py-2.5">
           <div className="min-w-0 flex-1">
-            <div className="text-[13px] font-bold text-white truncate">{name || 'Name fehlt'}</div>
+            <div className="text-[13px] font-bold text-white truncate">
+              {name || 'Name fehlt'}
+              <span className="text-[#8b92a5] font-semibold"> · Kickbase: {kickbaseName || 'fehlt'}</span>
+            </div>
             <div className="text-[11px] text-[#8b92a5] truncate">{contactEmail || 'E-Mail fehlt'}</div>
             {phone && (
               <div className="text-[11px] text-[#8b92a5] truncate">
@@ -207,10 +210,6 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
               Ändern
             </button>
           )}
-        </div>
-        <div>
-          <label className={labelClass}>Dein Kickbase-Name</label>
-          <input value={form.kickbaseName} onChange={set('kickbaseName')} maxLength={60} placeholder="So heißt du in der Kickbase-App" className={inputClass} />
         </div>
         <div>
           <label className={labelClass}>Woher kennst du uns?</label>
