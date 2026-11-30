@@ -41,73 +41,116 @@ const ChromeIcon = ({ className = "w-4 h-4" }) => (
 
 export const TOUR_STEPS = [
   {
-    path: '/archiv',
+    path: '/',
     selector: null,
-    title: 'App-Tutorial & PWA Setup 📲',
-    text: 'Willkommen! Installiere das Ligasystem als App auf deinem Home-Bildschirm oder starte direkt die interaktive Feature-Tour.'
+    tag: 'WILLKOMMEN',
+    title: 'Neulings-Tour & App Setup',
+    text: 'Willkommen im Kickbase Ligasystem! Speichere dir die App auf den Home-Bildschirm oder starte direkt die 2-Minuten-Tour durch Spielprinzip, Regeln und alle App-Features.',
   },
   {
-    path: '/archiv',
+    path: '/',
+    selector: null,
+    tag: 'GRUNDPRINZIP · KICKBASE',
+    title: 'So funktioniert unser Ligasystem',
+    text: 'Gespielt wird über die Kickbase-App (Bundesliga) – aufgeteilt in 3 Ligen mit Aufstieg, Abstieg, Relegation und Pokal. Jede Halbserie zählt als eigene Saison.',
+    highlights: [
+      { tone: 'red', label: 'Freitag 20:30 Uhr', text: 'Kontostand muss mind. 0 € betragen (sonst 0 Punkte!).' },
+      { tone: 'emerald', label: 'Auf- & Abstieg', text: 'Platz 1–2 steigen auf, Platz 7 = Relegation, Platz 8–9 (Liga 2: Platz 8) steigen ab.' },
+      { tone: 'cyan', label: 'Marktwerte 22:00 Uhr', text: 'Tägliche Updates – kluges Trading baut dein Budget für Top-Stars auf.' },
+    ],
+  },
+  {
+    path: '/',
     selector: '[data-tour="matchday-switcher"]',
-    title: 'Spieltag wechseln',
-    text: 'Mit den Pfeilen wechselst du zwischen der Gesamtwertung und einzelnen Spieltagen. Tippe hier, um weiterzumachen.'
+    tag: 'LIGA-TABELLE',
+    title: 'Gesamtwertung & Spieltage',
+    text: 'Hier wechselst du zwischen Gesamttabelle und einzelnen Spieltagen. Die farbigen Ränder markieren Aufstieg (Grün), Relegation (Gelb) und Abstieg (Rot) – am Wochenende laufen die Punkte automatisch live mit.',
   },
   {
-    path: '/archiv',
+    path: '/',
     selector: '[data-tour="user-row"]',
-    title: 'Spielerdetails',
-    text: 'Tippe auf einen Namen für Punkteverlauf & Formkurve - schauen wir uns das gleich mal live an.',
-    captureHrefAs: 'DYNAMIC_USER'
+    tag: 'MANAGER-ANALYSE',
+    title: 'Manager-Profil & Vergleich',
+    text: 'Tippe auf einen beliebigen Manager in der Tabelle für Punkteverlauf, Kader, Formkurve und direkten Vergleich – schauen wir uns gleich live an.',
+    captureHrefAs: 'DYNAMIC_USER',
   },
   {
     path: 'DYNAMIC_USER',
     selector: '[data-tour="user-stats"]',
-    title: 'Analyse-Features',
-    text: 'Gesamtpunkte, Schnitt pro Spieltag, bester Spieltag und Performance Index - darunter findest du außerdem Charts zu Platzierungsverlauf und Formkurve.'
+    tag: 'STATISTIKEN',
+    title: 'Schnitt, Top-Spieltag & Formkurve',
+    text: 'Hier siehst du Gesamtpunkte, Schnitt pro Spieltag, den besten Spieltag sowie Charts zu Platzierungsverlauf und Formkurve über die gesamte Halbserie.',
   },
   {
-    path: '/archiv',
-    selector: '[data-tour="optimal-team-button"]',
-    title: 'Die optimale Elf',
-    text: 'Tippe hier, um dir die stärkste mögliche Elf des Spieltags live anzuzeigen.'
+    path: '/rules',
+    selector: null,
+    tag: 'REGELKATALOG',
+    title: 'Die 4 wichtigsten Liga-Regeln',
+    text: 'Hinter dieser Karte liegt jederzeit unser kompletter Regelkatalog. Diese 4 Regeln solltest du von Anfang an kennen:',
+    highlights: [
+      { tone: 'amber', label: '250-Punkte-Regel (MVP)', text: 'Holt ein Spieler 250+ Punkte, verkauft Kickbase ihn automatisch an den Markt.' },
+      { tone: 'emerald', label: 'Team-Limits', text: 'Max. 2 Spieler desselben Vereins in der Startelf, max. 3 im gesamten Kader.' },
+      { tone: 'red', label: 'Underpay-Verbot', text: 'Nie unter Marktwert kaufen! (1. Mal Gelb, 2. Mal Rot = 1 Spieler weniger aufstellen).' },
+      { tone: 'cyan', label: 'Leihen & Einsatz', text: 'Leihen ab 500k €/ST. Startgeld 5 € freiwillig (ohne Einsatz kein Preisgeld).' },
+    ],
   },
   {
-    path: '/archiv/optimale-elf',
-    selector: '[data-tour="optimal-team-pitch"]',
-    title: 'Die optimale Elf',
-    text: 'Hier siehst du die stärkste mögliche Formation inklusive Gesamtpunkten und verbleibendem Budget.'
-  },
-  {
-    path: '/archiv',
-    selector: '[data-tour="tab-pokal"]',
-    title: 'Zum Pokal',
-    text: 'Tippe auf "Pokal" in der Tabbar, um weiterzugehen.'
+    path: '/live',
+    selector: '[data-tour="live-mode-switch"]',
+    tag: 'LIVE-TAB',
+    title: 'Mein Kader, Live-Punkte & Spieltag',
+    text: 'Am Wochenende startet die App automatisch hier! Wechsle oben zwischen deinen 3 Live-Ansichten:',
+    highlights: [
+      { tone: 'cyan', label: 'Mein Kader', text: 'Dein aktueller Kader inkl. Startelf-Prognose und 24h-Marktwert-Trend.' },
+      { tone: 'red', label: 'Live', text: 'Liga-Ranking aller 3 Ligen, deine Spieltagself mit Tor-Highlights & anheftbare Rivalen.' },
+      { tone: 'emerald', label: 'Spieltag', text: 'Alle laufenden Bundesliga-Partien inkl. Kickbase-Startelfen.' },
+    ],
   },
   {
     path: '/pokal',
     selector: '[data-tour="pokal-first-match"]',
-    title: 'Pokal-Baum',
-    text: 'K.-o.-System vom Sechzehntelfinale bis zum Finale, ausgelost aus der Qualifikationsrunde. Auf dem Handy wechselst du per Tab durch die Runden, am Desktop siehst du alles auf einen Blick.',
-    noAutoScroll: true
+    tag: 'POKAL · K.-O.-MODUS',
+    title: 'Liga-übergreifender Arena-Pokal',
+    text: 'Alle 3 Ligen spielen gemeinsam im K.-o.-System gegeneinander – im Kickbase Arena-Modus mit fairen Startbedingungen für alle:',
+    highlights: [
+      { tone: 'purple', label: '250 Mio. € Arena-Budget', text: 'Unabhängig vom Liga-Kader baut jeder für den Pokal-Spieltag eine eigene Elf.' },
+      { tone: 'amber', label: 'Aufstiegs-Chance', text: 'Der Pokalsieger gewinnt die Chance auf ein Relegationsspiel um den Aufstieg!' },
+    ],
+    noAutoScroll: true,
+    optional: true,
   },
   {
-    path: '/pokal',
-    selector: '[data-tour="tab-account"]',
-    title: 'Zum Account',
-    text: 'Tippe auf "Account" in der Tabbar, um weiterzugehen.'
+    path: '/feed',
+    selector: '[data-tour="feed-hero"]',
+    tag: 'NEWS & DEIN WEEKLY',
+    title: 'Berichte & Dein persönliches Weekly',
+    text: 'Hier erscheinen Spieltagsberichte, das Trading Journal und jeden Montagmorgen dein persönliches Weekly:',
+    highlights: [
+      { tone: 'emerald', label: 'xP-Check', text: 'Geholte vs. erwartete Punkte sowie wer übertroffen hat und wer darunter blieb.' },
+      { tone: 'purple', label: 'Prognose bis Finale', text: 'Abstand zur Spitze & direkte Konkurrenten plus Auf-/Abstiegschancen in %.' },
+      { tone: 'cyan', label: 'Transfers & Markt', text: 'Dein realisierter Gewinn, Kader-Hinweise und interessante Marktspieler.' },
+    ],
+    noAutoScroll: true,
+    optional: true,
   },
   {
     path: '/account',
     selector: '[data-tour="account-menu"]',
-    title: 'Account-Menü',
-    text: 'Regelkatalog, Pokal-Regeln, das Quali-Archiv und (für Admins) das Admin Panel findest du hier.'
+    tag: 'DEIN COCKPIT',
+    title: 'Account verknüpfen, Rating & Push',
+    text: 'Im Account findest du dein persönliches Manager-Rating (FIFA-Karte), beide Regelkataloge und die Push-Alarme.',
+    highlights: [
+      { tone: 'amber', label: 'Wichtig nach Login', text: 'Unter Account → Profil deinen Kickbase-Account verbinden für Live-Kader, Rating & Weekly!' },
+      { tone: 'emerald', label: 'Push-Alarme', text: 'Aktiviere Benachrichtigungen für Live-Tore, Freitags-Deadline & neue Weeklys.' },
+    ],
   },
   {
     path: '/account',
     selector: null,
-    title: 'Fertig! 🎉',
-    text: 'Das war\'s schon. Viel Erfolg in deiner Liga!'
-  }
+    tag: 'BEREIT FÜR DEN ANPFIFF',
+    title: 'Viel Erfolg in deiner Liga!',
+    text: 'Du kennst jetzt alle Regeln und Funktionen. Du kannst diese Neulings-Tour jederzeit unten im Account-Tab neu starten – und bei Fragen hilft die Liga-Gruppe immer sofort weiter.',
+  },
 ];
 
 const MAX_ATTEMPTS = 70;
@@ -154,7 +197,7 @@ export const TourProvider = ({ children }) => {
     // Fallback if DYNAMIC_USER wasn't captured yet
     if (targetPath === 'DYNAMIC_USER') {
       const userEl = document.querySelector('[data-tour="user-row"]');
-      const fallbackHref = userEl?.getAttribute('href') || '/archiv';
+      const fallbackHref = userEl?.getAttribute('href') || '/';
       targetPath = fallbackHref;
     }
 
@@ -399,7 +442,7 @@ const TourOverlay = () => {
 
   const absorbClick = (e) => e.stopPropagation();
 
-  const tooltipWidth = isIntroStep ? 380 : 320;
+  const tooltipWidth = isIntroStep ? 380 : (step.highlights?.length ? 360 : 325);
   const safeMargin = 16;
 
   let tooltipStyle;
@@ -407,7 +450,7 @@ const TourOverlay = () => {
     const viewportW = window.innerWidth;
     const spaceBelow = safeBottom - (rect.top + rect.height + pad) - gap;
     const spaceAbove = rect.top - pad - safeTop - gap;
-    const estimatedTooltipHeight = 190;
+    const estimatedTooltipHeight = step.highlights?.length ? 290 : 195;
 
     const centerX = rect.left + rect.width / 2;
     const clampedLeft = Math.min(Math.max(centerX, tooltipWidth / 2 + 12), viewportW - tooltipWidth / 2 - 12);
@@ -712,9 +755,9 @@ const TourOverlay = () => {
 
                   <button
                     onClick={advanceToFeatureTour}
-                    className="w-full py-2.5 text-[10px] font-black uppercase tracking-widest text-[#8b92a5] hover:text-white bg-[#1a1a1a] hover:bg-[#262626] border border-[#2e2e2e] rounded-xl transition-colors cursor-pointer"
+                    className="w-full py-2.5 text-[10px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 rounded-xl transition-colors cursor-pointer shadow-lg"
                   >
-                    Direkt zur App Feature-Tour 🚀
+                    Neulings-Tour starten →
                   </button>
                 </div>
               )}
@@ -772,7 +815,7 @@ const TourOverlay = () => {
                         onClick={advanceToFeatureTour}
                         className="ml-auto text-[10px] font-black uppercase tracking-widest text-white bg-emerald-500 hover:bg-emerald-600 transition-colors px-4 py-2 rounded-lg cursor-pointer"
                       >
-                        Zur Feature-Tour 🚀
+                        Zur Neulings-Tour →
                       </button>
                     )}
                   </div>
@@ -831,7 +874,7 @@ const TourOverlay = () => {
                         onClick={advanceToFeatureTour}
                         className="ml-auto text-[10px] font-black uppercase tracking-widest text-white bg-emerald-500 hover:bg-emerald-600 transition-colors px-4 py-2 rounded-lg cursor-pointer"
                       >
-                        Zur Feature-Tour 🚀
+                        Zur Neulings-Tour →
                       </button>
                     )}
                   </div>
@@ -839,13 +882,66 @@ const TourOverlay = () => {
               )}
             </div>
           ) : (
-            /* REGULAR FEATURE TOUR STEPS */
+            /* REGULAR NEULINGS-TOUR STEPS */
             <>
-              <div className="text-[9px] font-black uppercase tracking-widest text-[#ff5c3e] mb-2 pr-8">
-                Feature-Tour • Schritt {tour.stepIndex} / {tour.totalSteps - 1}
+              <div className="flex items-center justify-between gap-2 mb-2 pr-6">
+                <span className="text-[9px] font-black uppercase tracking-widest text-[#ff5c3e]">
+                  {step.tag || 'Neulings-Tour'}
+                </span>
+                <span className="text-[9px] font-bold text-[#626978] tabular-nums">
+                  {tour.stepIndex} / {tour.totalSteps - 1}
+                </span>
               </div>
-              <h3 className="text-sm font-black uppercase text-white mb-2 pr-4">{step.title}</h3>
-              <p className="text-xs text-[#8b92a5] leading-relaxed mb-4">{step.text}</p>
+
+              {/* Fortschrittsbalken */}
+              <div className="h-1 w-full rounded-full bg-white/[0.07] overflow-hidden mb-3">
+                <div
+                  className="h-full rounded-full bg-[#ff5c3e] transition-all duration-300"
+                  style={{ width: `${Math.round((tour.stepIndex / Math.max(1, tour.totalSteps - 1)) * 100)}%` }}
+                />
+              </div>
+
+              <h3 className="text-sm font-black uppercase text-white mb-2 pr-2">{step.title}</h3>
+              <p className="text-xs text-[#a1a8b8] leading-relaxed mb-3.5">{step.text}</p>
+
+              {Array.isArray(step.highlights) && step.highlights.length > 0 && (
+                <div className="space-y-1.5 mb-4">
+                  {step.highlights.map((item, idx) => {
+                    const dotColor =
+                      item.tone === 'emerald'
+                        ? 'bg-emerald-400'
+                        : item.tone === 'cyan'
+                          ? 'bg-cyan-400'
+                          : item.tone === 'amber'
+                            ? 'bg-amber-400'
+                            : item.tone === 'purple'
+                              ? 'bg-purple-400'
+                              : 'bg-[#ff5c3e]';
+                    const labelColor =
+                      item.tone === 'emerald'
+                        ? 'text-emerald-300'
+                        : item.tone === 'cyan'
+                          ? 'text-cyan-300'
+                          : item.tone === 'amber'
+                            ? 'text-amber-300'
+                            : item.tone === 'purple'
+                              ? 'text-purple-300'
+                              : 'text-[#ff7a61]';
+                    return (
+                      <div
+                        key={idx}
+                        className="rounded-xl bg-white/[0.04] border border-white/[0.07] px-2.5 py-2 text-[11px] leading-snug"
+                      >
+                        <div className="flex items-center gap-1.5 mb-0.5">
+                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColor}`} />
+                          <span className={`font-bold ${labelColor}`}>{item.label}</span>
+                        </div>
+                        <div className="text-gray-300 pl-3">{item.text}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className="flex items-center gap-2">
                 {tour.stepIndex > 0 && (

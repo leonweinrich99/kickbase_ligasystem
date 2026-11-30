@@ -222,7 +222,7 @@ const RankingList = ({ ranking, selectedUserId, ownUserId, pinnedIds, onSelect, 
 );
 
 const ModeSwitch = ({ mode, onChange }) => (
-  <div className="oct-md flex gap-1.5 bg-[#171717] border border-[#2e2e2e] rounded-xl p-1 overflow-x-auto no-scrollbar">
+  <div data-tour="live-mode-switch" className="oct-md flex gap-1.5 bg-[#171717] border border-[#2e2e2e] rounded-xl p-1 overflow-x-auto no-scrollbar">
     {[
       { id: 'own', label: 'Mein Kader' },
       { id: 'live', label: 'Live' },

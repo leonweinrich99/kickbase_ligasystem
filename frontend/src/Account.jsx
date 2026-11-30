@@ -163,7 +163,7 @@ const Account = () => {
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8b92a5] hover:text-white transition-colors py-1.5 cursor-pointer"
           >
             <HelpCircle size={14} strokeWidth={2.2} />
-            <span>App-Tutorial</span>
+            <span>Neulings-Tour</span>
           </button>
 
           {isFirebaseConfigured && user && (

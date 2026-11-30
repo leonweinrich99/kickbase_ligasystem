@@ -164,7 +164,7 @@ export default function Rules({ type = 'league', backTo = '/', label = 'Regelkat
         <div className={`inline-block px-3 py-1 mb-4 text-[0.85rem] font-extrabold uppercase tracking-[2.5px] border rounded-full oct-pill ${accent === 'purple' ? 'text-purple-400 bg-purple-500/10 border-purple-500/20 oct-bd-purple' : 'text-orange-400 bg-orange-500/10 border-orange-500/20 oct-bd-accent'}`}>{rules?.season || 'Saison 26/27'}</div>
         <h1 className="text-4xl sm:text-[3.5rem] font-black tracking-tighter uppercase leading-[1.1] mb-4 bg-gradient-to-br from-white to-[#9ca3af] bg-clip-text text-transparent">KICKBASE {isCup ? 'POKAL' : 'LIGASYSTEM'}<br />{label}</h1>
       </Motion.header>
-      <div className="space-y-16">
+      <div data-tour="rules-list" className="space-y-16">
         {sections.map((section) => (
           <section key={section}>
             <Motion.h2 initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }} className="text-[1.8rem] font-black text-[#f8fafc] mb-8 mt-16 first:mt-0 tracking-tight pb-3 border-b border-white/5 uppercase">{section}</Motion.h2>

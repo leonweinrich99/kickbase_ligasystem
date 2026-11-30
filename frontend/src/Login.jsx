@@ -83,10 +83,10 @@ const Login = () => {
           <h1 className="text-2xl font-black uppercase tracking-tight text-white mb-4">Ligasystem Login</h1>
           <button
             onClick={tour.start}
-            className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-yellow-500 border border-yellow-500/30 bg-yellow-500/10 px-4 py-2 rounded-xl hover:bg-yellow-500/20 transition-colors"
+            className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-yellow-500 border border-yellow-500/30 bg-yellow-500/10 px-4 py-2 rounded-xl hover:bg-yellow-500/20 transition-colors cursor-pointer"
           >
             <HelpCircle size={14} strokeWidth={2.5} />
-            App-Tutorial ansehen
+            Neulings-Tour starten
           </button>
         </div>
 

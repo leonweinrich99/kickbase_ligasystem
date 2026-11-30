@@ -100,8 +100,8 @@ const PlayerRowCard = ({
             className="h-[150%] w-auto object-cover object-top pointer-events-none"
             style={{
               transform: 'translateY(-10%) translateX(-5%)',
-              WebkitMaskImage: 'linear-gradient(90deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.85) 45%, rgba(0,0,0,0) 95%)',
-              maskImage: 'linear-gradient(90deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.85) 45%, rgba(0,0,0,0) 95%)',
+              WebkitMaskImage: 'linear-gradient(90deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0) 86%)',
+              maskImage: 'linear-gradient(90deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0) 86%)',
             }}
           />
         )}
@@ -124,7 +124,7 @@ const PlayerRowCard = ({
       {/* Mitte: Position + Name + pillenfreie Meta-Zeile */}
       <div
         data-layout-guard="player-card-center"
-        className="flex-1 min-w-0 relative z-10 drop-shadow-md ml-[68px] sm:ml-[84px]"
+        className="flex-1 min-w-0 relative z-10 drop-shadow-md ml-[86px] sm:ml-[102px]"
       >
         <div className="flex items-center gap-1.5 flex-nowrap min-w-0">
           {posLabel && (

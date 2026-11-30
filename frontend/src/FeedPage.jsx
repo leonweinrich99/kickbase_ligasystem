@@ -251,7 +251,7 @@ const HeroCarousel = ({ articles, activeCat, articleStats = {} }) => {
   if (articles.length === 0) return null;
 
   return (
-    <div className="mb-7">
+    <div data-tour="feed-hero" className="mb-7">
       <div
         ref={scrollRef}
         onScroll={handleScroll}

@@ -784,7 +784,7 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
         {/* Kennzahlen (Scalable Style, wie Advisor::PlayerDetailView) */}
         <div className="mt-6 mb-8">
           <h3 className="text-lg font-semibold text-white mb-4">Kennzahlen</h3>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-6 gap-x-4">
+          <div data-tour="user-stats" className="grid grid-cols-2 lg:grid-cols-4 gap-y-6 gap-x-4">
             <div className="flex flex-col">
               <span className="text-[#8b92a5] text-xs font-medium mb-1">Gesamtpunkte</span>
               <span className="text-white font-semibold text-lg">{userData.points}</span>

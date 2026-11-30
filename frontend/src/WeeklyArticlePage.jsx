@@ -70,7 +70,7 @@ const CompactPlayerRow = ({ player, teamLogo, badge, badgeTone = 'emerald', onCl
       tabIndex={onClick ? 0 : undefined}
       onClick={onClick}
       onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && onClick() : undefined}
-      className={`card-surface rounded-xl px-3 py-2.5 flex items-center gap-2.5 transition-all ${
+      className={`card-surface rounded-xl px-3 py-2.5 flex items-center gap-3.5 transition-all ${
         onClick ? 'hover:border-purple-400/40 cursor-pointer active:scale-[0.99]' : ''
       }`}
     >

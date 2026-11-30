@@ -47,10 +47,10 @@ const PendingScreen = ({ status }) => {
             </p>
             <button
               onClick={tour.start}
-              className="w-full flex items-center justify-center gap-2 text-xs font-black uppercase tracking-widest text-yellow-500 border border-yellow-500/30 bg-yellow-500/10 px-4 py-3 rounded-xl hover:bg-yellow-500/20 transition-colors"
+              className="w-full flex items-center justify-center gap-2 text-xs font-black uppercase tracking-widest text-yellow-500 border border-yellow-500/30 bg-yellow-500/10 px-4 py-3 rounded-xl hover:bg-yellow-500/20 transition-colors cursor-pointer"
             >
               <HelpCircle size={14} strokeWidth={2.5} />
-              App-Tutorial ansehen
+              Neulings-Tour starten
             </button>
           </>
         )}
