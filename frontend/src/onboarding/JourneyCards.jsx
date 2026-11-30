@@ -61,13 +61,13 @@ export const BrandIcon = ({ name, size = 44, className = '', delay = 0, animate 
 };
 
 // Kopfzeile mit Icon links, Tag + Titel rechts.
-// `accent` färbt Tag + Überschrift (z.B. Pokal-Lila).
+// `accent` färbt nur die Tag-Zeile (z.B. Pokal-Lila), die Überschrift bleibt weiß.
 const IconHeader = ({ icon, tag, title, accent }) => (
   <div className="flex items-center gap-3 mb-2.5">
     <BrandIcon name={icon} size={48} />
     <div className="min-w-0">
       {tag && <div className="text-[9px] font-black uppercase tracking-widest mb-0.5" style={{ color: accent || '#ff5c3e' }}>{tag}</div>}
-      <h3 className="text-lg font-black uppercase tracking-tight leading-tight" style={{ color: accent || '#ffffff' }}>{title}</h3>
+      <h3 className="text-lg font-black uppercase tracking-tight text-white leading-tight">{title}</h3>
     </div>
   </div>
 );
