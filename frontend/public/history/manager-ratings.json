@@ -270,7 +270,7 @@
       "pro": {
         "score": 89,
         "weight": 0.2,
-        "weightedTotalProfit": 50071565.165865354,
+        "weightedTotalProfit": 50071320.56561799,
         "completedTrades": 105,
         "profitableTrades": 61,
         "openPositions": 16,
@@ -279,9 +279,9 @@
         "leaguePercentile": 81.25,
         "leagueRank": 2,
         "leagueSize": 8,
-        "leagueMean": 27925642.17511202,
-        "leagueStd": 32970357.513844904,
-        "zScore": 0.6716919275580747
+        "leagueMean": 27925562.402959567,
+        "leagueStd": 32970182.064649418,
+        "zScore": 0.6716905026254943
       },
       "dis": {
         "score": 69,
@@ -319,15 +319,15 @@
       "eff": {
         "score": 85,
         "weight": 0.1,
-        "profitPerTrade": 476872.04919871764,
+        "profitPerTrade": 476869.7196725523,
         "winRate": 0.580952380952381,
         "profitableTrades": 61,
         "completedTrades": 105,
-        "weightedTotalProfit": 50071565.165865354,
+        "weightedTotalProfit": 50071320.56561799,
         "leaguePercentile": 68.75,
         "leagueRank": 3,
         "leagueSize": 8,
-        "zScore": 0.4706073052328742
+        "zScore": 0.47060600499434724
       },
       "ovp": {
         "score": 78,
@@ -375,7 +375,7 @@
     "forcedRealizedProfit": -5291855,
     "openPositions": 16,
     "unrealizedProfit": 1772855,
-    "openPositionsAvgAgeDays": 22.381316018518522,
+    "openPositionsAvgAgeDays": 22.384413020833332,
     "orphanSales": 15,
     "orphanSaleProfit": 883330,
     "forcedOrphanSales": 0,
@@ -674,7 +674,7 @@
       "pro": {
         "score": 51,
         "weight": 0.2,
-        "weightedTotalProfit": -34573284.99954206,
+        "weightedTotalProfit": -34573198.301774375,
         "completedTrades": 32,
         "profitableTrades": 16,
         "openPositions": 16,
@@ -683,9 +683,9 @@
         "leaguePercentile": 6.25,
         "leagueRank": 8,
         "leagueSize": 8,
-        "leagueMean": 27925642.17511202,
-        "leagueStd": 32970357.513844904,
-        "zScore": -1.8956096289950617
+        "leagueMean": 27925562.402959567,
+        "leagueStd": 32970182.064649418,
+        "zScore": -1.8956146672828058
       },
       "dis": {
         "score": 51,
@@ -723,15 +723,15 @@
       "eff": {
         "score": 53,
         "weight": 0.1,
-        "profitPerTrade": -1080415.1562356893,
+        "profitPerTrade": -1080412.4469304492,
         "winRate": 0.5,
         "profitableTrades": 16,
         "completedTrades": 32,
-        "weightedTotalProfit": -34573284.99954206,
+        "weightedTotalProfit": -34573198.301774375,
         "leaguePercentile": 18.75,
         "leagueRank": 7,
         "leagueSize": 8,
-        "zScore": -1.3742013608597892
+        "zScore": -1.3742053249924708
       },
       "ovp": {
         "score": 84,
@@ -779,7 +779,7 @@
     "forcedRealizedProfit": 1061221,
     "openPositions": 16,
     "unrealizedProfit": -48228970,
-    "openPositionsAvgAgeDays": 39.87850510416666,
+    "openPositionsAvgAgeDays": 39.88160217592593,
     "orphanSales": 15,
     "orphanSaleProfit": 1126062,
     "forcedOrphanSales": 0,
@@ -1078,7 +1078,7 @@
       "pro": {
         "score": 82,
         "weight": 0.2,
-        "weightedTotalProfit": 25221212.19611426,
+        "weightedTotalProfit": 25221096.790427558,
         "completedTrades": 55,
         "profitableTrades": 29,
         "openPositions": 10,
@@ -1087,9 +1087,9 @@
         "leaguePercentile": 61.111111111111114,
         "leagueRank": 4,
         "leagueSize": 9,
-        "leagueMean": 9150078.249614118,
-        "leagueStd": 49671574.16711557,
-        "zScore": 0.3235479087582417
+        "leagueMean": 9150011.571179114,
+        "leagueStd": 49671407.71065598,
+        "zScore": 0.32354801202464656
       },
       "dis": {
         "score": 75,
@@ -1127,15 +1127,15 @@
       "eff": {
         "score": 88,
         "weight": 0.1,
-        "profitPerTrade": 458567.4944748047,
+        "profitPerTrade": 458565.39618959196,
         "winRate": 0.5272727272727272,
         "profitableTrades": 29,
         "completedTrades": 55,
-        "weightedTotalProfit": 25221212.19611426,
+        "weightedTotalProfit": 25221096.790427558,
         "leaguePercentile": 61.111111111111114,
         "leagueRank": 4,
         "leagueSize": 9,
-        "zScore": 0.642206416503399
+        "zScore": 0.642206258580342
       },
       "ovp": {
         "score": 70,
@@ -1183,7 +1183,7 @@
     "forcedRealizedProfit": -5642377,
     "openPositions": 10,
     "unrealizedProfit": 2975431,
-    "openPositionsAvgAgeDays": 30.207501238425927,
+    "openPositionsAvgAgeDays": 30.210598368055553,
     "orphanSales": 14,
     "orphanSaleProfit": 4273019,
     "forcedOrphanSales": 0,
@@ -1482,7 +1482,7 @@
       "pro": {
         "score": 65,
         "weight": 0.2,
-        "weightedTotalProfit": 21299039.76473305,
+        "weightedTotalProfit": 21298852.45316078,
         "completedTrades": 65,
         "profitableTrades": 32,
         "openPositions": 13,
@@ -1491,9 +1491,9 @@
         "leaguePercentile": 27.77777777777778,
         "leagueRank": 7,
         "leagueSize": 9,
-        "leagueMean": 32939913.60438708,
-        "leagueStd": 27637675.321211528,
-        "zScore": -0.4211958388092005
+        "leagueMean": 32939830.89824955,
+        "leagueStd": 27637671.55706714,
+        "zScore": -0.42119968106040007
       },
       "dis": {
         "score": 64,
@@ -1531,15 +1531,15 @@
       "eff": {
         "score": 68,
         "weight": 0.1,
-        "profitPerTrade": 327677.5348420469,
+        "profitPerTrade": 327674.6531255505,
         "winRate": 0.49230769230769234,
         "profitableTrades": 32,
         "completedTrades": 65,
-        "weightedTotalProfit": 21299039.76473305,
+        "weightedTotalProfit": 21298852.45316078,
         "leaguePercentile": 27.77777777777778,
         "leagueRank": 7,
         "leagueSize": 9,
-        "zScore": -0.2925310243104951
+        "zScore": -0.29253477245257403
       },
       "ovp": {
         "score": 59,
@@ -1587,7 +1587,7 @@
     "forcedRealizedProfit": -3264613,
     "openPositions": 13,
     "unrealizedProfit": 18053841,
-    "openPositionsAvgAgeDays": 35.90969748486468,
+    "openPositionsAvgAgeDays": 35.9127943482906,
     "orphanSales": 15,
     "orphanSaleProfit": 836430,
     "forcedOrphanSales": 0,
@@ -1886,7 +1886,7 @@
       "pro": {
         "score": 79,
         "weight": 0.2,
-        "weightedTotalProfit": 34156011.86825694,
+        "weightedTotalProfit": 34155833.86882001,
         "completedTrades": 85,
         "profitableTrades": 45,
         "openPositions": 16,
@@ -1895,9 +1895,9 @@
         "leaguePercentile": 43.75,
         "leagueRank": 5,
         "leagueSize": 8,
-        "leagueMean": 27925642.17511202,
-        "leagueStd": 32970357.513844904,
-        "zScore": 0.18896882420909952
+        "leagueMean": 27925562.402959567,
+        "leagueStd": 32970182.064649418,
+        "zScore": 0.18896685052099038
       },
       "dis": {
         "score": 76,
@@ -1935,15 +1935,15 @@
       "eff": {
         "score": 81,
         "weight": 0.1,
-        "profitPerTrade": 401835.4337441993,
+        "profitPerTrade": 401833.3396331766,
         "winRate": 0.5294117647058824,
         "profitableTrades": 45,
         "completedTrades": 85,
-        "weightedTotalProfit": 34156011.86825694,
+        "weightedTotalProfit": 34155833.86882001,
         "leaguePercentile": 31.25,
         "leagueRank": 6,
         "leagueSize": 8,
-        "zScore": 0.2520961861058516
+        "zScore": 0.2520947498142473
       },
       "ovp": {
         "score": 60,
@@ -1991,7 +1991,7 @@
     "forcedRealizedProfit": -5646186,
     "openPositions": 16,
     "unrealizedProfit": 465352,
-    "openPositionsAvgAgeDays": 20.724144479166664,
+    "openPositionsAvgAgeDays": 20.727241504629635,
     "orphanSales": 14,
     "orphanSaleProfit": 2465904,
     "forcedOrphanSales": 0,
@@ -2290,7 +2290,7 @@
       "pro": {
         "score": 84,
         "weight": 0.2,
-        "weightedTotalProfit": 43948270.1556573,
+        "weightedTotalProfit": 43948395.957576714,
         "completedTrades": 85,
         "profitableTrades": 56,
         "openPositions": 11,
@@ -2299,9 +2299,9 @@
         "leaguePercentile": 50,
         "leagueRank": 5,
         "leagueSize": 9,
-        "leagueMean": 32939913.60438708,
-        "leagueStd": 27637675.321211528,
-        "zScore": 0.3983097863090338
+        "leagueMean": 32939830.89824955,
+        "leagueStd": 27637671.55706714,
+        "zScore": 0.39831738489967683
       },
       "dis": {
         "score": 88,
@@ -2339,15 +2339,15 @@
       "eff": {
         "score": 90,
         "weight": 0.1,
-        "profitPerTrade": 517038.4724194976,
+        "profitPerTrade": 517039.95244207897,
         "winRate": 0.6588235294117647,
         "profitableTrades": 56,
         "completedTrades": 85,
-        "weightedTotalProfit": 43948270.1556573,
+        "weightedTotalProfit": 43948395.957576714,
         "leaguePercentile": 83.33333333333334,
         "leagueRank": 2,
         "leagueSize": 9,
-        "zScore": 0.7525494339231551
+        "zScore": 0.7525547742839647
       },
       "ovp": {
         "score": 75,
@@ -2395,7 +2395,7 @@
     "forcedRealizedProfit": 0,
     "openPositions": 11,
     "unrealizedProfit": 22935400,
-    "openPositionsAvgAgeDays": 37.83468646569866,
+    "openPositionsAvgAgeDays": 37.83778329440236,
     "orphanSales": 14,
     "orphanSaleProfit": 1628104,
     "forcedOrphanSales": 0,
@@ -2694,7 +2694,7 @@
       "pro": {
         "score": 84,
         "weight": 0.2,
-        "weightedTotalProfit": 41578005.53907638,
+        "weightedTotalProfit": 41578177.441592894,
         "completedTrades": 107,
         "profitableTrades": 62,
         "openPositions": 15,
@@ -2703,9 +2703,9 @@
         "leaguePercentile": 56.25,
         "leagueRank": 4,
         "leagueSize": 8,
-        "leagueMean": 27925642.17511202,
-        "leagueStd": 32970357.513844904,
-        "zScore": 0.4140799309874472
+        "leagueMean": 27925562.402959567,
+        "leagueStd": 32970182.064649418,
+        "zScore": 0.4140897678958116
       },
       "dis": {
         "score": 91,
@@ -2743,15 +2743,15 @@
       "eff": {
         "score": 83,
         "weight": 0.1,
-        "profitPerTrade": 388579.4910194054,
+        "profitPerTrade": 388581.0975849803,
         "winRate": 0.5794392523364486,
         "profitableTrades": 62,
         "completedTrades": 107,
-        "weightedTotalProfit": 41578005.53907638,
+        "weightedTotalProfit": 41578177.441592894,
         "leaguePercentile": 43.75,
         "leagueRank": 5,
         "leagueSize": 8,
-        "zScore": 0.3743841799856169
+        "zScore": 0.3743865368117175
       },
       "ovp": {
         "score": 54,
@@ -2799,7 +2799,7 @@
     "forcedRealizedProfit": 0,
     "openPositions": 15,
     "unrealizedProfit": 15764924,
-    "openPositionsAvgAgeDays": 38.145235763888884,
+    "openPositionsAvgAgeDays": 38.148332719907415,
     "orphanSales": 14,
     "orphanSaleProfit": 1838806,
     "forcedOrphanSales": 0,
@@ -3098,7 +3098,7 @@
       "pro": {
         "score": 64,
         "weight": 0.2,
-        "weightedTotalProfit": -13393204.407469098,
+        "weightedTotalProfit": -13393189.188951513,
         "completedTrades": 20,
         "profitableTrades": 5,
         "openPositions": 12,
@@ -3107,9 +3107,9 @@
         "leaguePercentile": 50,
         "leagueRank": 5,
         "leagueSize": 9,
-        "leagueMean": 9150078.249614118,
-        "leagueStd": 49671574.16711557,
-        "zScore": -0.4538467530994358
+        "leagueMean": 9150011.571179114,
+        "leagueStd": 49671407.71065598,
+        "zScore": -0.45384662523455016
       },
       "dis": {
         "score": 94,
@@ -3147,15 +3147,15 @@
       "eff": {
         "score": 71,
         "weight": 0.1,
-        "profitPerTrade": -669660.2203734549,
+        "profitPerTrade": -669659.4594475756,
         "winRate": 0.25,
         "profitableTrades": 5,
         "completedTrades": 20,
-        "weightedTotalProfit": -13393204.407469098,
+        "weightedTotalProfit": -13393189.188951513,
         "leaguePercentile": 50,
         "leagueRank": 5,
         "leagueSize": 9,
-        "zScore": -0.1596720289375898
+        "zScore": -0.15967224700931054
       },
       "ovp": {
         "score": 75,
@@ -3203,7 +3203,7 @@
     "forcedRealizedProfit": 0,
     "openPositions": 12,
     "unrealizedProfit": 28238938,
-    "openPositionsAvgAgeDays": 53.957648750000004,
+    "openPositionsAvgAgeDays": 53.96074585648149,
     "orphanSales": 14,
     "orphanSaleProfit": 4224647,
     "forcedOrphanSales": 0,
@@ -3502,7 +3502,7 @@
       "pro": {
         "score": 86,
         "weight": 0.2,
-        "weightedTotalProfit": 46607211.74748294,
+        "weightedTotalProfit": 46606628.73170077,
         "completedTrades": 111,
         "profitableTrades": 71,
         "openPositions": 15,
@@ -3511,9 +3511,9 @@
         "leaguePercentile": 61.111111111111114,
         "leagueRank": 4,
         "leagueSize": 9,
-        "leagueMean": 32939913.60438708,
-        "leagueStd": 27637675.321211528,
-        "zScore": 0.4945169224347318
+        "leagueMean": 32939830.89824955,
+        "leagueStd": 27637671.55706714,
+        "zScore": 0.4944988873332394
       },
       "dis": {
         "score": 92,
@@ -3551,15 +3551,15 @@
       "eff": {
         "score": 85,
         "weight": 0.1,
-        "profitPerTrade": 419884.79051786434,
+        "profitPerTrade": 419879.5381234304,
         "winRate": 0.6396396396396397,
         "profitableTrades": 71,
         "completedTrades": 111,
-        "weightedTotalProfit": 46607211.74748294,
+        "weightedTotalProfit": 46606628.73170077,
         "leaguePercentile": 50,
         "leagueRank": 5,
         "leagueSize": 9,
-        "zScore": 0.46630356376885596
+        "zScore": 0.46629434706490325
       },
       "ovp": {
         "score": 54,
@@ -3607,7 +3607,7 @@
     "forcedRealizedProfit": -6427504,
     "openPositions": 15,
     "unrealizedProfit": 6242581,
-    "openPositionsAvgAgeDays": 26.67477380015432,
+    "openPositionsAvgAgeDays": 26.67787048996913,
     "orphanSales": 14,
     "orphanSaleProfit": 3604524,
     "forcedOrphanSales": 0,
@@ -3906,7 +3906,7 @@
       "pro": {
         "score": 53,
         "weight": 0.2,
-        "weightedTotalProfit": -5797515.434381476,
+        "weightedTotalProfit": -5797049.633359724,
         "completedTrades": 70,
         "profitableTrades": 28,
         "openPositions": 17,
@@ -3915,9 +3915,9 @@
         "leaguePercentile": 16.666666666666664,
         "leagueRank": 8,
         "leagueSize": 9,
-        "leagueMean": 32939913.60438708,
-        "leagueStd": 27637675.321211528,
-        "zScore": -1.401616763658777
+        "leagueMean": 32939830.89824955,
+        "leagueStd": 27637671.55706714,
+        "zScore": -1.4015971081943042
       },
       "dis": {
         "score": 51,
@@ -3955,15 +3955,15 @@
       "eff": {
         "score": 52,
         "weight": 0.1,
-        "profitPerTrade": -82821.6490625925,
+        "profitPerTrade": -82814.99476228177,
         "winRate": 0.4,
         "profitableTrades": 28,
         "completedTrades": 70,
-        "weightedTotalProfit": -5797515.434381476,
+        "weightedTotalProfit": -5797049.633359724,
         "leaguePercentile": 16.666666666666664,
         "leagueRank": 8,
         "leagueSize": 9,
-        "zScore": -1.5444403599526786
+        "zScore": -1.5444220035758933
       },
       "ovp": {
         "score": 86,
@@ -4011,7 +4011,7 @@
     "forcedRealizedProfit": -155844,
     "openPositions": 17,
     "unrealizedProfit": 16210116,
-    "openPositionsAvgAgeDays": 26.181273525326798,
+    "openPositionsAvgAgeDays": 26.184370423474945,
     "orphanSales": 15,
     "orphanSaleProfit": 2723821,
     "forcedOrphanSales": 0,
@@ -4310,7 +4310,7 @@
       "pro": {
         "score": 57,
         "weight": 0.2,
-        "weightedTotalProfit": -33609936.94708803,
+        "weightedTotalProfit": -33609862.83426882,
         "completedTrades": 16,
         "profitableTrades": 4,
         "openPositions": 8,
@@ -4319,9 +4319,9 @@
         "leaguePercentile": 16.666666666666664,
         "leagueRank": 8,
         "leagueSize": 9,
-        "leagueMean": 9150078.249614118,
-        "leagueStd": 49671574.16711557,
-        "zScore": -0.8608548433121911
+        "leagueMean": 9150011.571179114,
+        "leagueStd": 49671407.71065598,
+        "zScore": -0.8608548937153373
       },
       "dis": {
         "score": 93,
@@ -4359,15 +4359,15 @@
       "eff": {
         "score": 61,
         "weight": 0.1,
-        "profitPerTrade": -2100621.059193002,
+        "profitPerTrade": -2100616.4271418015,
         "winRate": 0.25,
         "profitableTrades": 4,
         "completedTrades": 16,
-        "weightedTotalProfit": -33609936.94708803,
+        "weightedTotalProfit": -33609862.83426882,
         "leaguePercentile": 27.77777777777778,
         "leagueRank": 7,
         "leagueSize": 9,
-        "zScore": -0.6244560454934567
+        "zScore": -0.6244562603690151
       },
       "ovp": {
         "score": 54,
@@ -4415,7 +4415,7 @@
     "forcedRealizedProfit": 0,
     "openPositions": 8,
     "unrealizedProfit": -2021023,
-    "openPositionsAvgAgeDays": 60.488256469907405,
+    "openPositionsAvgAgeDays": 60.49135361111112,
     "orphanSales": 12,
     "orphanSaleProfit": -211541,
     "forcedOrphanSales": 0,
@@ -4714,7 +4714,7 @@
       "pro": {
         "score": 91,
         "weight": 0.2,
-        "weightedTotalProfit": 56247103.97578263,
+        "weightedTotalProfit": 56247129.22558974,
         "completedTrades": 93,
         "profitableTrades": 52,
         "openPositions": 17,
@@ -4723,9 +4723,9 @@
         "leaguePercentile": 72.22222222222221,
         "leagueRank": 3,
         "leagueSize": 9,
-        "leagueMean": 32939913.60438708,
-        "leagueStd": 27637675.321211528,
-        "zScore": 0.8433122576524232
+        "leagueMean": 32939830.89824955,
+        "leagueStd": 27637671.55706714,
+        "zScore": 0.8433162786240707
       },
       "dis": {
         "score": 90,
@@ -4763,15 +4763,15 @@
       "eff": {
         "score": 87,
         "weight": 0.1,
-        "profitPerTrade": 604807.5696320713,
+        "profitPerTrade": 604807.8411353736,
         "winRate": 0.5591397849462365,
         "profitableTrades": 52,
         "completedTrades": 93,
-        "weightedTotalProfit": 56247103.97578263,
+        "weightedTotalProfit": 56247129.22558974,
         "leaguePercentile": 72.22222222222221,
         "leagueRank": 3,
         "leagueSize": 9,
-        "zScore": 0.569672299551818
+        "zScore": 0.5696747416879285
       },
       "ovp": {
         "score": 70,
@@ -4819,7 +4819,7 @@
     "forcedRealizedProfit": 0,
     "openPositions": 17,
     "unrealizedProfit": 25557880,
-    "openPositionsAvgAgeDays": 35.56943768927015,
+    "openPositionsAvgAgeDays": 35.57253441380719,
     "orphanSales": 15,
     "orphanSaleProfit": 2048986,
     "forcedOrphanSales": 0,
@@ -5118,7 +5118,7 @@
       "pro": {
         "score": 94,
         "weight": 0.2,
-        "weightedTotalProfit": 64575331.53491017,
+        "weightedTotalProfit": 64575741.58754724,
         "completedTrades": 104,
         "profitableTrades": 64,
         "openPositions": 15,
@@ -5127,9 +5127,9 @@
         "leaguePercentile": 94.44444444444444,
         "leagueRank": 1,
         "leagueSize": 9,
-        "leagueMean": 32939913.60438708,
-        "leagueStd": 27637675.321211528,
-        "zScore": 1.1446482948673817
+        "leagueMean": 32939830.89824955,
+        "leagueStd": 27637671.55706714,
+        "zScore": 1.1446662800075202
       },
       "dis": {
         "score": 76,
@@ -5167,15 +5167,15 @@
       "eff": {
         "score": 91,
         "weight": 0.1,
-        "profitPerTrade": 620916.6493741362,
+        "profitPerTrade": 620920.5921879542,
         "winRate": 0.6153846153846154,
         "profitableTrades": 64,
         "completedTrades": 104,
-        "weightedTotalProfit": 64575331.53491017,
+        "weightedTotalProfit": 64575741.58754724,
         "leaguePercentile": 94.44444444444444,
         "leagueRank": 1,
         "leagueSize": 9,
-        "zScore": 0.8173346726469101
+        "zScore": 0.8173451529390909
       },
       "ovp": {
         "score": 96,
@@ -5223,7 +5223,7 @@
     "forcedRealizedProfit": -3237594,
     "openPositions": 15,
     "unrealizedProfit": -7749325,
-    "openPositionsAvgAgeDays": 26.80243540123456,
+    "openPositionsAvgAgeDays": 26.805532229938265,
     "orphanSales": 15,
     "orphanSaleProfit": 2317602,
     "forcedOrphanSales": 0,
@@ -5522,7 +5522,7 @@
       "pro": {
         "score": 66,
         "weight": 0.2,
-        "weightedTotalProfit": 23025977.76066625,
+        "weightedTotalProfit": 23025786.272238526,
         "completedTrades": 50,
         "profitableTrades": 30,
         "openPositions": 16,
@@ -5531,9 +5531,9 @@
         "leaguePercentile": 38.88888888888889,
         "leagueRank": 6,
         "leagueSize": 9,
-        "leagueMean": 32939913.60438708,
-        "leagueStd": 27637675.321211528,
-        "zScore": -0.3587109164753817
+        "leagueMean": 32939830.89824955,
+        "leagueStd": 27637671.55706714,
+        "zScore": -0.35871490134544043
       },
       "dis": {
         "score": 93,
@@ -5571,15 +5571,15 @@
       "eff": {
         "score": 84,
         "weight": 0.1,
-        "profitPerTrade": 460519.555213325,
+        "profitPerTrade": 460515.72544477053,
         "winRate": 0.6,
         "profitableTrades": 30,
         "completedTrades": 50,
-        "weightedTotalProfit": 23025977.76066625,
+        "weightedTotalProfit": 23025786.272238526,
         "leaguePercentile": 38.88888888888889,
         "leagueRank": 6,
         "leagueSize": 9,
-        "zScore": 0.40620212409556056
+        "zScore": 0.40619592895604023
       },
       "ovp": {
         "score": 91,
@@ -5627,7 +5627,7 @@
     "forcedRealizedProfit": -1310509,
     "openPositions": 16,
     "unrealizedProfit": 41051273,
-    "openPositionsAvgAgeDays": 52.38949342013888,
+    "openPositionsAvgAgeDays": 52.39259022569444,
     "orphanSales": 15,
     "orphanSaleProfit": 3513803,
     "forcedOrphanSales": 0,
@@ -5926,7 +5926,7 @@
       "pro": {
         "score": 92,
         "weight": 0.2,
-        "weightedTotalProfit": 57464567.01226116,
+        "weightedTotalProfit": 57464137.91374058,
         "completedTrades": 110,
         "profitableTrades": 65,
         "openPositions": 18,
@@ -5935,9 +5935,9 @@
         "leaguePercentile": 83.33333333333334,
         "leagueRank": 2,
         "leagueSize": 9,
-        "leagueMean": 32939913.60438708,
-        "leagueStd": 27637675.321211528,
-        "zScore": 0.8873631057186547
+        "leagueMean": 32939830.89824955,
+        "leagueStd": 27637671.55706714,
+        "zScore": 0.887350693232332
       },
       "dis": {
         "score": 57,
@@ -5975,15 +5975,15 @@
       "eff": {
         "score": 86,
         "weight": 0.1,
-        "profitPerTrade": 522405.15465691965,
+        "profitPerTrade": 522401.253761278,
         "winRate": 0.5909090909090909,
         "profitableTrades": 65,
         "completedTrades": 110,
-        "weightedTotalProfit": 57464567.01226116,
+        "weightedTotalProfit": 57464137.91374058,
         "leaguePercentile": 61.111111111111114,
         "leagueRank": 4,
         "leagueSize": 9,
-        "zScore": 0.5081354866195682
+        "zScore": 0.5081289671912161
       },
       "ovp": {
         "score": 80,
@@ -6031,7 +6031,7 @@
     "forcedRealizedProfit": -2238621,
     "openPositions": 18,
     "unrealizedProfit": 8705865,
-    "openPositionsAvgAgeDays": 28.027188605967073,
+    "openPositionsAvgAgeDays": 28.03028537680041,
     "orphanSales": 15,
     "orphanSaleProfit": 3613029,
     "forcedOrphanSales": 0,
@@ -6330,7 +6330,7 @@
       "pro": {
         "score": 93,
         "weight": 0.2,
-        "weightedTotalProfit": 59532714.85676082,
+        "weightedTotalProfit": 59532506.18468769,
         "completedTrades": 51,
         "profitableTrades": 33,
         "openPositions": 23,
@@ -6339,9 +6339,9 @@
         "leaguePercentile": 72.22222222222221,
         "leagueRank": 3,
         "leagueSize": 9,
-        "leagueMean": 9150078.249614118,
-        "leagueStd": 49671574.16711557,
-        "zScore": 1.0143152789488576
+        "leagueMean": 9150011.571179114,
+        "leagueStd": 49671407.71065598,
+        "zScore": 1.0143158194145572
       },
       "dis": {
         "score": 92,
@@ -6379,15 +6379,15 @@
       "eff": {
         "score": 94,
         "weight": 0.1,
-        "profitPerTrade": 1167308.1344462906,
+        "profitPerTrade": 1167304.0428370135,
         "winRate": 0.6470588235294118,
         "profitableTrades": 33,
         "completedTrades": 51,
-        "weightedTotalProfit": 59532714.85676082,
+        "weightedTotalProfit": 59532506.18468769,
         "leaguePercentile": 83.33333333333334,
         "leagueRank": 2,
         "leagueSize": 9,
-        "zScore": 1.0605191183002174
+        "zScore": 1.060518934110703
       },
       "ovp": {
         "score": 64,
@@ -6435,7 +6435,7 @@
     "forcedRealizedProfit": 0,
     "openPositions": 23,
     "unrealizedProfit": 43993452,
-    "openPositionsAvgAgeDays": 38.2036310814211,
+    "openPositionsAvgAgeDays": 38.20672816475443,
     "orphanSales": 13,
     "orphanSaleProfit": 1340617,
     "forcedOrphanSales": 0,
@@ -6734,7 +6734,7 @@
       "pro": {
         "score": 85,
         "weight": 0.2,
-        "weightedTotalProfit": 43022129.6726798,
+        "weightedTotalProfit": 43022316.24089876,
         "completedTrades": 68,
         "profitableTrades": 34,
         "openPositions": 12,
@@ -6743,9 +6743,9 @@
         "leaguePercentile": 68.75,
         "leagueRank": 3,
         "leagueSize": 8,
-        "leagueMean": 27925642.17511202,
-        "leagueStd": 32970357.513844904,
-        "zScore": 0.45788061264511504
+        "leagueMean": 27925562.402959567,
+        "leagueStd": 32970182.064649418,
+        "zScore": 0.45789112745379434
       },
       "dis": {
         "score": 82,
@@ -6783,15 +6783,15 @@
       "eff": {
         "score": 84,
         "weight": 0.1,
-        "profitPerTrade": 632678.3775394087,
+        "profitPerTrade": 632681.1211896876,
         "winRate": 0.5,
         "profitableTrades": 34,
         "completedTrades": 68,
-        "weightedTotalProfit": 43022129.6726798,
+        "weightedTotalProfit": 43022316.24089876,
         "leaguePercentile": 56.25,
         "leagueRank": 4,
         "leagueSize": 8,
-        "zScore": 0.41288532895619606
+        "zScore": 0.41289011347807886
       },
       "ovp": {
         "score": 96,
@@ -6839,7 +6839,7 @@
     "forcedRealizedProfit": -4614898,
     "openPositions": 12,
     "unrealizedProfit": 47327346,
-    "openPositionsAvgAgeDays": 42.58398911265432,
+    "openPositionsAvgAgeDays": 42.58708609182099,
     "orphanSales": 14,
     "orphanSaleProfit": 2749446,
     "forcedOrphanSales": 0,
@@ -7141,9 +7141,9 @@
         "leaguePercentile": 5.555555555555555,
         "leagueRank": 9,
         "leagueSize": 9,
-        "leagueMean": 9150078.249614118,
-        "leagueStd": 49671574.16711557,
-        "zScore": -1.085596209779744
+        "leagueMean": 9150011.571179114,
+        "leagueStd": 49671407.71065598,
+        "zScore": -1.0855985053874564
       },
       "dis": {
         "score": 51,
@@ -7189,7 +7189,7 @@
         "leaguePercentile": 5.555555555555555,
         "leagueRank": 9,
         "leagueSize": 9,
-        "zScore": -1.3179018100643667
+        "zScore": -1.3179056125248025
       },
       "ovp": {
         "score": 59,
@@ -7237,7 +7237,7 @@
     "forcedRealizedProfit": 0,
     "openPositions": 1,
     "unrealizedProfit": 1226023,
-    "openPositionsAvgAgeDays": 96.3947640625,
+    "openPositionsAvgAgeDays": 96.39786122685186,
     "orphanSales": 15,
     "orphanSaleProfit": 658573,
     "forcedOrphanSales": 0,
@@ -7536,7 +7536,7 @@
       "pro": {
         "score": 55,
         "weight": 0.2,
-        "weightedTotalProfit": -8125491.893319267,
+        "weightedTotalProfit": -8125327.693774788,
         "completedTrades": 18,
         "profitableTrades": 4,
         "openPositions": 15,
@@ -7545,9 +7545,9 @@
         "leaguePercentile": 18.75,
         "leagueRank": 7,
         "leagueSize": 8,
-        "leagueMean": 27925642.17511202,
-        "leagueStd": 32970357.513844904,
-        "zScore": -1.0934407991570216
+        "leagueMean": 27925562.402959567,
+        "leagueStd": 32970182.064649418,
+        "zScore": -1.0934392180802686
       },
       "dis": {
         "score": 58,
@@ -7585,15 +7585,15 @@
       "eff": {
         "score": 52,
         "weight": 0.1,
-        "profitPerTrade": -451416.21629551484,
+        "profitPerTrade": -451407.09409859934,
         "winRate": 0.2222222222222222,
         "profitableTrades": 4,
         "completedTrades": 18,
-        "weightedTotalProfit": -8125491.893319267,
+        "weightedTotalProfit": -8125327.693774788,
         "leaguePercentile": 6.25,
         "leagueRank": 8,
         "leagueSize": 8,
-        "zScore": -1.4738215142655178
+        "zScore": -1.4738155893832983
       },
       "ovp": {
         "score": 66,
@@ -7641,7 +7641,7 @@
     "forcedRealizedProfit": 0,
     "openPositions": 15,
     "unrealizedProfit": 14798817,
-    "openPositionsAvgAgeDays": 46.536115590277774,
+    "openPositionsAvgAgeDays": 46.53921263888889,
     "orphanSales": 15,
     "orphanSaleProfit": 7040624,
     "forcedOrphanSales": 0,
@@ -7940,7 +7940,7 @@
       "pro": {
         "score": 95,
         "weight": 0.2,
-        "weightedTotalProfit": 65986715.97718873,
+        "weightedTotalProfit": 65985994.96860328,
         "completedTrades": 93,
         "profitableTrades": 58,
         "openPositions": 14,
@@ -7949,9 +7949,9 @@
         "leaguePercentile": 93.75,
         "leagueRank": 1,
         "leagueSize": 8,
-        "leagueMean": 27925642.17511202,
-        "leagueStd": 32970357.513844904,
-        "zScore": 1.1544028233874661
+        "leagueMean": 27925562.402959567,
+        "leagueStd": 32970182.064649418,
+        "zScore": 1.1543895175044256
       },
       "dis": {
         "score": 91,
@@ -7989,15 +7989,15 @@
       "eff": {
         "score": 91,
         "weight": 0.1,
-        "profitPerTrade": 709534.5803998788,
+        "profitPerTrade": 709526.8276193901,
         "winRate": 0.6236559139784946,
         "profitableTrades": 58,
         "completedTrades": 93,
-        "weightedTotalProfit": 65986715.97718873,
+        "weightedTotalProfit": 65985994.96860328,
         "leaguePercentile": 93.75,
         "leagueRank": 1,
         "leagueSize": 8,
-        "zScore": 0.8295083931247673
+        "zScore": 0.8295026186852756
       },
       "ovp": {
         "score": 72,
@@ -8045,7 +8045,7 @@
     "forcedRealizedProfit": 2041957,
     "openPositions": 14,
     "unrealizedProfit": 18088982,
-    "openPositionsAvgAgeDays": 31.993590380291003,
+    "openPositionsAvgAgeDays": 31.99668729001323,
     "orphanSales": 14,
     "orphanSaleProfit": 2288310,
     "forcedOrphanSales": 0,
@@ -8344,7 +8344,7 @@
       "pro": {
         "score": 97,
         "weight": 0.2,
-        "weightedTotalProfit": 83611741.45758332,
+        "weightedTotalProfit": 83611354.15933913,
         "completedTrades": 144,
         "profitableTrades": 90,
         "openPositions": 17,
@@ -8353,9 +8353,9 @@
         "leaguePercentile": 94.44444444444444,
         "leagueRank": 1,
         "leagueSize": 9,
-        "leagueMean": 9150078.249614118,
-        "leagueStd": 49671574.16711557,
-        "zScore": 1.4990799960848753
+        "leagueMean": 9150011.571179114,
+        "leagueStd": 49671407.71065598,
+        "zScore": 1.4990785649142344
       },
       "dis": {
         "score": 69,
@@ -8393,15 +8393,15 @@
       "eff": {
         "score": 91,
         "weight": 0.1,
-        "profitPerTrade": 580637.0934554398,
+        "profitPerTrade": 580634.4038842996,
         "winRate": 0.625,
         "profitableTrades": 90,
         "completedTrades": 144,
-        "weightedTotalProfit": 83611741.45758332,
+        "weightedTotalProfit": 83611354.15933913,
         "leaguePercentile": 72.22222222222221,
         "leagueRank": 3,
         "leagueSize": 9,
-        "zScore": 0.8353243528556565
+        "zScore": 0.8353241098674232
       },
       "ovp": {
         "score": 80,
@@ -8449,7 +8449,7 @@
     "forcedRealizedProfit": -1201812,
     "openPositions": 17,
     "unrealizedProfit": -2870843,
-    "openPositionsAvgAgeDays": 9.71075925925926,
+    "openPositionsAvgAgeDays": 9.713856354166667,
     "orphanSales": 15,
     "orphanSaleProfit": 2302047,
     "forcedOrphanSales": 0,
@@ -8748,7 +8748,7 @@
       "pro": {
         "score": 52,
         "weight": 0.2,
-        "weightedTotalProfit": -10910764.077628326,
+        "weightedTotalProfit": -10911144.423948618,
         "completedTrades": 56,
         "profitableTrades": 24,
         "openPositions": 16,
@@ -8757,9 +8757,9 @@
         "leaguePercentile": 5.555555555555555,
         "leagueRank": 9,
         "leagueSize": 9,
-        "leagueMean": 32939913.60438708,
-        "leagueStd": 27637675.321211528,
-        "zScore": -1.5866268480388661
+        "leagueMean": 32939830.89824955,
+        "leagueStd": 27637671.55706714,
+        "zScore": -1.5866378334966924
       },
       "dis": {
         "score": 76,
@@ -8797,15 +8797,15 @@
       "eff": {
         "score": 52,
         "weight": 0.1,
-        "profitPerTrade": -194835.07281479152,
+        "profitPerTrade": -194841.86471336818,
         "winRate": 0.42857142857142855,
         "profitableTrades": 24,
         "completedTrades": 56,
-        "weightedTotalProfit": -10910764.077628326,
+        "weightedTotalProfit": -10911144.423948618,
         "leaguePercentile": 5.555555555555555,
         "leagueRank": 9,
         "leagueSize": 9,
-        "zScore": -1.6832261963426958
+        "zScore": -1.6832371360946783
       },
       "ovp": {
         "score": 64,
@@ -8853,7 +8853,7 @@
     "forcedRealizedProfit": 0,
     "openPositions": 16,
     "unrealizedProfit": 30946728,
-    "openPositionsAvgAgeDays": 23.603501828703706,
+    "openPositionsAvgAgeDays": 23.60659872685186,
     "orphanSales": 14,
     "orphanSaleProfit": 2436922,
     "forcedOrphanSales": 0,
@@ -9152,7 +9152,7 @@
       "pro": {
         "score": 94,
         "weight": 0.2,
-        "weightedTotalProfit": 65011856.38239136,
+        "weightedTotalProfit": 65011633.03139996,
         "completedTrades": 65,
         "profitableTrades": 49,
         "openPositions": 13,
@@ -9161,9 +9161,9 @@
         "leaguePercentile": 83.33333333333334,
         "leagueRank": 2,
         "leagueSize": 9,
-        "leagueMean": 9150078.249614118,
-        "leagueStd": 49671574.16711557,
-        "zScore": 1.1246226653666196
+        "leagueMean": 9150011.571179114,
+        "leagueStd": 49671407.71065598,
+        "zScore": 1.1246232799687068
       },
       "dis": {
         "score": 67,
@@ -9201,15 +9201,15 @@
       "eff": {
         "score": 95,
         "weight": 0.1,
-        "profitPerTrade": 1000182.405882944,
+        "profitPerTrade": 1000178.9697138455,
         "winRate": 0.7538461538461538,
         "profitableTrades": 49,
         "completedTrades": 65,
-        "weightedTotalProfit": 65011856.38239136,
+        "weightedTotalProfit": 65011633.03139996,
         "leaguePercentile": 94.44444444444444,
         "leagueRank": 1,
         "leagueSize": 9,
-        "zScore": 1.173932550810178
+        "zScore": 1.173932433033964
       },
       "ovp": {
         "score": 96,
@@ -9257,7 +9257,7 @@
     "forcedRealizedProfit": 0,
     "openPositions": 13,
     "unrealizedProfit": 13590220,
-    "openPositionsAvgAgeDays": 21.601728868411676,
+    "openPositionsAvgAgeDays": 21.604825986467237,
     "orphanSales": 15,
     "orphanSaleProfit": 2327028,
     "forcedOrphanSales": 0,
@@ -9556,7 +9556,7 @@
       "pro": {
         "score": 60,
         "weight": 0.2,
-        "weightedTotalProfit": -26092222.18369517,
+        "weightedTotalProfit": -26092020.02091904,
         "completedTrades": 5,
         "profitableTrades": 1,
         "openPositions": 9,
@@ -9565,9 +9565,9 @@
         "leaguePercentile": 38.88888888888889,
         "leagueRank": 6,
         "leagueSize": 9,
-        "leagueMean": 9150078.249614118,
-        "leagueStd": 49671574.16711557,
-        "zScore": -0.7095064133610849
+        "leagueMean": 9150011.571179114,
+        "leagueStd": 49671407.71065598,
+        "zScore": -0.7095033786316006
       },
       "dis": {
         "score": 75,
@@ -9605,15 +9605,15 @@
       "eff": {
         "score": 55,
         "weight": 0.1,
-        "profitPerTrade": -3261527.7729618964,
+        "profitPerTrade": -3261502.50261488,
         "winRate": 0.2,
         "profitableTrades": 1,
         "completedTrades": 5,
-        "weightedTotalProfit": -26092222.18369517,
+        "weightedTotalProfit": -26092020.02091904,
         "leaguePercentile": 16.666666666666664,
         "leagueRank": 8,
         "leagueSize": 9,
-        "zScore": -1.080044035194858
+        "zScore": -1.0800385640997898
       },
       "ovp": {
         "score": 86,
@@ -9661,7 +9661,7 @@
     "forcedRealizedProfit": 0,
     "openPositions": 9,
     "unrealizedProfit": -27725984,
-    "openPositionsAvgAgeDays": 69.30225246527779,
+    "openPositionsAvgAgeDays": 69.30534961805557,
     "orphanSales": 9,
     "orphanSaleProfit": 603160,
     "forcedOrphanSales": 0,
@@ -9960,7 +9960,7 @@
       "pro": {
         "score": 77,
         "weight": 0.2,
-        "weightedTotalProfit": 31289486.070690323,
+        "weightedTotalProfit": 31289382.133692764,
         "completedTrades": 72,
         "profitableTrades": 44,
         "openPositions": 16,
@@ -9969,9 +9969,9 @@
         "leaguePercentile": 31.25,
         "leagueRank": 6,
         "leagueSize": 8,
-        "leagueMean": 27925642.17511202,
-        "leagueStd": 32970357.513844904,
-        "zScore": 0.10202630936488202
+        "leagueMean": 27925562.402959567,
+        "leagueStd": 32970182.064649418,
+        "zScore": 0.1020261193625582
       },
       "dis": {
         "score": 94,
@@ -10009,15 +10009,15 @@
       "eff": {
         "score": 86,
         "weight": 0.1,
-        "profitPerTrade": 434576.1954262545,
+        "profitPerTrade": 434574.75185684394,
         "winRate": 0.6111111111111112,
         "profitableTrades": 44,
         "completedTrades": 72,
-        "weightedTotalProfit": 31289486.070690323,
+        "weightedTotalProfit": 31289382.133692764,
         "leaguePercentile": 81.25,
         "leagueRank": 2,
         "leagueSize": 8,
-        "zScore": 0.5085414817199997
+        "zScore": 0.5085408905921018
       },
       "ovp": {
         "score": 90,
@@ -10065,7 +10065,7 @@
     "forcedRealizedProfit": 0,
     "openPositions": 16,
     "unrealizedProfit": 35113817,
-    "openPositionsAvgAgeDays": 43.317204982638884,
+    "openPositionsAvgAgeDays": 43.32030195023148,
     "orphanSales": 13,
     "orphanSaleProfit": 2572329,
     "forcedOrphanSales": 0,
@@ -10364,7 +10364,7 @@
       "pro": {
         "score": 58,
         "weight": 0.2,
-        "weightedTotalProfit": -33158262.708070427,
+        "weightedTotalProfit": -33158219.5811029,
         "completedTrades": 23,
         "profitableTrades": 4,
         "openPositions": 14,
@@ -10373,9 +10373,9 @@
         "leaguePercentile": 27.77777777777778,
         "leagueRank": 7,
         "leagueSize": 9,
-        "leagueMean": 9150078.249614118,
-        "leagueStd": 49671574.16711557,
-        "zScore": -0.8517616296061389
+        "leagueMean": 9150011.571179114,
+        "leagueStd": 49671407.71065598,
+        "zScore": -0.8517622733532002
       },
       "dis": {
         "score": 68,
@@ -10413,15 +10413,15 @@
       "eff": {
         "score": 63,
         "weight": 0.1,
-        "profitPerTrade": -1441663.596003062,
+        "profitPerTrade": -1441661.7209175173,
         "winRate": 0.17391304347826086,
         "profitableTrades": 4,
         "completedTrades": 23,
-        "weightedTotalProfit": -33158262.708070427,
+        "weightedTotalProfit": -33158219.5811029,
         "leaguePercentile": 38.88888888888889,
         "leagueRank": 6,
         "leagueSize": 9,
-        "zScore": -0.5299085187791802
+        "zScore": -0.529909051589514
       },
       "ovp": {
         "score": 91,
@@ -10469,7 +10469,7 @@
     "forcedRealizedProfit": 0,
     "openPositions": 14,
     "unrealizedProfit": 11400159,
-    "openPositionsAvgAgeDays": 58.01365207837301,
+    "openPositionsAvgAgeDays": 58.0167492311508,
     "orphanSales": 13,
     "orphanSaleProfit": 3156091,
     "forcedOrphanSales": 0,
