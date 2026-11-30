@@ -11,6 +11,8 @@ import {
   WelcomeCard, QuestionCard, InfoCard, StationCard, RuleCard, PyramidCard, RuleDoneCard, FinishCard, BrandIcon,
 } from './onboarding/JourneyCards';
 import { Compass, ArrowRight } from './ui/icons';
+import CloseButton from './ui/CloseButton';
+import { MODAL_SHELL, BTN_PRIMARY, BTN_PRIMARY_INLINE, BTN_GHOST } from './onboarding/ui';
 
 // ============================================================================
 // Neulings-Reise (ehemals "Neulings-Tour")
@@ -26,7 +28,7 @@ import { Compass, ArrowRight } from './ui/icons';
 
 const STORAGE_KEY = 'kbl:onboarding:v2';
 const MAX_ATTEMPTS = 70;
-const OPTIONAL_MAX_ATTEMPTS = 8;
+const OPTIONAL_MAX_ATTEMPTS = 30; // 3 s – Seiten wie die Liga laden ihre Daten erst nach
 const SKIPPABLE_CHAPTERS = new Set(['kickbase', 'rules', 'app']);
 
 const readSaved = () => {
@@ -263,18 +265,14 @@ const ChapterBar = ({ tour }) => {
 // Pausieren-Button sitzt IN der Karte (nicht fix in der Ecke), damit er
 // keine Spotlights oben rechts (Top Elf, Vergleichen) verdeckt.
 const PauseButton = ({ onClick }) => (
-  <button
+  <CloseButton
+    size="compact"
     onClick={onClick}
-    className="absolute top-3 right-3 z-10 text-[#8b92a5] hover:text-white transition-colors bg-[#171717] border border-[#2e2e2e] rounded-full w-7 h-7 flex items-center justify-center cursor-pointer"
-    aria-label="Reise pausieren"
+    className="absolute top-3.5 right-3.5 z-10"
     title="Pausieren – beim nächsten Start geht's hier weiter"
-  >
-    <CloseIcon />
-  </button>
+  />
 );
 
-const btnPrimary = 'text-[11px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 transition-colors px-5 py-2.5 rounded-xl cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed';
-const btnGhost = 'text-[10px] font-black uppercase tracking-widest text-[#8b92a5] hover:text-white transition-colors px-2 py-2 cursor-pointer';
 
 // Karten-Schritte (alles außer Spotlights)
 const JourneyCard = ({ tour }) => {
@@ -350,19 +348,19 @@ const JourneyCard = ({ tour }) => {
                 tour.setAnswers({ ...tour.answers, goal: 'join' });
                 tour.goTo(tour.contact?.name && tour.contact?.kickbaseName ? 'apply' : 'contact-name');
               }}
-              className={`${btnPrimary} w-full`}
+              className={BTN_PRIMARY}
             >
               Jetzt bewerben
             </button>
           )}
           {tour.answers.goal === 'join' && !applied && (
-            <button onClick={() => tour.goTo(tour.contact?.name && tour.contact?.kickbaseName ? 'apply' : 'contact-name')} className={`${btnPrimary} w-full`}>Zur Bewerbung</button>
+            <button onClick={() => tour.goTo(tour.contact?.name && tour.contact?.kickbaseName ? 'apply' : 'contact-name')} className={BTN_PRIMARY}>Zur Bewerbung</button>
           )}
           <button
             onClick={() => tour.finish('/')}
             className={tour.answers.goal === 'look' || (tour.answers.goal === 'join' && !applied)
-              ? `${btnGhost} w-full`
-              : `${btnPrimary} w-full`}
+              ? `${BTN_GHOST} w-full`
+              : BTN_PRIMARY}
           >
             {tour.answers.goal === 'look' ? 'Erst mal nur schauen' : 'Zur Liga'}
           </button>
@@ -393,20 +391,20 @@ const JourneyCard = ({ tour }) => {
       {footer === 'custom' && customFooter}
       {footer === 'default' && step.kind !== 'question' && (
         <div className="flex items-center gap-1 mt-5">
-          {tour.index > 0 && <button onClick={tour.prev} className={btnGhost}>Zurück</button>}
-          {canSkipChapter && <button onClick={tour.skipChapter} className={btnGhost} title="Kapitel überspringen">Überspringen</button>}
-          <button onClick={() => tour.next()} disabled={nextDisabled} className={`${btnPrimary} ml-auto`}>{nextLabel}</button>
+          {tour.index > 0 && <button onClick={tour.prev} className={BTN_GHOST}>Zurück</button>}
+          {canSkipChapter && <button onClick={tour.skipChapter} className={BTN_GHOST} title="Kapitel überspringen">Überspringen</button>}
+          <button onClick={() => tour.next()} disabled={nextDisabled} className={`${BTN_PRIMARY_INLINE} ml-auto`}>{nextLabel}</button>
         </div>
       )}
       {footer === 'default' && step.kind === 'question' && tour.index > 0 && (
         <div className="flex items-center mt-4">
-          <button onClick={tour.prev} className={btnGhost}>Zurück</button>
-          {tour.answers[step.key] && <button onClick={() => tour.next()} className={`${btnPrimary} ml-auto`}>Weiter</button>}
+          <button onClick={tour.prev} className={BTN_GHOST}>Zurück</button>
+          {tour.answers[step.key] && <button onClick={() => tour.next()} className={`${BTN_PRIMARY_INLINE} ml-auto`}>Weiter</button>}
         </div>
       )}
       {footer === 'none' && tour.index > 0 && (
         <div className="flex items-center mt-2">
-          <button onClick={tour.prev} className={btnGhost}>Zurück</button>
+          <button onClick={tour.prev} className={BTN_GHOST}>Zurück</button>
         </div>
       )}
     </>
@@ -530,7 +528,7 @@ const SpotTooltip = ({ tour, rect, notFound }) => {
     <Motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative card-surface rounded-2xl shadow-2xl p-4"
+      className={`relative ${MODAL_SHELL} p-4`}
     >
       <PauseButton onClick={tour.stop} />
       <ChapterBar tour={tour} />
@@ -538,21 +536,21 @@ const SpotTooltip = ({ tour, rect, notFound }) => {
         <>
           <h3 className="text-sm font-black uppercase text-white mb-1.5">Hoppla</h3>
           <p className="text-xs text-[#8b92a5] mb-4">Dieser Bereich ist gerade nicht verfügbar. Wir machen einfach weiter.</p>
-          <button onClick={() => tour.next()} className={`${btnPrimary} w-full`}>Weiter</button>
+          <button onClick={() => tour.next()} className={BTN_PRIMARY}>Weiter</button>
         </>
       ) : (
         <>
           <div className="flex items-center gap-2.5 mb-1.5">
             {step.icon && <BrandIcon name={step.icon} size={34} />}
-            <h3 className="text-[15px] font-black uppercase leading-tight" style={{ color: step.accent || '#ffffff' }}>{step.title}</h3>
+            <h3 className="text-[15px] font-black uppercase tracking-tight leading-tight" style={{ color: step.accent || '#ffffff' }}>{step.title}</h3>
           </div>
           <p className="text-[13px] text-[#a1a8b8] leading-relaxed">{step.text}</p>
           <div className="flex items-center gap-1 mt-4">
-            <button onClick={tour.prev} className={btnGhost}>Zurück</button>
-            <button onClick={() => tour.setExploring(true)} className={`${btnGhost} flex items-center gap-1`}>
+            <button onClick={tour.prev} className={BTN_GHOST}>Zurück</button>
+            <button onClick={() => tour.setExploring(true)} className={`${BTN_GHOST} flex items-center gap-1`}>
               <Compass size={12} /> Ausprobieren
             </button>
-            <button onClick={() => tour.next()} className={`${btnPrimary} ml-auto`}>Weiter</button>
+            <button onClick={() => tour.next()} className={`${BTN_PRIMARY_INLINE} ml-auto`}>Weiter</button>
           </div>
         </>
       )}
@@ -567,7 +565,7 @@ const ResumePill = ({ tour }) => (
     initial={{ y: 30, x: '-50%', opacity: 0 }}
     animate={{ y: 0, x: '-50%', opacity: 1 }}
     onClick={() => tour.setExploring(false)}
-    className="fixed left-1/2 z-[210] flex items-center gap-2 pl-4 pr-3 py-2.5 rounded-full bg-[#ff5c3e] text-white text-[11px] font-black uppercase tracking-widest shadow-[0_10px_30px_rgba(255,92,62,0.45)] cursor-pointer"
+    className="fixed left-1/2 z-[210] oct-md oct-bd-none flex items-center gap-2 pl-4 pr-3 py-3 rounded-xl bg-[#ff5c3e] text-white text-[11px] font-black uppercase tracking-widest shadow-[0_10px_30px_rgba(255,92,62,0.45)] cursor-pointer"
     style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 84px)' }}
   >
     Reise fortsetzen <ArrowRight size={14} strokeWidth={3} />
@@ -596,8 +594,8 @@ const TourOverlay = () => {
           <div className="absolute bg-black/50" style={{ top: rect.top - pad, left: 0, width: Math.max(0, rect.left - pad), height: rect.height + pad * 2 }} onClick={absorb} />
           <div className="absolute bg-black/50" style={{ top: rect.top - pad, left: rect.left + rect.width + pad, right: 0, height: rect.height + pad * 2 }} onClick={absorb} />
           <div
-            className="absolute rounded-2xl ring-2 ring-[#ff5c3e] animate-pulse z-[205] cursor-pointer"
-            style={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }}
+            className="absolute oct-box rounded-2xl border-2 border-[#ff5c3e] animate-pulse z-[205] cursor-pointer"
+            style={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2, '--bw': '2px', '--oct-bd': '#ff5c3e' }}
             onClick={(e) => { e.stopPropagation(); tour.next(); }}
             title="Weiter"
           />
@@ -610,7 +608,7 @@ const TourOverlay = () => {
         rect || notFound ? (
           <SpotTooltip tour={tour} rect={rect} notFound={notFound} />
         ) : (
-          <div className="absolute left-1/2 -translate-x-1/2 bottom-[30%] flex items-center gap-2 px-4 py-2 rounded-full bg-[#171717] border border-[#2e2e2e] text-[10px] font-black uppercase tracking-widest text-[#8b92a5]">
+          <div className="absolute left-1/2 -translate-x-1/2 bottom-[30%] oct-pill flex items-center gap-2 px-4 py-2 rounded-full bg-[#171717] border border-[#2e2e2e] text-[10px] font-black uppercase tracking-widest text-[#8b92a5]">
             {step.icon ? <BrandIcon name={step.icon} size={22} /> : null}
             <span className="w-3 h-3 border-2 border-[#ff5c3e] border-t-transparent rounded-full animate-spin" />
             {step.title}
@@ -621,7 +619,7 @@ const TourOverlay = () => {
           <Motion.div
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="relative card-surface rounded-3xl shadow-2xl p-5 sm:p-6 w-full max-w-[420px] max-h-[88vh] overflow-y-auto pointer-events-auto"
+            className={`relative ${MODAL_SHELL} p-5 sm:p-6 w-full max-w-[420px] max-h-[88vh] overflow-y-auto pointer-events-auto`}
             style={{ marginTop: safeTop }}
           >
             <PauseButton onClick={tour.stop} />

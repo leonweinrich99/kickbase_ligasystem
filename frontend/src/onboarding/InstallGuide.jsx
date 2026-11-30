@@ -53,7 +53,7 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
       title: '1. Safari Menü ( ... ) öffnen',
       text: 'Tippe unten in der Adressleiste von Safari auf die drei Punkte ( ... ) auf der rechten Seite.',
       renderGraphic: () => (
-        <div className="w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-2 my-2 text-center shadow-inner">
+        <div className="oct-md w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-2 my-2 text-center shadow-inner">
           <img src="/tutorial/ios_1.jpg" alt="Safari Menü" className="w-full max-h-[160px] object-contain mx-auto rounded-lg mb-2" />
           <button
             onClick={async (e) => {
@@ -73,7 +73,7 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
                 setPwaStep(1);
               }
             }}
-            className="w-full py-2 px-3 bg-sky-500 hover:bg-sky-400 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all transform active:scale-95 cursor-pointer"
+            className="oct-md w-full py-2 px-3 bg-sky-500 hover:bg-sky-400 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all transform active:scale-95 cursor-pointer"
           >
             <SafariShareIcon className="w-4 h-4 text-white" /> Teilen-Menü direkt öffnen [↑]
           </button>
@@ -84,7 +84,7 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
       title: '2. Auf "Teilen" tippen',
       text: 'Tippe ganz oben im aufstappenden Safari-Menü auf "Teilen" mit dem Quadrat-Symbol [↑].',
       renderGraphic: () => (
-        <div className="w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-2 my-2 text-center shadow-inner">
+        <div className="oct-md w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-2 my-2 text-center shadow-inner">
           <img src="/tutorial/ios_2.jpg" alt="Teilen wählen" className="w-full max-h-[180px] object-contain mx-auto rounded-lg" />
         </div>
       )
@@ -93,7 +93,7 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
       title: '3. "Zum Home-Bildschirm" wählen',
       text: 'Scrolle im iOS-Freigabefenster nach unten und tippe auf den Menüeintrag "Zum Home-Bildschirm" mit dem Plus-Icon (+).',
       renderGraphic: () => (
-        <div className="w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-2 my-2 text-center shadow-inner">
+        <div className="oct-md w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-2 my-2 text-center shadow-inner">
           <img src="/tutorial/ios_3.jpg" alt="Zum Home-Bildschirm" className="w-full max-h-[190px] object-contain mx-auto rounded-lg" />
         </div>
       )
@@ -102,7 +102,7 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
       title: '4. "Als Web-App öffnen" prüfen & Hinzufügen 🚀',
       text: 'Achte darauf, dass der Schalter "Als Web-App öffnen" GRÜN ist, und tippe oben rechts auf "Hinzufügen".',
       renderGraphic: () => (
-        <div className="w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-2 my-2 text-center shadow-inner">
+        <div className="oct-md w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-2 my-2 text-center shadow-inner">
           <img src="/tutorial/ios_4.jpg" alt="Als Web-App öffnen & Hinzufügen" className="w-full max-h-[180px] object-contain mx-auto rounded-lg" />
         </div>
       )
@@ -115,7 +115,7 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
       title: '1. Chrome 3-Punkte-Menü & Auto-Install',
       text: 'Nutze den Button für die automatische 1-Klick Installation oder tippe oben rechts auf das Drei-Punkte-Menü ( ⋮ ).',
       renderGraphic: () => (
-        <div className="w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-3 my-2 text-left shadow-inner">
+        <div className="oct-md w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-3 my-2 text-left shadow-inner">
           <button
             onClick={async (e) => {
               e.stopPropagation();
@@ -129,7 +129,7 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
                 setPwaStep(1);
               }
             }}
-            className="w-full py-2.5 px-3 bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all transform active:scale-95 mb-2 cursor-pointer"
+            className="oct-md w-full py-2.5 px-3 bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all transform active:scale-95 mb-2 cursor-pointer"
           >
             <AndroidIcon className="w-4 h-4 text-white" /> Jetzt automatisch installieren 📲
           </button>
@@ -143,7 +143,7 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
       title: '2. "App installieren" wählen',
       text: 'Suche im geöffneten Menü nach der Option "App installieren" 📲 oder "Zum Startbildschirm hinzufügen".',
       renderGraphic: () => (
-        <div className="w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-3 my-2 text-left">
+        <div className="oct-md w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-3 my-2 text-left">
           <div className="space-y-1.5 text-xs text-gray-300">
             <div className="px-3 py-1.5 text-gray-500">Neuer Tab</div>
             <div className="px-3 py-1.5 text-gray-500">Lesezeichen</div>
@@ -162,12 +162,12 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
       title: '3. Bestätigen & Schnellzugriff nutzen 🚀',
       text: 'Tippe im Bestätigungs-Popup auf "Installieren". Die App wird direkt auf deinem Home-Bildschirm abgelegt!',
       renderGraphic: () => (
-        <div className="w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-4 my-2 text-center">
-          <div className="w-12 h-12 mx-auto mb-2 bg-[#1f1f1f] border border-[#333] rounded-2xl flex items-center justify-center text-emerald-400 shadow-lg">
+        <div className="oct-md w-full bg-[#111] border border-[#2e2e2e] rounded-xl p-4 my-2 text-center">
+          <div className="w-12 h-12 mx-auto mb-2 bg-[#1f1f1f] border border-[#333] rounded-2xl oct-md flex items-center justify-center text-emerald-400 shadow-lg">
             <AndroidIcon className="w-7 h-7" />
           </div>
           <div className="text-xs font-bold text-white mb-1">Ligasystem App installieren?</div>
-          <div className="inline-block bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[10px] font-black uppercase px-3 py-1 rounded-full">
+          <div className="inline-block bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[10px] font-black uppercase px-3 py-1 rounded-full oct-pill">
             ✓ Bereit zur Installation
           </div>
         </div>
@@ -206,9 +206,9 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
                           } catch { /* Teilen abgebrochen */ }
                         }
                       }}
-                      className="flex flex-col items-center justify-center p-4 bg-[#222222] hover:bg-[#2e2e2e] border border-[#3a3a3a] hover:border-[#ff5c3e]/60 rounded-xl transition-all group cursor-pointer"
+                      className="oct-md flex flex-col items-center justify-center p-4 bg-[#222222] hover:bg-[#2e2e2e] border border-[#3a3a3a] hover:border-[#ff5c3e]/60 rounded-xl transition-all group cursor-pointer"
                     >
-                      <div className="w-10 h-10 mb-2 rounded-xl bg-white/10 flex items-center justify-center text-white group-hover:scale-110 group-hover:bg-white/20 transition-all">
+                      <div className="oct-md w-10 h-10 mb-2 rounded-xl bg-white/10 flex items-center justify-center text-white group-hover:scale-110 group-hover:bg-white/20 transition-all">
                         <AppleIcon className="w-6 h-6 text-white" />
                       </div>
                       <span className="text-xs font-black text-white uppercase tracking-wider">Apple (iOS)</span>
@@ -226,9 +226,9 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
                           tour.deferredPrompt.prompt();
                         }
                       }}
-                      className="flex flex-col items-center justify-center p-4 bg-[#222222] hover:bg-[#2e2e2e] border border-[#3a3a3a] hover:border-[#ff5c3e]/60 rounded-xl transition-all group cursor-pointer"
+                      className="oct-md flex flex-col items-center justify-center p-4 bg-[#222222] hover:bg-[#2e2e2e] border border-[#3a3a3a] hover:border-[#ff5c3e]/60 rounded-xl transition-all group cursor-pointer"
                     >
-                      <div className="w-10 h-10 mb-2 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:scale-110 group-hover:bg-emerald-500/20 transition-all">
+                      <div className="oct-md w-10 h-10 mb-2 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:scale-110 group-hover:bg-emerald-500/20 transition-all">
                         <AndroidIcon className="w-6 h-6 text-emerald-400" />
                       </div>
                       <span className="text-xs font-black text-white uppercase tracking-wider">Android</span>
@@ -240,7 +240,7 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
 
                   <button
                     onClick={advanceToFeatureTour}
-                    className="w-full py-2.5 text-[10px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 rounded-xl transition-colors cursor-pointer shadow-lg"
+                    className="oct-md oct-bd-none w-full py-2.5 text-[10px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 rounded-xl transition-colors cursor-pointer shadow-lg"
                   >
                     {doneLabel}
                   </button>
@@ -291,14 +291,14 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
                     {pwaStep < iosSteps.length - 1 ? (
                       <button
                         onClick={() => setPwaStep((s) => s + 1)}
-                        className="ml-auto text-[10px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 transition-colors px-4 py-2 rounded-lg cursor-pointer"
+                        className="ml-auto text-[10px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 transition-colors px-4 py-2 rounded-lg oct-sm oct-bd-none cursor-pointer"
                       >
                         Weiter ({pwaStep + 1}/{iosSteps.length})
                       </button>
                     ) : (
                       <button
                         onClick={advanceToFeatureTour}
-                        className="ml-auto text-[10px] font-black uppercase tracking-widest text-white bg-emerald-500 hover:bg-emerald-600 transition-colors px-4 py-2 rounded-lg cursor-pointer"
+                        className="ml-auto text-[10px] font-black uppercase tracking-widest text-white bg-emerald-500 hover:bg-emerald-600 transition-colors px-4 py-2 rounded-lg oct-sm oct-bd-none cursor-pointer"
                       >
                         {doneLabel}
                       </button>
@@ -350,14 +350,14 @@ export default function InstallGuide({ deferredPrompt, onDone, doneLabel = 'Weit
                     {pwaStep < androidSteps.length - 1 ? (
                       <button
                         onClick={() => setPwaStep((s) => s + 1)}
-                        className="ml-auto text-[10px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 transition-colors px-4 py-2 rounded-lg cursor-pointer"
+                        className="ml-auto text-[10px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 transition-colors px-4 py-2 rounded-lg oct-sm oct-bd-none cursor-pointer"
                       >
                         Weiter ({pwaStep + 1}/{androidSteps.length})
                       </button>
                     ) : (
                       <button
                         onClick={advanceToFeatureTour}
-                        className="ml-auto text-[10px] font-black uppercase tracking-widest text-white bg-emerald-500 hover:bg-emerald-600 transition-colors px-4 py-2 rounded-lg cursor-pointer"
+                        className="ml-auto text-[10px] font-black uppercase tracking-widest text-white bg-emerald-500 hover:bg-emerald-600 transition-colors px-4 py-2 rounded-lg oct-sm oct-bd-none cursor-pointer"
                       >
                         {doneLabel}
                       </button>

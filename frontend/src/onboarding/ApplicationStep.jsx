@@ -5,6 +5,8 @@ import { useAuth } from '../AuthContext';
 import { Check } from '../ui/icons';
 import { BRAND_ICONS } from './brandIcons';
 import { normalizePhone } from './contact';
+import Toggle from '../Toggle';
+import { INPUT, LABEL, BTN_PRIMARY, BTN_GHOST, CHIP } from './ui';
 
 // Bewerbung am Ende der Neulings-Reise.
 //
@@ -21,9 +23,6 @@ import { normalizePhone } from './contact';
 const EXPERIENCE_LABELS = { new: 'Neu bei Kickbase', some: 'Schon mal gespielt', pro: 'Spielt jede Saison' };
 const SOURCES = ['Freunde / Liga-Mitglied', 'Arbeit / Uni', 'Social Media', 'Anders'];
 
-const inputClass = 'w-full bg-black/60 border border-[#2e2e2e] rounded-xl px-3 py-2.5 text-sm text-white placeholder-[#626978] outline-none focus:border-[#ff5c3e] transition-colors';
-const labelClass = 'block text-[9px] font-black uppercase tracking-widest text-[#8b92a5] mb-1.5';
-const primaryBtn = 'w-full py-3 text-[11px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 rounded-xl transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
 
 export default function ApplicationStep({ answers, contact = {}, onEditContact, quizScore, quizTotal, onDone }) {
   const { user, profile, isApproved, signInWithGoogle, signInWithEmail, signUpWithEmail, authError } = useAuth();
@@ -41,7 +40,7 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
 
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const name = (contact.name || existing?.name || profile?.displayName || '').trim();
   const phone = normalizePhone(contact.phone) || existing?.phone || null;
   const contactEmail = user?.email || contact.email || existing?.email || null;
@@ -114,7 +113,7 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
         <img src={BRAND_ICONS.liga} alt="" aria-hidden="true" className="w-16 h-16 mx-auto mb-3 object-contain" />
         <h3 className="text-base font-black uppercase text-white mb-1.5">Du bist schon dabei</h3>
         <p className="text-xs text-[#8b92a5] leading-relaxed mb-5">Dein Account ist bereits freigeschaltet, eine Bewerbung brauchst du nicht.</p>
-        <button onClick={onDone} className={primaryBtn}>Weiter</button>
+        <button onClick={onDone} className={BTN_PRIMARY}>Weiter</button>
       </div>
     );
   }
@@ -124,7 +123,7 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
       <div className="text-center py-2">
         <div className="relative w-16 h-16 mx-auto mb-3">
           <img src={BRAND_ICONS.account} alt="" aria-hidden="true" className="w-full h-full object-contain" />
-          <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#111] border border-[#ff5c3e]/50 text-[#ff5c3e] flex items-center justify-center">
+          <span className="oct-sm oct-bd-accent absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#111] border border-[#ff5c3e]/50 text-[#ff5c3e] flex items-center justify-center">
             {view === 'sending' ? <span className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" /> : <Check size={13} strokeWidth={3.5} />}
           </span>
         </div>
@@ -134,8 +133,8 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
         </p>
         {view === 'sent' && (
           <div className="space-y-2">
-            <button onClick={onDone} className={primaryBtn}>Weiter</button>
-            <button onClick={() => setView('form')} className="w-full py-2 text-[10px] font-black uppercase tracking-widest text-[#8b92a5] hover:text-white cursor-pointer">
+            <button onClick={onDone} className={BTN_PRIMARY}>Weiter</button>
+            <button onClick={() => setView('form')} className={`${BTN_GHOST} w-full`}>
               Angaben bearbeiten
             </button>
           </div>
@@ -154,16 +153,16 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
           <div className="text-center text-xs text-[#8b92a5] py-6">Profil wird angelegt …</div>
         ) : (
           <>
-            <button onClick={handleGoogle} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-white text-black text-[11px] font-black uppercase tracking-widest hover:bg-gray-200 transition-colors cursor-pointer mb-3">
+            <button onClick={handleGoogle} className="oct-md oct-bd-none w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-white text-black text-[11px] font-black uppercase tracking-widest hover:bg-gray-200 transition-colors cursor-pointer mb-3">
               Mit Google fortfahren
             </button>
             <div className="flex items-center gap-2 my-3 text-[9px] font-bold uppercase tracking-widest text-[#626978]">
               <span className="flex-1 h-px bg-[#2e2e2e]" />oder per E-Mail<span className="flex-1 h-px bg-[#2e2e2e]" />
             </div>
             <form onSubmit={handleEmail} className="space-y-2">
-              <input type="email" required autoComplete="email" placeholder="E-Mail" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
-              <input type="password" required minLength={6} autoComplete={emailMode === 'signup' ? 'new-password' : 'current-password'} placeholder="Passwort" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
-              <button type="submit" className={primaryBtn}>{emailMode === 'signup' ? 'Account anlegen & bewerben' : 'Einloggen & bewerben'}</button>
+              <input type="email" required autoComplete="email" placeholder="E-Mail" value={email} onChange={(e) => setEmail(e.target.value)} className={INPUT} />
+              <input type="password" required minLength={6} autoComplete={emailMode === 'signup' ? 'new-password' : 'current-password'} placeholder="Passwort" value={password} onChange={(e) => setPassword(e.target.value)} className={INPUT} />
+              <button type="submit" className={BTN_PRIMARY}>{emailMode === 'signup' ? 'Account anlegen & bewerben' : 'Einloggen & bewerben'}</button>
             </form>
             <button
               onClick={() => setEmailMode((m) => (m === 'signup' ? 'signin' : 'signup'))}
@@ -174,7 +173,7 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
           </>
         )}
         {(authError || error) && <p className="text-[11px] text-red-400 mt-2 text-center">{error || authError}</p>}
-        <button onClick={() => { setPendingSubmit(false); setView('form'); }} className="w-full mt-2 py-1.5 text-[10px] font-black uppercase tracking-widest text-[#626978] hover:text-white cursor-pointer">
+        <button onClick={() => { setPendingSubmit(false); setView('form'); }} className={`${BTN_GHOST} w-full mt-1`}>
           ← Zurück zum Formular
         </button>
       </div>
@@ -186,13 +185,13 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
       <div className="flex items-center gap-3 mb-4">
         <img src={BRAND_ICONS.account} alt="" aria-hidden="true" className="w-12 h-12 object-contain shrink-0" />
         <div className="min-w-0">
-          <h3 className="text-base font-black uppercase text-white leading-tight">Deine Bewerbung</h3>
+          <h3 className="text-base font-black uppercase tracking-tight text-white leading-tight">Deine Bewerbung</h3>
           <p className="text-xs text-[#8b92a5] leading-relaxed">Kurz & schmerzlos. Die Admins melden sich bei dir.</p>
         </div>
       </div>
 
       <div className="space-y-3">
-        <div className="flex items-center gap-2 rounded-xl bg-white/[0.04] border border-white/[0.07] px-3 py-2.5">
+        <div className="oct-md flex items-center gap-2 rounded-xl bg-[#1a1a1a] border border-[#262626] px-3.5 py-3">
           <div className="min-w-0 flex-1">
             <div className="text-[13px] font-bold text-white truncate">
               {name || 'Name fehlt'}
@@ -212,14 +211,14 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
           )}
         </div>
         <div>
-          <label className={labelClass}>Woher kennst du uns?</label>
+          <label className={LABEL}>Woher kennst du uns?</label>
           <div className="grid grid-cols-2 gap-1.5">
             {SOURCES.map((s) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => setForm((f) => ({ ...f, source: f.source === s ? '' : s }))}
-                className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${form.source === s ? 'bg-[#ff5c3e]/15 border-[#ff5c3e] text-white' : 'bg-[#171717] border-[#2e2e2e] text-[#8b92a5] hover:text-white'}`}
+                className={CHIP(form.source === s)}
               >
                 {s}
               </button>
@@ -227,22 +226,25 @@ export default function ApplicationStep({ answers, contact = {}, onEditContact, 
           </div>
         </div>
         <div>
-          <label className={labelClass}>Noch was? <span className="normal-case tracking-normal font-semibold text-[#626978]">(optional)</span></label>
-          <textarea value={form.message} onChange={set('message')} maxLength={600} rows={2} placeholder="Lieblingsverein, Kampfansage, …" className={`${inputClass} resize-none`} />
+          <label className={LABEL}>Noch was? <span className="normal-case tracking-normal font-semibold text-[#626978]">(optional)</span></label>
+          <textarea value={form.message} onChange={set('message')} maxLength={600} rows={2} placeholder="Lieblingsverein, Kampfansage, …" className={`${INPUT} resize-none`} />
         </div>
 
         {answers?.experience && (
           <div className="text-[10px] text-[#626978]">Erfahrung: <span className="text-[#a1a8b8] font-bold">{EXPERIENCE_LABELS[answers.experience]}</span>{quizTotal > 0 && <> · Regel-Check: <span className="text-[#a1a8b8] font-bold">{quizScore}/{quizTotal}</span></>}</div>
         )}
 
-        <label className="flex items-start gap-2.5 cursor-pointer select-none">
-          <input type="checkbox" checked={form.rulesAccepted} onChange={set('rulesAccepted')} className="mt-0.5 accent-[#ff5c3e] w-4 h-4 shrink-0" />
-          <span className="text-[11px] text-[#a1a8b8] leading-snug">Ich habe die Liga-Regeln gelesen und halte mich dran.</span>
-        </label>
+        <div className="oct-md rounded-xl bg-[#1a1a1a] border border-[#262626] px-3.5 py-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-gray-100">Regeln akzeptiert</div>
+            <div className="text-[11px] text-[#8b92a5] mt-0.5 leading-snug">Ich habe die Liga-Regeln gelesen und halte mich dran.</div>
+          </div>
+          <Toggle checked={form.rulesAccepted} onChange={(val) => setForm((f) => ({ ...f, rulesAccepted: val }))} />
+        </div>
       </div>
 
       {error && <p className="text-[11px] text-red-400 mt-3">{error}</p>}
-      <button onClick={submit} disabled={!isValid} className={`${primaryBtn} mt-4`}>
+      <button onClick={submit} disabled={!isValid} className={`${BTN_PRIMARY} mt-4`}>
         {user ? 'Bewerbung abschicken' : 'Weiter zum Login'}
       </button>
     </div>

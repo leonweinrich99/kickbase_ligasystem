@@ -5,6 +5,7 @@ import { formatRelativeTime } from './articleEngagement';
 import { whatsappLink } from './onboarding/contact';
 import { Check, X, CheckCircle2, XCircle, Clock } from './ui/icons';
 import StatusPill from './ui/StatusPill';
+import Toggle from './Toggle';
 
 // Bewerbungen aus der Neulings-Reise (users/{uid}.application).
 // Eigener Tab im Admin-Panel: offene Bewerbungen zuerst, mit Kontakt,
@@ -22,7 +23,7 @@ export const ApplicationCard = ({ application }) => {
     ['Quelle', application.source || '–'],
   ];
   return (
-    <div className="bg-[#ff5c3e]/5 border border-[#ff5c3e]/30 rounded-xl px-3.5 py-3">
+    <div className="oct-md oct-bd-accent bg-[#ff5c3e]/5 border border-[#ff5c3e]/30 rounded-xl px-3.5 py-3">
       <div className="flex items-center justify-between gap-2 mb-2">
         <span className="text-[9px] font-black uppercase tracking-widest text-[#ff5c3e]">Bewerbung · {application.name}</span>
         {submitted && <span className="text-[9px] text-[#8b92a5] tabular-nums">{formatRelativeTime(submitted)}</span>}
@@ -38,7 +39,7 @@ export const ApplicationCard = ({ application }) => {
       {(application.email || application.phone) && (
         <div className="flex items-center gap-2 flex-wrap mt-2.5">
           {application.email && (
-            <a href={`mailto:${application.email}`} className="text-[10px] font-bold text-gray-200 bg-[#171717] border border-[#2e2e2e] hover:border-[#404040] rounded-lg px-2 py-1 truncate max-w-full">
+            <a href={`mailto:${application.email}`} className="oct-sm text-[10px] font-bold text-gray-200 bg-[#171717] border border-[#2e2e2e] hover:border-[#404040] rounded-lg px-2 py-1 truncate max-w-full">
               {application.email}
             </a>
           )}
@@ -47,7 +48,7 @@ export const ApplicationCard = ({ application }) => {
               href={whatsappLink(application.phone) || `tel:${application.phone}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[10px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 rounded-lg px-2 py-1"
+              className="oct-sm oct-bd-green text-[10px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 rounded-lg px-2 py-1"
             >
               WhatsApp · {application.phone}
             </a>
@@ -111,27 +112,17 @@ const ApplicationEntry = ({ u, onSetStatus }) => {
 
       <div className="flex items-center gap-2 flex-wrap">
         {wantsGroup && (
-          <button
-            type="button"
-            onClick={toggleWhatsappAdded}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[10px] font-black uppercase tracking-widest transition-colors cursor-pointer ${
-              app.whatsappAdded
-                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                : 'bg-[#171717] border-[#2e2e2e] text-[#8b92a5] hover:text-white'
-            }`}
-          >
-            <span className={`w-3.5 h-3.5 rounded border flex items-center justify-center ${app.whatsappAdded ? 'bg-emerald-500 border-emerald-500 text-black' : 'border-[#4a4a4a]'}`}>
-              {app.whatsappAdded && <Check size={10} strokeWidth={4} />}
-            </span>
-            In Gruppe aufgenommen
-          </button>
+          <div className="flex items-center gap-2">
+            <Toggle checked={Boolean(app.whatsappAdded)} onChange={toggleWhatsappAdded} />
+            <span className={`text-[10px] font-black uppercase tracking-widest ${app.whatsappAdded ? 'text-emerald-300' : 'text-[#8b92a5]'}`}>In Gruppe aufgenommen</span>
+          </div>
         )}
         <div className="flex items-center gap-1.5 ml-auto">
           {u.status !== 'approved' && (
             <button
               type="button"
               onClick={() => onSetStatus(u.id, 'approved')}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-500/10 text-green-400 border border-green-500/30 hover:bg-green-500/20 transition-colors text-[10px] font-black uppercase tracking-widest cursor-pointer"
+              className="oct-sm oct-bd-green flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-500/10 text-green-400 border border-green-500/30 hover:bg-green-500/20 transition-colors text-[10px] font-black uppercase tracking-widest cursor-pointer"
             >
               <Check size={12} strokeWidth={3} /> Annehmen
             </button>
@@ -140,7 +131,7 @@ const ApplicationEntry = ({ u, onSetStatus }) => {
             <button
               type="button"
               onClick={() => onSetStatus(u.id, 'rejected')}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 transition-colors text-[10px] font-black uppercase tracking-widest cursor-pointer"
+              className="oct-sm oct-bd-red flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 transition-colors text-[10px] font-black uppercase tracking-widest cursor-pointer"
             >
               <X size={12} strokeWidth={3} /> Ablehnen
             </button>
@@ -169,9 +160,9 @@ export default function AdminApplicationsCard({ users, loading, onSetStatus }) {
         <button
           type="button"
           onClick={() => setFilter('approved')}
-          className="w-full mb-4 flex items-center gap-2 rounded-xl bg-emerald-500/5 border border-emerald-500/30 px-3.5 py-2.5 text-left cursor-pointer hover:bg-emerald-500/10 transition-colors"
+          className="oct-md oct-bd-green w-full mb-4 flex items-center gap-2 rounded-xl bg-emerald-500/5 border border-emerald-500/30 px-3.5 py-2.5 text-left cursor-pointer hover:bg-emerald-500/10 transition-colors"
         >
-          <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+          <span className="hex-beacon w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
           <span className="text-[11px] font-bold text-emerald-200">
             {groupTodo} {groupTodo === 1 ? 'Person wartet' : 'Personen warten'} noch auf die WhatsApp-Gruppe
           </span>

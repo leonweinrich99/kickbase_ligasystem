@@ -39,6 +39,25 @@ export function IconBackButton({ onClick, className = '', size = 'default', ...p
   );
 }
 
+// Einheitlicher Icon-Button (z.B. "Daten aktualisieren" im Admin-Header) im
+// exakt gleichen Stil wie CloseButton / IconBackButton.
+export function IconActionButton({ onClick, icon: Icon, label, iconClassName = '', className = '', size = 'default', ...props }) {
+  const sizeClasses = size === 'compact' ? 'w-8 h-8' : 'w-10 h-10';
+  const iconSize = size === 'compact' ? 14 : 18;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={`oct-md shrink-0 flex items-center justify-center bg-[#171717] border border-[#2e2e2e] rounded-xl text-gray-200 hover:text-white hover:border-[#404040] active:scale-95 transition-colors cursor-pointer disabled:cursor-default disabled:active:scale-100 ${sizeClasses} ${className}`}
+      {...props}
+    >
+      {Icon && <Icon size={iconSize} strokeWidth={2.4} className={iconClassName} />}
+    </button>
+  );
+}
+
 // Einheitlicher Aktions-Button fuer Detail-Header (z.B. "Vergleichen" im
 // Manager-Profil) im selben rounded-xl-Design wie IconBackButton / CloseButton.
 export function SubpageActionButton({ onClick, icon: Icon, label, iconClassName = '', className = '', ...props }) {

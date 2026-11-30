@@ -4,6 +4,7 @@ import { useAuth } from '../AuthContext';
 import { BrandIcon } from './JourneyCards';
 import { normalizePhone, isValidEmail } from './contact';
 import { Check } from '../ui/icons';
+import { INPUT_LG, BTN_PRIMARY, OPTION, OPTION_MARK } from './ui';
 
 // Kontakt-Schritte – NUR auf dem Pfad "Ich will mitspielen", direkt nach dem
 // Check-in. Bewusst kleinteilig: eine Frage pro Karte (Name → Kickbase-Name
@@ -11,8 +12,6 @@ import { Check } from '../ui/icons';
 // Reise (localStorage) und werden erst mit der Bewerbung am eigenen Profil
 // gespeichert (lesbar nur für die Person selbst und Admins, siehe firestore.rules).
 
-const inputClass = 'w-full bg-black/60 border border-[#2e2e2e] rounded-xl px-4 py-3.5 text-base text-white placeholder-[#626978] outline-none focus:border-[#ff5c3e] transition-colors';
-const primaryBtn = 'w-full mt-4 py-3 text-[11px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 rounded-xl transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed';
 
 const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || '';
 
@@ -74,7 +73,7 @@ export function ContactFieldStep({ field, contact, onChange, onNext }) {
       <div className="flex flex-col items-center text-center mb-4">
         <BrandIcon name={cfg.icon} size={64} className="mb-2" />
         <div className="text-[9px] font-black uppercase tracking-widest text-[#ff5c3e] mb-1">Über dich</div>
-        <h3 className="text-lg font-black uppercase text-white leading-tight mb-1.5">{cfg.title(c)}</h3>
+        <h3 className="text-lg font-black uppercase tracking-tight text-white leading-tight mb-1.5">{cfg.title(c)}</h3>
         <p className="text-[13px] text-[#a1a8b8] leading-relaxed">{cfg.text(c)}</p>
       </div>
       <input
@@ -86,10 +85,10 @@ export function ContactFieldStep({ field, contact, onChange, onNext }) {
         maxLength={cfg.maxLength}
         autoComplete={cfg.autoComplete}
         placeholder={cfg.placeholder}
-        className={`${inputClass} ${lockedEmail ? 'opacity-70' : ''}`}
+        className={`${INPUT_LG} ${lockedEmail ? 'opacity-70' : ''}`}
       />
       {lockedEmail && <p className="text-[10px] text-[#626978] mt-1.5">Aus deinem Login übernommen.</p>}
-      <button type="submit" disabled={!valid} className={primaryBtn}>Weiter</button>
+      <button type="submit" disabled={!valid} className={`${BTN_PRIMARY} mt-4`}>Weiter</button>
     </form>
   );
 }
@@ -122,13 +121,13 @@ export function WhatsappStep({ contact, onChange, onNext }) {
         type="button"
         whileTap={{ scale: 0.97 }}
         onClick={() => choose(yes)}
-        className={`w-full text-left px-4 py-3 rounded-xl border flex items-center gap-3 transition-colors cursor-pointer oct-md ${selected ? (yes ? 'bg-emerald-500/10 border-emerald-500/60' : 'bg-[#ff5c3e]/10 border-[#ff5c3e]') : 'bg-[#171717] border-[#2e2e2e] hover:border-[#ff5c3e]/60'}`}
+        className={OPTION(selected, yes ? 'green' : 'accent')}
       >
         <div className="min-w-0 flex-1">
           <div className="text-sm font-black text-white">{label}</div>
           <div className="text-[11px] text-[#8b92a5]">{hint}</div>
         </div>
-        <span className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${selected ? (yes ? 'bg-emerald-500 border-emerald-500 text-black' : 'bg-[#ff5c3e] border-[#ff5c3e] text-white') : 'border-[#3a3a3a]'}`}>
+        <span className={OPTION_MARK(selected, yes ? 'green' : 'accent')}>
           {selected && <Check size={12} strokeWidth={4} />}
         </span>
       </Motion.button>
@@ -140,7 +139,7 @@ export function WhatsappStep({ contact, onChange, onNext }) {
       <div className="flex flex-col items-center text-center mb-4">
         <BrandIcon name="reminders" size={64} className="mb-2" />
         <div className="text-[9px] font-black uppercase tracking-widest text-[#ff5c3e] mb-1">Über dich</div>
-        <h3 className="text-lg font-black uppercase text-white leading-tight mb-1.5">Bock auf die WhatsApp-Gruppe?</h3>
+        <h3 className="text-lg font-black uppercase tracking-tight text-white leading-tight mb-1.5">Bock auf die WhatsApp-Gruppe?</h3>
         <p className="text-[13px] text-[#a1a8b8] leading-relaxed">Dort läuft der Liga-Talk: Transfers, Sticheleien, Ankündigungen.</p>
       </div>
 
@@ -160,10 +159,10 @@ export function WhatsappStep({ contact, onChange, onNext }) {
             value={contact.phone || ''}
             onChange={(e) => onChange({ ...contact, phone: e.target.value })}
             placeholder="Deine Handynummer, z. B. 0151 …"
-            className={`${inputClass} ${contact.phone && !phoneOk ? 'border-red-500/60' : ''}`}
+            className={`${INPUT_LG} ${contact.phone && !phoneOk ? 'border-red-500/60' : ''}`}
           />
           {contact.phone && !phoneOk && <p className="text-[10px] text-red-400 mt-1">Bitte eine gültige Handynummer eingeben.</p>}
-          <button type="submit" disabled={!phoneOk} className={primaryBtn}>Weiter</button>
+          <button type="submit" disabled={!phoneOk} className={`${BTN_PRIMARY} mt-4`}>Weiter</button>
         </Motion.div>
       )}
 

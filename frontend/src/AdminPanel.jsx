@@ -12,7 +12,7 @@ import { formatRelativeTime } from './articleEngagement';
 import { getBerlinDateKey } from './appAnalytics';
 import { useBackNavigation } from './useBackNavigation';
 import PageHeader from './ui/PageHeader';
-import CloseButton from './ui/CloseButton';
+import CloseButton, { IconActionButton } from './ui/CloseButton';
 import StatusPill from './ui/StatusPill';
 import adminLogo from './assets/admin_logo.png';
 import AdminApplicationsCard, { ApplicationCard } from './AdminApplicationsCard';
@@ -296,22 +296,13 @@ const AdminPanel = () => {
             <PageHeader eyebrow="ADMIN" title="Panel" />
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
+            <IconActionButton
               onClick={handleManualUpdate}
               disabled={isUpdating}
-              aria-label="Kickbase-Daten jetzt aktualisieren"
-              title="Kickbase-Daten jetzt aktualisieren (GitHub-Workflow)"
-              className={`w-10 h-10 rounded-full flex items-center justify-center border transition-colors cursor-pointer disabled:cursor-default ${
-                updateStatus && !isUpdating
-                  ? updateStatusOk ? 'bg-green-500/10 border-green-500/40 text-green-400' : 'bg-red-500/10 border-red-500/40 text-red-400'
-                  : 'bg-[#171717] border-[#2e2e2e] text-[#ff5c3e] hover:border-[#ff5c3e]/60'
-              }`}
-            >
-              {updateStatus && !isUpdating
-                ? (updateStatusOk ? <CheckCircle2 size={17} strokeWidth={2.5} /> : <XCircle size={17} strokeWidth={2.5} />)
-                : <RefreshCw size={17} strokeWidth={2.5} className={isUpdating ? 'animate-spin' : ''} />}
-            </button>
+              label="Kickbase-Daten jetzt aktualisieren"
+              icon={updateStatus && !isUpdating ? (updateStatusOk ? CheckCircle2 : XCircle) : RefreshCw}
+              iconClassName={isUpdating ? 'animate-spin text-[#ff5c3e]' : updateStatus ? (updateStatusOk ? 'text-green-400' : 'text-red-400') : ''}
+            />
             <CloseButton onClick={goBack} />
           </div>
         </div>
@@ -360,7 +351,7 @@ const AdminPanel = () => {
             <UserCheck size={14} className="shrink-0" />
             <span className="truncate">Bewerbungen</span>
             {openApplicationsCount > 0 && (
-              <span className={`shrink-0 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-black flex items-center justify-center tracking-normal ${activeTab === 'applications' ? 'bg-white text-[#ff5c3e]' : 'bg-[#ff5c3e] text-white'}`}>
+              <span className={`oct-sm oct-bd-none shrink-0 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-black flex items-center justify-center tracking-normal ${activeTab === 'applications' ? 'bg-white text-[#ff5c3e]' : 'bg-[#ff5c3e] text-white'}`}>
                 {openApplicationsCount}
               </span>
             )}

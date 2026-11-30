@@ -6,6 +6,7 @@ import { Clock, CheckCircle2, Compass, Eye } from './ui/icons';
 import PageHeader from './ui/PageHeader';
 import StatusPill from './ui/StatusPill';
 import { BRAND_ICONS } from './onboarding/brandIcons';
+import { BTN_PRIMARY, BTN_SECONDARY, BTN_GHOST } from './onboarding/ui';
 
 // ============================================================================
 // Gastmodus ("Schnuppern")
@@ -69,15 +70,15 @@ const GuestAccount = () => {
 
         <button
           onClick={tour.start}
-          className="w-full flex items-center justify-center gap-2 text-[11px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 px-4 py-3.5 rounded-xl transition-colors cursor-pointer mb-3"
+          className={`${BTN_PRIMARY} flex items-center justify-center gap-2 mb-3`}
         >
           <Compass size={14} strokeWidth={2.5} />
           {application ? 'Neulings-Tour ansehen' : 'Neulings-Tour & Bewerbung'}
         </button>
-        <Link to="/rules" className="block w-full text-center text-[11px] font-black uppercase tracking-widest text-gray-300 bg-[#171717] border border-[#2e2e2e] hover:text-white px-4 py-3 rounded-xl transition-colors mb-6">
+        <Link to="/rules" className={`${BTN_SECONDARY} block text-center mb-6`}>
           Regelkatalog
         </Link>
-        <button onClick={signOut} className="w-full text-xs font-bold uppercase tracking-widest text-[#8b92a5] hover:text-white transition-colors cursor-pointer">
+        <button onClick={signOut} className={`${BTN_GHOST} w-full`}>
           Abmelden
         </button>
       </div>
@@ -90,18 +91,18 @@ const GuestLocked = () => {
   const { profile } = useAuth();
   return (
     <div className="min-h-[80vh] bg-[#000000] flex items-center justify-center p-4">
-      <div className="max-w-sm w-full text-center card-surface rounded-3xl p-7">
+      <div className="max-w-sm w-full text-center card-surface rounded-2xl p-7">
         <img src={BRAND_ICONS.liga} alt="" aria-hidden="true" className="w-16 h-16 mx-auto mb-4 object-contain" />
         <h1 className="text-base font-black uppercase text-white mb-2">Nur für Manager</h1>
         <p className="text-xs text-[#8b92a5] leading-relaxed mb-5">
           Dieser Bereich öffnet sich nach deiner Freischaltung. Als Gast kannst du Liga, Pokal und Live verfolgen.
         </p>
         {!profile?.application && (
-          <button onClick={tour.startApply} className="w-full text-[11px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 px-4 py-3 rounded-xl transition-colors cursor-pointer mb-2">
+          <button onClick={tour.startApply} className={`${BTN_PRIMARY} mb-2`}>
             Jetzt bewerben
           </button>
         )}
-        <Link to="/" className="block text-[10px] font-black uppercase tracking-widest text-[#8b92a5] hover:text-white py-2">Zur Liga</Link>
+        <Link to="/" className={`${BTN_GHOST} block`}>Zur Liga</Link>
       </div>
     </div>
   );

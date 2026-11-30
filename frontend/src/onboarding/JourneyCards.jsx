@@ -3,6 +3,7 @@ import { motion as Motion } from 'framer-motion';
 import { Check, X, Trophy, Users, RuleLoansIcon, RuleBudgetIcon, RuleArenaIcon, RuleFairplayIcon, MessageCircle, Flame, AlertTriangle, ArrowRight, Info, Clock, Sparkles } from '../ui/icons';
 import { QUESTIONS } from './journey';
 import { BRAND_ICONS } from './brandIcons';
+import { OPTION, OPTION_MARK } from './ui';
 
 // Farbtöne: Tour-Töne (cyan/emerald/amber) + Regel-Farben aus rulesConfig (blue/green/orange).
 const TONES = {
@@ -35,7 +36,7 @@ const RULE_ICONS = {
 export const Tag = ({ children, className = '' }) => (
   <div className={`text-[9px] font-black uppercase tracking-widest text-[#ff5c3e] mb-1.5 ${className}`}>{children}</div>
 );
-export const Title = ({ children }) => <h3 className="text-lg font-black uppercase text-white leading-tight mb-2">{children}</h3>;
+export const Title = ({ children }) => <h3 className="text-lg font-black uppercase tracking-tight text-white leading-tight mb-2">{children}</h3>;
 export const Body = ({ children }) => <p className="text-[13px] text-[#a1a8b8] leading-relaxed whitespace-pre-line">{children}</p>;
 
 const findRule = (rules, id, cup = false) => (cup ? rules?.cup : rules?.league)?.find((r) => r.id === id);
@@ -66,7 +67,7 @@ const IconHeader = ({ icon, tag, title, accent }) => (
     <BrandIcon name={icon} size={48} />
     <div className="min-w-0">
       {tag && <div className="text-[9px] font-black uppercase tracking-widest mb-0.5" style={{ color: accent || '#ff5c3e' }}>{tag}</div>}
-      <h3 className="text-lg font-black uppercase leading-tight" style={{ color: accent || '#ffffff' }}>{title}</h3>
+      <h3 className="text-lg font-black uppercase tracking-tight leading-tight" style={{ color: accent || '#ffffff' }}>{title}</h3>
     </div>
   </div>
 );
@@ -120,13 +121,13 @@ export const QuestionCard = ({ questionKey, icon, value, onAnswer }) => {
               transition={{ delay: 0.05 * i }}
               whileTap={{ scale: 0.97 }}
               onClick={() => onAnswer(opt.value)}
-              className={`w-full text-left px-4 py-3 rounded-xl border flex items-center gap-3 transition-colors cursor-pointer oct-md ${selected ? 'bg-[#ff5c3e]/15 border-[#ff5c3e]' : 'bg-[#171717] border-[#2e2e2e] hover:border-[#ff5c3e]/60'}`}
+              className={OPTION(selected)}
             >
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-black text-white">{opt.label}</div>
                 <div className="text-[11px] text-[#8b92a5]">{opt.hint}</div>
               </div>
-              <span className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${selected ? 'bg-[#ff5c3e] border-[#ff5c3e] text-white' : 'border-[#3a3a3a]'}`}>
+              <span className={OPTION_MARK(selected)}>
                 {selected && <Check size={12} strokeWidth={4} />}
               </span>
             </Motion.button>
@@ -168,7 +169,7 @@ const Tiles = ({ tiles, rules, compact = false }) => {
             {t.icon && <BrandIcon name={t.icon} size={34} animate={false} />}
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 mb-0.5">
-                {t.icon ? null : IconComp ? <IconComp size={12} className={c.text} strokeWidth={2.5} /> : <span className={`w-1.5 h-1.5 rounded-full ${c.dot}`} />}
+                {t.icon ? null : IconComp ? <IconComp size={12} className={c.text} strokeWidth={2.5} /> : <span className={`hex-beacon w-2 h-2 rounded-full ${c.dot}`} />}
                 <span className={`text-[11px] font-black uppercase tracking-wider ${t.icon ? 'text-white' : c.text}`}>{t.label}</span>
               </div>
               <div className="text-[12px] text-gray-300 leading-snug whitespace-pre-line">{rule ? rule.text : t.text}</div>
@@ -229,9 +230,9 @@ const Quiz = ({ quiz, chosen, onChoose }) => {
               transition={{ duration: 0.35 }}
               disabled={answered}
               onClick={() => onChoose(i)}
-              className={`px-3 py-2 rounded-lg border text-[12px] font-bold text-left transition-colors flex items-center gap-1.5 ${
-                showRight ? 'bg-emerald-500/15 border-emerald-500/60 text-emerald-200'
-                  : showWrong ? 'bg-red-500/15 border-red-500/60 text-red-200'
+              className={`oct-sm px-3 py-2 rounded-lg border text-[12px] font-bold text-left transition-colors flex items-center gap-1.5 ${
+                showRight ? 'oct-bd-green bg-emerald-500/15 border-emerald-500/60 text-emerald-200'
+                  : showWrong ? 'oct-bd-red bg-red-500/15 border-red-500/60 text-red-200'
                     : answered ? 'bg-[#171717] border-[#2e2e2e] text-[#626978]'
                       : 'bg-[#171717] border-[#2e2e2e] text-gray-200 hover:border-[#ff5c3e]/60 cursor-pointer'
               }`}
@@ -266,14 +267,14 @@ export const RuleCard = ({ step, rules, chosen, onChoose }) => {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.2, type: 'spring', stiffness: 300, damping: 14 }}
-            className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-md border flex items-center justify-center bg-[#111] ${c.border} ${c.text}`}
+            className={`oct-sm absolute -bottom-1 -right-1 w-5 h-5 rounded-md border flex items-center justify-center bg-[#111] ${c.border} ${c.text}`}
           >
             <IconComp size={11} strokeWidth={2.8} />
           </Motion.div>
         </div>
         <div className="min-w-0">
           <Tag className="mb-0.5">{step.tag || rule?.section || 'Regel'}</Tag>
-          <h3 className="text-lg font-black uppercase text-white leading-tight">{step.title || rule?.title}</h3>
+          <h3 className="text-lg font-black uppercase tracking-tight text-white leading-tight">{step.title || rule?.title}</h3>
         </div>
       </div>
       <Body>{step.text || rule?.text}</Body>
