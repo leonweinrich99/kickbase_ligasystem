@@ -287,9 +287,9 @@ export const PyramidCard = ({ rules }) => {
   const rule = findRule(rules, 'promotion');
   const tiers = [
     // Ligafarben wie in der App (data.json): Liga 1 Blau, Liga 2 Orange, Liga 3 Grün
-    // Abstiegsplätze wie in backend/kickbase.js (Liga 2 hat 8 Manager → nur Platz 8).
+    // Bewusst die pauschale Regel (Platz 8–9), nicht die Saison-Sonderlage in Liga 2.
     { label: 'Liga 1', w: '62%', c: '#3b82f6', up: '', down: '▼ 8–9' },
-    { label: 'Liga 2', w: '81%', c: '#f97316', up: '▲ 1–2', down: '▼ 8' },
+    { label: 'Liga 2', w: '81%', c: '#f97316', up: '▲ 1–2', down: '▼ 8–9' },
     { label: 'Liga 3', w: '100%', c: '#22c55e', up: '▲ 1–2', down: '' },
   ];
   return (
