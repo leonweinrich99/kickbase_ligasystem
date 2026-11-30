@@ -263,7 +263,7 @@ const HeroCarousel = ({ articles, activeCat, articleStats = {} }) => {
           return (
             <Link
               key={article.slug}
-              to={`/feed/${article.slug}`}
+              to={getArticlePath(article)}
               state={{ fromCategory: activeCat }}
               className="shrink-0 w-full snap-center block card-surface rounded-2xl overflow-hidden hover:border-white/20 transition-all active:scale-[0.99] group"
             >
