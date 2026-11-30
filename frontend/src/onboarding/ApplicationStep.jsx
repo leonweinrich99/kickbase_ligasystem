@@ -4,6 +4,7 @@ import { db } from '../firebase';
 import { useAuth } from '../AuthContext';
 import { Check } from '../ui/icons';
 import { BRAND_ICONS } from './brandIcons';
+import { normalizePhone } from './contact';
 
 // Bewerbung am Ende der Neulings-Reise.
 //
@@ -24,12 +25,11 @@ const inputClass = 'w-full bg-black/60 border border-[#2e2e2e] rounded-xl px-3 p
 const labelClass = 'block text-[9px] font-black uppercase tracking-widest text-[#8b92a5] mb-1.5';
 const primaryBtn = 'w-full py-3 text-[11px] font-black uppercase tracking-widest text-white bg-[#ff5c3e] hover:bg-[#ff5c3e]/90 rounded-xl transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
 
-export default function ApplicationStep({ answers, quizScore, quizTotal, onDone }) {
+export default function ApplicationStep({ answers, contact = {}, onEditContact, quizScore, quizTotal, onDone }) {
   const { user, profile, isApproved, signInWithGoogle, signInWithEmail, signUpWithEmail, authError } = useAuth();
   const existing = profile?.application;
 
   const [form, setForm] = useState(() => ({
-    name: existing?.name || profile?.displayName || '',
     kickbaseName: existing?.kickbaseName || '',
     source: existing?.source || '',
     message: existing?.message || '',
@@ -38,12 +38,15 @@ export default function ApplicationStep({ answers, quizScore, quizTotal, onDone 
   const [view, setView] = useState(existing ? 'sent' : 'form'); // form | auth | sending | sent
   const [pendingSubmit, setPendingSubmit] = useState(false);
   const [emailMode, setEmailMode] = useState('signup'); // signup | signin
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(contact.email || '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
-  const isValid = form.name.trim().length >= 2 && form.kickbaseName.trim().length >= 2 && form.rulesAccepted;
+  const name = (contact.name || existing?.name || profile?.displayName || '').trim();
+  const phone = normalizePhone(contact.phone) || existing?.phone || null;
+  const contactEmail = user?.email || contact.email || existing?.email || null;
+  const isValid = name.length >= 2 && form.kickbaseName.trim().length >= 2 && form.rulesAccepted;
 
   // Abschicken, sobald Login + Profil-Dokument vorhanden sind (das Profil
   // wird vom AuthContext beim ersten Login als 'pending' angelegt).
@@ -55,7 +58,10 @@ export default function ApplicationStep({ answers, quizScore, quizTotal, onDone 
       try {
         await updateDoc(doc(db, 'users', user.uid), {
           application: {
-            name: form.name.trim().slice(0, 80),
+            name: name.slice(0, 80),
+            email: (contactEmail || '').slice(0, 120) || null,
+            phone,
+            whatsappGroup: Boolean(phone && (contact.phone ? contact.whatsapp : existing?.whatsappGroup)),
             kickbaseName: form.kickbaseName.trim().slice(0, 60),
             experience: answers?.experience || null,
             source: form.source || null,
@@ -97,7 +103,7 @@ export default function ApplicationStep({ answers, quizScore, quizTotal, onDone 
     e.preventDefault();
     setError(null);
     try {
-      if (emailMode === 'signup') await signUpWithEmail(email, password, form.name.trim());
+      if (emailMode === 'signup') await signUpWithEmail(email, password, name);
       else await signInWithEmail(email, password);
     } catch { /* authError wird angezeigt */ }
   };
@@ -186,9 +192,21 @@ export default function ApplicationStep({ answers, quizScore, quizTotal, onDone 
       </div>
 
       <div className="space-y-3">
-        <div>
-          <label className={labelClass}>Wie heißt du?</label>
-          <input value={form.name} onChange={set('name')} maxLength={80} placeholder="Vor- und Nachname" className={inputClass} />
+        <div className="flex items-center gap-2 rounded-xl bg-white/[0.04] border border-white/[0.07] px-3 py-2.5">
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] font-bold text-white truncate">{name || 'Name fehlt'}</div>
+            <div className="text-[11px] text-[#8b92a5] truncate">{contactEmail || 'E-Mail fehlt'}</div>
+            {phone && (
+              <div className="text-[11px] text-[#8b92a5] truncate">
+                {phone}{(contact.phone ? contact.whatsapp : existing?.whatsappGroup) && <span className="text-emerald-300"> · WhatsApp-Gruppe ✓</span>}
+              </div>
+            )}
+          </div>
+          {onEditContact && (
+            <button type="button" onClick={onEditContact} className="text-[10px] font-black uppercase tracking-widest text-[#ff5c3e] hover:text-white cursor-pointer shrink-0">
+              Ändern
+            </button>
+          )}
         </div>
         <div>
           <label className={labelClass}>Dein Kickbase-Name</label>

@@ -15,6 +15,7 @@ import PageHeader from './ui/PageHeader';
 import CloseButton from './ui/CloseButton';
 import StatusPill from './ui/StatusPill';
 import adminLogo from './assets/admin_logo.png';
+import { whatsappLink } from './onboarding/contact';
 
 const STATUS_VARIANTS = { approved: 'green', pending: 'yellow', rejected: 'red' };
 const STATUS_ICONS = { approved: CheckCircle2, pending: Clock, rejected: XCircle };
@@ -60,6 +61,30 @@ const ApplicationCard = ({ application }) => {
           </div>
         ))}
       </div>
+      {(application.email || application.phone) && (
+        <div className="flex items-center gap-2 flex-wrap mt-2.5">
+          {application.email && (
+            <a href={`mailto:${application.email}`} className="text-[10px] font-bold text-gray-200 bg-[#171717] border border-[#2e2e2e] hover:border-[#404040] rounded-lg px-2 py-1 truncate max-w-full">
+              {application.email}
+            </a>
+          )}
+          {application.phone && (
+            <a
+              href={whatsappLink(application.phone) || `tel:${application.phone}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[10px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 rounded-lg px-2 py-1"
+            >
+              WhatsApp · {application.phone}
+            </a>
+          )}
+          {application.phone && (
+            <span className={`text-[9px] font-black uppercase tracking-widest ${application.whatsappGroup ? 'text-emerald-400' : 'text-[#626978]'}`}>
+              {application.whatsappGroup ? 'Will in die Gruppe' : 'Keine Gruppe gewünscht'}
+            </span>
+          )}
+        </div>
+      )}
       {application.message && (
         <p className="mt-2 text-[11px] text-[#a1a8b8] leading-snug whitespace-pre-line">„{application.message}“</p>
       )}

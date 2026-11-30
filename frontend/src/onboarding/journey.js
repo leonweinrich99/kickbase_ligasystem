@@ -14,6 +14,7 @@
 //   ruleDone  – Ergebnis des Regel-Checks
 //   spot      – Spotlight auf ein echtes Element in der App
 //   install   – PWA-Installation
+//   contact   – Kontaktdaten (nur Pfad "mitspielen")
 //   apply     – Bewerbungsformular
 //   finish    – Abschluss
 
@@ -94,6 +95,11 @@ export function buildJourney(answers = {}) {
   // Solange der Check-in nicht beantwortet ist, endet die Liste hier –
   // die Reise wächst erst mit den Antworten.
   if (!experience || !goal) return steps;
+
+  // Kontaktdaten NUR für Leute, die wirklich mitspielen wollen.
+  if (goal === 'join') {
+    steps.push(step('checkin', 'contact', 'contact'));
+  }
 
   // ── Kapitel 1: Kickbase-Basics (nicht für Profis) ──────────────────
   if (experience !== 'pro') {

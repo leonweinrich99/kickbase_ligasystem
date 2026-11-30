@@ -6,6 +6,7 @@ import { subscribeToRules, DEFAULT_RULES } from './rulesConfig';
 import { useAuth } from './AuthContext';
 import InstallGuide from './onboarding/InstallGuide';
 import ApplicationStep from './onboarding/ApplicationStep';
+import ContactStep from './onboarding/ContactStep';
 import {
   WelcomeCard, QuestionCard, InfoCard, StationCard, RuleCard, PyramidCard, RuleDoneCard, FinishCard, BrandIcon,
 } from './onboarding/JourneyCards';
@@ -50,6 +51,7 @@ export const TourProvider = ({ children }) => {
   const [stepId, setStepId] = useState(saved?.stepId || 'welcome');
   const [answers, setAnswers] = useState(saved?.answers || {});
   const [quiz, setQuiz] = useState(saved?.quiz || {});
+  const [contact, setContact] = useState(saved?.contact || {});
   const [exploring, setExploring] = useState(false);
   const [dynamicPaths, setDynamicPaths] = useState({});
   const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -78,14 +80,15 @@ export const TourProvider = ({ children }) => {
 
   // Fortschritt speichern (nur solange die Reise läuft).
   useEffect(() => {
-    if (isActive) writeSaved({ stepId, answers, quiz });
-  }, [isActive, stepId, answers, quiz]);
+    if (isActive) writeSaved({ stepId, answers, quiz, contact });
+  }, [isActive, stepId, answers, quiz, contact]);
 
   const start = useCallback(() => {
     const s = readSaved();
     const resumable = s?.stepId && s.stepId !== 'finish';
     setAnswers(resumable ? s.answers || {} : {});
     setQuiz(resumable ? s.quiz || {} : {});
+    setContact(resumable ? s.contact || {} : {});
     setStepId(resumable ? s.stepId : 'welcome');
     setDynamicPaths({});
     setExploring(false);
@@ -98,7 +101,8 @@ export const TourProvider = ({ children }) => {
     const s = readSaved();
     setAnswers({ experience: s?.answers?.experience || 'some', goal: 'join' });
     setQuiz(s?.quiz || {});
-    setStepId('apply');
+    setContact(s?.contact || {});
+    setStepId(s?.contact?.name ? 'apply' : 'contact');
     setExploring(false);
     setIsActive(true);
   }, []);
@@ -106,6 +110,7 @@ export const TourProvider = ({ children }) => {
   const restart = useCallback(() => {
     setAnswers({});
     setQuiz({});
+    setContact({});
     setStepId('welcome');
     setExploring(false);
   }, []);
@@ -116,7 +121,9 @@ export const TourProvider = ({ children }) => {
   }, []);
 
   const finish = useCallback((path) => {
+    // Kontaktdaten nicht länger als nötig auf dem Gerät liegen lassen.
     writeSaved({ stepId: 'finish', answers, quiz });
+    setContact({});
     setIsActive(false);
     setExploring(false);
     if (path) navigate(path);
@@ -183,6 +190,8 @@ export const TourProvider = ({ children }) => {
     quizScore,
     quizTotal: quizIds.length,
     rules,
+    contact,
+    setContact,
     deferredPrompt,
     start,
     startApply,
@@ -309,8 +318,21 @@ const JourneyCard = ({ tour }) => {
       body = <InstallGuide deferredPrompt={tour.deferredPrompt} onDone={() => tour.next()} doneLabel="Weiter →" />;
       footer = 'none';
       break;
+    case 'contact':
+      body = <ContactStep contact={tour.contact} onChange={tour.setContact} onNext={() => tour.next()} />;
+      footer = 'none';
+      break;
     case 'apply':
-      body = <ApplicationStep answers={tour.answers} quizScore={tour.quizScore} quizTotal={tour.quizTotal} onDone={() => tour.next()} />;
+      body = (
+        <ApplicationStep
+          answers={tour.answers}
+          contact={tour.contact}
+          onEditContact={() => tour.goTo('contact')}
+          quizScore={tour.quizScore}
+          quizTotal={tour.quizTotal}
+          onDone={() => tour.next()}
+        />
+      );
       footer = 'none';
       break;
     case 'finish':
@@ -322,7 +344,7 @@ const JourneyCard = ({ tour }) => {
             <button
               onClick={() => {
                 tour.setAnswers({ ...tour.answers, goal: 'join' });
-                tour.goTo('apply');
+                tour.goTo(tour.contact?.name ? 'apply' : 'contact');
               }}
               className={`${btnPrimary} w-full`}
             >
@@ -330,7 +352,7 @@ const JourneyCard = ({ tour }) => {
             </button>
           )}
           {tour.answers.goal === 'join' && !applied && (
-            <button onClick={() => tour.goTo('apply')} className={`${btnPrimary} w-full`}>Zur Bewerbung</button>
+            <button onClick={() => tour.goTo(tour.contact?.name ? 'apply' : 'contact')} className={`${btnPrimary} w-full`}>Zur Bewerbung</button>
           )}
           <button
             onClick={() => tour.finish('/')}
