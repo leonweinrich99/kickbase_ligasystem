@@ -321,18 +321,18 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
         });
 
         // Rang, Pokale & Auf-/Abstiegszonen analog zu backend/kickbase.js nach Gesamtpunkten aktualisieren
+        // (Platz 1-2 gruen, Platz 3 & 7 gelb, Platz 8+ rot — gilt auch fuer 8er-Liga 2 mit 1 Direktabsteiger).
         const sortedForMeta = [...updatedUsers].sort(
           (a, b) => (b._liveTotal ?? parsePoints(b.points)) - (a._liveTotal ?? parsePoints(a.points))
         );
-        const n = sortedForMeta.length;
         const metaById = new Map();
         sortedForMeta.forEach((u, idx) => {
           const rank = idx + 1;
           let status = '';
           if (rank <= 2) status = 'green';
           else if (rank === 3) status = 'yellow';
-          else if (rank >= n - 1) status = 'red';
-          else if (rank === n - 2) status = 'yellow';
+          else if (rank >= 8) status = 'red';
+          else if (rank === 7) status = 'yellow';
           metaById.set(u.id, {
             rank,
             isTrophy: rank <= 3,

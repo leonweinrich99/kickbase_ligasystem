@@ -615,16 +615,26 @@ function buildStandingsAndForecastForLeague(leagueUsers, leagueKey, matchday, hi
     const top2Pct = toPct((counts[0] || 0) + (counts[1] || 0));
     const rank3Pct = toPct(counts[2] || 0);
     const top3Pct = toPct((counts[0] || 0) + (counts[1] || 0) + (counts[2] || 0));
-    const midfieldEnd = Math.max(4, n - 3); // 9er-Liga -> Platz 4-6, 8er-Liga -> Platz 4-5
+
+    // Einheitliche Zonen ueber alle Ligen (in Liga 2 wegen 1 Aussteiger ebenfalls
+    // Platz 4-6 = Mittelfeld, Platz 7 = Abstiegs-Relegation, Platz 8 = Direktabstieg):
+    const midfieldEnd = Math.min(6, n);
     let midfieldCount = 0;
-    for (let r = 3; r <= Math.min(n - 1, midfieldEnd - 1); r += 1) {
+    for (let r = 3; r < midfieldEnd; r += 1) {
       midfieldCount += counts[r] || 0;
     }
     const midfieldPct = n >= 4 ? toPct(midfieldCount) : 0;
     const midfieldLabel = midfieldEnd > 4 ? `Mittelfeld (Platz 4–${midfieldEnd})` : 'Mittelfeld (Platz 4)';
-    const relPlayoffPct = n >= 4 ? toPct(counts[n - 3] || 0) : 0;
-    const relDirectPct = n >= 3 ? toPct((counts[n - 2] || 0) + (counts[n - 1] || 0)) : 0;
-    const dangerPct = n >= 4 ? toPct((counts[n - 3] || 0) + (counts[n - 2] || 0) + (counts[n - 1] || 0)) : relDirectPct;
+
+    const relPlayoffIdx = 6; // Platz 7
+    const relPlayoffPct = n >= 7 ? toPct(counts[relPlayoffIdx] || 0) : 0;
+    let relDirectCount = 0;
+    for (let r = 7; r < n; r += 1) {
+      relDirectCount += counts[r] || 0;
+    }
+    const relDirectPct = n >= 8 ? toPct(relDirectCount) : 0;
+    const dangerPct = n >= 7 ? toPct((counts[relPlayoffIdx] || 0) + relDirectCount) : 0;
+    const directRelRange = n > 8 ? `Platz 8–${n}` : 'Platz 8';
 
     let chances;
     if (leagueKey === 'LIGA1') {
@@ -632,16 +642,16 @@ function buildStandingsAndForecastForLeague(leagueUsers, leagueKey, matchday, hi
         { key: 'title', label: 'Meisterschaft (Platz 1)', pct: titlePct, tone: 'emerald' },
         { key: 'podium', label: 'Podest (Top 3)', pct: top3Pct, tone: 'cyan' },
         { key: 'midfield', label: midfieldLabel, pct: midfieldPct, tone: 'slate' },
-        { key: 'relegationPlayoff', label: `Relegation (Platz ${n - 2})`, pct: relPlayoffPct, tone: 'amber' },
-        { key: 'relegationDirect', label: `Abstieg (Platz ${n - 1}–${n})`, pct: relDirectPct, tone: 'red' },
+        { key: 'relegationPlayoff', label: 'Relegation (Platz 7)', pct: relPlayoffPct, tone: 'amber' },
+        { key: 'relegationDirect', label: `Abstieg (${directRelRange})`, pct: relDirectPct, tone: 'red' },
       ];
     } else if (leagueKey === 'LIGA2') {
       chances = [
         { key: 'promotionDirect', label: 'Direktaufstieg (Top 2)', pct: top2Pct, tone: 'emerald' },
         { key: 'promotionPlayoff', label: 'Aufstiegs-Relegation (Platz 3)', pct: rank3Pct, tone: 'cyan' },
         { key: 'midfield', label: midfieldLabel, pct: midfieldPct, tone: 'slate' },
-        { key: 'relegationPlayoff', label: `Abstiegs-Relegation (Platz ${n - 2})`, pct: relPlayoffPct, tone: 'amber' },
-        { key: 'relegationDirect', label: `Direktabstieg (Platz ${n - 1}–${n})`, pct: relDirectPct, tone: 'red' },
+        { key: 'relegationPlayoff', label: 'Abstiegs-Relegation (Platz 7)', pct: relPlayoffPct, tone: 'amber' },
+        { key: 'relegationDirect', label: `Direktabstieg (${directRelRange})`, pct: relDirectPct, tone: 'red' },
       ];
     } else {
       chances = [

@@ -339,12 +339,15 @@ const transformIndependentLeagues = (rawResults, previousData = null) => {
                 else if (rank === 2) trophyColor = 'silver';
                 else if (rank === 3) trophyColor = 'bronze';
 
-                // Auf-/Abstiegszonen INNERHALB der eigenen Liga (Platz 1-2 = Aufstieg, letzte 2 = Abstieg)
+                // Auf-/Abstiegszonen INNERHALB der eigenen Liga:
+                // Platz 1-2 = Aufstieg/Spitze (gruen), Platz 3 = Relegation oben (gelb),
+                // Platz 4-6 = Mittelfeld, Platz 7 = Relegation unten (gelb), Platz 8+ = Direktabstieg (rot).
+                // In Liga 2 (8 Manager nach 1 Aussteiger) bleibt Platz 7 Relegation und nur Platz 8 Direktabstieg.
                 let status = '';
                 if (rank <= 2) status = 'green';
                 else if (rank === 3) status = 'yellow';
-                else if (rank >= n - 1) status = 'red';
-                else if (rank === n - 2) status = 'yellow';
+                else if (rank >= 8) status = 'red';
+                else if (rank === 7) status = 'yellow';
 
                 const currentPoints = u.sp || 0;
                 const prevPoints = prevMap.get(u.i) || 0;
