@@ -2,229 +2,233 @@ import React from 'react';
 import { motion as Motion } from 'framer-motion';
 
 // ============================================================================
-// Pure-SVG & GPU-Safe Artistic Graphics fuer Hinrunde Wrapped
+// Architektonische Kickbase Oktagon/Hexagon SVG-Komponenten (v4)
 //
-// Bewusst OHNE CSS `filter: blur()`, OHNE `border` auf `clip-path`, und OHNE
-// `backdrop-filter` auf animierten Containern – garantiert gestochen scharfe
-// 60fps-Animationen ohne Flackern auf iOS Safari, Android PWA & Desktop.
+// 100% in unserer Design-Sprache: scharfe 45-Grad-Fasen, präzise Haarlinien,
+// dunkle Graphit-Flächen, keine verspielten Sticker/Konfetti, kein
+// backdrop-filter-Flimmern auf animierten Ebenen.
 // ============================================================================
 
-const HEX_POINTS = '50,4 92,27 92,73 50,96 8,73 8,27';
+const HEX_POINTS = '50,3 93,26.5 93,73.5 50,97 7,73.5 7,26.5';
 
-// 1. Kinetisches Endlos-Marquee-Band (Spotify-Wrapped-Poster-Look)
-export const KineticMarquee = ({ text, color = '#ffffff', opacity = 0.09, speed = 22, reverse = false, angle = -6, className = '' }) => {
-  const repeated = `${text}  ✦  `.repeat(6);
+// 1. Präzise Oktagon-Karte mit scharfen 45°-Ecken (CSS clip-path + SVG-Rahmen
+//    über ein nicht-transformiertes Inneres – absolut flimmerfrei!)
+export const ChamferCard = ({
+  children,
+  cut = 11,
+  border = 'rgba(255,255,255,0.12)',
+  bg = 'rgba(15, 16, 22, 0.9)',
+  className = '',
+  accentBar = null,
+  onClick,
+}) => {
+  const poly = `polygon(${cut}px 0, calc(100% - ${cut}px) 0, 100% ${cut}px, 100% calc(100% - ${cut}px), calc(100% - ${cut}px) 100%, ${cut}px 100%, 0 calc(100% - ${cut}px), 0 ${cut}px)`;
   return (
     <div
-      aria-hidden="true"
-      className={`pointer-events-none select-none overflow-hidden whitespace-nowrap ${className}`}
-      style={{ transform: `rotate(${angle}deg)` }}
+      onClick={onClick}
+      className="relative"
+      style={{
+        padding: '1px',
+        background: border,
+        clipPath: poly,
+      }}
     >
-      <Motion.div
-        className="inline-flex will-change-transform"
-        animate={{ x: reverse ? ['-50%', '0%'] : ['0%', '-50%'] }}
-        transition={{ duration: speed, repeat: Infinity, ease: 'linear' }}
+      <div
+        className={`relative overflow-hidden ${className}`}
+        style={{
+          background: bg,
+          clipPath: poly,
+        }}
       >
-        <span
-          className="text-[36px] sm:text-[42px] font-black uppercase tracking-[0.12em] pr-4"
-          style={{ color, opacity }}
-        >
-          {repeated}
-        </span>
-        <span
-          className="text-[36px] sm:text-[42px] font-black uppercase tracking-[0.12em] pr-4"
-          style={{ color, opacity }}
-        >
-          {repeated}
-        </span>
-      </Motion.div>
+        {accentBar && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-[2px]"
+            style={{ background: accentBar }}
+          />
+        )}
+        {children}
+      </div>
     </div>
   );
 };
 
-// 2. Animierter SVG-Hexagon-Burst (scharfe Vektor-Polygone statt clip-path+border!)
-export const HexPrismBurst = ({ color = '#4ba6ff', colorAlt = '#ff5c3e', size = 280, spin = true }) => (
+// 2. Scharfe Oktagon-Pill / Badge (exakt in der App-Formensprache)
+export const ChamferPill = ({
+  children,
+  border = 'rgba(255,255,255,0.16)',
+  bg = 'rgba(255,255,255,0.06)',
+  color = '#ffffff',
+  className = '',
+}) => {
+  const poly = 'polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px)';
+  return (
+    <span
+      className="inline-block align-middle"
+      style={{ padding: '1px', background: border, clipPath: poly }}
+    >
+      <span
+        className={`inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] ${className}`}
+        style={{ background: bg, color, clipPath: poly }}
+      >
+        {children}
+      </span>
+    </span>
+  );
+};
+
+// 3. Sports-Broadcast Masked Text Reveal (sauberes Hochgleiten aus einer Maske)
+export const MaskedLine = ({ children, delay = 0, className = '', style }) => (
+  <div className="overflow-hidden">
+    <Motion.div
+      initial={{ y: '105%', opacity: 0 }}
+      animate={{ y: '0%', opacity: 1 }}
+      transition={{ duration: 0.52, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+      style={style}
+    >
+      {children}
+    </Motion.div>
+  </div>
+);
+
+// 4. Präzisions-Hexagon-Rahmen, der sich per SVG pathLength selbst zeichnet
+export const HexAperture = ({ color = '#4ba6ff', colorAlt = 'rgba(255,255,255,0.22)', size = 210 }) => (
   <div
     aria-hidden="true"
     className="pointer-events-none relative flex items-center justify-center"
     style={{ width: size, height: size }}
   >
-    {/* Aeusserer gestrichelter Hexagon-Ring */}
-    <Motion.svg
-      viewBox="0 0 100 100"
-      className="absolute inset-0 w-full h-full will-change-transform"
-      animate={spin ? { rotate: 360 } : { scale: [0.96, 1.04, 0.96] }}
-      transition={spin ? { duration: 28, repeat: Infinity, ease: 'linear' } : { duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-    >
-      <polygon
+    <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full overflow-visible">
+      <Motion.polygon
         points={HEX_POINTS}
         fill="none"
         stroke={color}
         strokeWidth="0.9"
-        strokeDasharray="6 4"
-        opacity="0.55"
+        initial={{ pathLength: 0, opacity: 0 }}
+        animate={{ pathLength: 1, opacity: 0.72 }}
+        transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
       />
-    </Motion.svg>
+      <Motion.polygon
+        points="50,11 86,30.5 86,69.5 50,89 14,69.5 14,30.5"
+        fill="none"
+        stroke={colorAlt}
+        strokeWidth="0.65"
+        strokeDasharray="4 3"
+        initial={{ opacity: 0, scale: 0.92 }}
+        animate={{ opacity: 0.55, scale: 1 }}
+        transition={{ duration: 0.7, delay: 0.25 }}
+        style={{ transformOrigin: '50px 50px' }}
+      />
+    </svg>
 
-    {/* Mittlerer gegenlaeufiger Hexagon-Ring */}
+    {/* Langsame, dezente Rotation eines zweiten Haarlinien-Hexagons */}
     <Motion.svg
       viewBox="0 0 100 100"
-      className="absolute w-[82%] h-[82%] will-change-transform"
-      animate={spin ? { rotate: -360 } : { scale: [1.03, 0.95, 1.03] }}
-      transition={spin ? { duration: 22, repeat: Infinity, ease: 'linear' } : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+      className="absolute w-[112%] h-[112%] will-change-transform"
+      animate={{ rotate: 360 }}
+      transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
     >
       <polygon
         points={HEX_POINTS}
         fill="none"
-        stroke={colorAlt}
-        strokeWidth="1.2"
-        opacity="0.45"
+        stroke="rgba(255,255,255,0.12)"
+        strokeWidth="0.55"
+        strokeDasharray="2 6"
       />
     </Motion.svg>
-
-    {/* Innerer pulsierender Facetten-Kern */}
-    <Motion.svg
-      viewBox="0 0 100 100"
-      className="absolute w-[64%] h-[64%] will-change-transform"
-      animate={{ scale: [0.94, 1.06, 0.94], opacity: [0.22, 0.42, 0.22] }}
-      transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-    >
-      <polygon points={HEX_POINTS} fill={color} opacity="0.22" />
-      <polygon points={HEX_POINTS} fill="none" stroke="#ffffff" strokeWidth="0.8" opacity="0.5" />
-    </Motion.svg>
   </div>
 );
 
-// 3. Animierte Sunburst-Strahlen (SVG – fuer MVP- & FIFA-Karten-Reveal)
-export const SunburstRays = ({ color = '#f4c542', size = 340 }) => {
-  const rays = Array.from({ length: 12 }, (_, i) => i * 30);
-  return (
-    <Motion.svg
-      aria-hidden="true"
-      viewBox="0 0 200 200"
-      className="pointer-events-none will-change-transform"
-      style={{ width: size, height: size }}
-      animate={{ rotate: 360 }}
-      transition={{ duration: 34, repeat: Infinity, ease: 'linear' }}
-    >
-      <defs>
-        <radialGradient id="sunburst-fade" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={color} stopOpacity="0.45" />
-          <stop offset="70%" stopColor={color} stopOpacity="0.1" />
-          <stop offset="100%" stopColor={color} stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      {rays.map((deg) => (
-        <polygon
-          key={deg}
-          points="100,100 94,4 106,4"
-          fill="url(#sunburst-fade)"
-          transform={`rotate(${deg} 100 100)`}
-        />
-      ))}
-    </Motion.svg>
-  );
-};
-
-// 4. Schwebende geometrische Konfetti-Facetten (Rauten & Mini-Hexagone)
-const FLOAT_PARTICLES = [
-  { id: 'p1', left: '10%', top: '14%', size: 12, delay: 0, dur: 4.4, shape: 'hex' },
-  { id: 'p2', left: '84%', top: '18%', size: 10, delay: 0.6, dur: 5.0, shape: 'diamond' },
-  { id: 'p3', left: '16%', top: '76%', size: 9, delay: 1.1, dur: 4.8, shape: 'diamond' },
-  { id: 'p4', left: '86%', top: '72%', size: 14, delay: 0.3, dur: 5.4, shape: 'hex' },
-  { id: 'p5', left: '72%', top: '34%', size: 7, delay: 1.4, dur: 4.1, shape: 'diamond' },
-  { id: 'p6', left: '24%', top: '32%', size: 8, delay: 0.9, dur: 4.6, shape: 'hex' },
-];
-
-export const FloatingFacets = ({ color = '#4ba6ff', colorAlt = '#ff5c3e' }) => (
-  <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
-    {FLOAT_PARTICLES.map((p, idx) => (
-      <Motion.svg
-        key={p.id}
-        viewBox="0 0 24 24"
-        className="absolute will-change-transform"
-        style={{ left: p.left, top: p.top, width: p.size, height: p.size }}
-        animate={{
-          y: [-8, 8, -8],
-          rotate: [0, idx % 2 === 0 ? 45 : -45, 0],
-          opacity: [0.35, 0.85, 0.35],
-        }}
-        transition={{ duration: p.dur, delay: p.delay, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        {p.shape === 'hex' ? (
-          <polygon
-            points="12,2 21,7 21,17 12,22 3,17 3,7"
-            fill={idx % 2 === 0 ? color : colorAlt}
-          />
-        ) : (
-          <polygon
-            points="12,2 22,12 12,22 2,12"
-            fill="none"
-            stroke={idx % 2 === 0 ? colorAlt : '#ffffff'}
-            strokeWidth="2.4"
-          />
-        )}
-      </Motion.svg>
-    ))}
-  </div>
+// 5. Subtile diagonale Broadcast-Lichtlinie (ersetzt schrille Marquees)
+export const BroadcastRule = ({ color = '#ff5c3e', delay = 0.12, className = '' }) => (
+  <Motion.div
+    aria-hidden="true"
+    initial={{ scaleX: 0, opacity: 0 }}
+    animate={{ scaleX: 1, opacity: 1 }}
+    transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+    className={`h-[1.5px] w-full origin-left ${className}`}
+    style={{
+      background: `linear-gradient(90deg, ${color}, rgba(255,255,255,0.22) 60%, transparent)`,
+    }}
+  />
 );
 
-// 5. Verspielte SVG-Balkenwaage fuer "Glück oder Können?" (kippt je nach xP-Delta!)
-export const LuckBalanceScale = ({ delta = 0, accent = '#34d399' }) => {
-  // Positives Delta -> rechte Seite ("Glück / Überperformer") hebt sich triumphal oder kippt dynamisch
-  const clamped = Math.max(-1400, Math.min(1400, delta));
-  const tiltDeg = (clamped / 1400) * 16; // -16deg bis +16deg
+// 6. Professionelle xP-Abweichungs-Telemetrie (F1 / Broadcast-Stil)
+export const XpTelemetryGauge = ({ delta = 0, accent = '#34d399', matchdays = [] }) => {
+  const clamped = Math.max(-1500, Math.min(1500, delta));
+  const pct = Math.round(((clamped + 1500) / 3000) * 100);
+  const xpDays = matchdays.filter((m) => m.xpDelta != null);
+  const maxAbs = Math.max(180, ...xpDays.map((m) => Math.abs(m.xpDelta)));
 
   return (
-    <svg viewBox="0 0 260 110" className="w-full max-w-[250px] mx-auto overflow-visible">
-      {/* Sockel & Saeule */}
-      <polygon points="116,102 144,102 138,94 122,94" fill="rgba(255,255,255,0.22)" />
-      <line x1="130" y1="36" x2="130" y2="94" stroke="rgba(255,255,255,0.28)" strokeWidth="2.5" strokeLinecap="round" />
-      <polygon points="130,28 137,35 130,42 123,35" fill={accent} />
+    <div className="space-y-4">
+      {/* Haupt-Abweichungsbalken ab Nulllinie */}
+      <div>
+        <div className="relative h-2 bg-white/[0.08] overflow-hidden">
+          <div className="absolute inset-y-0 left-1/2 w-[1.5px] bg-white/50 z-10" />
+          <Motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.75, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-y-0"
+            style={{
+              left: delta >= 0 ? '50%' : `${pct}%`,
+              width: `${Math.abs(pct - 50)}%`,
+              transformOrigin: delta >= 0 ? 'left' : 'right',
+              background: accent,
+            }}
+          />
+        </div>
+        <div className="flex justify-between text-[9px] font-black uppercase tracking-[0.18em] text-[#626978] mt-1.5">
+          <span>Unter xP</span>
+          <span className="text-white/60">0 · Erwartung</span>
+          <span>Über xP</span>
+        </div>
+      </div>
 
-      {/* Kippender Waagebalken */}
-      <Motion.g
-        initial={{ rotate: 0 }}
-        animate={{ rotate: tiltDeg }}
-        transition={{ type: 'spring', stiffness: 120, damping: 14, delay: 0.35 }}
-        style={{ transformOrigin: '130px 35px' }}
-      >
-        <line x1="36" y1="35" x2="224" y2="35" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
-
-        {/* Linke Schale: Pech / xP-Last */}
-        <line x1="44" y1="35" x2="32" y2="66" stroke="rgba(255,255,255,0.35)" strokeWidth="1.4" />
-        <line x1="44" y1="35" x2="56" y2="66" stroke="rgba(255,255,255,0.35)" strokeWidth="1.4" />
-        <path
-          d="M 26 66 Q 44 80 62 66 Z"
-          fill={delta < -100 ? '#818cf8' : 'rgba(255,255,255,0.16)'}
-          stroke="rgba(255,255,255,0.45)"
-          strokeWidth="1.4"
-        />
-        <text x="44" y="92" textAnchor="middle" fill="#8b92a5" fontSize="9" fontWeight="800" letterSpacing="1">
-          PECH
-        </text>
-
-        {/* Rechte Schale: Glück / Clutch */}
-        <line x1="216" y1="35" x2="204" y2="66" stroke="rgba(255,255,255,0.35)" strokeWidth="1.4" />
-        <line x1="216" y1="35" x2="228" y2="66" stroke="rgba(255,255,255,0.35)" strokeWidth="1.4" />
-        <path
-          d="M 198 66 Q 216 80 234 66 Z"
-          fill={delta > 100 ? '#34d399' : 'rgba(255,255,255,0.16)'}
-          stroke="rgba(255,255,255,0.45)"
-          strokeWidth="1.4"
-        />
-        <text x="216" y="92" textAnchor="middle" fill="#8b92a5" fontSize="9" fontWeight="800" letterSpacing="1">
-          CLUTCH
-        </text>
-      </Motion.g>
-    </svg>
+      {/* Kompakte Spieltags-Abweichungs-Telemetrie (+/- pro ST) */}
+      {xpDays.length > 0 && (
+        <div className="pt-2 border-t border-white/[0.07]">
+          <div className="text-[9px] font-black uppercase tracking-[0.18em] text-[#626978] mb-2 text-left">
+            Abweichung pro Spieltag (ST 1–{xpDays[xpDays.length - 1].day})
+          </div>
+          <div className="relative h-[58px] flex items-center gap-1">
+            <div className="absolute inset-x-0 top-1/2 h-[1px] bg-white/15 pointer-events-none" />
+            {xpDays.map((m, idx) => {
+              const ratio = Math.min(1, Math.abs(m.xpDelta) / maxAbs);
+              const hPct = Math.max(8, Math.round(ratio * 46));
+              const pos = m.xpDelta >= 0;
+              return (
+                <div key={m.day} className="flex-1 h-full relative flex flex-col items-center">
+                  <Motion.div
+                    initial={{ scaleY: 0 }}
+                    animate={{ scaleY: 1 }}
+                    transition={{ delay: 0.35 + idx * 0.03, duration: 0.4 }}
+                    style={{
+                      position: 'absolute',
+                      height: `${hPct}%`,
+                      width: '100%',
+                      top: pos ? `${50 - hPct}%` : '50%',
+                      transformOrigin: pos ? 'bottom' : 'top',
+                      background: pos ? '#34d399' : '#818cf8',
+                      opacity: 0.85,
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 
-// 6. Künstlerischer 6-Achsen Hexagon-Radar-Chart fuer Manager-DNA
+// 7. Präzisions-6-Achsen Hexagon-Radar (Sports Analytics Look)
 export const ManagerDnaRadar = ({ pillars = [], accent = '#ff5c3e' }) => {
   const cx = 130;
-  const cy = 115;
+  const cy = 114;
   const maxR = 76;
   const count = pillars.length || 6;
 
@@ -246,19 +250,17 @@ export const ManagerDnaRadar = ({ pillars = [], accent = '#ff5c3e' }) => {
   const valuePoly = valueCoords.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
 
   return (
-    <svg viewBox="0 0 260 230" className="w-full max-w-[260px] mx-auto overflow-visible">
-      {/* Hintergrund-Gitter (3 konzentrische Hexagone) */}
-      {[0.35, 0.68, 1].map((r) => (
+    <svg viewBox="0 0 260 228" className="w-full max-w-[260px] mx-auto overflow-visible">
+      {[0.33, 0.66, 1].map((r) => (
         <polygon
           key={r}
           points={ringPoints(r)}
-          fill={r === 1 ? 'rgba(255,255,255,0.03)' : 'none'}
+          fill={r === 1 ? 'rgba(255,255,255,0.025)' : 'none'}
           stroke="rgba(255,255,255,0.12)"
-          strokeWidth="1"
+          strokeWidth="0.9"
         />
       ))}
 
-      {/* Achsenlinien */}
       {pillars.map((p, i) => {
         const outer = pointAt(i, 1);
         return (
@@ -269,39 +271,36 @@ export const ManagerDnaRadar = ({ pillars = [], accent = '#ff5c3e' }) => {
             x2={outer.x}
             y2={outer.y}
             stroke="rgba(255,255,255,0.1)"
-            strokeWidth="1"
+            strokeWidth="0.9"
           />
         );
       })}
 
-      {/* Animiertes Manager-DNA-Polygon */}
       <Motion.polygon
         points={valuePoly}
-        fill={`${accent}38`}
+        fill={`${accent}30`}
         stroke={accent}
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-        initial={{ scale: 0.1, opacity: 0 }}
+        strokeWidth="2.2"
+        strokeLinejoin="miter"
+        initial={{ scale: 0.12, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.25, duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ delay: 0.24, duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
         style={{ transformOrigin: `${cx}px ${cy}px` }}
       />
 
-      {/* Knotenpunkte & Labels */}
       {pillars.map((p, i) => {
         const pt = valueCoords[i];
         const lbl = pointAt(i, 1.24);
         const isFirst = p.leagueRank === 1;
         return (
           <g key={p.key}>
-            <Motion.circle
-              cx={pt.x}
-              cy={pt.y}
-              r={isFirst ? 4.5 : 3.2}
+            <Motion.polygon
+              points={`${pt.x},${pt.y - 4} ${pt.x + 3.5},${pt.y - 2} ${pt.x + 3.5},${pt.y + 2} ${pt.x},${pt.y + 4} ${pt.x - 3.5},${pt.y + 2} ${pt.x - 3.5},${pt.y - 2}`}
               fill={isFirst ? '#f4c542' : '#ffffff'}
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
-              transition={{ delay: 0.45 + i * 0.06, type: 'spring', stiffness: 280, damping: 18 }}
+              transition={{ delay: 0.45 + i * 0.05, duration: 0.3 }}
+              style={{ transformOrigin: `${pt.x}px ${pt.y}px` }}
             />
             <text
               x={lbl.x}
@@ -311,7 +310,7 @@ export const ManagerDnaRadar = ({ pillars = [], accent = '#ff5c3e' }) => {
               fill="#ffffff"
               fontSize="10.5"
               fontWeight="900"
-              letterSpacing="0.8"
+              letterSpacing="1"
             >
               {p.label}
             </text>
@@ -332,18 +331,3 @@ export const ManagerDnaRadar = ({ pillars = [], accent = '#ff5c3e' }) => {
     </svg>
   );
 };
-
-// 7. Scharfe Oktagon-Poster-Karte OHNE backdrop-filter-Flimmern bei Animationen
-export const PosterCard = ({ children, border = 'rgba(255,255,255,0.14)', bg = 'rgba(16,17,24,0.88)', className = '', onClick }) => (
-  <div
-    onClick={onClick}
-    className={`rounded-2xl ${className}`}
-    style={{
-      background: bg,
-      border: `1.5px solid ${border}`,
-      boxShadow: '0 14px 36px -16px rgba(0,0,0,0.85)',
-    }}
-  >
-    {children}
-  </div>
-);

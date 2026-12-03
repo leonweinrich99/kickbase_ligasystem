@@ -911,9 +911,9 @@ export function getWrappedSlideConfigs(wrapped) {
 
     { id: 'pokal', label: 'Pokal', durationMs: 7000, glowTop: '#a855f7', glowBottom: '#7e22ce' },
 
-    { id: 'interlude_dna', label: 'Dein Typ', isInterlude: true, durationMs: 3600, glowTop: personaColor, glowBottom: '#f4c542' },
+    { id: 'interlude_dna', label: 'Dein Typ', isInterlude: true, durationMs: 3400, glowTop: personaColor, glowBottom: '#f4c542' },
     { id: 'persona', label: 'Manager-DNA', durationMs: 8000, glowTop: personaColor, glowBottom: '#ff5c3e' },
-    { id: 'card', label: 'Rating-Karte', durationMs: 7500, glowTop: '#f4c542', glowBottom: league },
+    { id: 'card', label: 'Karten-Pack', durationMs: null, glowTop: '#f4c542', glowBottom: league },
     { id: 'summary', label: 'Poster', durationMs: null, glowTop: league, glowBottom: personaColor },
   ];
 }

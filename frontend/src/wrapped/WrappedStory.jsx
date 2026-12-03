@@ -150,7 +150,7 @@ export default function WrappedStory({
 
   // Pointer hold-to-pause & tap left/right navigation
   const handlePointerDown = (e) => {
-    if (e.target.closest('button, a, select, input')) return;
+    if (e.target.closest('button, a, select, input, [data-story-interactive="true"]')) return;
     didHoldRef.current = false;
     touchStartRef.current = { x: e.clientX, y: e.clientY, time: Date.now() };
     holdTimerRef.current = setTimeout(() => {
@@ -166,7 +166,7 @@ export default function WrappedStory({
     }
     if (holding) setHolding(false);
 
-    if (e.target.closest('button, a, select, input')) {
+    if (e.target.closest('button, a, select, input, [data-story-interactive="true"]')) {
       touchStartRef.current = null;
       return;
     }
@@ -415,12 +415,31 @@ export default function WrappedStory({
 
         {/* BOTTOM FOOTER INDICATOR */}
         <div className="relative z-20 px-5 pt-1 flex items-center justify-between text-[10px] font-black uppercase tracking-[0.18em] text-[#626978] shrink-0">
-          <span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              goPrev();
+            }}
+            disabled={safeIndex === 0}
+            className="hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
+          >
             {safeIndex + 1} / {slides.length} · {activeSlide.label}
-          </span>
-          <span>
-            {holding ? 'Pausiert' : safeIndex < slides.length - 1 ? 'Tippen →' : 'Fertig'}
-          </span>
+          </button>
+          {safeIndex < slides.length - 1 ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                goNext();
+              }}
+              className="text-white/80 hover:text-white transition-colors cursor-pointer"
+            >
+              {holding ? 'Pausiert' : 'Weiter →'}
+            </button>
+          ) : (
+            <span>Fertig</span>
+          )}
         </div>
       </div>
 

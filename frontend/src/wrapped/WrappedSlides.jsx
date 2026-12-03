@@ -6,11 +6,9 @@ import {
   Share,
   RotateCcw,
   Check,
-  Shield,
   ArrowLeftRight,
 } from '../ui/icons';
 import ManagerAvatar from '../ui/ManagerAvatar';
-import FifaManagerCard from '../ui/FifaManagerCard';
 import { useManagerImages } from '../useManagerImages';
 import ligaLogo from '../assets/logo.png';
 import spielplanLogo from '../assets/spielplan_logo.png';
@@ -23,17 +21,19 @@ import archiveLogo from '../assets/archive_logo.png';
 import { formatMoneyShort, formatPoints } from './wrappedData';
 import { shareOrDownloadWrappedPoster } from './wrappedCanvasExport';
 import {
-  KineticMarquee,
-  HexPrismBurst,
-  SunburstRays,
-  FloatingFacets,
-  LuckBalanceScale,
+  ChamferCard,
+  ChamferPill,
+  MaskedLine,
+  HexAperture,
+  BroadcastRule,
+  XpTelemetryGauge,
   ManagerDnaRadar,
-  PosterCard,
 } from './WrappedArt';
+import ManagerPackReveal from './ManagerPackReveal';
 
 // ============================================================================
-// Hilfskomponenten – 100% GPU-clean (nur transform + opacity, kein Flackern)
+// Professionelle Sports-Broadcast Hinrunde-Wrapped-Slides (v4)
+// Exakt in der Kickbase-Ligasystem Oktagon-/Hexagon-Designsprache.
 // ============================================================================
 
 const CountUp = ({ to, duration = 900, prefix = '', suffix = '', formatter = formatPoints }) => {
@@ -66,359 +66,290 @@ const CountUp = ({ to, duration = 900, prefix = '', suffix = '', formatter = for
   );
 };
 
-// Verspielter schraeger Sticker-Tag (Spotify-Wrapped-Look)
-const StickerTag = ({ children, bg = '#ff5c3e', color = '#ffffff', rotate = -3, delay = 0.2, className = '' }) => (
-  <Motion.span
-    initial={{ opacity: 0, scale: 0.7, rotate: rotate - 8 }}
-    animate={{ opacity: 1, scale: 1, rotate }}
-    transition={{ type: 'spring', stiffness: 280, damping: 18, delay }}
-    className={`inline-block px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-[0.18em] shadow-lg ${className}`}
-    style={{ background: bg, color }}
-  >
-    {children}
-  </Motion.span>
-);
-
 const SlideHeader = ({ icon, eyebrow, color, title }) => (
-  <div className="flex items-start gap-3 relative z-10">
-    {icon && (
-      <Motion.img
-        src={icon}
-        alt=""
-        initial={{ opacity: 0, scale: 0.65, rotate: -14 }}
-        animate={{ opacity: 1, scale: 1, rotate: 0 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-        className="w-11 h-11 object-contain shrink-0 mt-0.5"
-      />
-    )}
-    <div className="min-w-0 flex-1">
-      <Motion.div
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="text-[10px] font-black uppercase tracking-[0.22em] mb-1"
-        style={{ color: color || '#8b92a5' }}
-      >
-        {eyebrow}
-      </Motion.div>
-      <Motion.h2
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.42, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-        className="text-[25px] sm:text-[29px] font-black text-white leading-[1.05] tracking-tight"
-      >
-        {title}
-      </Motion.h2>
+  <div className="relative z-10">
+    <div className="flex items-start gap-3">
+      {icon && (
+        <Motion.img
+          src={icon}
+          alt=""
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="w-11 h-11 object-contain shrink-0 mt-0.5"
+        />
+      )}
+      <div className="min-w-0 flex-1">
+        <MaskedLine delay={0.02} className="text-[10px] font-black uppercase tracking-[0.22em] mb-1" style={{ color: color || '#8b92a5' }}>
+          {eyebrow}
+        </MaskedLine>
+        <MaskedLine delay={0.09} className="text-[24px] sm:text-[28px] font-black text-white leading-[1.06] tracking-tight">
+          {title}
+        </MaskedLine>
+      </div>
     </div>
+    <BroadcastRule color={color || '#ff5c3e'} delay={0.18} className="mt-3" />
   </div>
 );
 
-const PlayerPortrait = ({ imagePath, name, size = 56, ringColor = 'rgba(255,255,255,0.22)' }) => {
+const PlayerPortrait = ({ imagePath, name, size = 56, borderColor = 'rgba(255,255,255,0.22)' }) => {
   const [failed, setFailed] = useState(false);
+  const cut = Math.max(6, Math.round(size * 0.14));
+  const poly = `polygon(${cut}px 0, calc(100% - ${cut}px) 0, 100% ${cut}px, 100% calc(100% - ${cut}px), calc(100% - ${cut}px) 100%, ${cut}px 100%, 0 calc(100% - ${cut}px), 0 ${cut}px)`;
+
   return (
     <div
-      className="rounded-2xl overflow-hidden bg-[#1a1c26] flex items-center justify-center shrink-0 shadow-xl"
-      style={{
-        width: size,
-        height: size,
-        border: `2px solid ${ringColor}`,
-      }}
+      className="shrink-0"
+      style={{ width: size, height: size, padding: '1.5px', background: borderColor, clipPath: poly }}
     >
-      {imagePath && !failed ? (
-        <img
-          src={`https://kickbase.b-cdn.net/${imagePath}`}
-          alt={name}
-          className="w-full h-full object-cover object-top"
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <span className="text-sm font-black text-[#8b92a5] uppercase">{(name || '?').slice(0, 2)}</span>
-      )}
+      <div
+        className="w-full h-full bg-[#171820] flex items-center justify-center overflow-hidden"
+        style={{ clipPath: poly }}
+      >
+        {imagePath && !failed ? (
+          <img
+            src={`https://kickbase.b-cdn.net/${imagePath}`}
+            alt={name}
+            className="w-full h-full object-cover object-top"
+            onError={() => setFailed(true)}
+          />
+        ) : (
+          <span className="text-sm font-black text-[#8b92a5] uppercase">{(name || '?').slice(0, 2)}</span>
+        )}
+      </div>
     </div>
   );
 };
 
-const getHourJoke = (hour) => {
-  if (hour == null) return 'Immer ein Auge auf dem Transfermarkt.';
-  if (hour === 22 || hour === 23) return 'Pünktlich zum 22-Uhr-Update — Schlaf wird überbewertet.';
-  if (hour >= 0 && hour <= 5) return 'Wenn normale Menschen schlafen, bietest du.';
-  if (hour >= 6 && hour <= 9) return 'Erster Kaffee, erstes Gebot — Profi-Routine.';
-  if (hour >= 10 && hour <= 14) return 'Zwischen Terminen kurz mal die Liga ausstechen.';
-  if (hour >= 15 && hour <= 18) return 'Feierabend? Nein, Transfer-Prime-Time!';
-  return 'Abends auf der Couch wird der Kader gebaut.';
-};
-
 // ============================================================================
-// KÜNSTLERISCHE SPOTIFY-WRAPPED-ZWISCHENSEITE (CHAPTER INTERLUDE)
+// SPORTS-BROADCAST KAPITEL-ZWISCHENSEITE (Professionell, präzise, kinetisch)
 // ============================================================================
-const ChapterInterlude = ({ icon, chapter, marqueeText, lines, accent, accentAlt, teaser, styleMode = 'burst' }) => (
-  <div className="h-full relative flex flex-col items-center justify-center text-center px-3 overflow-hidden">
-    {/* Kinetische Marquee-Bänder im Hintergrund */}
-    <div className="absolute inset-x-[-24%] top-[10%] pointer-events-none">
-      <KineticMarquee text={marqueeText} color={accent} opacity={0.11} speed={20} angle={-7} />
-    </div>
-    <div className="absolute inset-x-[-24%] bottom-[12%] pointer-events-none">
-      <KineticMarquee text={marqueeText} color={accentAlt || '#ffffff'} opacity={0.08} speed={24} reverse angle={-7} />
-    </div>
-
-    <FloatingFacets color={accent} colorAlt={accentAlt || '#ffffff'} />
-
-    {/* Zentrales Vektor-Motiv */}
-    <div className="relative z-10 flex items-center justify-center mb-5">
-      <div className="absolute">
-        {styleMode === 'sunburst' ? (
-          <SunburstRays color={accent} size={260} />
-        ) : (
-          <HexPrismBurst color={accent} colorAlt={accentAlt || '#ffffff'} size={210} />
-        )}
-      </div>
-      <Motion.div
-        initial={{ scale: 0.35, opacity: 0, rotate: -18 }}
-        animate={{ scale: 1, opacity: 1, rotate: 0 }}
-        transition={{ type: 'spring', stiffness: 250, damping: 16, delay: 0.08 }}
-        className="relative z-10 w-24 h-24 rounded-3xl flex items-center justify-center p-3"
-        style={{
-          background: 'rgba(12, 13, 19, 0.86)',
-          border: `2px solid ${accent}88`,
-          boxShadow: `0 18px 42px -12px ${accent}77`,
-        }}
-      >
-        <img src={icon} alt="" className="w-16 h-16 object-contain" />
-      </Motion.div>
-    </div>
-
+const ChapterInterlude = ({ number, icon, chapter, lines, accent, teaser }) => (
+  <div className="h-full relative flex flex-col justify-between py-6 px-2 overflow-hidden">
+    {/* Subtiles übergroßes Kapitel-Wasserzeichen */}
     <Motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.16, duration: 0.35 }}
-      className="relative z-10 text-[10px] font-black uppercase tracking-[0.26em] mb-3.5"
-      style={{ color: accent }}
+      aria-hidden="true"
+      initial={{ opacity: 0, x: 24 }}
+      animate={{ opacity: 0.055, x: 0 }}
+      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+      className="absolute right-[-8px] top-[14%] pointer-events-none select-none font-black text-[180px] leading-none tracking-tighter text-white tabular-nums"
     >
-      {chapter}
+      {number}
     </Motion.div>
 
-    {/* Staggered Poster-Typografie */}
-    <div className="relative z-10 space-y-1.5">
-      {lines.map((line, idx) => {
-        const isLast = idx === lines.length - 1;
-        return (
-          <Motion.div
-            key={line}
-            initial={{ opacity: 0, y: 24, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.22 + idx * 0.14, duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
-            className="flex justify-center"
-          >
-            {isLast ? (
-              <span
-                className="inline-block px-4 py-1.5 rounded-xl text-[26px] sm:text-[31px] font-black uppercase leading-none tracking-tight text-black shadow-xl"
-                style={{
-                  background: `linear-gradient(115deg, ${accent}, ${accentAlt || accent})`,
-                  transform: 'rotate(-1.8deg)',
-                }}
-              >
-                {line}
-              </span>
-            ) : (
-              <span className="text-[32px] sm:text-[38px] font-black uppercase leading-[0.98] tracking-tight text-white">
-                {line}
-              </span>
-            )}
-          </Motion.div>
-        );
-      })}
+    {/* Oben: Kapitel-Kennung + Broadcast-Linie */}
+    <div className="relative z-10">
+      <MaskedLine delay={0.04} className="text-[10px] font-black uppercase tracking-[0.26em]" style={{ color: accent }}>
+        KAPITEL {number} · {chapter}
+      </MaskedLine>
+      <BroadcastRule color={accent} delay={0.1} className="mt-2.5" />
     </div>
 
-    {teaser && (
+    {/* Mitte: Präzisions-Hexagon-Aperture + Brand-Icon + Masked Display Typo */}
+    <div className="relative z-10 my-auto flex flex-col items-start">
+      <div className="relative flex items-center justify-center mb-6">
+        <div className="absolute">
+          <HexAperture color={accent} size={136} />
+        </div>
+        <Motion.img
+          src={icon}
+          alt=""
+          initial={{ opacity: 0, scale: 0.65 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 w-16 h-16 object-contain"
+        />
+      </div>
+
+      <div className="space-y-1">
+        {lines.map((line, idx) => {
+          const isLast = idx === lines.length - 1;
+          return (
+            <MaskedLine
+              key={line}
+              delay={0.22 + idx * 0.12}
+              className="text-[34px] sm:text-[38px] font-black uppercase leading-[0.98] tracking-tight"
+              style={{ color: isLast ? accent : '#ffffff' }}
+            >
+              {line}
+            </MaskedLine>
+          );
+        })}
+      </div>
+    </div>
+
+    {/* Unten: Teaser-Zeile */}
+    <div className="relative z-10">
+      <BroadcastRule color="rgba(255,255,255,0.22)" delay={0.55} className="mb-3" />
       <Motion.p
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7, duration: 0.38 }}
-        className="relative z-10 mt-6 text-xs sm:text-[13px] font-semibold text-[#c9d0df] max-w-[275px] leading-relaxed"
+        transition={{ delay: 0.62, duration: 0.4 }}
+        className="text-xs sm:text-[13px] font-medium text-[#b4bac9] leading-relaxed"
       >
         {teaser}
       </Motion.p>
-    )}
+    </div>
   </div>
 );
 
 // ============================================================================
-// SLIDE 1: INTRO – Künstlerisches Spotify-Wrapped-Poster-Opening!
+// SLIDE 1: INTRO – Broadcast-Grade Kickbase Season Opener
 // ============================================================================
 const IntroSlide = ({ wrapped }) => (
-  <div className="h-full relative flex flex-col items-center justify-center text-center px-3 overflow-hidden">
-    {/* Kinetisches Hintergrund-Marquee */}
-    <div className="absolute inset-x-[-24%] top-[8%] pointer-events-none">
-      <KineticMarquee
-        text={`HINRUNDE 26/27 · ${wrapped.leagueName} · KICKBASE`}
-        color={wrapped.leagueColor}
-        opacity={0.12}
-        speed={22}
-        angle={-6}
-      />
-    </div>
-    <div className="absolute inset-x-[-24%] bottom-[8%] pointer-events-none">
-      <KineticMarquee
-        text={`${wrapped.name} · WRAPPED · ST 1–${wrapped.latestMatchday}`}
-        color="#ff5c3e"
-        opacity={0.09}
-        speed={26}
-        reverse
-        angle={-6}
-      />
-    </div>
-
-    {/* Riesiges 26/27 Poster-Wasserzeichen */}
+  <div className="h-full relative flex flex-col justify-between py-4 px-1 overflow-hidden">
+    {/* Subtiles Saison-Wasserzeichen */}
     <Motion.div
-      initial={{ opacity: 0, scale: 1.15 }}
-      animate={{ opacity: 0.06, scale: 1 }}
-      transition={{ duration: 0.9, ease: 'easeOut' }}
       aria-hidden="true"
-      className="absolute inset-0 flex items-center justify-center pointer-events-none select-none"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 0.045 }}
+      transition={{ duration: 0.9 }}
+      className="absolute inset-x-0 top-[26%] text-center pointer-events-none select-none font-black text-[150px] leading-none tracking-tighter text-white"
     >
-      <span className="text-[165px] font-black tracking-tighter text-white leading-none">26</span>
+      26/27
     </Motion.div>
 
-    <FloatingFacets color={wrapped.leagueColor} colorAlt="#ff5c3e" />
-
-    {/* Avatar im rotierenden SVG-Hexagon-Prism */}
-    <div className="relative z-10 flex items-center justify-center mb-6">
-      <div className="absolute">
-        <HexPrismBurst color={wrapped.leagueColor} colorAlt="#ff5c3e" size={210} />
+    {/* Top Broadcast Header */}
+    <div className="relative z-10 flex items-center justify-between">
+      <div className="inline-flex items-center gap-2">
+        <img src={ligaLogo} alt="" className="w-5 h-5 object-contain" />
+        <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#a1a8b8]">
+          KICKBASE LIGASYSTEM
+        </span>
       </div>
-      <Motion.div
-        initial={{ scale: 0.4, opacity: 0, rotate: -14 }}
-        animate={{ scale: 1, opacity: 1, rotate: 0 }}
-        transition={{ type: 'spring', stiffness: 220, damping: 16, delay: 0.12 }}
-        className="relative z-10"
-      >
-        <ManagerAvatar name={wrapped.name} size={112} ringColor={wrapped.leagueColor} ringWidth={2.5} />
-      </Motion.div>
-      {/* Kleines schraeges Brand-Icon-Badge am Avatar */}
-      <Motion.div
-        initial={{ scale: 0, rotate: -20 }}
-        animate={{ scale: 1, rotate: 8 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 16, delay: 0.35 }}
-        className="absolute -bottom-2 -right-2 z-20 w-10 h-10 rounded-xl bg-[#0e0f15] border-2 flex items-center justify-center p-1.5 shadow-xl"
-        style={{ borderColor: wrapped.leagueColor }}
-      >
-        <img src={ligaLogo} alt="" className="w-full h-full object-contain" />
-      </Motion.div>
+      <ChamferPill border={`${wrapped.leagueColor}77`} bg={`${wrapped.leagueColor}1a`} color={wrapped.leagueColor}>
+        {wrapped.leagueName}
+      </ChamferPill>
     </div>
 
-    <StickerTag bg={wrapped.leagueColor} color="#06101d" rotate={-2.5} delay={0.28} className="relative z-10 mb-3">
-      {wrapped.leagueName} · ST 1–{wrapped.latestMatchday}
-    </StickerTag>
+    {/* Center Avatar + SVG Aperture + Masked Title */}
+    <div className="relative z-10 my-auto flex flex-col items-center text-center">
+      <div className="relative flex items-center justify-center mb-7">
+        <div className="absolute">
+          <HexAperture color={wrapped.leagueColor} colorAlt="rgba(255,255,255,0.25)" size={196} />
+        </div>
+        <Motion.div
+          initial={{ scale: 0.65, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.55, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10"
+        >
+          <ManagerAvatar name={wrapped.name} size={114} ringColor={wrapped.leagueColor} ringWidth={2.2} />
+        </Motion.div>
+      </div>
 
-    <Motion.div
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.38, duration: 0.46, ease: [0.22, 1, 0.36, 1] }}
-      className="relative z-10"
-    >
-      <div className="text-[42px] sm:text-[48px] font-black uppercase leading-[0.9] tracking-tight text-white">
-        DEINE
-      </div>
-      <div className="text-[42px] sm:text-[48px] font-black uppercase leading-[0.92] tracking-tight text-white">
+      <MaskedLine delay={0.28} className="text-[10px] font-black uppercase tracking-[0.28em] text-[#8b92a5] mb-2">
+        SAISON 26/27 · SPIELTAG 1–{wrapped.latestMatchday}
+      </MaskedLine>
+
+      <MaskedLine delay={0.36} className="text-[42px] sm:text-[48px] font-black uppercase leading-[0.94] tracking-tight text-white">
         HINRUNDE
-      </div>
-      <Motion.div
-        initial={{ opacity: 0, scale: 0.82, rotate: -4 }}
-        animate={{ opacity: 1, scale: 1, rotate: -2 }}
-        transition={{ type: 'spring', stiffness: 240, damping: 16, delay: 0.54 }}
-        className="inline-block mt-2 px-5 py-1.5 rounded-xl bg-[#ff5c3e] text-white text-[34px] sm:text-[38px] font-black uppercase leading-none tracking-tight shadow-[0_14px_34px_-10px_rgba(255,92,62,0.9)]"
+      </MaskedLine>
+      <MaskedLine
+        delay={0.46}
+        className="text-[42px] sm:text-[48px] font-black uppercase leading-[0.94] tracking-tight"
+        style={{ color: wrapped.leagueColor }}
       >
         WRAPPED
-      </Motion.div>
-    </Motion.div>
+      </MaskedLine>
 
-    <Motion.p
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.72, duration: 0.4 }}
-      className="relative z-10 mt-5 text-sm font-medium text-[#c9d0df] max-w-[270px] leading-relaxed"
-    >
-      Schnall dich an, <span className="text-white font-black">{wrapped.name}</span>.
-      Deine Saison-Story startet jetzt.
-    </Motion.p>
-  </div>
-);
+      <BroadcastRule color={wrapped.leagueColor} delay={0.58} className="max-w-[140px] my-4" />
 
-// ============================================================================
-// SLIDE 2: DEINE GESAMTPUNKTE – Bold Typo Poster
-// ============================================================================
-const PointsHeroSlide = ({ wrapped }) => (
-  <div className="h-full relative flex flex-col justify-between py-3 overflow-hidden">
-    <FloatingFacets color={wrapped.leagueColor} colorAlt="#f4c542" />
-
-    <SlideHeader
-      icon={ligaLogo}
-      eyebrow="KAPITEL 01 · DEINE PUNKTE"
-      color={wrapped.leagueColor}
-      title="So viel Zählbares hast du abgeräumt."
-    />
-
-    {/* Zentraler Hero-Zähler mit SVG-Hexagon-Halo */}
-    <div className="relative my-auto flex flex-col items-center justify-center text-center py-4">
-      <div className="absolute pointer-events-none opacity-85">
-        <HexPrismBurst color={wrapped.leagueColor} colorAlt="#ffffff" size={265} />
-      </div>
-
-      <Motion.div
-        initial={{ scale: 0.75, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.16, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10"
+      <Motion.p
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.66, duration: 0.4 }}
+        className="text-sm text-[#c4cad8] max-w-[270px] leading-relaxed"
       >
-        <div
-          className="text-[66px] sm:text-[74px] font-black leading-none tracking-tighter drop-shadow-[0_10px_28px_rgba(0,0,0,0.65)]"
-          style={{ color: wrapped.leagueColor }}
-        >
-          <CountUp to={wrapped.points} duration={1100} />
-        </div>
-        <div className="text-xs font-black uppercase tracking-[0.26em] text-white mt-2">
-          PUNKTE IN {wrapped.matchdaysCount} SPIELTAGEN
-        </div>
-        <div className="text-xs font-bold text-[#a1a8b8] mt-1">
-          Das sind Ø {formatPoints(wrapped.avgPoints)} Punkte jedes Wochenende
-        </div>
-      </Motion.div>
-
-      <div className="relative z-10 mt-6 flex items-center justify-center gap-2 flex-wrap">
-        <StickerTag bg={wrapped.leagueColor} color="#06101d" rotate={-2} delay={0.42}>
-          Platz {wrapped.rank} in {wrapped.leagueName}
-        </StickerTag>
-        <StickerTag bg="#1b1d27" color="#ffffff" rotate={2} delay={0.5} className="border border-white/15">
-          Top {wrapped.topPercent}% gesamt
-        </StickerTag>
-      </div>
+        Dein persönlicher Rückblick, <span className="text-white font-black">{wrapped.name}</span>.
+      </Motion.p>
     </div>
 
-    {/* Zwei verspielte Bottom-Stats */}
+    {/* Bottom Cue */}
     <Motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.56, duration: 0.4 }}
-      className="relative z-10 grid grid-cols-2 gap-2.5"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ delay: 0.85, duration: 0.45 }}
+      className="relative z-10 flex items-center justify-between text-[10px] font-black uppercase tracking-[0.2em] text-[#626978]"
     >
-      <PosterCard border="rgba(245,158,11,0.45)" className="p-3.5 text-center">
-        <div className="text-2xl font-black text-amber-400 tabular-nums">{wrapped.matchdayWins}×</div>
-        <div className="text-[10px] font-black uppercase tracking-widest text-[#9aa1b3] mt-0.5">
-          Spieltagssieger
-        </div>
-      </PosterCard>
-      <PosterCard border="rgba(16,185,129,0.45)" className="p-3.5 text-center">
-        <div className="text-2xl font-black text-emerald-400 tabular-nums">{wrapped.matchdays1000Plus}×</div>
-        <div className="text-[10px] font-black uppercase tracking-widest text-[#9aa1b3] mt-0.5">
-          1.000+ geknackt
-        </div>
-      </PosterCard>
+      <span>{wrapped.matchdaysCount} Spieltage ausgewertet</span>
+      <span className="text-white/70">Starten →</span>
     </Motion.div>
   </div>
 );
 
 // ============================================================================
-// SLIDE 3: SPIELTAGE – Interaktive Equalizer-Skyline
+// SLIDE 2: DEINE GESAMTPUNKTE – Präzise & Monumental
+// ============================================================================
+const PointsHeroSlide = ({ wrapped }) => (
+  <div className="h-full flex flex-col justify-between py-2">
+    <SlideHeader
+      icon={ligaLogo}
+      eyebrow="KAPITEL 01 · GESAMTWERTUNG"
+      color={wrapped.leagueColor}
+      title="Deine Punkte-Bilanz."
+    />
+
+    <Motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.16, duration: 0.48 }}
+      className="my-auto"
+    >
+      <ChamferCard
+        cut={14}
+        border={`${wrapped.leagueColor}66`}
+        accentBar={wrapped.leagueColor}
+        className="py-8 px-5 text-center"
+      >
+        <div className="text-[10px] font-black uppercase tracking-[0.24em] text-[#8b92a5] mb-2">
+          GESAMTPUNKTE · ST 1–{wrapped.latestMatchday}
+        </div>
+        <div
+          className="text-[62px] sm:text-[68px] font-black leading-none tracking-tighter"
+          style={{ color: wrapped.leagueColor }}
+        >
+          <CountUp to={wrapped.points} duration={1050} />
+        </div>
+        <div className="text-xs font-bold text-[#c4cad8] mt-3 tabular-nums">
+          Ø {formatPoints(wrapped.avgPoints)} Punkte pro Spieltag
+        </div>
+
+        <div className="mt-6 pt-5 border-t border-white/[0.08] flex items-center justify-center gap-2 flex-wrap">
+          <ChamferPill border={`${wrapped.leagueColor}77`} bg={`${wrapped.leagueColor}22`} color="#ffffff">
+            Platz {wrapped.rank} · {wrapped.leagueName}
+          </ChamferPill>
+          <ChamferPill>
+            #{wrapped.overallRank} / {wrapped.overallTotal} gesamt (Top {wrapped.topPercent}%)
+          </ChamferPill>
+        </div>
+      </ChamferCard>
+    </Motion.div>
+
+    <Motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.45, duration: 0.4 }}
+      className="grid grid-cols-3 gap-2"
+    >
+      <ChamferCard cut={8} className="p-3 text-center">
+        <div className="text-xl font-black text-amber-400 tabular-nums">{wrapped.matchdayWins}</div>
+        <div className="text-[9px] font-black uppercase tracking-widest text-[#8b92a5] mt-0.5">ST-Siege</div>
+      </ChamferCard>
+      <ChamferCard cut={8} className="p-3 text-center">
+        <div className="text-xl font-black text-emerald-400 tabular-nums">{wrapped.matchdays1000Plus}</div>
+        <div className="text-[9px] font-black uppercase tracking-widest text-[#8b92a5] mt-0.5">1.000+ ST</div>
+      </ChamferCard>
+      <ChamferCard cut={8} className="p-3 text-center">
+        <div className="text-xl font-black text-white tabular-nums">#{wrapped.peakRank}</div>
+        <div className="text-[9px] font-black uppercase tracking-widest text-[#8b92a5] mt-0.5">Best-Rang</div>
+      </ChamferCard>
+    </Motion.div>
+  </div>
+);
+
+// ============================================================================
+// SLIDE 3: SPIELTAGE – Interaktive Chamfer-Balken & Best/Worst
 // ============================================================================
 const MatchdaysJourneySlide = ({ wrapped }) => {
   const [selectedDay, setSelectedDay] = useState(wrapped.bestMatchday?.day || null);
@@ -426,71 +357,58 @@ const MatchdaysJourneySlide = ({ wrapped }) => {
   const inspected = wrapped.matchdays.find((m) => m.day === selectedDay) || wrapped.bestMatchday;
 
   return (
-    <div className="h-full flex flex-col justify-between py-3">
+    <div className="h-full flex flex-col justify-between py-2">
       <SlideHeader
         icon={spielplanLogo}
-        eyebrow="DEINE ACHTERBAHN"
+        eyebrow="SPIELTAGS-VERLAUF"
         color="#f59e0b"
-        title="Zwischen Gala-Abend &amp; Krisensitzung."
+        title="Hochs &amp; Tiefs der Hinrunde."
       />
 
-      {/* Verspielte Sticker-Karten für Best & Worst */}
       <div className="grid grid-cols-2 gap-2.5 my-2">
-        <Motion.div
-          initial={{ opacity: 0, y: 14, rotate: -1.5 }}
-          animate={{ opacity: 1, y: 0, rotate: -1 }}
-          transition={{ delay: 0.16, duration: 0.42 }}
-        >
-          <PosterCard border="rgba(245,158,11,0.55)" bg="rgba(245,158,11,0.12)" className="p-3.5">
-            <span className="inline-block px-2 py-0.5 rounded bg-amber-400 text-black text-[9px] font-black uppercase tracking-widest">
-              GALA-TAG
-            </span>
-            <div className="text-3xl font-black text-white tabular-nums mt-1.5">
+        <Motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16, duration: 0.38 }}>
+          <ChamferCard cut={10} border="rgba(245,158,11,0.48)" accentBar="#f59e0b" className="p-3.5">
+            <div className="text-[9px] font-black uppercase tracking-[0.2em] text-amber-400">Bester Spieltag</div>
+            <div className="text-3xl font-black text-white tabular-nums mt-1">
               {wrapped.bestMatchday ? formatPoints(wrapped.bestMatchday.points) : '—'}
             </div>
-            <div className="text-[11px] font-bold text-amber-300 mt-0.5">
+            <div className="text-[11px] font-bold text-[#a1a8b8] mt-0.5">
               Spieltag {wrapped.bestMatchday?.day ?? '—'}
             </div>
-          </PosterCard>
+          </ChamferCard>
         </Motion.div>
 
-        <Motion.div
-          initial={{ opacity: 0, y: 14, rotate: 1.5 }}
-          animate={{ opacity: 1, y: 0, rotate: 1 }}
-          transition={{ delay: 0.24, duration: 0.42 }}
-        >
-          <PosterCard border="rgba(244,63,94,0.55)" bg="rgba(244,63,94,0.12)" className="p-3.5">
-            <span className="inline-block px-2 py-0.5 rounded bg-rose-500 text-white text-[9px] font-black uppercase tracking-widest">
-              AUTSCH
-            </span>
-            <div className="text-3xl font-black text-white tabular-nums mt-1.5">
+        <Motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.24, duration: 0.38 }}>
+          <ChamferCard cut={10} border="rgba(244,63,94,0.45)" accentBar="#f43f5e" className="p-3.5">
+            <div className="text-[9px] font-black uppercase tracking-[0.2em] text-rose-400">Schwächster ST</div>
+            <div className="text-3xl font-black text-white tabular-nums mt-1">
               {wrapped.worstMatchday ? formatPoints(wrapped.worstMatchday.points) : '—'}
             </div>
-            <div className="text-[11px] font-bold text-rose-300 mt-0.5">
+            <div className="text-[11px] font-bold text-[#a1a8b8] mt-0.5">
               Spieltag {wrapped.worstMatchday?.day ?? '—'}
             </div>
-          </PosterCard>
+          </ChamferCard>
         </Motion.div>
       </div>
 
-      {/* Interaktive Equalizer-Skyline */}
       <Motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.34, duration: 0.42 }}
+        transition={{ delay: 0.32, duration: 0.42 }}
+        data-story-interactive="true"
         onClick={(e) => e.stopPropagation()}
       >
-        <PosterCard className="p-4">
+        <ChamferCard cut={12} className="p-4">
           <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-[#8b92a5] mb-3">
-            <span>Tippe auf einen Spieltag</span>
+            <span>Spieltag wählen</span>
             {inspected && (
               <span className="text-white tabular-nums">
-                ST {inspected.day}: <span className="text-amber-400">{formatPoints(inspected.points)}</span>
+                ST {inspected.day}: <span className="text-amber-400">{formatPoints(inspected.points)} Pkt</span>
               </span>
             )}
           </div>
 
-          <div className="flex items-end gap-1.5 h-[138px] pt-2">
+          <div className="flex items-end gap-1.5 h-[136px] pt-2">
             {wrapped.matchdays.map((m, idx) => {
               const pct = Math.max(10, Math.min(100, Math.round((Math.max(0, m.points) / maxPts) * 100)));
               const isBest = m.day === wrapped.bestMatchday?.day;
@@ -518,19 +436,16 @@ const MatchdaysJourneySlide = ({ wrapped }) => {
                   <Motion.div
                     initial={{ scaleY: 0 }}
                     animate={{ scaleY: 1 }}
-                    transition={{ delay: 0.36 + idx * 0.03, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ delay: 0.34 + idx * 0.03, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                     style={{
                       height: `${pct}%`,
                       transformOrigin: 'bottom',
                       background: `linear-gradient(180deg, ${barColor}, ${barColor}55)`,
-                      opacity: isSel ? 1 : 0.68,
+                      opacity: isSel ? 1 : 0.65,
                     }}
-                    className="w-full rounded-t-md relative overflow-hidden"
+                    className="w-full relative"
                   >
-                    <div
-                      className="h-[3px] w-full"
-                      style={{ background: isSel ? '#ffffff' : barColor }}
-                    />
+                    <div className="h-[2px] w-full" style={{ background: isSel ? '#ffffff' : barColor }} />
                   </Motion.div>
                   <span className={`text-[9px] font-black tabular-nums ${isSel ? 'text-white' : 'text-[#626978]'}`}>
                     {m.day}
@@ -542,102 +457,85 @@ const MatchdaysJourneySlide = ({ wrapped }) => {
 
           {inspected && (
             <div className="mt-3 pt-3 border-t border-white/[0.08] flex items-center justify-between text-[11px]">
-              <span className="text-[#9aa1b3]">
-                Platz #{inspected.rank ?? '—'} · Ø Liga {formatPoints(inspected.leagueAvg)}
+              <span className="text-[#8b92a5]">
+                Platz #{inspected.rank ?? '—'} · Liga-Ø {formatPoints(inspected.leagueAvg)}
               </span>
-              <span className="font-black text-white truncate max-w-[165px]">
-                {inspected.bestPlayer ? `★ ${inspected.bestPlayer.lastName} (${inspected.bestPlayer.points})` : ''}
+              <span className="font-bold text-white truncate max-w-[165px]">
+                {inspected.bestPlayer ? `MVP: ${inspected.bestPlayer.lastName} (${inspected.bestPlayer.points})` : ''}
               </span>
             </div>
           )}
-        </PosterCard>
+        </ChamferCard>
       </Motion.div>
     </div>
   );
 };
 
 // ============================================================================
-// SLIDE 5: DEIN #1 HINRUNDE-MVP – Magazin-Cover-Spotlight!
+// SLIDE 5: DEIN #1 HINRUNDE-MVP – Clean Sports Spotlight
 // ============================================================================
 const MvpHeroSlide = ({ wrapped }) => {
   const mvp = wrapped.players.topPlayers?.[0] || null;
   const favClub = wrapped.players.favoriteClub;
 
   return (
-    <div className="h-full relative flex flex-col justify-between py-3 overflow-hidden">
-      {/* Riesiges "#1" Wasserzeichen */}
-      <div aria-hidden="true" className="absolute right-[-10px] top-[14%] pointer-events-none select-none opacity-[0.06]">
-        <span className="text-[170px] font-black text-emerald-400 leading-none">#1</span>
-      </div>
-
+    <div className="h-full flex flex-col justify-between py-2">
       <SlideHeader
         icon={kaderLogo}
-        eyebrow="DEIN #1 HINRUNDE-MVP"
+        eyebrow="DEIN #1 PUNKTELIEFERANT"
         color="#10b981"
-        title="Keiner hat dich öfter getragen."
+        title="Der Anker deiner Startelf."
       />
 
       {mvp ? (
-        <div className="relative my-auto flex flex-col items-center text-center py-2">
-          <div className="absolute pointer-events-none">
-            <SunburstRays color="#10b981" size={300} />
-          </div>
-
-          <Motion.div
-            initial={{ scale: 0.72, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.16 }}
-            className="relative z-10 mb-3"
+        <Motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.16, duration: 0.45 }}
+          className="my-auto"
+        >
+          <ChamferCard
+            cut={14}
+            border="rgba(16,185,129,0.55)"
+            bg="linear-gradient(160deg, rgba(16,185,129,0.16), rgba(14,15,21,0.95))"
+            accentBar="#10b981"
+            className="p-6 text-center"
           >
-            <PlayerPortrait imagePath={mvp.imagePath} name={mvp.name} size={132} ringColor="#10b981" />
-            <StickerTag
-              bg="#10b981"
-              color="#041c13"
-              rotate={-6}
-              delay={0.4}
-              className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap"
-            >
-              {mvp.starts}× STARTELF
-            </StickerTag>
-          </Motion.div>
+            <div className="flex justify-center mb-4">
+              <PlayerPortrait imagePath={mvp.imagePath} name={mvp.name} size={118} borderColor="#10b981" />
+            </div>
 
-          <Motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.28, duration: 0.4 }}
-            className="relative z-10 mt-3"
-          >
-            <div className="text-[28px] sm:text-[32px] font-black text-white leading-tight">{mvp.name}</div>
-            <div className="text-xs font-bold text-[#a1a8b8] mt-0.5">{mvp.teamName || 'Bundesliga'}</div>
-            <div className="text-[52px] font-black text-emerald-400 leading-none tabular-nums mt-3">
-              <CountUp to={mvp.totalPoints} duration={950} />
+            <div className="text-[26px] font-black text-white leading-tight">{mvp.name}</div>
+            <div className="text-xs font-bold text-[#a1a8b8] mt-1">
+              {mvp.teamName || 'Bundesliga'} · {mvp.starts} Startelf-Einsätze
             </div>
-            <div className="text-[10px] font-black uppercase tracking-[0.22em] text-white/80 mt-1">
-              PUNKTE · Ø {mvp.avgPoints} PRO EINSATZ
+
+            <div className="mt-5 pt-4 border-t border-white/[0.08]">
+              <div className="text-[50px] font-black text-emerald-400 leading-none tabular-nums">
+                <CountUp to={mvp.totalPoints} duration={950} />
+              </div>
+              <div className="text-[10px] font-black uppercase tracking-[0.22em] text-[#a1a8b8] mt-1.5">
+                PUNKTE FÜR DEIN TEAM · Ø {mvp.avgPoints} / EINSATZ
+              </div>
             </div>
-          </Motion.div>
-        </div>
+          </ChamferCard>
+        </Motion.div>
       ) : (
-        <PosterCard className="my-auto p-6 text-center text-sm text-[#8b92a5]">
-          Keine Aufstellungsdaten gefunden.
-        </PosterCard>
+        <ChamferCard className="my-auto p-6 text-center text-sm text-[#8b92a5]">
+          Keine Aufstellungsdaten vorhanden.
+        </ChamferCard>
       )}
 
       {favClub && (
-        <Motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.54, duration: 0.38 }}
-          className="relative z-10"
-        >
-          <PosterCard border="rgba(34,211,238,0.4)" className="px-4 py-3 flex items-center justify-between gap-2">
+        <Motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.46, duration: 0.35 }}>
+          <ChamferCard cut={8} border="rgba(34,211,238,0.38)" className="px-4 py-3 flex items-center justify-between gap-2">
             <span className="text-[10px] font-black uppercase tracking-widest text-cyan-400">
-              Quasi Co-Trainer bei
+              Stamm-Verein
             </span>
             <span className="text-xs font-black text-white">
-              {favClub.teamName} ({favClub.sharePct}% deiner Elf)
+              {favClub.teamName} · {favClub.starts} Einsätze ({favClub.sharePct}%)
             </span>
-          </PosterCard>
+          </ChamferCard>
         </Motion.div>
       )}
     </div>
@@ -645,61 +543,58 @@ const MvpHeroSlide = ({ wrapped }) => {
 };
 
 // ============================================================================
-// SLIDE 6: DEINE TOP 5 – Spotify-Wrapped-Style Ranked Poster
+// SLIDE 6: DEINE TOP 5 PUNKTEBRINGER
 // ============================================================================
 const Top5PlayersSlide = ({ wrapped }) => {
   const top5 = (wrapped.players.topPlayers || []).slice(0, 5);
   const topPts = Math.max(1, top5[0]?.totalPoints || 1);
-  const rankColors = ['#10b981', '#22d3ee', '#4ba6ff', '#a855f7', '#ff5c3e'];
 
   return (
-    <div className="h-full flex flex-col justify-between py-3">
+    <div className="h-full flex flex-col justify-between py-2">
       <SlideHeader
         icon={kaderLogo}
         eyebrow="DEINE TOP 5"
         color="#22d3ee"
-        title="Die Hall of Fame deiner Hinrunde."
+        title="Die tragenden Säulen."
       />
 
-      <div className="space-y-2.5 my-auto py-1">
+      <div className="space-y-2 my-auto">
         {top5.map((p, idx) => {
-          const widthPct = Math.max(20, Math.round((p.totalPoints / topPts) * 100));
-          const col = rankColors[idx] || '#22d3ee';
+          const widthPct = Math.max(18, Math.round((p.totalPoints / topPts) * 100));
+          const isFirst = idx === 0;
+          const accent = isFirst ? '#10b981' : '#22d3ee';
           return (
             <Motion.div
               key={p.id}
-              initial={{ opacity: 0, x: -18 }}
+              initial={{ opacity: 0, x: -16 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.14 + idx * 0.08, duration: 0.36 }}
             >
-              <PosterCard border={idx === 0 ? `${col}77` : 'rgba(255,255,255,0.1)'} className="px-3.5 py-2.5">
+              <ChamferCard cut={8} border={isFirst ? 'rgba(16,185,129,0.5)' : 'rgba(255,255,255,0.1)'} className="px-3.5 py-2.5">
                 <div className="flex items-center gap-3">
-                  <span
-                    className="text-lg font-black w-7 tabular-nums leading-none"
-                    style={{ color: col }}
-                  >
+                  <span className={`text-sm font-black w-6 tabular-nums ${isFirst ? 'text-emerald-400' : 'text-[#626978]'}`}>
                     0{idx + 1}
                   </span>
-                  <PlayerPortrait imagePath={p.imagePath} name={p.name} size={38} ringColor={`${col}88`} />
+                  <PlayerPortrait imagePath={p.imagePath} name={p.name} size={38} borderColor={isFirst ? '#10b981' : 'rgba(255,255,255,0.16)'} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[13px] font-black text-white truncate">{p.name}</span>
-                      <span className="text-sm font-black tabular-nums shrink-0" style={{ color: idx === 0 ? col : '#ffffff' }}>
+                      <span className={`text-sm font-black tabular-nums shrink-0 ${isFirst ? 'text-emerald-400' : 'text-white'}`}>
                         {formatPoints(p.totalPoints)}
                       </span>
                     </div>
-                    <div className="mt-1.5 h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+                    <div className="mt-1.5 h-[3px] bg-white/[0.08] overflow-hidden">
                       <Motion.div
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: 1 }}
-                        transition={{ delay: 0.28 + idx * 0.08, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full rounded-full origin-left"
-                        style={{ width: `${widthPct}%`, background: col }}
+                        transition={{ delay: 0.28 + idx * 0.08, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                        className="h-full origin-left"
+                        style={{ width: `${widthPct}%`, background: accent }}
                       />
                     </div>
                   </div>
                 </div>
-              </PosterCard>
+              </ChamferCard>
             </Motion.div>
           );
         })}
@@ -708,103 +603,92 @@ const Top5PlayersSlide = ({ wrapped }) => {
       <Motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.6, duration: 0.35 }}
-        className="text-center text-[11px] font-bold text-[#c4cad8]"
+        transition={{ delay: 0.58, duration: 0.35 }}
+        className="text-center text-[11px] font-bold text-[#a1a8b8]"
       >
         {wrapped.players.mvpMoments250 > 0
-          ? `🔥 ${wrapped.players.mvpMoments250}× die 250-Punkte-MVP-Regel ausgelöst!`
+          ? `250-Punkte-MVP-Marke: ${wrapped.players.mvpMoments250}× in dieser Hinrunde erreicht`
           : wrapped.players.singleGameHero
-            ? `Einzelspiel-Rekord: ${wrapped.players.singleGameHero.lastName} mit ${wrapped.players.singleGameHero.points} Pkt (ST ${wrapped.players.singleGameHero.day})`
-            : `${wrapped.players.uniquePlayersUsed} verschiedene Profis eingesetzt`}
+            ? `Bester Einzelauftritt: ${wrapped.players.singleGameHero.lastName} mit ${wrapped.players.singleGameHero.points} Pkt (ST ${wrapped.players.singleGameHero.day})`
+            : `${wrapped.players.uniquePlayersUsed} Spieler in der Startelf eingesetzt`}
       </Motion.div>
     </div>
   );
 };
 
 // ============================================================================
-// SLIDE 8: TRANSFER-HUSTLE – VOLUMEN & PROFIT (Playful Stock-Poster!)
+// SLIDE 8: TRANSFERMARKT – VOLUMEN & PROFIT
 // ============================================================================
 const TransfersVolumeSlide = ({ wrapped }) => {
   const tr = wrapped.transfers;
   const profitPositive = (tr.weightedProfit ?? 0) >= 0;
 
   return (
-    <div className="h-full relative flex flex-col justify-between py-3 overflow-hidden">
-      <FloatingFacets color="#22d3ee" colorAlt="#10b981" />
-
+    <div className="h-full flex flex-col justify-between py-2">
       <SlideHeader
         icon={advisorLogo}
-        eyebrow="KASSENSTURZ"
+        eyebrow="TRANSFER-BILANZ"
         color="#22d3ee"
-        title="Dein Handy hatte keine Pause."
+        title="Aktivität &amp; Trading-Ertrag."
       />
 
-      <div className="space-y-3 my-auto relative z-10">
-        <Motion.div
-          initial={{ opacity: 0, scale: 0.88 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.16, duration: 0.45 }}
-          className="text-center py-3"
-        >
-          <div className="text-[64px] font-black text-white leading-none tabular-nums">
-            <CountUp to={tr.totalCount} duration={950} />
-          </div>
-          <div className="text-xs font-black uppercase tracking-[0.22em] text-cyan-400 mt-1.5">
-            DEALS ({tr.buysCount} KÄUFE · {tr.sellsCount} VERKÄUFE)
-          </div>
+      <div className="space-y-3 my-auto">
+        <Motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16, duration: 0.42 }}>
+          <ChamferCard cut={12} border="rgba(34,211,238,0.45)" accentBar="#22d3ee" className="p-5 text-center">
+            <div className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-400">
+              TRANSAKTIONEN GESAMT
+            </div>
+            <div className="text-[56px] font-black text-white leading-none tabular-nums mt-2">
+              <CountUp to={tr.totalCount} duration={950} />
+            </div>
+            <div className="text-xs font-bold text-[#a1a8b8] mt-2">
+              {tr.buysCount} Käufe · {tr.sellsCount} Verkäufe
+            </div>
+          </ChamferCard>
         </Motion.div>
 
-        <Motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.34, duration: 0.45 }}
-        >
-          <PosterCard
-            border={profitPositive ? 'rgba(52,211,153,0.55)' : 'rgba(244,63,94,0.55)'}
-            bg={profitPositive ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.12)'}
+        <Motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.42 }}>
+          <ChamferCard
+            cut={12}
+            border={profitPositive ? 'rgba(52,211,153,0.48)' : 'rgba(244,63,94,0.48)'}
+            accentBar={profitPositive ? '#34d399' : '#f43f5e'}
             className="p-5 text-center"
           >
-            <div className="text-[10px] font-black uppercase tracking-[0.22em] text-[#c4cad8]">
-              TRADING-PROFIT
+            <div className="text-[10px] font-black uppercase tracking-[0.22em] text-[#8b92a5]">
+              GEWICHTETER TRADING-PROFIT
             </div>
             <div
-              className={`text-[38px] sm:text-[42px] font-black leading-tight tabular-nums mt-1 ${
+              className={`text-[36px] sm:text-[40px] font-black leading-tight tabular-nums mt-1 ${
                 profitPositive ? 'text-emerald-400' : 'text-rose-400'
               }`}
             >
               {tr.weightedProfit != null ? formatMoneyShort(tr.weightedProfit, { signed: true }) : '—'}
             </div>
             {tr.profitLeagueRank && (
-              <StickerTag
-                bg={profitPositive ? '#10b981' : '#f43f5e'}
-                color={profitPositive ? '#041c13' : '#ffffff'}
-                rotate={-1.5}
-                delay={0.5}
-                className="mt-2"
-              >
-                Platz {tr.profitLeagueRank} in {wrapped.leagueName}
-              </StickerTag>
+              <div className="mt-2">
+                <ChamferPill
+                  border={profitPositive ? 'rgba(52,211,153,0.5)' : 'rgba(244,63,94,0.5)'}
+                  bg={profitPositive ? 'rgba(52,211,153,0.14)' : 'rgba(244,63,94,0.14)'}
+                  color={profitPositive ? '#6ee7b7' : '#fda4af'}
+                >
+                  Platz {tr.profitLeagueRank} in {wrapped.leagueName}
+                </ChamferPill>
+              </div>
             )}
-          </PosterCard>
+          </ChamferCard>
         </Motion.div>
       </div>
 
       {tr.peakHour && (
-        <Motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.56, duration: 0.38 }}
-          className="relative z-10"
-        >
-          <PosterCard border="rgba(34,211,238,0.38)" className="p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-cyan-400">
-                <Clock size={13} /> Peak-Stunde: {tr.peakHour.window}
-              </span>
-              <span className="text-[10px] font-black text-white uppercase">{tr.peakHour.title}</span>
-            </div>
-            <p className="text-[11px] text-[#b4bac9] mt-1">{getHourJoke(tr.peakHour.hour)}</p>
-          </PosterCard>
+        <Motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.48, duration: 0.35 }}>
+          <ChamferCard cut={8} className="px-4 py-3 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-cyan-400">
+              <Clock size={13} /> Aktivste Zeit
+            </span>
+            <span className="text-xs font-black text-white">
+              {tr.peakHour.window} · {tr.peakHour.title}
+            </span>
+          </ChamferCard>
         </Motion.div>
       )}
     </div>
@@ -812,109 +696,84 @@ const TransfersVolumeSlide = ({ wrapped }) => {
 };
 
 // ============================================================================
-// SLIDE 9: KÖNIGSTRANSFER – Mit knalligem "REKORD-DEAL"-Stempel!
+// SLIDE 9: KÖNIGSTRANSFER & MARKTEFFIZIENZ
 // ============================================================================
 const TransfersKingSlide = ({ wrapped }) => {
   const tr = wrapped.transfers;
 
   return (
-    <div className="h-full flex flex-col justify-between py-3">
+    <div className="h-full flex flex-col justify-between py-2">
       <SlideHeader
         icon={advisorLogo}
-        eyebrow="DEIN KÖNIGSTRANSFER"
+        eyebrow="TOP-INVESTITION"
         color="#c084fc"
-        title="Für ihn wurde das Konto geplündert."
+        title="Dein Königstransfer."
       />
 
       {tr.biggestBuy ? (
-        <Motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.16, duration: 0.45 }}
-          className="my-auto relative"
-        >
-          <PosterCard
-            border="rgba(168,85,247,0.58)"
-            bg="linear-gradient(155deg, rgba(139,92,246,0.22), rgba(14,15,22,0.92))"
-            className="p-6 text-center relative overflow-visible"
+        <Motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16, duration: 0.44 }} className="my-auto">
+          <ChamferCard
+            cut={14}
+            border="rgba(168,85,247,0.52)"
+            bg="linear-gradient(160deg, rgba(139,92,246,0.16), rgba(14,15,21,0.95))"
+            accentBar="#a855f7"
+            className="p-6 text-center"
           >
-            {/* Knalliger springender Stempel oben rechts */}
-            <Motion.div
-              initial={{ scale: 2.1, opacity: 0, rotate: 18 }}
-              animate={{ scale: 1, opacity: 1, rotate: 8 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.45 }}
-              className="absolute -top-3 -right-2 px-3 py-1 rounded-lg bg-[#ff5c3e] text-white text-[9px] font-black uppercase tracking-[0.2em] shadow-xl"
-            >
-              REKORD-DEAL
-            </Motion.div>
-
-            <div className="flex justify-center mb-3.5">
-              <PlayerPortrait
-                imagePath={tr.biggestBuy.imagePath}
-                name={tr.biggestBuy.playerName}
-                size={104}
-                ringColor="#a855f7"
-              />
+            <div className="flex justify-center mb-4">
+              <PlayerPortrait imagePath={tr.biggestBuy.imagePath} name={tr.biggestBuy.playerName} size={102} borderColor="#a855f7" />
             </div>
-
             <div className="text-2xl font-black text-white">{tr.biggestBuy.playerName}</div>
-            <div className="text-xs font-bold text-[#a1a8b8] mt-0.5">
-              {tr.biggestBuy.dateLabel ? `Am ${tr.biggestBuy.dateLabel}` : 'Diese Hinrunde'}
-              {tr.biggestBuy.partner ? ` · abgekauft von ${tr.biggestBuy.partner}` : ''}
+            <div className="text-xs font-bold text-[#a1a8b8] mt-1">
+              {tr.biggestBuy.dateLabel ? `Verpflichtet am ${tr.biggestBuy.dateLabel}` : 'Diese Hinrunde'}
+              {tr.biggestBuy.partner ? ` · von ${tr.biggestBuy.partner}` : ''}
             </div>
-
             <div className="mt-4 pt-4 border-t border-white/[0.08]">
               <div className="text-[36px] font-black text-cyan-300 tabular-nums leading-none">
                 {formatMoneyShort(tr.biggestBuy.price)}
               </div>
-              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#8b92a5] mt-1">
+              <div className="text-[10px] font-black uppercase tracking-[0.22em] text-[#8b92a5] mt-1.5">
                 HÖCHSTE ABLÖSE
               </div>
             </div>
-          </PosterCard>
+          </ChamferCard>
         </Motion.div>
       ) : (
-        <PosterCard className="my-auto p-6 text-center text-sm text-[#8b92a5]">
+        <ChamferCard className="my-auto p-6 text-center text-sm text-[#8b92a5]">
           Keine Kaufdaten vorhanden.
-        </PosterCard>
+        </ChamferCard>
       )}
 
-      <Motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.42, duration: 0.4 }}
-        className="space-y-2"
-      >
+      <Motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.38 }} className="space-y-2">
         <div className="grid grid-cols-3 gap-2">
-          <PosterCard className="p-2.5 text-center">
+          <ChamferCard cut={8} className="p-2.5 text-center">
             <div className="text-base font-black text-white tabular-nums">
               {tr.winRatePct != null ? `${tr.winRatePct}%` : '—'}
             </div>
             <div className="text-[9px] font-black uppercase tracking-wider text-[#8b92a5]">Win-Rate</div>
-          </PosterCard>
-          <PosterCard className="p-2.5 text-center">
+          </ChamferCard>
+          <ChamferCard cut={8} className="p-2.5 text-center">
             <div className="text-base font-black text-white tabular-nums">
               {tr.avgOverpayPct != null ? `${tr.avgOverpayPct > 0 ? '+' : ''}${tr.avgOverpayPct}%` : '—'}
             </div>
             <div className="text-[9px] font-black uppercase tracking-wider text-[#8b92a5]">Ø Overpay</div>
-          </PosterCard>
-          <PosterCard className="p-2.5 text-center">
+          </ChamferCard>
+          <ChamferCard cut={8} className="p-2.5 text-center">
             <div className="text-base font-black text-white tabular-nums">
               {tr.goodExitRatePct != null ? `${tr.goodExitRatePct}%` : '—'}
             </div>
             <div className="text-[9px] font-black uppercase tracking-wider text-[#8b92a5]">Gute Exits</div>
-          </PosterCard>
+          </ChamferCard>
         </div>
 
         {tr.favoriteTradePartner && (
-          <PosterCard border="rgba(168,85,247,0.4)" className="px-4 py-2.5 flex items-center justify-between gap-2">
+          <ChamferCard cut={8} border="rgba(168,85,247,0.38)" className="px-4 py-2.5 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-purple-300">
-              <ArrowLeftRight size={12} /> Beste Geschäftsfreunde
+              <ArrowLeftRight size={12} /> Häufigster Partner
             </span>
             <span className="text-xs font-black text-white">
               {tr.favoriteTradePartner.name} ({tr.favoriteTradePartner.count} Deals)
             </span>
-          </PosterCard>
+          </ChamferCard>
         )}
       </Motion.div>
     </div>
@@ -922,124 +781,89 @@ const TransfersKingSlide = ({ wrapped }) => {
 };
 
 // ============================================================================
-// SLIDE 11: GLÜCK ODER KÖNNEN? – Mit verspielter kippender SVG-Waage!
+// SLIDE 11: GLÜCK ODER KÖNNEN? – Broadcast xP-Telemetrie
 // ============================================================================
 const LuckVsSkillSlide = ({ wrapped }) => {
   const xp = wrapped.xp;
   const isPositive = xp.delta >= 0;
   const accent = xp.verdict === 'lucky' ? '#34d399' : xp.verdict === 'unlucky' ? '#818cf8' : '#4ba6ff';
-  const cheekyNote =
-    xp.delta >= 400
-      ? 'Der Fußballgott hat definitiv deine Handynummer.'
-      : xp.delta <= -400
-        ? 'Statistisch gesehen schuldet dir die Bundesliga Punkte.'
-        : 'Genau im Gleichgewicht — weder Geschenk noch Fluch.';
 
   return (
-    <div className="h-full flex flex-col justify-between py-3">
+    <div className="h-full flex flex-col justify-between py-2">
       <SlideHeader
         icon={newsLogo}
-        eyebrow="DIE xP-WAHRHEIT"
+        eyebrow="EXPECTED POINTS ANALYSE"
         color={accent}
         title={xp.verdictTitle}
       />
 
-      <div className="my-auto text-center">
-        <Motion.div
-          initial={{ scale: 0.84, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.16, duration: 0.45 }}
-        >
-          <div
-            className="text-[58px] sm:text-[64px] font-black leading-none tracking-tight tabular-nums"
-            style={{ color: accent }}
-          >
+      <Motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16, duration: 0.45 }} className="my-auto">
+        <ChamferCard cut={14} border={`${accent}55`} accentBar={accent} className="p-5 text-center">
+          <div className="text-[10px] font-black uppercase tracking-[0.22em] text-[#8b92a5] mb-1">
+            IST-PUNKTE VS. EXPECTED POINTS
+          </div>
+          <div className="text-[54px] sm:text-[60px] font-black leading-none tracking-tight tabular-nums" style={{ color: accent }}>
             <CountUp to={Math.abs(xp.delta)} prefix={isPositive ? '+' : '−'} duration={1050} />
           </div>
-          <div className="text-[10px] font-black uppercase tracking-[0.22em] text-white/80 mt-1.5">
-            PUNKTE VS. EXPECTED POINTS (xP)
-          </div>
-        </Motion.div>
+          <p className="text-xs text-[#b4bac9] mt-2 mb-5 leading-relaxed">{xp.verdictSub}</p>
 
-        {/* Animierte kippende SVG-Waage */}
-        <div className="my-4">
-          <LuckBalanceScale delta={xp.delta} accent={accent} />
-        </div>
+          <XpTelemetryGauge delta={xp.delta} accent={accent} matchdays={wrapped.matchdays} />
+        </ChamferCard>
+      </Motion.div>
 
-        <Motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.48, duration: 0.4 }}
-          className="text-xs sm:text-[13px] font-semibold text-[#c9d0df] max-w-[280px] mx-auto leading-relaxed"
-        >
-          {cheekyNote}
-        </Motion.p>
-      </div>
-
-      <Motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.52, duration: 0.4 }}
-        className="grid grid-cols-2 gap-2.5"
-      >
-        <PosterCard className="p-3.5 text-center">
+      <Motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.46, duration: 0.38 }} className="grid grid-cols-2 gap-2.5">
+        <ChamferCard cut={8} className="p-3.5 text-center">
           <div className="text-[9px] font-black uppercase tracking-widest text-[#8b92a5]">Erwartet (xP)</div>
-          <div className="text-xl font-black text-gray-200 tabular-nums mt-0.5">
-            {formatPoints(xp.totalExpected)}
-          </div>
-        </PosterCard>
-        <PosterCard border={`${accent}55`} className="p-3.5 text-center">
+          <div className="text-xl font-black text-gray-200 tabular-nums mt-0.5">{formatPoints(xp.totalExpected)}</div>
+        </ChamferCard>
+        <ChamferCard cut={8} border={`${accent}48`} className="p-3.5 text-center">
           <div className="text-[9px] font-black uppercase tracking-widest text-[#8b92a5]">Tatsächlich</div>
-          <div className="text-xl font-black text-white tabular-nums mt-0.5">
-            {formatPoints(xp.totalActual)}
-          </div>
-        </PosterCard>
+          <div className="text-xl font-black text-white tabular-nums mt-0.5">{formatPoints(xp.totalActual)}</div>
+        </ChamferCard>
       </Motion.div>
     </div>
   );
 };
 
 // ============================================================================
-// SLIDE 12: POKAL-WEG (Pokal Purple Arena)
+// SLIDE 12: POKAL-WEG
 // ============================================================================
 const PokalSlide = ({ wrapped }) => {
   const pokal = wrapped.pokal;
 
   return (
-    <div className="h-full relative flex flex-col justify-between py-3 overflow-hidden">
-      <FloatingFacets color="#a855f7" colorAlt="#f4c542" />
-
+    <div className="h-full flex flex-col justify-between py-2">
       <SlideHeader
         icon={pokalLogo}
         eyebrow="DER POKAL-RUN"
         color="#c084fc"
         title={
           pokal.isChampion
-            ? 'Du hast dir den Pokal geholt!'
+            ? 'Pokalsieger der Hinrunde.'
             : pokal.isStillAlive
-              ? `Du stehst im ${pokal.furthestRound}!`
+              ? `Im ${pokal.furthestRound} dabei.`
               : pokal.participated
                 ? `Endstation ${pokal.furthestRound}.`
-                : 'Pokal-Pause diese Runde.'
+                : 'Kein Pokal-Start.'
         }
       />
 
       {pokal.participated ? (
-        <div className="space-y-2.5 my-auto relative z-10">
+        <div className="space-y-2 my-auto">
           {pokal.rounds.map((r, idx) => {
             const border = r.pending
-              ? 'rgba(192, 132, 252, 0.7)'
+              ? 'rgba(192, 132, 252, 0.65)'
               : r.won
-                ? 'rgba(52, 211, 153, 0.5)'
-                : 'rgba(244, 63, 94, 0.5)';
+                ? 'rgba(52, 211, 153, 0.45)'
+                : 'rgba(244, 63, 94, 0.45)';
             return (
               <Motion.div
                 key={r.key}
                 initial={{ opacity: 0, x: -16 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.16 + idx * 0.1, duration: 0.36 }}
+                transition={{ delay: 0.14 + idx * 0.09, duration: 0.36 }}
               >
-                <PosterCard border={border} className="p-3.5 flex items-center justify-between gap-3">
+                <ChamferCard cut={10} border={border} className="p-3.5 flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="text-[9px] font-black uppercase tracking-widest text-purple-300">
                       {r.label} · ST {r.matchday}
@@ -1050,13 +874,13 @@ const PokalSlide = ({ wrapped }) => {
                   </div>
                   <div className="text-right shrink-0">
                     {r.pending ? (
-                      <span className="inline-block px-2.5 py-1 rounded-lg bg-purple-500/25 text-purple-200 text-[10px] font-black uppercase tracking-wider">
-                        Steht an!
-                      </span>
+                      <ChamferPill border="rgba(192,132,252,0.55)" bg="rgba(168,85,247,0.2)" color="#e9d5ff">
+                        Steht an
+                      </ChamferPill>
                     ) : r.isBye ? (
-                      <span className="inline-block px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase tracking-wider">
+                      <ChamferPill border="rgba(52,211,153,0.45)" bg="rgba(16,185,129,0.14)" color="#6ee7b7">
                         Weiter
-                      </span>
+                      </ChamferPill>
                     ) : (
                       <>
                         <div className={`text-sm font-black tabular-nums ${r.won ? 'text-emerald-400' : 'text-rose-400'}`}>
@@ -1068,74 +892,63 @@ const PokalSlide = ({ wrapped }) => {
                       </>
                     )}
                   </div>
-                </PosterCard>
+                </ChamferCard>
               </Motion.div>
             );
           })}
         </div>
       ) : (
-        <PosterCard border="rgba(168,85,247,0.45)" className="p-6 text-center my-auto relative z-10">
-          <Trophy size={32} className="text-purple-400 mx-auto mb-2" />
+        <ChamferCard cut={12} border="rgba(168,85,247,0.4)" className="p-6 text-center my-auto">
+          <Trophy size={30} className="text-purple-400 mx-auto mb-2" />
           <div className="text-sm font-bold text-white">Noch kein Pokal-Einsatz</div>
           <p className="text-xs text-[#8b92a5] mt-1">
-            Nächste Saison greifst du im 250-Mio.-Arena-Modus an!
+            Nächste Runde greifst du im 250-Mio.-Arena-Modus an.
           </p>
-        </PosterCard>
+        </ChamferCard>
       )}
 
-      <Motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5, duration: 0.35 }}
-        className="relative z-10"
-      >
-        <PosterCard border="rgba(168,85,247,0.4)" bg="rgba(168,85,247,0.12)" className="px-4 py-3 text-[11px] text-purple-200 font-bold leading-snug">
+      <Motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.46, duration: 0.35 }}>
+        <ChamferCard cut={8} border="rgba(168,85,247,0.38)" bg="rgba(168,85,247,0.1)" className="px-4 py-3 text-[11px] text-purple-200 font-bold leading-snug">
           {pokal.closestWin
-            ? `Nervenkrimi: Knappster Sieg mit nur +${pokal.closestWin.margin} Pkt gegen ${pokal.closestWin.opponent}!`
+            ? `Knappster Sieg: +${pokal.closestWin.margin} Pkt gegen ${pokal.closestWin.opponent}`
             : pokal.highestScore
-              ? `Pokal-Bestleistung: ${formatPoints(pokal.highestScore.myScore)} Pkt im ${pokal.highestScore.label}.`
-              : 'Im Pokal winkt für Liga 2 & 3 sogar die Aufstiegs-Relegation!'}
-        </PosterCard>
+              ? `Pokal-Bestwert: ${formatPoints(pokal.highestScore.myScore)} Pkt (${pokal.highestScore.label})`
+              : 'Im Pokal winkt für Liga 2 & 3 die Aufstiegs-Relegation.'}
+        </ChamferCard>
       </Motion.div>
     </div>
   );
 };
 
 // ============================================================================
-// SLIDE 14: DEINE MANAGER-DNA – Mit animiertem 6-Achsen-Hexagon-Radar!
+// SLIDE 14: DEINE MANAGER-DNA – 6-Achsen-Hexagon-Radar
 // ============================================================================
 const PersonaSlide = ({ wrapped }) => {
   const { persona, pillars } = wrapped;
 
   return (
     <div className="h-full flex flex-col justify-between py-2">
-      <div className="text-center">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <img src={accountLogo} alt="" className="w-7 h-7 object-contain" />
-          <StickerTag bg={persona.accent} color="#06101d" rotate={-2} delay={0.1}>
+      <div>
+        <div className="flex items-center gap-2.5 mb-2">
+          <img src={accountLogo} alt="" className="w-8 h-8 object-contain shrink-0" />
+          <ChamferPill border={`${persona.accent}66`} bg={`${persona.accent}1f`} color={persona.accent}>
             {persona.badge}
-          </StickerTag>
+          </ChamferPill>
         </div>
 
-        <Motion.h2
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.16, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="text-[30px] sm:text-[34px] font-black text-white leading-[1.02] tracking-tight"
-        >
+        <MaskedLine delay={0.1} className="text-[30px] sm:text-[34px] font-black text-white leading-[1.02] tracking-tight">
           {persona.title}
-        </Motion.h2>
+        </MaskedLine>
         <Motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.28, duration: 0.4 }}
-          className="text-xs text-[#c7cddb] mt-1.5 leading-relaxed max-w-[310px] mx-auto"
+          transition={{ delay: 0.24, duration: 0.4 }}
+          className="text-xs text-[#b4bac9] mt-2 leading-relaxed"
         >
           {persona.description}
         </Motion.p>
       </div>
 
-      {/* Animierter 6-Achsen Hexagon-Radar */}
       <div className="my-auto py-1">
         <ManagerDnaRadar pillars={pillars} accent={persona.accent} />
       </div>
@@ -1143,78 +956,18 @@ const PersonaSlide = ({ wrapped }) => {
       <Motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.56, duration: 0.35 }}
+        transition={{ delay: 0.52, duration: 0.35 }}
         className="flex flex-wrap gap-1.5 justify-center"
       >
         {persona.traits.map((t) => (
-          <span
-            key={t}
-            className="px-3 py-1 rounded-full bg-white/[0.07] text-[10px] font-black uppercase tracking-wider text-white"
-            style={{ border: `1px solid ${persona.accent}66` }}
-          >
+          <ChamferPill key={t} border={`${persona.accent}48`} bg="rgba(255,255,255,0.05)" color="#ffffff">
             {t}
-          </span>
+          </ChamferPill>
         ))}
       </Motion.div>
     </div>
   );
 };
-
-// ============================================================================
-// SLIDE 15: METALLIC PRISM FIFA MANAGER KARTE (Ohne glitchy rotateY!)
-// ============================================================================
-const RatingCardSlide = ({ wrapped }) => (
-  <div className="h-full relative flex flex-col items-center justify-between py-2 text-center overflow-hidden">
-    <div className="relative z-10">
-      <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-amber-400 mb-1">
-        <img src={ligaLogo} alt="" className="w-4 h-4 object-contain" />
-        DEINE HINRUNDE-KARTE
-      </div>
-      <Motion.h2
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.38 }}
-        className="text-[26px] sm:text-[30px] font-black text-white leading-tight tracking-tight"
-      >
-        Rating {wrapped.rating?.score ?? '—'} · {wrapped.rating?.level || 'Bewertet'}
-      </Motion.h2>
-    </div>
-
-    <div className="relative my-auto flex items-center justify-center w-full">
-      <div className="absolute pointer-events-none">
-        <SunburstRays color="#f4c542" size={340} />
-      </div>
-      {wrapped.rating ? (
-        <Motion.div
-          initial={{ opacity: 0, scale: 0.8, y: 24 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 180, damping: 18, delay: 0.14 }}
-          className="relative z-10 w-full max-w-[265px] sm:max-w-[285px] mx-auto"
-        >
-          <FifaManagerCard rating={wrapped.rating} />
-        </Motion.div>
-      ) : (
-        <PosterCard className="p-6 relative z-10">
-          <Shield size={36} className="text-amber-400 mx-auto mb-2" />
-          <div className="text-sm font-bold text-white">Noch kein Rating berechnet</div>
-        </PosterCard>
-      )}
-    </div>
-
-    <Motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.5, duration: 0.35 }}
-      className="relative z-10 text-xs text-[#c4cad8]"
-    >
-      Stärkste Disziplin:{' '}
-      <span className="text-white font-black">
-        {wrapped.topPillars[0]?.full || 'Kader'} ({wrapped.topPillars[0]?.value ?? '—'})
-      </span>
-      {wrapped.topPillars[0]?.leagueRank === 1 ? ' — #1 in deiner Liga!' : ''}
-    </Motion.div>
-  </div>
-);
 
 // ============================================================================
 // SLIDE 16: SHAREABLE WRAPPED SUMMARY POSTER
@@ -1243,13 +996,15 @@ const SummaryPosterSlide = ({ wrapped, onReplay, onClose }) => {
   return (
     <div className="h-full flex flex-col justify-between py-1">
       <Motion.div
-        initial={{ opacity: 0, y: 14, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       >
-        <PosterCard
-          border={`${wrapped.leagueColor}88`}
-          bg={`linear-gradient(155deg, ${wrapped.leagueColor}26 0%, rgba(14,15,21,0.96) 46%, ${wrapped.persona.accent}20 100%)`}
+        <ChamferCard
+          cut={14}
+          border={`${wrapped.leagueColor}77`}
+          bg={`linear-gradient(155deg, ${wrapped.leagueColor}20 0%, rgba(14,15,21,0.96) 46%, ${wrapped.persona.accent}18 100%)`}
+          accentBar={wrapped.leagueColor}
           className="p-4"
         >
           <div className="flex items-center justify-between mb-3">
@@ -1259,10 +1014,7 @@ const SummaryPosterSlide = ({ wrapped, onReplay, onClose }) => {
                 HINRUNDE WRAPPED 26/27
               </span>
             </div>
-            <span
-              className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-white/[0.08]"
-              style={{ color: wrapped.leagueColor }}
-            >
+            <span className="text-[9px] font-black uppercase tracking-widest" style={{ color: wrapped.leagueColor }}>
               ST 1–{wrapped.latestMatchday}
             </span>
           </div>
@@ -1301,7 +1053,7 @@ const SummaryPosterSlide = ({ wrapped, onReplay, onClose }) => {
               <div className="text-[10px] text-[#9aa1b3]">{wrapped.transfers.totalCount} Transfers</div>
             </div>
             <div>
-              <div className="text-[9px] font-black uppercase tracking-wider text-[#8b92a5]">Gala-Spieltag</div>
+              <div className="text-[9px] font-black uppercase tracking-wider text-[#8b92a5]">Bester ST</div>
               <div className="text-base font-black text-amber-400 tabular-nums">
                 {wrapped.bestMatchday ? `${formatPoints(wrapped.bestMatchday.points)} Pkt` : '—'}
               </div>
@@ -1313,7 +1065,7 @@ const SummaryPosterSlide = ({ wrapped, onReplay, onClose }) => {
                 {wrapped.pokal.furthestRound || '—'}
               </div>
               <div className="text-[10px] text-[#9aa1b3]">
-                {wrapped.pokal.isStillAlive ? 'Noch im Rennen!' : `${wrapped.pokal.winsCount} Siege`}
+                {wrapped.pokal.isStillAlive ? 'Noch im Rennen' : `${wrapped.pokal.winsCount} Siege`}
               </div>
             </div>
           </div>
@@ -1336,15 +1088,15 @@ const SummaryPosterSlide = ({ wrapped, onReplay, onClose }) => {
               ))}
             </div>
           </div>
-        </PosterCard>
+        </ChamferCard>
       </Motion.div>
 
-      <div className="space-y-2 mt-3" onClick={(e) => e.stopPropagation()}>
+      <div className="space-y-2 mt-3" data-story-interactive="true" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           onClick={handleShare}
           disabled={sharing}
-          className="w-full py-3.5 px-4 rounded-xl bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[11px] font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer shadow-[0_10px_24px_-10px_rgba(255,92,62,0.85)] disabled:opacity-60"
+          className="oct-md oct-bd-none w-full py-3.5 px-4 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[11px] font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer shadow-[0_10px_24px_-10px_rgba(255,92,62,0.85)] disabled:opacity-60"
         >
           {shareDone ? <Check size={15} strokeWidth={3} /> : <Share size={15} />}
           <span>{sharing ? 'Erstelle Story-Bild…' : shareDone || 'Als Story-Bild teilen / speichern'}</span>
@@ -1357,7 +1109,7 @@ const SummaryPosterSlide = ({ wrapped, onReplay, onClose }) => {
               e.stopPropagation();
               onReplay();
             }}
-            className="py-2.5 px-3 rounded-xl bg-[#17171d] border border-white/10 hover:border-white/25 text-gray-200 hover:text-white text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            className="oct-md py-2.5 px-3 bg-[#17171d] border border-white/10 hover:border-white/25 text-gray-200 hover:text-white text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             <RotateCcw size={13} />
             <span>Nochmal</span>
@@ -1368,7 +1120,7 @@ const SummaryPosterSlide = ({ wrapped, onReplay, onClose }) => {
               e.stopPropagation();
               onClose();
             }}
-            className="py-2.5 px-3 rounded-xl bg-[#17171d] border border-white/10 hover:border-white/25 text-gray-200 hover:text-white text-[10px] font-black uppercase tracking-widest transition-colors cursor-pointer"
+            className="oct-md py-2.5 px-3 bg-[#17171d] border border-white/10 hover:border-white/25 text-gray-200 hover:text-white text-[10px] font-black uppercase tracking-widest transition-colors cursor-pointer"
           >
             Schließen
           </button>
@@ -1393,14 +1145,12 @@ export default function WrappedSlideRenderer({ slideId, wrapped, onReplay, onClo
     case 'interlude_squad':
       return (
         <ChapterInterlude
+          number="02"
           icon={kaderLogo}
-          chapter="KAPITEL 02 · DEIN KADER"
-          marqueeText="STARTELF · DEIN MVP · PUNKTE · KADER"
-          lines={['ABER EIN TEAM', 'GEWINNT MAN', 'NICHT ALLEIN.']}
+          chapter="DEIN KADER"
+          lines={['EIN TEAM', 'TRÄGT DICH', 'DURCH DIE LIGA.']}
           accent="#10b981"
-          accentAlt="#22d3ee"
-          styleMode="burst"
-          teaser={`Du hast ${wrapped.players.uniquePlayersUsed} verschiedene Profis getestet. Einer stach heraus…`}
+          teaser={`${wrapped.players.uniquePlayersUsed} verschiedene Profis standen in deiner Startelf. Wer hat den Unterschied gemacht?`}
         />
       );
     case 'mvp':
@@ -1411,14 +1161,12 @@ export default function WrappedSlideRenderer({ slideId, wrapped, onReplay, onClo
     case 'interlude_market':
       return (
         <ChapterInterlude
+          number="03"
           icon={advisorLogo}
-          chapter="KAPITEL 03 · TRANSFERMARKT"
-          marqueeText="BUY · SELL · OVERPAY · CASH · DEALS"
-          lines={['UND AM', 'TRANSFERMARKT?', 'DA WAR WAS LOS.']}
+          chapter="TRANSFERMARKT"
+          lines={['BILANZ AM', 'TRANSFER-', 'MARKT.']}
           accent="#22d3ee"
-          accentAlt="#a855f7"
-          styleMode="burst"
-          teaser="Zeit für den großen Kassensturz deiner Hinrunde…"
+          teaser="Käufe, Verkäufe, Overpay und dein wertvollster Transfer der Hinrunde."
         />
       );
     case 'transfers_volume':
@@ -1429,14 +1177,12 @@ export default function WrappedSlideRenderer({ slideId, wrapped, onReplay, onClo
     case 'interlude_xp':
       return (
         <ChapterInterlude
+          number="04"
           icon={newsLogo}
-          chapter="KAPITEL 04 · REALITÄTSCHECK"
-          marqueeText="EXPECTED POINTS · GLÜCK · KÖNNEN · xP"
-          lines={['DIE GROSSE', 'FRAGE:', 'GLÜCK ODER KÖNNEN?']}
+          chapter="xP-ANALYSE"
+          lines={['REALITÄT', 'GEGEN', 'ERWARTUNG.']}
           accent="#818cf8"
-          accentAlt="#c084fc"
-          styleMode="sunburst"
-          teaser="Wir legen deine Punkte auf die statistische Waage…"
+          teaser="Wie viele Punkte waren laut Expected Points (xP) tatsächlich drin?"
         />
       );
     case 'xp':
@@ -1448,20 +1194,18 @@ export default function WrappedSlideRenderer({ slideId, wrapped, onReplay, onClo
     case 'interlude_dna':
       return (
         <ChapterInterlude
+          number="05"
           icon={accountLogo}
-          chapter="FINALE · DEINE DNA"
-          marqueeText="ARCHETYP · MANAGER-DNA · RATING · FINALE"
-          lines={['ALLES ZUSAMMEN', 'ERGIBT NUR', 'EINEN TYP:']}
+          chapter="DEIN PROFIL"
+          lines={['DEINE', 'MANAGER-', 'DNA.']}
           accent={wrapped.persona?.accent || '#ff5c3e'}
-          accentAlt="#f4c542"
-          styleMode="sunburst"
-          teaser="Aus allen Spieltagen, Trades und xP-Daten entsteht dein Profil…"
+          teaser="Aus allen Spieltagen, Trades und Rating-Säulen entsteht dein Profil — und dein Collector Pack."
         />
       );
     case 'persona':
       return <PersonaSlide wrapped={wrapped} />;
     case 'card':
-      return <RatingCardSlide wrapped={wrapped} />;
+      return <ManagerPackReveal wrapped={wrapped} />;
     case 'summary':
       return <SummaryPosterSlide wrapped={wrapped} onReplay={onReplay} onClose={onClose} />;
     default:
