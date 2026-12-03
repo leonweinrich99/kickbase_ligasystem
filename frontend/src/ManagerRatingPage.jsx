@@ -1,11 +1,44 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { useBackNavigation } from './useBackNavigation';
 import { useManagerRatings } from './useManagerRatings';
 import { IconBackButton } from './ui/CloseButton';
-import FifaManagerCard from './ui/FifaManagerCard';
+import InteractiveManagerCard from './ui/InteractiveManagerCard';
 import RatingCalculationSection from './ui/RatingCalculationSection';
+
+const parseGermanInt = (val) => {
+  if (typeof val === 'number') return Number.isFinite(val) ? val : null;
+  if (!val) return null;
+  const n = parseInt(String(val).replace(/\./g, '').replace(/[^\d-]/g, ''), 10);
+  return Number.isFinite(n) ? n : null;
+};
+
+const resolvePokalLabel = (pokal, managerName) => {
+  if (!pokal || !managerName) return '—';
+  const target = String(managerName).trim().toLowerCase();
+  const stages = [
+    { label: 'Finale', lists: ['final'] },
+    { label: 'Halbfinale', lists: ['semiFinalsLeft', 'semiFinalsRight'] },
+    { label: 'Viertelfinale', lists: ['quarterFinalsLeft', 'quarterFinalsRight'] },
+    { label: 'Achtelfinale', lists: ['roundOf16Left', 'roundOf16Right'] },
+    { label: 'Runde 32', lists: ['roundOf32Left', 'roundOf32Right'] },
+  ];
+  for (const s of stages) {
+    const matches = s.lists.flatMap((k) => (Array.isArray(pokal[k]) ? pokal[k] : []));
+    const match = matches.find(
+      (m) => String(m.p1 || '').trim().toLowerCase() === target || String(m.p2 || '').trim().toLowerCase() === target
+    );
+    if (!match) continue;
+    if (s.label === 'Finale') {
+      const isP1 = String(match.p1 || '').trim().toLowerCase() === target;
+      const won = isP1 ? match.winner === 1 : match.winner === 2;
+      if (won) return 'SIEGER';
+    }
+    return s.label;
+  }
+  return '—';
+};
 
 // Vollbild-Seite (eigene Route /account/manager-rating bzw.
 // /manager-rating/:kickbaseId) statt Bottom-Sheet-Modal - gleiche
@@ -21,6 +54,47 @@ const ManagerRatingPage = () => {
   const allRatings = useManagerRatings();
   const loading = Boolean(kickbaseId) && allRatings === null;
   const rating = kickbaseId && allRatings ? (allRatings[kickbaseId] || null) : null;
+  const [seasonData, setSeasonData] = useState(null);
+  const [pokalData, setPokalData] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      fetch('/data.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('/pokal-data.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]).then(([d, p]) => {
+      if (!cancelled) {
+        setSeasonData(d);
+        setPokalData(p);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const backStats = useMemo(() => {
+    if (!rating) return null;
+    let leagueUser = null;
+    if (seasonData?.leagues && kickbaseId) {
+      for (const l of seasonData.leagues) {
+        const hit = (l.users || []).find((u) => String(u.id) === String(kickbaseId));
+        if (hit) {
+          leagueUser = hit;
+          break;
+        }
+      }
+    }
+    return {
+      rank: leagueUser?.rank ?? rating.calculation?.pkt?.leagueRank ?? null,
+      points: leagueUser ? parseGermanInt(leagueUser.points) : (rating.calculation?.pkt?.points ?? null),
+      pokalLabel: resolvePokalLabel(pokalData, rating.name),
+      squadValue: leagueUser?.estimatedBudget
+        ? parseGermanInt(leagueUser.estimatedBudget)
+        : (rating.calculation?.pkt?.managerSquadValue ?? null),
+      tradingProfit: rating.calculation?.pro?.weightedTotalProfit ?? null,
+    };
+  }, [rating, seasonData, pokalData, kickbaseId]);
 
   // Liga-Vergleichslisten fuer alle 6 gewichteten Karten-Attribute
   const leaguePeers = useMemo(() => {
@@ -95,9 +169,14 @@ const ManagerRatingPage = () => {
           </p>
         </div>
 
-        {/* FIFA-Karte: Score, Foto, Name, 6 Attribute (ersetzt Score-Kreis
-            + die frueheren 3 Teilscore-Kacheln) */}
-        <FifaManagerCard rating={rating} photoURL={isOwnRating ? profile?.photoURL : null} />
+        {/* Interaktive 3D-FIFA-Karte: Drag / iPhone-Neigen + Tippen zum Wenden auf die Rückseite */}
+        <InteractiveManagerCard
+          rating={rating}
+          photoURL={isOwnRating ? profile?.photoURL : null}
+          backStats={backStats}
+          eyebrow="SAISON 26/27"
+          maxWidthClass="max-w-[320px]"
+        />
 
         {/* Transparenz: woraus setzen sich die 6 Kartenwerte zusammen? Nutzt
             die vom Backend mitgelieferten Rohdaten/Formeln 1:1. */}
