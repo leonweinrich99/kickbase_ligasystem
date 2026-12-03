@@ -138,7 +138,21 @@ function App() {
     <AuthProvider>
       <Router>
         <div className="app-shell min-h-screen w-full max-w-full overflow-x-clip">
-          <div className="app-hex-backdrop" aria-hidden="true" />
+          <div className="app-hex-backdrop" aria-hidden="true">
+            <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="app-hex-grid" width="56" height="48.5" patternUnits="userSpaceOnUse">
+                  <polygon
+                    points="28,2 52,15.5 52,42.5 28,56 4,42.5 4,15.5"
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="1"
+                  />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#app-hex-grid)" />
+            </svg>
+          </div>
           <ScrollToTop />
 
           {/* Progressiver iOS-Safe-Area-Blur (angelehnt an Apples Liquid-Glass

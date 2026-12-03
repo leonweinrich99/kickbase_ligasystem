@@ -414,10 +414,7 @@ html[data-ui-shape="octagon"] {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='96' viewBox='0 0 56 96'%3E%3Cpath d='M0 16 L28 0 L56 16 L56 48 L28 64 L0 48 M28 64 L28 96' fill='none' stroke='rgba(255,255,255,0.055)' stroke-width='1'/%3E%3C/svg%3E");
-  background-size: 56px 96px;
-  mask-image: radial-gradient(ellipse 95% 88% at 50% 24%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.42) 100%);
-  -webkit-mask-image: radial-gradient(ellipse 95% 88% at 50% 24%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.42) 100%);
+  opacity: 0.05;
 }
 
 /* Seiten-Wrapper mit `min-h-screen bg-[#000000]` lassen das feste Wabenmuster
