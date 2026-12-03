@@ -2,15 +2,12 @@ import React from 'react';
 import { motion as Motion } from 'framer-motion';
 
 // ============================================================================
-// Fußball- & Broadcast-Architektur SVG-Komponenten (v5)
+// Fußball- & Broadcast-Architektur SVG-Komponenten (v6)
 //
-// Jede Szene ist ein eigenständiges, gestochen scharfes Vektor-Bühnenbild:
-// - StadiumTunnelSvg (3D-Perspektiv-Oktagon-Spielertunnel + Flutlichtkegel)
-// - FootballPitchBackdrop (echte Spielfeld-Linien + Rasenstreifen)
-// - PokalFloodlightsSvg (Flutlicht-Pokalabend-Kegel)
-// - VarMonitorFrame (Bundesliga-VAR-Monitor-Rahmen)
-// - ScoutingViewfinderSvg (Präzisions-Scouting-Sucher)
-// - ChamferCard / ChamferPill / MaskedLine / BroadcastRule / XpTelemetryGauge / ManagerDnaRadar
+// - SlideFullBleedBackdrop: Rendert randlos im äußeren Story-Viewport (0 Clipping!)
+// - ChamferCard / ChamferPill / MaskedLine / BroadcastRule
+// - XpTelemetryGauge (im echten App-Chamfer-/Hex-Chart-Design)
+// - ManagerDnaRadar (6-Achsen-Hexagon-Radar)
 // ============================================================================
 
 export const ChamferCard = ({
@@ -84,14 +81,14 @@ export const BroadcastRule = ({ color = '#ff5c3e', delay = 0.12, className = '' 
   />
 );
 
-// 1. 3D-Perspektiv-Oktagon-Spielertunnel + Flutlichtstrahlen (Intro & Walkout)
-export const StadiumTunnelSvg = ({ accent = '#4ba6ff', intensity = 1 }) => {
+// 1. Randloser 3D-Perspektiv-Oktagon-Spielertunnel + durchgehende Scheinwerfer ab Top-Kante
+const FullBleedTunnelSvg = ({ accent = '#4ba6ff', intensity = 1 }) => {
   const arches = [
-    { inset: 8, opacity: 0.16, delay: 0.04 },
-    { inset: 28, opacity: 0.24, delay: 0.12 },
-    { inset: 52, opacity: 0.32, delay: 0.2 },
-    { inset: 78, opacity: 0.42, delay: 0.28 },
-    { inset: 106, opacity: 0.58, delay: 0.36 },
+    { inset: 8, opacity: 0.15, delay: 0.04 },
+    { inset: 32, opacity: 0.22, delay: 0.1 },
+    { inset: 60, opacity: 0.3, delay: 0.18 },
+    { inset: 90, opacity: 0.4, delay: 0.26 },
+    { inset: 120, opacity: 0.56, delay: 0.34 },
   ];
 
   const octPath = (x, y, w, h, c) =>
@@ -100,152 +97,146 @@ export const StadiumTunnelSvg = ({ accent = '#4ba6ff', intensity = 1 }) => {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 360 640"
+      viewBox="0 0 430 840"
       preserveAspectRatio="xMidYMid slice"
       className="absolute inset-0 w-full h-full pointer-events-none"
     >
       <defs>
-        <linearGradient id="tunnel-beam-l" x1="0%" y1="0%" x2="70%" y2="100%">
-          <stop offset="0%" stopColor={accent} stopOpacity={0.32 * intensity} />
+        <linearGradient id="fb-beam-l" x1="15%" y1="0%" x2="72%" y2="88%">
+          <stop offset="0%" stopColor={accent} stopOpacity={0.34 * intensity} />
+          <stop offset="65%" stopColor={accent} stopOpacity={0.07 * intensity} />
           <stop offset="100%" stopColor={accent} stopOpacity="0" />
         </linearGradient>
-        <linearGradient id="tunnel-beam-r" x1="100%" y1="0%" x2="30%" y2="100%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity={0.2 * intensity} />
+        <linearGradient id="fb-beam-r" x1="85%" y1="0%" x2="28%" y2="88%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity={0.22 * intensity} />
+          <stop offset="65%" stopColor="#ffffff" stopOpacity={0.05 * intensity} />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
-        <radialGradient id="tunnel-horizon" cx="50%" cy="42%" r="40%">
-          <stop offset="0%" stopColor={accent} stopOpacity={0.34 * intensity} />
+        <radialGradient id="fb-horizon" cx="50%" cy="40%" r="42%">
+          <stop offset="0%" stopColor={accent} stopOpacity={0.3 * intensity} />
           <stop offset="100%" stopColor={accent} stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      {/* Horizont-Licht im Tunnelausgang */}
-      <rect width="360" height="640" fill="url(#tunnel-horizon)" />
+      <rect width="430" height="840" fill="url(#fb-horizon)" />
 
-      {/* Flutlicht-Kegel von links & rechts oben */}
+      {/* Durchgehende Scheinwerfer ab ganz oben (y = -40) ohne harte Kante */}
       <Motion.polygon
-        points="0,0 130,0 260,520 60,520"
-        fill="url(#tunnel-beam-l)"
+        points="-30,-40 165,-40 345,740 55,740"
+        fill="url(#fb-beam-l)"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.9 }}
+        transition={{ duration: 0.85 }}
       />
       <Motion.polygon
-        points="360,0 230,0 100,520 300,520"
-        fill="url(#tunnel-beam-r)"
+        points="460,-40 265,-40 85,740 375,740"
+        fill="url(#fb-beam-r)"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.9, delay: 0.15 }}
+        transition={{ duration: 0.85, delay: 0.12 }}
       />
 
       {/* Perspektivische Oktagon-Tunnelbögen */}
       {arches.map((a, idx) => {
-        const w = 360 - a.inset * 2;
-        const h = 480 - a.inset * 2.4;
-        const y = 44 + a.inset * 0.92;
-        const cut = Math.max(12, 34 - idx * 4.5);
+        const w = 430 - a.inset * 2;
+        const h = 580 - a.inset * 2.35;
+        const y = 78 + a.inset * 0.92;
+        const cut = Math.max(12, 36 - idx * 5);
         return (
           <Motion.path
             key={a.inset}
             d={octPath(a.inset, y, w, h, cut)}
             fill="none"
             stroke={idx === arches.length - 1 ? accent : '#ffffff'}
-            strokeWidth={idx === arches.length - 1 ? 1.5 : 0.9}
-            initial={{ opacity: 0, scale: 1.08 }}
+            strokeWidth={idx === arches.length - 1 ? 1.4 : 0.85}
+            initial={{ opacity: 0, scale: 1.07 }}
             animate={{ opacity: a.opacity, scale: 1 }}
-            transition={{ duration: 0.7, delay: a.delay, ease: [0.22, 1, 0.36, 1] }}
-            style={{ transformOrigin: '180px 265px' }}
+            transition={{ duration: 0.65, delay: a.delay, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: '215px 340px' }}
           />
         );
       })}
 
-      {/* Perspektivische Boden-Führungslinien Richtung Rasen */}
-      <line x1="180" y1="365" x2="20" y2="640" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
-      <line x1="180" y1="365" x2="340" y2="640" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
-      <line x1="180" y1="365" x2="180" y2="640" stroke={accent} strokeOpacity="0.28" strokeWidth="1" strokeDasharray="6 6" />
+      {/* Perspektivische Bodenlinien */}
+      <line x1="215" y1="455" x2="10" y2="840" stroke="rgba(255,255,255,0.11)" strokeWidth="1" />
+      <line x1="215" y1="455" x2="420" y2="840" stroke="rgba(255,255,255,0.11)" strokeWidth="1" />
+      <line x1="215" y1="455" x2="215" y2="840" stroke={accent} strokeOpacity="0.28" strokeWidth="1" strokeDasharray="6 6" />
     </svg>
   );
 };
 
-// 2. Echte Fußballfeld-Linien + Rasenstreifen (Top-5-Aufstellungsbogen)
-export const FootballPitchBackdrop = () => (
+// 2. Randloses Off-White Taktik-Spielfeld (Slide 6 – Kapitel 2 Kohärenz!)
+const FullBleedLightPitchSvg = ({ accent = '#4ba6ff' }) => (
   <svg
     aria-hidden="true"
-    viewBox="0 0 360 640"
+    viewBox="0 0 430 840"
     preserveAspectRatio="xMidYMid slice"
     className="absolute inset-0 w-full h-full pointer-events-none"
   >
-    {/* Dezente gemähte Rasenstreifen */}
-    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-      <rect
-        key={i}
-        x="0"
-        y={i * 80}
-        width="360"
-        height="40"
-        fill="#ffffff"
-        opacity="0.025"
-      />
+    {/* Feine Rasenstreifen in warmem Sand-Ton */}
+    {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+      <rect key={i} x="0" y={i * 96} width="430" height="48" fill="#000000" opacity="0.022" />
     ))}
 
-    {/* Spielfeld-Außenrahmen */}
-    <rect x="18" y="18" width="324" height="604" fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth="1.2" />
+    {/* Scharfe Taktik-Spielfeldlinien */}
+    <rect x="20" y="20" width="390" height="800" fill="none" stroke="rgba(0,0,0,0.09)" strokeWidth="1.2" />
+    <line x1="20" y1="420" x2="410" y2="420" stroke="rgba(0,0,0,0.09)" strokeWidth="1.2" />
+    <circle cx="215" cy="420" r="64" fill="none" stroke="rgba(0,0,0,0.09)" strokeWidth="1.2" />
+    <circle cx="215" cy="420" r="3.5" fill={accent} opacity="0.45" />
 
-    {/* Mittellinie & Mittelkreis */}
-    <line x1="18" y1="320" x2="342" y2="320" stroke="rgba(255,255,255,0.13)" strokeWidth="1.2" />
-    <circle cx="180" cy="320" r="56" fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth="1.2" />
-    <circle cx="180" cy="320" r="3" fill="rgba(255,255,255,0.22)" />
+    <rect x="104" y="20" width="222" height="106" fill="none" stroke="rgba(0,0,0,0.09)" strokeWidth="1.2" />
+    <rect x="158" y="20" width="114" height="38" fill="none" stroke="rgba(0,0,0,0.075)" strokeWidth="1" />
+    <path d="M 164 126 A 54 54 0 0 0 266 126" fill="none" stroke="rgba(0,0,0,0.09)" strokeWidth="1.2" />
 
-    {/* Strafraum oben */}
-    <rect x="86" y="18" width="188" height="86" fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth="1.2" />
-    <rect x="132" y="18" width="96" height="32" fill="none" stroke="rgba(255,255,255,0.11)" strokeWidth="1" />
-    <path d="M 138 104 A 46 46 0 0 0 222 104" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1.2" />
-
-    {/* Strafraum unten */}
-    <rect x="86" y="536" width="188" height="86" fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth="1.2" />
-    <rect x="132" y="590" width="96" height="32" fill="none" stroke="rgba(255,255,255,0.11)" strokeWidth="1" />
-    <path d="M 138 536 A 46 46 0 0 1 222 536" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1.2" />
+    <rect x="104" y="714" width="222" height="106" fill="none" stroke="rgba(0,0,0,0.09)" strokeWidth="1.2" />
+    <rect x="158" y="782" width="114" height="38" fill="none" stroke="rgba(0,0,0,0.075)" strokeWidth="1" />
+    <path d="M 164 714 A 54 54 0 0 1 266 714" fill="none" stroke="rgba(0,0,0,0.09)" strokeWidth="1.2" />
   </svg>
 );
 
-// 3. Flutlicht-Pokalabend-Kegel (Pokal-Slide)
-export const PokalFloodlightsSvg = () => (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 360 640"
-    preserveAspectRatio="xMidYMid slice"
-    className="absolute inset-0 w-full h-full pointer-events-none"
-  >
-    <defs>
-      <linearGradient id="pokal-cone-l" x1="0%" y1="0%" x2="80%" y2="80%">
-        <stop offset="0%" stopColor="#c084fc" stopOpacity="0.34" />
-        <stop offset="100%" stopColor="#c084fc" stopOpacity="0" />
-      </linearGradient>
-      <linearGradient id="pokal-cone-r" x1="100%" y1="0%" x2="20%" y2="80%">
-        <stop offset="0%" stopColor="#f4c542" stopOpacity="0.18" />
-        <stop offset="100%" stopColor="#f4c542" stopOpacity="0" />
-      </linearGradient>
-    </defs>
-    <polygon points="-20,0 90,0 320,560 110,560" fill="url(#pokal-cone-l)" />
-    <polygon points="380,0 270,0 40,560 250,560" fill="url(#pokal-cone-r)" />
-    {/* Stilisierte Flutlicht-Lampen oben */}
-    <g fill="#e9d5ff" opacity="0.6">
-      <rect x="18" y="8" width="12" height="3" />
-      <rect x="34" y="8" width="12" height="3" />
-      <rect x="314" y="8" width="12" height="3" />
-      <rect x="330" y="8" width="12" height="3" />
-    </g>
-  </svg>
-);
+// 3. Zentraler Full-Bleed Backdrop-Renderer (wird direkt im Story-Viewport gerendert!)
+export const SlideFullBleedBackdrop = ({ backdrop, accent }) => {
+  if (!backdrop) return null;
+
+  if (backdrop === 'tunnel_intro') {
+    return <FullBleedTunnelSvg accent={accent} intensity={1} />;
+  }
+  if (backdrop === 'tunnel_walkout') {
+    return <FullBleedTunnelSvg accent={accent} intensity={1.15} />;
+  }
+  if (backdrop === 'pitch_light') {
+    return <FullBleedLightPitchSvg accent={accent} />;
+  }
+  if (backdrop === 'signing_full') {
+    return (
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(132deg, rgba(168,85,247,0.38) 0%, rgba(15,10,28,0.92) 48%, rgba(34,211,238,0.22) 100%)',
+        }}
+      />
+    );
+  }
+  if (backdrop === 'pokal_arena') {
+    return (
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 85% 55% at 50% 18%, rgba(168,85,247,0.34) 0%, rgba(12,5,24,0.94) 68%), radial-gradient(circle at 50% 95%, rgba(244,197,66,0.12) 0%, transparent 50%)',
+        }}
+      />
+    );
+  }
+  return null;
+};
 
 // 4. Bundesliga VAR-Monitor-Rahmen (xP Zwischenseite)
 export const VarMonitorFrame = ({ color = '#818cf8' }) => (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 320 200"
-    className="w-full max-w-[310px] mx-auto overflow-visible"
-  >
-    {/* Sich selbst zeichnender Bildschirm-Rahmen */}
+  <svg aria-hidden="true" viewBox="0 0 320 200" className="w-full max-w-[310px] mx-auto overflow-visible">
     <Motion.path
       d="M 16 4 L 304 4 L 316 16 L 316 184 L 304 196 L 16 196 L 4 184 L 4 16 Z"
       fill="rgba(129, 140, 248, 0.06)"
@@ -255,7 +246,6 @@ export const VarMonitorFrame = ({ color = '#818cf8' }) => (
       animate={{ pathLength: 1, opacity: 1 }}
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
     />
-    {/* Vier Ecken-Reticles */}
     <path d="M 22 22 L 42 22 M 22 22 L 22 42" stroke="#ffffff" strokeWidth="2" opacity="0.7" />
     <path d="M 298 22 L 278 22 M 298 22 L 298 42" stroke="#ffffff" strokeWidth="2" opacity="0.7" />
     <path d="M 22 178 L 42 178 M 22 178 L 22 158" stroke="#ffffff" strokeWidth="2" opacity="0.7" />
@@ -263,22 +253,26 @@ export const VarMonitorFrame = ({ color = '#818cf8' }) => (
   </svg>
 );
 
-// 5. xP-Telemetrie-Abweichungsbalken
-export const XpTelemetryGauge = ({ delta = 0, accent = '#34d399', matchdays = [] }) => {
+// 5. App-Style Chamfered xP-Abweichungs-Chart (passend zu ChartShapes & Oktagon-Design)
+const BAR_CHAMFER_TOP = 'polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 0 100%, 0 3px)';
+const BAR_CHAMFER_BOT = 'polygon(0 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px))';
+
+export const XpTelemetryGauge = ({ delta = 0, accent = '#22c55e', matchdays = [] }) => {
   const clamped = Math.max(-1500, Math.min(1500, delta));
   const pct = Math.round(((clamped + 1500) / 3000) * 100);
   const xpDays = matchdays.filter((m) => m.xpDelta != null);
   const maxAbs = Math.max(180, ...xpDays.map((m) => Math.abs(m.xpDelta)));
 
   return (
-    <div className="space-y-4">
+    <ChamferCard cut={10} border="rgba(255,255,255,0.12)" bg="rgba(10, 14, 28, 0.85)" className="p-4 space-y-4">
+      {/* Gesamt-Abweichungsleiste mit Hexagon-Marker */}
       <div>
-        <div className="relative h-2.5 bg-white/[0.1] overflow-hidden">
-          <div className="absolute inset-y-0 left-1/2 w-[1.5px] bg-white/60 z-10" />
+        <div className="relative h-2 bg-white/[0.08]">
+          <div className="absolute inset-y-0 left-1/2 w-[1.5px] bg-white/55 z-10" />
           <Motion.div
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: 0.75, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-y-0"
             style={{
               left: delta >= 0 ? '50%' : `${pct}%`,
@@ -287,48 +281,65 @@ export const XpTelemetryGauge = ({ delta = 0, accent = '#34d399', matchdays = []
               background: accent,
             }}
           />
+          <Motion.div
+            initial={{ left: '50%', opacity: 0 }}
+            animate={{ left: `${pct}%`, opacity: 1 }}
+            transition={{ duration: 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 hex-beacon z-20"
+            style={{ background: '#ffffff' }}
+          />
         </div>
-        <div className="flex justify-between text-[9px] font-black uppercase tracking-[0.18em] text-[#7c859e] mt-1.5">
+        <div className="flex justify-between text-[9px] font-black uppercase tracking-[0.18em] text-[#7c859e] mt-2">
           <span>Unter xP</span>
           <span className="text-white/70">0 · xP-Linie</span>
           <span>Über xP</span>
         </div>
       </div>
 
+      {/* Gechamferte Spieltags-Abweichungsbalken mit ST-Achse */}
       {xpDays.length > 0 && (
         <div className="pt-3 border-t border-white/[0.08]">
-          <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-[0.18em] text-[#7c859e] mb-2">
+          <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-[0.18em] text-[#7c859e] mb-2.5">
             <span>Abweichung je Spieltag</span>
-            <span className="text-white/70">ST 1–{xpDays[xpDays.length - 1].day}</span>
+            <span className="text-white/70 tabular-nums">ST 1–{xpDays[xpDays.length - 1].day}</span>
           </div>
-          <div className="relative h-[66px] flex items-center gap-1">
-            <div className="absolute inset-x-0 top-1/2 h-[1px] bg-white/20 pointer-events-none" />
+          <div className="relative h-[86px] flex items-center gap-1.5">
+            <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-white/25 pointer-events-none" />
             {xpDays.map((m, idx) => {
               const ratio = Math.min(1, Math.abs(m.xpDelta) / maxAbs);
-              const hPct = Math.max(8, Math.round(ratio * 46));
+              const hPct = Math.max(10, Math.round(ratio * 44));
               const pos = m.xpDelta >= 0;
+              const col = pos ? '#22c55e' : '#ff5c3e';
               return (
                 <div key={m.day} className="flex-1 h-full relative">
                   <Motion.div
                     initial={{ scaleY: 0 }}
                     animate={{ scaleY: 1 }}
-                    transition={{ delay: 0.32 + idx * 0.03, duration: 0.4 }}
+                    transition={{ delay: 0.3 + idx * 0.03, duration: 0.4 }}
                     style={{
                       position: 'absolute',
                       height: `${hPct}%`,
                       width: '100%',
                       top: pos ? `${50 - hPct}%` : '50%',
                       transformOrigin: pos ? 'bottom' : 'top',
-                      background: pos ? '#34d399' : '#818cf8',
+                      background: `linear-gradient(${pos ? '180deg' : '0deg'}, ${col}, ${col}66)`,
+                      clipPath: pos ? BAR_CHAMFER_TOP : BAR_CHAMFER_BOT,
                     }}
                   />
                 </div>
               );
             })}
           </div>
+          <div className="flex gap-1.5 mt-1.5">
+            {xpDays.map((m) => (
+              <span key={m.day} className="flex-1 text-center text-[8px] font-black text-[#626978] tabular-nums">
+                {m.day}
+              </span>
+            ))}
+          </div>
         </div>
       )}
-    </div>
+    </ChamferCard>
   );
 };
 

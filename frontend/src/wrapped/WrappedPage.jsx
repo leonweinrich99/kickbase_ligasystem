@@ -344,14 +344,11 @@ export default function WrappedPage() {
         )}
       </div>
 
-      {/* Fullscreen Spotify-Wrapped Story Modal */}
+      {/* Fullscreen Season 1 Wrapped Story */}
       {activeWrapped && (
         <WrappedStory
           wrapped={activeWrapped}
           onClose={() => setActiveManagerId(null)}
-          adminPreview
-          managersList={managersList}
-          onSelectManager={(id) => setActiveManagerId(id)}
         />
       )}
     </div>

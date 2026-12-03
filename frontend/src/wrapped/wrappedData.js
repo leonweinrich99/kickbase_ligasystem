@@ -900,26 +900,30 @@ export function getWrappedSlideConfigs(wrapped) {
   const personaColor = wrapped.persona?.accent || '#ff5c3e';
 
   return [
-    { id: 'intro', label: 'Tunnel', durationMs: 5800, chromeTheme: 'dark', canvasBg: '#05060a', accent: league },
+    { id: 'intro', label: 'Tunnel', durationMs: 5800, chromeTheme: 'dark', canvasBg: '#05060a', accent: league, backdrop: 'tunnel_intro' },
     { id: 'points', label: 'Scoreboard', durationMs: 6500, chromeTheme: 'light', canvasBg: league, accent: '#05060a' },
-    { id: 'journey', label: 'Formkurve', durationMs: 8500, chromeTheme: 'dark', canvasBg: '#07080d', accent: '#f59e0b' },
+    { id: 'journey', label: 'Formkurve', durationMs: 8500, chromeTheme: 'dark', canvasBg: '#07080d', accent: league },
 
-    { id: 'interlude_squad', label: 'Deine Elf', isInterlude: true, durationMs: 3200, chromeTheme: 'light', canvasBg: '#f2efe9', accent: '#059669' },
-    { id: 'mvp', label: 'Walkout', durationMs: 9200, chromeTheme: 'dark', canvasBg: '#040c0a', accent: '#10b981' },
-    { id: 'top5', label: 'Aufstellung', durationMs: 7500, chromeTheme: 'dark', canvasBg: '#041a12', accent: '#34d399' },
+    // Kapitel 2: Einheitliche Off-White + Ligafarbe Welt (Slide 4, 5, 6)
+    { id: 'interlude_squad', label: 'Deine Elf', isInterlude: true, durationMs: 3200, chromeTheme: 'light', canvasBg: '#f2efe9', accent: league },
+    { id: 'mvp', label: 'Walkout', durationMs: 9200, chromeTheme: 'dark', canvasBg: '#05060a', accent: league, backdrop: 'tunnel_walkout' },
+    { id: 'top5', label: 'Aufstellung', durationMs: 7500, chromeTheme: 'light', canvasBg: '#f2efe9', accent: league, backdrop: 'pitch_light' },
 
+    // Kapitel 3: Transfers (Coral -> Quittung -> Full-bleed Signing)
     { id: 'interlude_market', label: 'Deadline Day', isInterlude: true, durationMs: 3200, chromeTheme: 'light', canvasBg: '#ff5c3e', accent: '#08090d' },
     { id: 'transfers_volume', label: 'Kassenbon', durationMs: 7500, chromeTheme: 'dark', canvasBg: '#090a0f', accent: '#22d3ee' },
-    { id: 'transfers_king', label: 'Rekord-Transfer', durationMs: 7500, chromeTheme: 'dark', canvasBg: '#0b0914', accent: '#a855f7' },
+    { id: 'transfers_king', label: 'Rekord-Transfer', durationMs: 7500, chromeTheme: 'dark', canvasBg: '#0b0914', accent: '#a855f7', backdrop: 'signing_full' },
 
+    // Kapitel 4: VAR & xP
     { id: 'interlude_xp', label: 'VAR-Check', isInterlude: true, durationMs: 3400, chromeTheme: 'dark', canvasBg: '#05060b', accent: '#818cf8' },
-    { id: 'xp', label: 'xP-Urteil', durationMs: 8000, chromeTheme: 'dark', canvasBg: '#060d1f', accent: wrapped.xp?.verdict === 'lucky' ? '#34d399' : '#818cf8' },
+    { id: 'xp', label: 'xP-Urteil', durationMs: 8000, chromeTheme: 'dark', canvasBg: '#060d1f', accent: wrapped.xp?.verdict === 'lucky' ? '#22c55e' : '#ff5c3e' },
 
-    { id: 'pokal', label: 'Flutlicht-Pokal', durationMs: 7500, chromeTheme: 'dark', canvasBg: '#130624', accent: '#c084fc' },
+    // Pokal-Pyramide
+    { id: 'pokal', label: 'Pokal', durationMs: 7800, chromeTheme: 'dark', canvasBg: '#0c0518', accent: '#c084fc', backdrop: 'pokal_arena' },
 
+    // Kapitel 5: Scouting -> DNA -> Finale 3D Pack & Double-Sided Card
     { id: 'interlude_dna', label: 'Scouting', isInterlude: true, durationMs: 3200, chromeTheme: 'light', canvasBg: '#f2efe9', accent: '#08090d' },
     { id: 'persona', label: 'Manager-DNA', durationMs: 8000, chromeTheme: 'dark', canvasBg: '#07080d', accent: personaColor },
-    { id: 'card', label: 'Karten-Pack', durationMs: null, chromeTheme: 'dark', canvasBg: '#050508', accent: '#f4c542' },
-    { id: 'summary', label: 'Poster', durationMs: null, chromeTheme: 'dark', canvasBg: '#06070c', accent: league },
+    { id: 'card', label: 'Manager-Karte', durationMs: null, chromeTheme: 'dark', canvasBg: '#050508', accent: '#f4c542' },
   ];
 }

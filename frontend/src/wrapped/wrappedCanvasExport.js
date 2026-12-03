@@ -102,7 +102,7 @@ export async function renderWrappedPosterBlob(wrapped, avatarUrl) {
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '900 72px Inter, system-ui, sans-serif';
-  ctx.fillText('HINRUNDE', 80, 205);
+  ctx.fillText('SEASON 1', 80, 205);
   ctx.fillStyle = accent;
   ctx.fillText('WRAPPED', 80, 282);
 

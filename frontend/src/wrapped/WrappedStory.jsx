@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
-import { X, Play, Pause, ChevronLeft, ChevronRight, ChevronDown, Users } from '../ui/icons';
+import { X, Play, Pause, ChevronLeft, ChevronRight } from '../ui/icons';
 import ManagerAvatar from '../ui/ManagerAvatar';
 import { getWrappedSlideConfigs } from './wrappedData';
 import WrappedSlideRenderer from './WrappedSlides';
+import { SlideFullBleedBackdrop } from './WrappedArt';
 
-// Subtiles geometrisches Hexagon-Raster im Hintergrund – adaptiert sich an
-// helle & dunkle Slide-Canvas-Welten.
+// Exakt das gleiche geometrische Hexagon-Muster wie in der Haupt-App
 const HexBackdropPattern = ({ isLight }) => (
   <svg
     aria-hidden="true"
@@ -45,20 +45,13 @@ const slideVariants = {
   }),
 };
 
-export default function WrappedStory({
-  wrapped,
-  onClose,
-  adminPreview = false,
-  managersList = [],
-  onSelectManager = null,
-}) {
+export default function WrappedStory({ wrapped, onClose }) {
   const slides = useMemo(() => (wrapped ? getWrappedSlideConfigs(wrapped) : []), [wrapped]);
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [paused, setPaused] = useState(false);
   const [holding, setHolding] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [switcherOpen, setSwitcherOpen] = useState(false);
 
   const holdTimerRef = useRef(null);
   const didHoldRef = useRef(false);
@@ -67,7 +60,7 @@ export default function WrappedStory({
 
   const safeIndex = Math.min(index, Math.max(0, slides.length - 1));
   const activeSlide = slides[safeIndex];
-  const isEffectivelyPaused = paused || holding || switcherOpen || !activeSlide?.durationMs;
+  const isEffectivelyPaused = paused || holding || !activeSlide?.durationMs;
 
   const goNext = useCallback(() => {
     setDirection(1);
@@ -91,7 +84,6 @@ export default function WrappedStory({
     setPaused(false);
   }, []);
 
-  // Lock body scroll while story is open
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -100,26 +92,20 @@ export default function WrappedStory({
     };
   }, []);
 
-  // Keyboard navigation
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        if (switcherOpen) setSwitcherOpen(false);
-        else onClose();
-      } else if (e.key === 'ArrowRight') {
-        goNext();
-      } else if (e.key === 'ArrowLeft') {
-        goPrev();
-      } else if (e.key === ' ') {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowRight') goNext();
+      else if (e.key === 'ArrowLeft') goPrev();
+      else if (e.key === ' ') {
         e.preventDefault();
         setPaused((p) => !p);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [goNext, goPrev, onClose, switcherOpen]);
+  }, [goNext, goPrev, onClose]);
 
-  // Smooth rAF auto-advance timer
   useEffect(() => {
     if (!activeSlide?.durationMs || isEffectivelyPaused) return undefined;
 
@@ -135,9 +121,7 @@ export default function WrappedStory({
       setProgress(next);
 
       if (next >= 1) {
-        if (safeIndex < slides.length - 1) {
-          goNext();
-        }
+        if (safeIndex < slides.length - 1) goNext();
         return;
       }
       rafId = requestAnimationFrame(tick);
@@ -149,7 +133,6 @@ export default function WrappedStory({
     };
   }, [activeSlide?.durationMs, isEffectivelyPaused, safeIndex, slides.length, goNext]);
 
-  // Pointer hold-to-pause & tap left/right navigation
   const handlePointerDown = (e) => {
     if (e.target.closest('button, a, select, input, [data-story-interactive="true"]')) return;
     didHoldRef.current = false;
@@ -179,17 +162,14 @@ export default function WrappedStory({
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
 
-    // Horizontal swipe takes priority
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
       if (dx < 0) goNext();
       else goPrev();
       return;
     }
 
-    // Ignore tap if user was holding to pause
     if (didHoldRef.current) return;
 
-    // Tap left 28% = previous, right 72% = next
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / rect.width;
     if (relX < 0.28) goPrev();
@@ -216,9 +196,9 @@ export default function WrappedStory({
       className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex items-center justify-center sm:p-4 select-none"
       role="dialog"
       aria-modal="true"
-      aria-label={`Hinrunde Wrapped für ${wrapped.name}`}
+      aria-label={`Season 1 Wrapped für ${wrapped.name}`}
     >
-      {/* Desktop Prev/Next Side Controls */}
+      {/* Desktop Prev */}
       <button
         type="button"
         onClick={goPrev}
@@ -241,11 +221,14 @@ export default function WrappedStory({
           paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)',
         }}
       >
+        {/* RANDLOSER FULL-BLEED SLIDE-BACKDROP (Scheinwerfer, Pitch, Signing, Pokal – 0 Clipping!) */}
+        <SlideFullBleedBackdrop backdrop={activeSlide.backdrop} accent={activeSlide.accent} />
+
+        {/* Subtiles Hexagon-Muster */}
         <HexBackdropPattern isLight={isLight} />
 
-        {/* TOP BAR: Adaptive Light/Dark Segmented Progress + Header Controls */}
+        {/* TOP BAR: Echtes Manager-View ohne Admin-Umschalter */}
         <div className="relative z-30 px-4 pt-1 shrink-0">
-          {/* Segmented Progress Bars (GPU scaleX, kein width-Jitter) */}
           <div className="flex gap-1 mb-3">
             {slides.map((s, i) => {
               const fill = i < safeIndex ? 1 : i === safeIndex ? activeBarProgress : 0;
@@ -276,43 +259,17 @@ export default function WrappedStory({
             })}
           </div>
 
-          {/* Identity + Controls */}
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0 relative">
+            <div className="flex items-center gap-2.5 min-w-0">
               <ManagerAvatar name={wrapped.name} size={28} ringColor={isLight ? '#000000' : wrapped.leagueColor} />
-              {adminPreview && managersList.length > 0 && onSelectManager ? (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSwitcherOpen((v) => !v);
-                  }}
-                  className={`flex items-center gap-1.5 min-w-0 px-2 py-1 rounded-lg border transition-colors cursor-pointer ${
-                    isLight
-                      ? 'bg-black/10 hover:bg-black/15 border-black/15 text-black'
-                      : 'bg-white/[0.07] hover:bg-white/[0.12] border-white/10 text-white'
-                  }`}
-                >
-                  <div className="min-w-0 text-left">
-                    <div className={`text-[11px] font-black truncate leading-tight ${isLight ? 'text-black' : 'text-white'}`}>
-                      {wrapped.name}
-                    </div>
-                    <div className={`text-[9px] font-bold uppercase tracking-wider leading-tight ${isLight ? 'text-black/65' : 'text-purple-300'}`}>
-                      Admin-Vorschau · {wrapped.leagueShort}
-                    </div>
-                  </div>
-                  <ChevronDown size={13} className={`shrink-0 ${isLight ? 'text-black/70' : 'text-gray-300'}`} />
-                </button>
-              ) : (
-                <div className="min-w-0">
-                  <div className={`text-xs font-black truncate leading-tight ${isLight ? 'text-black' : 'text-white'}`}>
-                    {wrapped.name}
-                  </div>
-                  <div className={`text-[9px] font-bold uppercase tracking-wider leading-tight ${isLight ? 'text-black/60' : 'text-[#8b92a5]'}`}>
-                    Hinrunde Wrapped · {activeSlide.label}
-                  </div>
+              <div className="min-w-0">
+                <div className={`text-xs font-black truncate leading-tight ${isLight ? 'text-black' : 'text-white'}`}>
+                  {wrapped.name}
                 </div>
-              )}
+                <div className={`text-[9px] font-bold uppercase tracking-wider leading-tight ${isLight ? 'text-black/60' : 'text-[#8b92a5]'}`}>
+                  Season 1 Wrapped · {activeSlide.label}
+                </div>
+              </div>
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
@@ -350,58 +307,6 @@ export default function WrappedStory({
               </button>
             </div>
           </div>
-
-          {/* Admin Quick Manager Switcher Dropdown */}
-          {switcherOpen && adminPreview && onSelectManager && (
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="mt-2 rounded-2xl bg-[#101117]/95 border border-white/15 shadow-2xl max-h-[52vh] overflow-y-auto p-2"
-            >
-              <div className="flex items-center justify-between px-2 py-1.5 border-b border-white/10 mb-1.5">
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-purple-300">
-                  <Users size={12} /> Manager wechseln ({managersList.length})
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSwitcherOpen(false)}
-                  className="text-[10px] font-bold text-[#8b92a5] hover:text-white cursor-pointer"
-                >
-                  Fertig
-                </button>
-              </div>
-              <div className="space-y-1">
-                {managersList.map((m) => {
-                  const active = m.id === wrapped.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => {
-                        onSelectManager(m.id);
-                        setSwitcherOpen(false);
-                        setProgress(0);
-                        progressRef.current = 0;
-                      }}
-                      className={`w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                        active ? 'bg-[#ff5c3e]/20 text-white' : 'hover:bg-white/[0.06] text-gray-200'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold truncate">{m.name}</div>
-                        <div className="text-[10px] text-[#8b92a5] truncate">
-                          <span style={{ color: m.leagueColor }} className="font-black">{m.leagueShort} #{m.rank}</span>
-                          {' · '}{m.personaTitle}
-                        </div>
-                      </div>
-                      <span className="text-[11px] font-black text-amber-400 tabular-nums shrink-0">
-                        {m.ratingScore ?? '—'}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* SLIDE BODY */}
@@ -426,7 +331,7 @@ export default function WrappedStory({
           </AnimatePresence>
         </div>
 
-        {/* BOTTOM FOOTER INDICATOR */}
+        {/* BOTTOM FOOTER */}
         <div
           className={`relative z-20 px-5 pt-1 flex items-center justify-between text-[10px] font-black uppercase tracking-[0.18em] shrink-0 ${
             isLight ? 'text-black/55' : 'text-[#626978]'
@@ -455,12 +360,21 @@ export default function WrappedStory({
               {holding ? 'Pausiert' : 'Weiter →'}
             </button>
           ) : (
-            <span>Fertig</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
+              className="text-white/80 hover:text-white transition-colors cursor-pointer"
+            >
+              Fertig
+            </button>
           )}
         </div>
       </div>
 
-      {/* Desktop Next Side Control */}
+      {/* Desktop Next */}
       <button
         type="button"
         onClick={goNext}
