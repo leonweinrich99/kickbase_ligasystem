@@ -111,6 +111,7 @@ const Pokal = lazyWithRetry(() => import('./Pokal'));
 const PokalRules = lazyWithRetry(() => import('./PokalRules'));
 const AdminPanel = lazyWithRetry(() => import('./AdminPanel'));
 const Advisor = lazyWithRetry(() => import('./Advisor'));
+const WrappedPage = lazyWithRetry(() => import('./wrapped/WrappedPage'));
 const Account = lazyWithRetry(() => import('./Account'));
 const Profile = lazyWithRetry(() => import('./Profile'));
 const ManagerRatingPage = lazyWithRetry(() => import('./ManagerRatingPage'));
@@ -165,6 +166,7 @@ function App() {
                     <Route path="/pokal-rules" element={<PokalRules />} />
                     <Route path="/admin" element={<AdminPanel />} />
                     <Route path="/admin/advisor" element={<Advisor />} />
+                    <Route path="/admin/wrapped" element={<WrappedPage />} />
                     <Route path="/account" element={<Account />} />
                     <Route path="/account/profile" element={<Profile />} />
                     <Route path="/account/manager-rating" element={<ManagerRatingPage />} />

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { collection, onSnapshot, doc, updateDoc, deleteField, query, orderBy, writeBatch } from 'firebase/firestore';
-import { Check, X, AlertTriangle, MoreVertical, RefreshCw, CheckCircle2, XCircle, Clock, Bell, BarChart3, Users, UserCheck } from './ui/icons';
+import { Check, X, AlertTriangle, MoreVertical, RefreshCw, CheckCircle2, XCircle, Clock, Bell, BarChart3, Users, UserCheck, Sparkles } from './ui/icons';
 import { db } from './firebase';
 import { useAuth } from './AuthContext';
 import PushNotificationCard from './PushNotificationCard';
@@ -296,6 +296,16 @@ const AdminPanel = () => {
             <PageHeader eyebrow="ADMIN" title="Panel" />
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <Link
+              to="/admin/wrapped"
+              aria-label="Hinrunde Wrapped Vorschau"
+              title="Hinrunde Wrapped Vorschau"
+              className="oct-sm px-2.5 h-9 inline-flex items-center gap-1.5 bg-[#ff5c3e]/15 hover:bg-[#ff5c3e]/25 text-[#ff5c3e] text-[10px] font-black uppercase tracking-widest transition-colors"
+              style={{ '--oct-bd': 'rgba(255, 92, 62, 0.45)' }}
+            >
+              <Sparkles size={13} />
+              <span className="hidden sm:inline">Wrapped</span>
+            </Link>
             <IconActionButton
               onClick={handleManualUpdate}
               disabled={isUpdating}

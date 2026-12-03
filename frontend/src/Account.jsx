@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion as Motion } from 'framer-motion';
-import { HelpCircle, Link2, ChevronRight, Pencil } from './ui/icons';
+import { HelpCircle, Link2, ChevronRight, Pencil, Sparkles } from './ui/icons';
 import { useAuth } from './AuthContext';
 import { useTour } from './Tour';
 import { useNextMatchday } from './useNextMatchday';
@@ -145,6 +145,31 @@ const Account = () => {
                 subtitle="Steuerung"
                 accentBorder="rgba(167, 139, 250, 0.28)"
               />
+              <Link
+                to="/admin/wrapped"
+                className="col-span-2 card-surface oct-md rounded-2xl p-3.5 flex items-center gap-3 hover:bg-[#1d1e24] active:scale-[0.98] transition-all group min-w-0"
+                style={{
+                  background: 'linear-gradient(120deg, rgba(255,92,62,0.14) 0%, rgba(23,23,28,0.82) 55%, rgba(168,85,247,0.16) 100%)',
+                  borderColor: 'rgba(255, 92, 62, 0.42)',
+                  '--oct-bd': 'rgba(255, 92, 62, 0.42)',
+                }}
+              >
+                <div className="w-8 h-8 hex-beacon bg-[#ff5c3e]/20 text-[#ff5c3e] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <Sparkles size={16} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[13px] font-bold text-gray-100 leading-tight truncate">Hinrunde Wrapped</span>
+                    <span className="text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 shrink-0">
+                      Preview
+                    </span>
+                  </div>
+                  <div className="text-[10px] font-medium text-[#9aa1b3] mt-0.5 truncate">
+                    Hinrunden-Rückblick im Story-Format testen (alle 26 Manager)
+                  </div>
+                </div>
+                <ChevronRight size={15} className="text-[#ff5c3e] shrink-0" />
+              </Link>
             </div>
           </Motion.div>
         )}
