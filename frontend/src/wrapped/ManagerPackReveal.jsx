@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { RotateCcw, ChevronRight, Shield, Share, Check, ArrowLeftRight } from '../ui/icons';
 import FifaManagerCard, { PRISM_CARD_PATH, TIER_THEME } from '../ui/FifaManagerCard';
@@ -75,7 +75,7 @@ const PrismCardBackFace = ({ wrapped, tierKey }) => {
     : '—';
 
   const rows = [
-    { label: 'PLATZIERUNG', value: `#${wrapped.rank}  ${wrapped.leagueShort}` },
+    { label: 'PLATZIERUNG', value: `#${wrapped.rank}` },
     { label: 'PUNKTE', value: formatPoints(wrapped.points) },
     { label: 'POKAL', value: shortPokalLabel(wrapped.pokal) },
     { label: 'WERT', value: wertStr },
@@ -229,16 +229,83 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
   const [phase, setPhase] = useState('sealed');
   const [ripProgress, setRipProgress] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [dragTilt, setDragTilt] = useState({ x: 0, y: 0 });
+  const [isDraggingCard, setIsDraggingCard] = useState(false);
+  const [gyroTilt, setGyroTilt] = useState({ x: 0, y: 0 });
+  const [gyroState, setGyroState] = useState(() => {
+    if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return 'unsupported';
+    if (typeof window.DeviceOrientationEvent?.requestPermission === 'function') return 'prompt';
+    return 'granted';
+  });
   const [sharing, setSharing] = useState(false);
   const [shareDone, setShareDone] = useState(null);
 
   const stripRef = useRef(null);
   const packDragRef = useRef({ active: false, startX: 0, moved: false });
   const cardDragRef = useRef({ active: false, startX: 0, startY: 0, moved: false });
+  const gyroBaseRef = useRef(null);
+  const gyroSmoothRef = useRef({ x: 0, y: 0 });
+  const gyroRequestedRef = useRef(false);
+
+  // iOS 13+ verlangt DeviceOrientationEvent.requestPermission() direkt in einer
+  // User-Geste (Tippen/Ziehen). Wir triggern das nahtlos beim Aufreißen oder per Button.
+  const requestGyroPermission = useCallback(async () => {
+    if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return;
+    const DOE = window.DeviceOrientationEvent;
+    if (typeof DOE.requestPermission === 'function') {
+      if (gyroRequestedRef.current) return;
+      gyroRequestedRef.current = true;
+      try {
+        const res = await DOE.requestPermission();
+        setGyroState(res === 'granted' ? 'granted' : 'denied');
+      } catch {
+        setGyroState('denied');
+      }
+    } else {
+      setGyroState('granted');
+    }
+  }, []);
+
+  // Live iPhone/Android Gyroskop-Steuerung (kalibriert sich auf den Haltewinkel!)
+  useEffect(() => {
+    if (phase !== 'revealed' || gyroState !== 'granted') return undefined;
+    gyroBaseRef.current = null;
+
+    const handleOrientation = (ev) => {
+      if (cardDragRef.current.active) return;
+      const beta = typeof ev.beta === 'number' ? ev.beta : null; // Neigung vor/zurück
+      const gamma = typeof ev.gamma === 'number' ? ev.gamma : null; // Neigung links/rechts
+      if (beta === null || gamma === null) return;
+
+      if (!gyroBaseRef.current) {
+        gyroBaseRef.current = { beta, gamma };
+      }
+
+      const dBeta = beta - gyroBaseRef.current.beta;
+      const dGamma = gamma - gyroBaseRef.current.gamma;
+
+      // Sanfter Low-Pass-Filter + ergonomisches Clamping
+      const targetX = Math.max(-18, Math.min(18, -dBeta * 0.55));
+      const targetY = Math.max(-22, Math.min(22, dGamma * 0.65));
+
+      const prev = gyroSmoothRef.current;
+      const nextX = prev.x + (targetX - prev.x) * 0.22;
+      const nextY = prev.y + (targetY - prev.y) * 0.22;
+      gyroSmoothRef.current = { x: nextX, y: nextY };
+      setGyroTilt({ x: nextX, y: nextY });
+    };
+
+    window.addEventListener('deviceorientation', handleOrientation, true);
+    return () => {
+      window.removeEventListener('deviceorientation', handleOrientation, true);
+    };
+  }, [phase, gyroState]);
+
+  const activeTilt = isDraggingCard ? dragTilt : gyroTilt;
 
   const triggerOpen = () => {
     if (phase !== 'sealed') return;
+    requestGyroPermission();
     setRipProgress(1);
     setPhase('ripping');
     setTimeout(() => {
@@ -250,6 +317,7 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
   const onStripPointerDown = (e) => {
     e.stopPropagation();
     if (phase !== 'sealed') return;
+    requestGyroPermission();
     packDragRef.current = { active: true, startX: e.clientX, moved: false };
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
@@ -282,6 +350,7 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
     e.stopPropagation();
     if (phase !== 'revealed') return;
     cardDragRef.current = { active: true, startX: e.clientX, startY: e.clientY, moved: false };
+    setIsDraggingCard(true);
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
 
@@ -294,7 +363,7 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
 
     const rotY = Math.max(-24, Math.min(24, dx * 0.22));
     const rotX = Math.max(-18, Math.min(18, -dy * 0.18));
-    setTilt({ x: rotX, y: rotY });
+    setDragTilt({ x: rotX, y: rotY });
   };
 
   const onCardPointerUp = (e) => {
@@ -302,7 +371,8 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
     if (!cardDragRef.current.active) return;
     const wasTap = !cardDragRef.current.moved;
     cardDragRef.current.active = false;
-    setTilt({ x: 0, y: 0 });
+    setIsDraggingCard(false);
+    setDragTilt({ x: 0, y: 0 });
     if (wasTap) {
       setFlipped((f) => !f);
     }
@@ -531,10 +601,11 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
               onPointerUp={onCardPointerUp}
               onPointerCancel={() => {
                 cardDragRef.current.active = false;
-                setTilt({ x: 0, y: 0 });
+                setIsDraggingCard(false);
+                setDragTilt({ x: 0, y: 0 });
               }}
-              animate={{ rotateX: tilt.x, rotateY: tilt.y }}
-              transition={cardDragRef.current.active ? { duration: 0.04 } : { type: 'spring', stiffness: 200, damping: 20 }}
+              animate={{ rotateX: activeTilt.x, rotateY: activeTilt.y }}
+              transition={isDraggingCard ? { duration: 0.04 } : { duration: 0.12, ease: 'easeOut' }}
               className="w-full max-w-[264px] sm:max-w-[280px] cursor-grab active:cursor-grabbing touch-none"
               style={{ transformStyle: 'preserve-3d' }}
             >
@@ -591,8 +662,23 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
           </p>
         ) : (
           <div className="space-y-2">
-            <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#8b92a5]">
-              Ziehen für 3D · Tippen zum Wenden
+            <div className="flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#8b92a5]">
+              <span>
+                {gyroState === 'granted' ? 'Neigen / Ziehen für 3D · Tippen zum Wenden' : 'Ziehen für 3D · Tippen zum Wenden'}
+              </span>
+              {gyroState === 'prompt' && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    gyroRequestedRef.current = false;
+                    requestGyroPermission();
+                  }}
+                  className="px-2 py-0.5 bg-white/10 text-white hover:bg-white/20 rounded cursor-pointer"
+                >
+                  Sensor an
+                </button>
+              )}
             </div>
             <div className="grid grid-cols-3 gap-2">
               <button

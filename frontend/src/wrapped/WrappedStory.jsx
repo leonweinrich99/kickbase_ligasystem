@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { X, Play, Pause, ChevronLeft, ChevronRight } from '../ui/icons';
-import ManagerAvatar from '../ui/ManagerAvatar';
 import { getWrappedSlideConfigs } from './wrappedData';
 import WrappedSlideRenderer from './WrappedSlides';
 import { SlideFullBleedBackdrop } from './WrappedArt';
@@ -259,53 +258,39 @@ export default function WrappedStory({ wrapped, onClose }) {
             })}
           </div>
 
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <ManagerAvatar name={wrapped.name} size={28} ringColor={isLight ? '#000000' : wrapped.leagueColor} />
-              <div className="min-w-0">
-                <div className={`text-xs font-black truncate leading-tight ${isLight ? 'text-black' : 'text-white'}`}>
-                  {wrapped.name}
-                </div>
-                <div className={`text-[9px] font-bold uppercase tracking-wider leading-tight ${isLight ? 'text-black/60' : 'text-[#8b92a5]'}`}>
-                  Season 1 Wrapped · {activeSlide.label}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              {activeSlide.durationMs && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setPaused((p) => !p);
-                  }}
-                  aria-label={paused ? 'Fortsetzen' : 'Pausieren'}
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
-                    isLight
-                      ? 'bg-black/10 hover:bg-black/20 text-black'
-                      : 'bg-white/[0.08] hover:bg-white/[0.14] text-white'
-                  }`}
-                >
-                  {paused || holding ? <Play size={13} /> : <Pause size={13} />}
-                </button>
-              )}
+          <div className="flex items-center justify-end gap-1.5">
+            {activeSlide.durationMs && (
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onClose();
+                  setPaused((p) => !p);
                 }}
-                aria-label="Schließen"
+                aria-label={paused ? 'Fortsetzen' : 'Pausieren'}
                 className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                   isLight
                     ? 'bg-black/10 hover:bg-black/20 text-black'
                     : 'bg-white/[0.08] hover:bg-white/[0.14] text-white'
                 }`}
               >
-                <X size={15} />
+                {paused || holding ? <Play size={13} /> : <Pause size={13} />}
               </button>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
+              aria-label="Schließen"
+              className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                isLight
+                  ? 'bg-black/10 hover:bg-black/20 text-black'
+                  : 'bg-white/[0.08] hover:bg-white/[0.14] text-white'
+              }`}
+            >
+              <X size={15} />
+            </button>
           </div>
         </div>
 
