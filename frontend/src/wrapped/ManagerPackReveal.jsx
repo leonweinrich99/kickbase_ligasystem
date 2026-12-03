@@ -229,54 +229,97 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
   const [phase, setPhase] = useState('sealed');
   const [ripProgress, setRipProgress] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [dragTilt, setDragTilt] = useState({ x: 0, y: 0 });
-  const [isDraggingCard, setIsDraggingCard] = useState(false);
-  const [gyroTilt, setGyroTilt] = useState({ x: 0, y: 0 });
   const [gyroState, setGyroState] = useState(() => {
-    if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return 'unsupported';
-    if (typeof window.DeviceOrientationEvent?.requestPermission === 'function') return 'prompt';
-    return 'granted';
+    if (typeof window === 'undefined') return 'unsupported';
+    const hasOrient = 'DeviceOrientationEvent' in window;
+    const hasMotion = 'DeviceMotionEvent' in window;
+    if (!hasOrient && !hasMotion) return 'unsupported';
+    const needsPerm =
+      typeof window.DeviceOrientationEvent?.requestPermission === 'function' ||
+      typeof window.DeviceMotionEvent?.requestPermission === 'function';
+    return needsPerm ? 'prompt' : 'granted';
   });
+  const [gyroActiveLive, setGyroActiveLive] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareDone, setShareDone] = useState(null);
 
   const stripRef = useRef(null);
+  const tiltRef = useRef(null);
   const packDragRef = useRef({ active: false, startX: 0, moved: false });
   const cardDragRef = useRef({ active: false, startX: 0, startY: 0, moved: false });
+  const targetTiltRef = useRef({ x: 0, y: 0 });
+  const currentTiltRef = useRef({ x: 0, y: 0 });
   const gyroBaseRef = useRef(null);
-  const gyroSmoothRef = useRef({ x: 0, y: 0 });
-  const gyroRequestedRef = useRef(false);
+  const accelBaseRef = useRef(null);
 
-  // iOS 13+ verlangt DeviceOrientationEvent.requestPermission() direkt in einer
-  // User-Geste (Tippen/Ziehen). Wir triggern das nahtlos beim Aufreißen oder per Button.
+  // iOS Safari / PWA erlaubt requestPermission() AUSSCHLIESSLICH direkt im onClick!
+  // Niemals aus onPointerDown aufrufen, sonst lehnt WebKit stumm ab.
   const requestGyroPermission = useCallback(async () => {
-    if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return;
-    const DOE = window.DeviceOrientationEvent;
-    if (typeof DOE.requestPermission === 'function') {
-      if (gyroRequestedRef.current) return;
-      gyroRequestedRef.current = true;
-      try {
-        const res = await DOE.requestPermission();
-        setGyroState(res === 'granted' ? 'granted' : 'denied');
-      } catch {
-        setGyroState('denied');
+    if (typeof window === 'undefined') return;
+    let granted = false;
+    try {
+      if (typeof window.DeviceOrientationEvent?.requestPermission === 'function') {
+        const res = await window.DeviceOrientationEvent.requestPermission();
+        if (res === 'granted') granted = true;
+      } else if ('DeviceOrientationEvent' in window) {
+        granted = true;
       }
-    } else {
-      setGyroState('granted');
+      if (typeof window.DeviceMotionEvent?.requestPermission === 'function') {
+        try {
+          const resM = await window.DeviceMotionEvent.requestPermission();
+          if (resM === 'granted') granted = true;
+        } catch {
+          // ignore if orientation already granted
+        }
+      }
+      setGyroState(granted ? 'granted' : 'prompt');
+    } catch {
+      // Falls Browser den Aufruf außerhalb eines Klicks ablehnt, bleibt der Button aktiv
+      setGyroState('prompt');
     }
   }, []);
 
-  // Live iPhone/Android Gyroskop-Steuerung (kalibriert sich auf den Haltewinkel!)
+  // 60fps GPU-Tilt-Loop direkt auf dem DOM-Ref (0 React Re-Renders -> butterweich auf iPhone!)
+  useEffect(() => {
+    if (phase !== 'revealed') return undefined;
+    let rafId = null;
+
+    const tick = () => {
+      const cur = currentTiltRef.current;
+      const tgt = targetTiltRef.current;
+      const factor = cardDragRef.current.active ? 0.35 : 0.16;
+      cur.x += (tgt.x - cur.x) * factor;
+      cur.y += (tgt.y - cur.y) * factor;
+
+      if (tiltRef.current) {
+        tiltRef.current.style.transform = `rotateX(${cur.x.toFixed(2)}deg) rotateY(${cur.y.toFixed(2)}deg)`;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [phase]);
+
+  // Live iPhone/Android Gyroskop + Accelerometer-Fallback
   useEffect(() => {
     if (phase !== 'revealed' || gyroState !== 'granted') return undefined;
     gyroBaseRef.current = null;
+    accelBaseRef.current = null;
+    let gotOrientation = false;
 
     const handleOrientation = (ev) => {
       if (cardDragRef.current.active) return;
-      const beta = typeof ev.beta === 'number' ? ev.beta : null; // Neigung vor/zurück
-      const gamma = typeof ev.gamma === 'number' ? ev.gamma : null; // Neigung links/rechts
+      const beta = typeof ev.beta === 'number' ? ev.beta : null;
+      const gamma = typeof ev.gamma === 'number' ? ev.gamma : null;
       if (beta === null || gamma === null) return;
 
+      if (!gotOrientation) {
+        gotOrientation = true;
+        setGyroActiveLive(true);
+      }
       if (!gyroBaseRef.current) {
         gyroBaseRef.current = { beta, gamma };
       }
@@ -284,28 +327,41 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
       const dBeta = beta - gyroBaseRef.current.beta;
       const dGamma = gamma - gyroBaseRef.current.gamma;
 
-      // Sanfter Low-Pass-Filter + ergonomisches Clamping
-      const targetX = Math.max(-18, Math.min(18, -dBeta * 0.55));
-      const targetY = Math.max(-22, Math.min(22, dGamma * 0.65));
-
-      const prev = gyroSmoothRef.current;
-      const nextX = prev.x + (targetX - prev.x) * 0.22;
-      const nextY = prev.y + (targetY - prev.y) * 0.22;
-      gyroSmoothRef.current = { x: nextX, y: nextY };
-      setGyroTilt({ x: nextX, y: nextY });
+      targetTiltRef.current = {
+        x: Math.max(-22, Math.min(22, -dBeta * 0.85)),
+        y: Math.max(-28, Math.min(28, dGamma * 0.95)),
+      };
     };
 
-    window.addEventListener('deviceorientation', handleOrientation, true);
+    // Fallback über Schwerkraft-Vektor, falls iOS-PWA nur devicemotion liefert
+    const handleMotion = (ev) => {
+      if (gotOrientation || cardDragRef.current.active) return;
+      const ag = ev.accelerationIncludingGravity;
+      if (!ag || typeof ag.x !== 'number' || typeof ag.y !== 'number') return;
+
+      setGyroActiveLive(true);
+      if (!accelBaseRef.current) {
+        accelBaseRef.current = { x: ag.x, y: ag.y };
+      }
+      const dx = ag.x - accelBaseRef.current.x;
+      const dy = ag.y - accelBaseRef.current.y;
+
+      targetTiltRef.current = {
+        x: Math.max(-22, Math.min(22, dy * 4.5)),
+        y: Math.max(-28, Math.min(28, dx * 5.2)),
+      };
+    };
+
+    window.addEventListener('deviceorientation', handleOrientation, false);
+    window.addEventListener('devicemotion', handleMotion, false);
     return () => {
-      window.removeEventListener('deviceorientation', handleOrientation, true);
+      window.removeEventListener('deviceorientation', handleOrientation, false);
+      window.removeEventListener('devicemotion', handleMotion, false);
     };
   }, [phase, gyroState]);
 
-  const activeTilt = isDraggingCard ? dragTilt : gyroTilt;
-
   const triggerOpen = () => {
     if (phase !== 'sealed') return;
-    requestGyroPermission();
     setRipProgress(1);
     setPhase('ripping');
     setTimeout(() => {
@@ -317,7 +373,6 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
   const onStripPointerDown = (e) => {
     e.stopPropagation();
     if (phase !== 'sealed') return;
-    requestGyroPermission();
     packDragRef.current = { active: true, startX: e.clientX, moved: false };
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
@@ -350,7 +405,6 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
     e.stopPropagation();
     if (phase !== 'revealed') return;
     cardDragRef.current = { active: true, startX: e.clientX, startY: e.clientY, moved: false };
-    setIsDraggingCard(true);
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
 
@@ -361,9 +415,10 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
     const dy = e.clientY - cardDragRef.current.startY;
     if (Math.hypot(dx, dy) > 8) cardDragRef.current.moved = true;
 
-    const rotY = Math.max(-24, Math.min(24, dx * 0.22));
-    const rotX = Math.max(-18, Math.min(18, -dy * 0.18));
-    setDragTilt({ x: rotX, y: rotY });
+    targetTiltRef.current = {
+      x: Math.max(-22, Math.min(22, -dy * 0.22)),
+      y: Math.max(-28, Math.min(28, dx * 0.25)),
+    };
   };
 
   const onCardPointerUp = (e) => {
@@ -371,8 +426,7 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
     if (!cardDragRef.current.active) return;
     const wasTap = !cardDragRef.current.moved;
     cardDragRef.current.active = false;
-    setIsDraggingCard(false);
-    setDragTilt({ x: 0, y: 0 });
+    targetTiltRef.current = { x: 0, y: 0 };
     if (wasTap) {
       setFlipped((f) => !f);
     }
@@ -535,7 +589,10 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
                 <Motion.div
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (phase === 'sealed') triggerOpen();
+                    if (phase === 'sealed') {
+                      if (gyroState === 'prompt') requestGyroPermission();
+                      triggerOpen();
+                    }
                   }}
                   animate={phase === 'ripping' ? { y: 36, opacity: 0 } : { y: 0, opacity: 1 }}
                   transition={{ duration: 0.36, ease: 'easeIn' }}
@@ -595,18 +652,16 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
             className="absolute inset-0 flex items-center justify-center z-20"
             style={{ perspective: '1100px' }}
           >
-            <Motion.div
+            <div
+              ref={tiltRef}
               onPointerDown={onCardPointerDown}
               onPointerMove={onCardPointerMove}
               onPointerUp={onCardPointerUp}
               onPointerCancel={() => {
                 cardDragRef.current.active = false;
-                setIsDraggingCard(false);
-                setDragTilt({ x: 0, y: 0 });
+                targetTiltRef.current = { x: 0, y: 0 };
               }}
-              animate={{ rotateX: activeTilt.x, rotateY: activeTilt.y }}
-              transition={isDraggingCard ? { duration: 0.04 } : { duration: 0.12, ease: 'easeOut' }}
-              className="w-full max-w-[264px] sm:max-w-[280px] cursor-grab active:cursor-grabbing touch-none"
+              className="w-full max-w-[264px] sm:max-w-[280px] cursor-grab active:cursor-grabbing touch-none will-change-transform"
               style={{ transformStyle: 'preserve-3d' }}
             >
               <Motion.div
@@ -645,7 +700,7 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
                   <PrismCardBackFace wrapped={wrapped} tierKey={tierKey} />
                 </div>
               </Motion.div>
-            </Motion.div>
+            </div>
           </Motion.div>
         )}
       </div>
@@ -662,21 +717,20 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
           </p>
         ) : (
           <div className="space-y-2">
-            <div className="flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#8b92a5]">
+            <div className="flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#8b92a5] flex-wrap">
               <span>
-                {gyroState === 'granted' ? 'Neigen / Ziehen für 3D · Tippen zum Wenden' : 'Ziehen für 3D · Tippen zum Wenden'}
+                {gyroActiveLive ? 'iPhone neigen / ziehen · Tippen zum Wenden' : 'Ziehen für 3D · Tippen zum Wenden'}
               </span>
               {gyroState === 'prompt' && (
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    gyroRequestedRef.current = false;
                     requestGyroPermission();
                   }}
-                  className="px-2 py-0.5 bg-white/10 text-white hover:bg-white/20 rounded cursor-pointer"
+                  className="px-2.5 py-1 bg-[#f4c542]/20 border border-[#f4c542]/60 text-[#f4c542] hover:bg-[#f4c542]/30 rounded text-[9px] font-black tracking-widest cursor-pointer"
                 >
-                  Sensor an
+                  3D-Sensor an
                 </button>
               )}
             </div>
