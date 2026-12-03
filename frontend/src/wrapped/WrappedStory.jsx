@@ -30,20 +30,17 @@ const HexBackdropPattern = () => (
 const slideVariants = {
   enter: (dir) => ({
     opacity: 0,
-    x: dir >= 0 ? 44 : -44,
-    scale: 0.97,
+    x: dir >= 0 ? 32 : -32,
   }),
   center: {
     opacity: 1,
     x: 0,
-    scale: 1,
-    transition: { duration: 0.36, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
   },
   exit: (dir) => ({
     opacity: 0,
-    x: dir >= 0 ? -44 : 44,
-    scale: 0.97,
-    transition: { duration: 0.24, ease: 'easeIn' },
+    x: dir >= 0 ? -32 : 32,
+    transition: { duration: 0.22, ease: 'easeIn' },
   }),
 };
 
@@ -234,36 +231,26 @@ export default function WrappedStory({
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
-        className="relative w-full h-full sm:w-[430px] sm:h-[min(840px,92dvh)] sm:oct-box bg-[#050508] overflow-hidden flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.9)]"
+        className="relative w-full h-full sm:w-[430px] sm:h-[min(840px,92dvh)] sm:rounded-3xl sm:border sm:border-white/15 bg-[#06060b] overflow-hidden flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.9)]"
         style={{
           paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)',
           paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)',
-          '--oct-bd': 'rgba(255,255,255,0.16)',
         }}
       >
-        {/* Dynamic Morphing Ambient Radial Glows */}
-        <Motion.div
-          key={`glow-top-${activeSlide.id}`}
-          initial={{ opacity: 0, scale: activeSlide.isInterlude ? 0.75 : 1 }}
-          animate={{ opacity: activeSlide.isInterlude ? 0.56 : 0.4, scale: 1 }}
-          transition={{ duration: 0.65 }}
-          className="absolute -top-24 -left-20 w-[360px] h-[360px] rounded-full blur-[95px] pointer-events-none"
-          style={{ background: activeSlide.glowTop }}
-        />
-        <Motion.div
-          key={`glow-bot-${activeSlide.id}`}
-          initial={{ opacity: 0, scale: activeSlide.isInterlude ? 0.75 : 1 }}
-          animate={{ opacity: activeSlide.isInterlude ? 0.46 : 0.32, scale: 1 }}
-          transition={{ duration: 0.65 }}
-          className="absolute -bottom-24 -right-20 w-[360px] h-[360px] rounded-full blur-[95px] pointer-events-none"
-          style={{ background: activeSlide.glowBottom }}
+        {/* GPU-Clean Radial-Gradient Backdrop (OHNE filter:blur, 0 Flackern!) */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none transition-all duration-700"
+          style={{
+            background: `radial-gradient(circle at 15% 10%, ${activeSlide.glowTop}${activeSlide.isInterlude ? '4a' : '38'} 0%, transparent 56%), radial-gradient(circle at 86% 88%, ${activeSlide.glowBottom}${activeSlide.isInterlude ? '40' : '2e'} 0%, transparent 56%)`,
+          }}
         />
 
         <HexBackdropPattern />
 
         {/* TOP BAR: Segmented Progress + Header Controls */}
         <div className="relative z-30 px-4 pt-1 shrink-0">
-          {/* Segmented Progress Bars */}
+          {/* Segmented Progress Bars (GPU scaleX, kein width-Jitter) */}
           <div className="flex gap-1 mb-3">
             {slides.map((s, i) => {
               const fill = i < safeIndex ? 1 : i === safeIndex ? activeBarProgress : 0;
@@ -282,8 +269,8 @@ export default function WrappedStory({
                   className="flex-1 h-[3px] rounded-full bg-white/20 overflow-hidden cursor-pointer py-1 -my-1 bg-clip-content"
                 >
                   <div
-                    className="h-full bg-white rounded-full transition-[width] duration-75"
-                    style={{ width: `${Math.round(fill * 100)}%` }}
+                    className="h-full w-full bg-white rounded-full origin-left will-change-transform"
+                    style={{ transform: `scaleX(${fill})` }}
                   />
                 </button>
               );
@@ -355,7 +342,7 @@ export default function WrappedStory({
           {switcherOpen && adminPreview && onSelectManager && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="mt-2 card-surface oct-md bg-[#101117]/95 border border-white/15 shadow-2xl max-h-[52vh] overflow-y-auto p-2"
+              className="mt-2 rounded-2xl bg-[#101117]/95 border border-white/15 shadow-2xl max-h-[52vh] overflow-y-auto p-2"
             >
               <div className="flex items-center justify-between px-2 py-1.5 border-b border-white/10 mb-1.5">
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-purple-300">
@@ -405,7 +392,7 @@ export default function WrappedStory({
         </div>
 
         {/* SLIDE BODY */}
-        <div className="relative z-20 flex-1 min-h-0 px-5 pt-3 pb-2 overflow-y-auto">
+        <div className="relative z-20 flex-1 min-h-0 px-5 pt-3 pb-2 overflow-x-hidden overflow-y-auto">
           <AnimatePresence mode="wait" custom={direction}>
             <Motion.div
               key={`${wrapped.id}-${activeSlide.id}`}
