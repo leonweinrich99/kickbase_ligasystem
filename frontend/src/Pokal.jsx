@@ -410,7 +410,7 @@ const Pokal = () => {
 
   return (
     <div className="min-h-screen bg-[#000000] p-4 sm:p-10 font-sans select-none">
-    <div className="max-w-[1600px] mx-auto bg-[#000000]">
+    <div className="max-w-[1600px] mx-auto">
       {/* Einheitlicher, overflow-sicherer Header */}
       <TabPageHeader
         className="mb-4 sm:mb-8"

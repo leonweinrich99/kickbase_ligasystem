@@ -280,7 +280,7 @@ const Dashboard = ({ data, currentView, onNext, onPrev, prevRanks, mode = 'live'
     : [];
 
   return (
-    <div className="max-w-[1400px] mx-auto bg-[#000000]">
+    <div className="max-w-[1400px] mx-auto">
       <Header
         participants={data.participants}
         currentView={currentView}

@@ -137,7 +137,8 @@ function App() {
   return (
     <AuthProvider>
       <Router>
-        <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#000000]">
+        <div className="app-shell min-h-screen w-full max-w-full overflow-x-clip">
+          <div className="app-hex-backdrop" aria-hidden="true" />
           <ScrollToTop />
 
           {/* Progressiver iOS-Safe-Area-Blur (angelehnt an Apples Liquid-Glass
