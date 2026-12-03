@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion as Motion } from 'framer-motion';
-import { HelpCircle, Link2, ChevronRight, Pencil, Sparkles } from './ui/icons';
+import { HelpCircle, Link2, ChevronRight, Pencil } from './ui/icons';
 import { useAuth } from './AuthContext';
 import { useTour } from './Tour';
 import { useNextMatchday } from './useNextMatchday';
@@ -154,8 +154,8 @@ const Account = () => {
                   '--oct-bd': 'rgba(255, 92, 62, 0.42)',
                 }}
               >
-                <div className="w-8 h-8 hex-beacon bg-[#ff5c3e]/20 text-[#ff5c3e] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                  <Sparkles size={16} />
+                <div className="w-8 h-8 flex items-center justify-center shrink-0">
+                  <img src={archiveLogo} alt="" className="w-7 h-7 object-contain group-hover:scale-105 transition-transform" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">

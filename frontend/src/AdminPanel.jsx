@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { collection, onSnapshot, doc, updateDoc, deleteField, query, orderBy, writeBatch } from 'firebase/firestore';
-import { Check, X, AlertTriangle, MoreVertical, RefreshCw, CheckCircle2, XCircle, Clock, Bell, BarChart3, Users, UserCheck, Sparkles } from './ui/icons';
+import { Check, X, AlertTriangle, MoreVertical, RefreshCw, CheckCircle2, XCircle, Clock, Bell, BarChart3, Users, UserCheck } from './ui/icons';
 import { db } from './firebase';
 import { useAuth } from './AuthContext';
 import PushNotificationCard from './PushNotificationCard';
@@ -15,6 +15,7 @@ import PageHeader from './ui/PageHeader';
 import CloseButton, { IconActionButton } from './ui/CloseButton';
 import StatusPill from './ui/StatusPill';
 import adminLogo from './assets/admin_logo.png';
+import archiveLogo from './assets/archive_logo.png';
 import AdminApplicationsCard, { ApplicationCard } from './AdminApplicationsCard';
 
 const STATUS_VARIANTS = { approved: 'green', pending: 'yellow', rejected: 'red' };
@@ -303,7 +304,7 @@ const AdminPanel = () => {
               className="oct-sm px-2.5 h-9 inline-flex items-center gap-1.5 bg-[#ff5c3e]/15 hover:bg-[#ff5c3e]/25 text-[#ff5c3e] text-[10px] font-black uppercase tracking-widest transition-colors"
               style={{ '--oct-bd': 'rgba(255, 92, 62, 0.45)' }}
             >
-              <Sparkles size={13} />
+              <img src={archiveLogo} alt="" className="w-4 h-4 object-contain shrink-0" />
               <span className="hidden sm:inline">Wrapped</span>
             </Link>
             <IconActionButton

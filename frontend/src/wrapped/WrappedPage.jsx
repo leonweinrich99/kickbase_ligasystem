@@ -2,14 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion as Motion } from 'framer-motion';
 import {
-  Sparkles,
   Play,
   Search,
-  Trophy,
-  TrendingUp,
-  TrendingDown,
   Zap,
-  ArrowLeftRight,
   Users,
 } from '../ui/icons';
 import { useAuth } from '../AuthContext';
@@ -18,6 +13,12 @@ import PageHeader from '../ui/PageHeader';
 import CloseButton from '../ui/CloseButton';
 import ManagerAvatar from '../ui/ManagerAvatar';
 import ligaLogo from '../assets/logo.png';
+import archiveLogo from '../assets/archive_logo.png';
+import advisorLogo from '../assets/advisor_logo.png';
+import newsLogo from '../assets/news_logo.png';
+import pokalLogo from '../assets/pokal_logo.png';
+import kaderLogo from '../assets/kader_logo.png';
+import spielplanLogo from '../assets/spielplan_logo.png';
 import {
   loadWrappedBundle,
   buildManagerWrapped,
@@ -86,7 +87,7 @@ export default function WrappedPage() {
       {
         key: 'scorer',
         label: 'Punkte-König',
-        icon: Trophy,
+        icon: ligaLogo,
         accent: '#f4c542',
         manager: topScorer,
         metric: `${formatPoints(topScorer.points)} Pkt`,
@@ -94,7 +95,7 @@ export default function WrappedPage() {
       {
         key: 'trader',
         label: 'Trading-Shark',
-        icon: ArrowLeftRight,
+        icon: advisorLogo,
         accent: '#22d3ee',
         manager: topTrader,
         metric: formatMoneyShort(topTrader.profit, { signed: true }),
@@ -102,7 +103,7 @@ export default function WrappedPage() {
       {
         key: 'lucky',
         label: 'Top-Überperformer',
-        icon: TrendingUp,
+        icon: newsLogo,
         accent: '#34d399',
         manager: topLucky,
         metric: `+${formatPoints(topLucky.xpDelta)} vs. xP`,
@@ -110,7 +111,7 @@ export default function WrappedPage() {
       {
         key: 'unlucky',
         label: 'Größter Pechvogel',
-        icon: TrendingDown,
+        icon: kaderLogo,
         accent: '#818cf8',
         manager: topUnlucky,
         metric: `${formatPoints(topUnlucky.xpDelta)} vs. xP`,
@@ -151,14 +152,7 @@ export default function WrappedPage() {
         {/* Top Header */}
         <div className="flex items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-            <div
-              className="w-12 h-12 sm:w-14 sm:h-14 hex-beacon flex items-center justify-center shrink-0"
-              style={{
-                background: 'linear-gradient(135deg, rgba(255,92,62,0.28), rgba(168,85,247,0.32))',
-              }}
-            >
-              <Sparkles size={24} className="text-[#ff5c3e]" />
-            </div>
+            <img src={archiveLogo} alt="Hinrunde Wrapped" className="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0" />
             <PageHeader eyebrow="ADMIN · VORSCHAU" title="Hinrunde Wrapped" />
           </div>
           <CloseButton onClick={goBack} />
@@ -190,9 +184,28 @@ export default function WrappedPage() {
             Spotify-Wrapped-Rückblick für unsere 26 Manager
           </h2>
           <p className="text-xs sm:text-[13px] text-[#b4bac9] mt-1.5 leading-relaxed max-w-xl">
-            10 interaktive Slides aus unseren echten Ligadaten: Punkte-Reise, Sahne-Spieltag, Top-5-Säulen,
-            Transfermarkt-Hustle, Glück vs. xP, Pokal-Weg, Manager-DNA, Metallic-Prism-Karte &amp; Story-Poster-Export.
+            Entzerrter 16-Slide-Story-Flow mit animierten Kapitel-Zwischenseiten, unseren Hexagon-Icons,
+            #1-MVP-Spotlight, Transfer-Kassensturz, xP-Wahrheit, Pokal-Weg, Manager-DNA &amp; Story-Poster-Export.
           </p>
+
+          <div className="mt-3.5 flex items-center gap-2 flex-wrap">
+            {[
+              { img: ligaLogo, label: 'Liga' },
+              { img: spielplanLogo, label: 'Spieltage' },
+              { img: kaderLogo, label: 'Kader' },
+              { img: advisorLogo, label: 'Markt' },
+              { img: newsLogo, label: 'xP' },
+              { img: pokalLogo, label: 'Pokal' },
+            ].map((item) => (
+              <span
+                key={item.label}
+                className="oct-pill inline-flex items-center gap-1.5 px-2 py-1 bg-white/[0.05] text-[9px] font-black uppercase tracking-wider text-[#b4bac9]"
+              >
+                <img src={item.img} alt="" className="w-3.5 h-3.5 object-contain" />
+                {item.label}
+              </span>
+            ))}
+          </div>
 
           <div className="mt-4 flex items-center gap-2.5 flex-wrap">
             <button
@@ -233,9 +246,7 @@ export default function WrappedPage() {
                 Hinrunden-Extreme zum Direkt-Testen
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {awards.map((a) => {
-                  const Icon = a.icon;
-                  return (
+                {awards.map((a) => (
                     <button
                       key={a.key}
                       type="button"
@@ -244,14 +255,13 @@ export default function WrappedPage() {
                       style={{ '--oct-bd': `${a.accent}44` }}
                     >
                       <div className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-wider" style={{ color: a.accent }}>
-                        <Icon size={11} />
+                        <img src={a.icon} alt="" className="w-4 h-4 object-contain shrink-0" />
                         <span className="truncate">{a.label}</span>
                       </div>
                       <div className="text-xs font-black text-white truncate mt-1.5">{a.manager.name}</div>
                       <div className="text-[11px] font-bold text-[#a1a8b8] tabular-nums mt-0.5">{a.metric}</div>
                     </button>
-                  );
-                })}
+                  ))}
               </div>
             </div>
 

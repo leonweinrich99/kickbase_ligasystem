@@ -894,15 +894,26 @@ export function getWrappedSlideConfigs(wrapped) {
   const xpColor = wrapped.xp?.verdict === 'lucky' ? '#10b981' : wrapped.xp?.verdict === 'unlucky' ? '#6366f1' : '#3b82f6';
 
   return [
-    { id: 'intro', label: 'Intro', durationMs: 6500, glowTop: league, glowBottom: '#ff5c3e' },
-    { id: 'points', label: 'Punkte', durationMs: 8000, glowTop: league, glowBottom: '#1d4ed8' },
-    { id: 'rollercoaster', label: 'Spieltage', durationMs: 9000, glowTop: '#f59e0b', glowBottom: '#f43f5e' },
-    { id: 'players', label: 'Top-Spieler', durationMs: 8500, glowTop: '#10b981', glowBottom: '#06b6d4' },
-    { id: 'transfers', label: 'Transfers', durationMs: 8500, glowTop: '#06b6d4', glowBottom: '#8b5cf6' },
-    { id: 'xp', label: 'Glück & xP', durationMs: 8500, glowTop: xpColor, glowBottom: '#4338ca' },
-    { id: 'pokal', label: 'Pokal', durationMs: 8000, glowTop: '#a855f7', glowBottom: '#7e22ce' },
-    { id: 'persona', label: 'Manager-DNA', durationMs: 9000, glowTop: personaColor, glowBottom: '#ff5c3e' },
-    { id: 'card', label: 'Rating-Karte', durationMs: 8000, glowTop: '#f4c542', glowBottom: league },
+    { id: 'intro', label: 'Intro', durationMs: 5500, glowTop: league, glowBottom: '#ff5c3e' },
+    { id: 'points', label: 'Punkte', durationMs: 6500, glowTop: league, glowBottom: '#1d4ed8' },
+    { id: 'journey', label: 'Spieltage', durationMs: 8500, glowTop: '#f59e0b', glowBottom: '#f43f5e' },
+
+    { id: 'interlude_squad', label: 'Kader', isInterlude: true, durationMs: 3600, glowTop: '#10b981', glowBottom: '#059669' },
+    { id: 'mvp', label: 'Dein MVP', durationMs: 6500, glowTop: '#10b981', glowBottom: '#22d3ee' },
+    { id: 'top5', label: 'Top 5', durationMs: 7000, glowTop: '#06b6d4', glowBottom: '#10b981' },
+
+    { id: 'interlude_market', label: 'Markt', isInterlude: true, durationMs: 3600, glowTop: '#22d3ee', glowBottom: '#8b5cf6' },
+    { id: 'transfers_volume', label: 'Deals & Profit', durationMs: 6500, glowTop: '#06b6d4', glowBottom: '#3b82f6' },
+    { id: 'transfers_king', label: 'Königstransfer', durationMs: 7000, glowTop: '#8b5cf6', glowBottom: '#06b6d4' },
+
+    { id: 'interlude_xp', label: 'xP-Check', isInterlude: true, durationMs: 3600, glowTop: '#6366f1', glowBottom: '#a855f7' },
+    { id: 'xp', label: 'Glück & xP', durationMs: 7500, glowTop: xpColor, glowBottom: '#4338ca' },
+
+    { id: 'pokal', label: 'Pokal', durationMs: 7000, glowTop: '#a855f7', glowBottom: '#7e22ce' },
+
+    { id: 'interlude_dna', label: 'Dein Typ', isInterlude: true, durationMs: 3600, glowTop: personaColor, glowBottom: '#f4c542' },
+    { id: 'persona', label: 'Manager-DNA', durationMs: 8000, glowTop: personaColor, glowBottom: '#ff5c3e' },
+    { id: 'card', label: 'Rating-Karte', durationMs: 7500, glowTop: '#f4c542', glowBottom: league },
     { id: 'summary', label: 'Poster', durationMs: null, glowTop: league, glowBottom: personaColor },
   ];
 }

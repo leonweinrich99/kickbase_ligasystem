@@ -244,18 +244,18 @@ export default function WrappedStory({
         {/* Dynamic Morphing Ambient Radial Glows */}
         <Motion.div
           key={`glow-top-${activeSlide.id}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.42 }}
-          transition={{ duration: 0.7 }}
-          className="absolute -top-24 -left-20 w-[340px] h-[340px] rounded-full blur-[95px] pointer-events-none"
+          initial={{ opacity: 0, scale: activeSlide.isInterlude ? 0.75 : 1 }}
+          animate={{ opacity: activeSlide.isInterlude ? 0.56 : 0.4, scale: 1 }}
+          transition={{ duration: 0.65 }}
+          className="absolute -top-24 -left-20 w-[360px] h-[360px] rounded-full blur-[95px] pointer-events-none"
           style={{ background: activeSlide.glowTop }}
         />
         <Motion.div
           key={`glow-bot-${activeSlide.id}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.34 }}
-          transition={{ duration: 0.7 }}
-          className="absolute -bottom-24 -right-20 w-[340px] h-[340px] rounded-full blur-[95px] pointer-events-none"
+          initial={{ opacity: 0, scale: activeSlide.isInterlude ? 0.75 : 1 }}
+          animate={{ opacity: activeSlide.isInterlude ? 0.46 : 0.32, scale: 1 }}
+          transition={{ duration: 0.65 }}
+          className="absolute -bottom-24 -right-20 w-[360px] h-[360px] rounded-full blur-[95px] pointer-events-none"
           style={{ background: activeSlide.glowBottom }}
         />
 
