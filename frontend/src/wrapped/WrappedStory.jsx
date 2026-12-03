@@ -5,12 +5,13 @@ import ManagerAvatar from '../ui/ManagerAvatar';
 import { getWrappedSlideConfigs } from './wrappedData';
 import WrappedSlideRenderer from './WrappedSlides';
 
-// Subtiles geometrisches Hexagon-Raster im Hintergrund – verankert die
-// Spotify-Wrapped-Slides visuell in der Kickbase-Ligasystem-Designsprache.
-const HexBackdropPattern = () => (
+// Subtiles geometrisches Hexagon-Raster im Hintergrund – adaptiert sich an
+// helle & dunkle Slide-Canvas-Welten.
+const HexBackdropPattern = ({ isLight }) => (
   <svg
     aria-hidden="true"
-    className="absolute inset-0 w-full h-full opacity-[0.055] pointer-events-none"
+    className="absolute inset-0 w-full h-full pointer-events-none"
+    style={{ opacity: isLight ? 0.05 : 0.045 }}
     xmlns="http://www.w3.org/2000/svg"
   >
     <defs>
@@ -18,7 +19,7 @@ const HexBackdropPattern = () => (
         <polygon
           points="28,2 52,15.5 52,42.5 28,56 4,42.5 4,15.5"
           fill="none"
-          stroke="#ffffff"
+          stroke={isLight ? '#000000' : '#ffffff'}
           strokeWidth="1"
         />
       </pattern>
@@ -207,6 +208,8 @@ export default function WrappedStory({
   if (!wrapped || !activeSlide) return null;
 
   const activeBarProgress = activeSlide.durationMs ? progress : 1;
+  const isLight = activeSlide.chromeTheme === 'light';
+  const canvasBg = activeSlide.canvasBg || '#06060b';
 
   return (
     <div
@@ -231,24 +234,16 @@ export default function WrappedStory({
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
-        className="relative w-full h-full sm:w-[430px] sm:h-[min(840px,92dvh)] sm:rounded-3xl sm:border sm:border-white/15 bg-[#06060b] overflow-hidden flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.9)]"
+        className="relative w-full h-full sm:w-[430px] sm:h-[min(840px,92dvh)] sm:rounded-3xl sm:border sm:border-white/15 overflow-hidden flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.9)] transition-colors duration-500"
         style={{
+          backgroundColor: canvasBg,
           paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)',
           paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)',
         }}
       >
-        {/* GPU-Clean Radial-Gradient Backdrop (OHNE filter:blur, 0 Flackern!) */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none transition-all duration-700"
-          style={{
-            background: `radial-gradient(circle at 15% 10%, ${activeSlide.glowTop}${activeSlide.isInterlude ? '4a' : '38'} 0%, transparent 56%), radial-gradient(circle at 86% 88%, ${activeSlide.glowBottom}${activeSlide.isInterlude ? '40' : '2e'} 0%, transparent 56%)`,
-          }}
-        />
+        <HexBackdropPattern isLight={isLight} />
 
-        <HexBackdropPattern />
-
-        {/* TOP BAR: Segmented Progress + Header Controls */}
+        {/* TOP BAR: Adaptive Light/Dark Segmented Progress + Header Controls */}
         <div className="relative z-30 px-4 pt-1 shrink-0">
           {/* Segmented Progress Bars (GPU scaleX, kein width-Jitter) */}
           <div className="flex gap-1 mb-3">
@@ -266,10 +261,14 @@ export default function WrappedStory({
                     setProgress(0);
                     progressRef.current = 0;
                   }}
-                  className="flex-1 h-[3px] rounded-full bg-white/20 overflow-hidden cursor-pointer py-1 -my-1 bg-clip-content"
+                  className={`flex-1 h-[3px] rounded-full overflow-hidden cursor-pointer py-1 -my-1 bg-clip-content ${
+                    isLight ? 'bg-black/20' : 'bg-white/20'
+                  }`}
                 >
                   <div
-                    className="h-full w-full bg-white rounded-full origin-left will-change-transform"
+                    className={`h-full w-full rounded-full origin-left will-change-transform ${
+                      isLight ? 'bg-black' : 'bg-white'
+                    }`}
                     style={{ transform: `scaleX(${fill})` }}
                   />
                 </button>
@@ -280,7 +279,7 @@ export default function WrappedStory({
           {/* Identity + Controls */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0 relative">
-              <ManagerAvatar name={wrapped.name} size={28} ringColor={wrapped.leagueColor} />
+              <ManagerAvatar name={wrapped.name} size={28} ringColor={isLight ? '#000000' : wrapped.leagueColor} />
               {adminPreview && managersList.length > 0 && onSelectManager ? (
                 <button
                   type="button"
@@ -288,22 +287,28 @@ export default function WrappedStory({
                     e.stopPropagation();
                     setSwitcherOpen((v) => !v);
                   }}
-                  className="flex items-center gap-1.5 min-w-0 px-2 py-1 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors cursor-pointer"
+                  className={`flex items-center gap-1.5 min-w-0 px-2 py-1 rounded-lg border transition-colors cursor-pointer ${
+                    isLight
+                      ? 'bg-black/10 hover:bg-black/15 border-black/15 text-black'
+                      : 'bg-white/[0.07] hover:bg-white/[0.12] border-white/10 text-white'
+                  }`}
                 >
                   <div className="min-w-0 text-left">
-                    <div className="text-[11px] font-black text-white truncate leading-tight">
+                    <div className={`text-[11px] font-black truncate leading-tight ${isLight ? 'text-black' : 'text-white'}`}>
                       {wrapped.name}
                     </div>
-                    <div className="text-[9px] font-bold text-purple-300 uppercase tracking-wider leading-tight">
+                    <div className={`text-[9px] font-bold uppercase tracking-wider leading-tight ${isLight ? 'text-black/65' : 'text-purple-300'}`}>
                       Admin-Vorschau · {wrapped.leagueShort}
                     </div>
                   </div>
-                  <ChevronDown size={13} className="text-gray-300 shrink-0" />
+                  <ChevronDown size={13} className={`shrink-0 ${isLight ? 'text-black/70' : 'text-gray-300'}`} />
                 </button>
               ) : (
                 <div className="min-w-0">
-                  <div className="text-xs font-black text-white truncate leading-tight">{wrapped.name}</div>
-                  <div className="text-[9px] font-bold text-[#8b92a5] uppercase tracking-wider leading-tight">
+                  <div className={`text-xs font-black truncate leading-tight ${isLight ? 'text-black' : 'text-white'}`}>
+                    {wrapped.name}
+                  </div>
+                  <div className={`text-[9px] font-bold uppercase tracking-wider leading-tight ${isLight ? 'text-black/60' : 'text-[#8b92a5]'}`}>
                     Hinrunde Wrapped · {activeSlide.label}
                   </div>
                 </div>
@@ -319,7 +324,11 @@ export default function WrappedStory({
                     setPaused((p) => !p);
                   }}
                   aria-label={paused ? 'Fortsetzen' : 'Pausieren'}
-                  className="w-8 h-8 oct-sm bg-white/[0.08] hover:bg-white/[0.14] flex items-center justify-center text-white transition-colors cursor-pointer"
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                    isLight
+                      ? 'bg-black/10 hover:bg-black/20 text-black'
+                      : 'bg-white/[0.08] hover:bg-white/[0.14] text-white'
+                  }`}
                 >
                   {paused || holding ? <Play size={13} /> : <Pause size={13} />}
                 </button>
@@ -331,7 +340,11 @@ export default function WrappedStory({
                   onClose();
                 }}
                 aria-label="Schließen"
-                className="w-8 h-8 oct-sm bg-white/[0.08] hover:bg-white/[0.14] flex items-center justify-center text-white transition-colors cursor-pointer"
+                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                  isLight
+                    ? 'bg-black/10 hover:bg-black/20 text-black'
+                    : 'bg-white/[0.08] hover:bg-white/[0.14] text-white'
+                }`}
               >
                 <X size={15} />
               </button>
@@ -414,7 +427,11 @@ export default function WrappedStory({
         </div>
 
         {/* BOTTOM FOOTER INDICATOR */}
-        <div className="relative z-20 px-5 pt-1 flex items-center justify-between text-[10px] font-black uppercase tracking-[0.18em] text-[#626978] shrink-0">
+        <div
+          className={`relative z-20 px-5 pt-1 flex items-center justify-between text-[10px] font-black uppercase tracking-[0.18em] shrink-0 ${
+            isLight ? 'text-black/55' : 'text-[#626978]'
+          }`}
+        >
           <button
             type="button"
             onClick={(e) => {
@@ -422,7 +439,7 @@ export default function WrappedStory({
               goPrev();
             }}
             disabled={safeIndex === 0}
-            className="hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
+            className={`disabled:opacity-40 transition-colors cursor-pointer ${isLight ? 'hover:text-black' : 'hover:text-white'}`}
           >
             {safeIndex + 1} / {slides.length} · {activeSlide.label}
           </button>
@@ -433,7 +450,7 @@ export default function WrappedStory({
                 e.stopPropagation();
                 goNext();
               }}
-              className="text-white/80 hover:text-white transition-colors cursor-pointer"
+              className={`transition-colors cursor-pointer ${isLight ? 'text-black/80 hover:text-black' : 'text-white/80 hover:text-white'}`}
             >
               {holding ? 'Pausiert' : 'Weiter →'}
             </button>

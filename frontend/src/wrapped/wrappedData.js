@@ -18,6 +18,7 @@ const LEAGUE_META = {
 };
 
 const POS_LABELS = { 1: 'TW', 2: 'ABW', 3: 'MF', 4: 'ST' };
+const POS_FULL = { 1: 'TORWART', 2: 'ABWEHR', 3: 'MITTELFELD', 4: 'STURM' };
 
 const ATTR_META = {
   kad: { key: 'kad', label: 'KAD', full: 'Kaderstärke', desc: 'Erwartete Startelf-Qualität (xP)' },
@@ -496,6 +497,7 @@ export function buildManagerWrapped(bundle, managerId) {
       const fullName = p.name || (meta ? `${meta.fn || ''} ${meta.ln || meta.n || ''}`.trim() : 'Unbekannt');
       const lastName = p.lastName || meta?.ln || fullName;
       const imagePath = p.imagePath || meta?.pim || '';
+      const teamImagePath = meta?.tim || '';
       const teamName = (p.teamName && p.teamName !== 'Unknown') ? p.teamName : (meta?.tn || '');
       const position = p.position || meta?.pos || 0;
 
@@ -523,8 +525,10 @@ export function buildManagerWrapped(bundle, managerId) {
         name: fullName,
         lastName,
         teamName,
+        teamImagePath,
         position,
         positionLabel: POS_LABELS[position] || '—',
+        positionFull: POS_FULL[position] || 'SPIELER',
         imagePath,
         totalPoints: 0,
         starts: 0,
@@ -538,6 +542,7 @@ export function buildManagerWrapped(bundle, managerId) {
         prev.bestDay = md;
       }
       if (!prev.imagePath && imagePath) prev.imagePath = imagePath;
+      if (!prev.teamImagePath && teamImagePath) prev.teamImagePath = teamImagePath;
       if (!prev.teamName && teamName) prev.teamName = teamName;
       playerMap.set(pid, prev);
 
@@ -671,7 +676,9 @@ export function buildManagerWrapped(bundle, managerId) {
       date: t.date,
       dateLabel: getBerlinDayKey(t.date) || '',
       imagePath: meta?.pim || '',
+      teamImagePath: meta?.tim || '',
       teamName: meta?.tn || '',
+      positionLabel: POS_LABELS[meta?.pos] || '',
       partner: t.sellerName && String(t.sellerName).trim().toLowerCase() !== normName
         ? t.sellerName
         : t.buyerName && String(t.buyerName).trim().toLowerCase() !== normName
@@ -891,29 +898,28 @@ export function buildAllManagersPreviewList(bundle) {
 export function getWrappedSlideConfigs(wrapped) {
   const league = wrapped.leagueColor || '#4ba6ff';
   const personaColor = wrapped.persona?.accent || '#ff5c3e';
-  const xpColor = wrapped.xp?.verdict === 'lucky' ? '#10b981' : wrapped.xp?.verdict === 'unlucky' ? '#6366f1' : '#3b82f6';
 
   return [
-    { id: 'intro', label: 'Intro', durationMs: 5500, glowTop: league, glowBottom: '#ff5c3e' },
-    { id: 'points', label: 'Punkte', durationMs: 6500, glowTop: league, glowBottom: '#1d4ed8' },
-    { id: 'journey', label: 'Spieltage', durationMs: 8500, glowTop: '#f59e0b', glowBottom: '#f43f5e' },
+    { id: 'intro', label: 'Tunnel', durationMs: 5800, chromeTheme: 'dark', canvasBg: '#05060a', accent: league },
+    { id: 'points', label: 'Scoreboard', durationMs: 6500, chromeTheme: 'light', canvasBg: league, accent: '#05060a' },
+    { id: 'journey', label: 'Formkurve', durationMs: 8500, chromeTheme: 'dark', canvasBg: '#07080d', accent: '#f59e0b' },
 
-    { id: 'interlude_squad', label: 'Kader', isInterlude: true, durationMs: 3600, glowTop: '#10b981', glowBottom: '#059669' },
-    { id: 'mvp', label: 'Dein MVP', durationMs: 6500, glowTop: '#10b981', glowBottom: '#22d3ee' },
-    { id: 'top5', label: 'Top 5', durationMs: 7000, glowTop: '#06b6d4', glowBottom: '#10b981' },
+    { id: 'interlude_squad', label: 'Deine Elf', isInterlude: true, durationMs: 3200, chromeTheme: 'light', canvasBg: '#f2efe9', accent: '#059669' },
+    { id: 'mvp', label: 'Walkout', durationMs: 9200, chromeTheme: 'dark', canvasBg: '#040c0a', accent: '#10b981' },
+    { id: 'top5', label: 'Aufstellung', durationMs: 7500, chromeTheme: 'dark', canvasBg: '#041a12', accent: '#34d399' },
 
-    { id: 'interlude_market', label: 'Markt', isInterlude: true, durationMs: 3600, glowTop: '#22d3ee', glowBottom: '#8b5cf6' },
-    { id: 'transfers_volume', label: 'Deals & Profit', durationMs: 6500, glowTop: '#06b6d4', glowBottom: '#3b82f6' },
-    { id: 'transfers_king', label: 'Königstransfer', durationMs: 7000, glowTop: '#8b5cf6', glowBottom: '#06b6d4' },
+    { id: 'interlude_market', label: 'Deadline Day', isInterlude: true, durationMs: 3200, chromeTheme: 'light', canvasBg: '#ff5c3e', accent: '#08090d' },
+    { id: 'transfers_volume', label: 'Kassenbon', durationMs: 7500, chromeTheme: 'dark', canvasBg: '#090a0f', accent: '#22d3ee' },
+    { id: 'transfers_king', label: 'Rekord-Transfer', durationMs: 7500, chromeTheme: 'dark', canvasBg: '#0b0914', accent: '#a855f7' },
 
-    { id: 'interlude_xp', label: 'xP-Check', isInterlude: true, durationMs: 3600, glowTop: '#6366f1', glowBottom: '#a855f7' },
-    { id: 'xp', label: 'Glück & xP', durationMs: 7500, glowTop: xpColor, glowBottom: '#4338ca' },
+    { id: 'interlude_xp', label: 'VAR-Check', isInterlude: true, durationMs: 3400, chromeTheme: 'dark', canvasBg: '#05060b', accent: '#818cf8' },
+    { id: 'xp', label: 'xP-Urteil', durationMs: 8000, chromeTheme: 'dark', canvasBg: '#060d1f', accent: wrapped.xp?.verdict === 'lucky' ? '#34d399' : '#818cf8' },
 
-    { id: 'pokal', label: 'Pokal', durationMs: 7000, glowTop: '#a855f7', glowBottom: '#7e22ce' },
+    { id: 'pokal', label: 'Flutlicht-Pokal', durationMs: 7500, chromeTheme: 'dark', canvasBg: '#130624', accent: '#c084fc' },
 
-    { id: 'interlude_dna', label: 'Dein Typ', isInterlude: true, durationMs: 3400, glowTop: personaColor, glowBottom: '#f4c542' },
-    { id: 'persona', label: 'Manager-DNA', durationMs: 8000, glowTop: personaColor, glowBottom: '#ff5c3e' },
-    { id: 'card', label: 'Karten-Pack', durationMs: null, glowTop: '#f4c542', glowBottom: league },
-    { id: 'summary', label: 'Poster', durationMs: null, glowTop: league, glowBottom: personaColor },
+    { id: 'interlude_dna', label: 'Scouting', isInterlude: true, durationMs: 3200, chromeTheme: 'light', canvasBg: '#f2efe9', accent: '#08090d' },
+    { id: 'persona', label: 'Manager-DNA', durationMs: 8000, chromeTheme: 'dark', canvasBg: '#07080d', accent: personaColor },
+    { id: 'card', label: 'Karten-Pack', durationMs: null, chromeTheme: 'dark', canvasBg: '#050508', accent: '#f4c542' },
+    { id: 'summary', label: 'Poster', durationMs: null, chromeTheme: 'dark', canvasBg: '#06070c', accent: league },
   ];
 }
