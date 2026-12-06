@@ -1,14 +1,14 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Minus, Plus, RotateCcw, Trophy } from './ui/icons';
+import { Check, Minus, Plus, RefreshCw, RotateCcw, Trophy } from './ui/icons';
 import logo from './assets/pokal_logo.png';
 import LoadingScreen from './LoadingScreen';
 import useMinimumDelay from './useMinimumDelay';
 import { shouldShowSplash, markSplashShown } from './appLoadState';
 import ManagerAvatar from './ui/ManagerAvatar';
 import TabPageHeader from './ui/TabPageHeader';
-import { isMatchdayWindowBerlin } from './matchdaySchedule';
+import { isMatchdayWindowBerlin, isPokalRoundLiveWindow } from './matchdaySchedule';
 import { isOctagonUI } from './ui/shapeTheme';
 
 // "Sieger SF13" & Co. sind Platzhalter für noch nicht ausgespielte Partien,
@@ -257,6 +257,9 @@ const Pokal = () => {
   const [leagueColors, setLeagueColors] = useState({});
   const [nameToId, setNameToId] = useState({});
   const [pokalMembers, setPokalMembers] = useState(null);
+  const [liveScoresByDay, setLiveScoresByDay] = useState({});
+  const [liveLoading, setLiveLoading] = useState(false);
+  const liveFetchedRef = useRef(false);
   const navigate = useNavigate();
   const minDelayElapsed = useMinimumDelay(1800);
 
@@ -305,7 +308,95 @@ const Pokal = () => {
   };
 
   const roundSchedule = data?.meta?.roundSchedule || {};
-  const currentRound = getCurrentRound(data, currentMatchday);
+
+  // Ermittelt, ob gerade eine unentschiedene Pokalrunde im Live-Fenster laeuft
+  // (oder bereits vorlaeufige Punkte hat) und holt dafuer aktuelle Punkte.
+  const liveRoundInfo = useMemo(() => {
+    if (!data) return null;
+    for (const roundName of rounds) {
+      const schedule = data?.meta?.roundSchedule?.[roundName];
+      if (!schedule?.matchday) continue;
+      const matches = getRoundMatches(data, roundName);
+      const unresolved = matches.filter(
+        (m) => !m.winner && !m.isBye && !isPlaceholderName(m.p1) && !isPlaceholderName(m.p2)
+      );
+      if (unresolved.length === 0) continue;
+      const hasProvisional = unresolved.some((m) => m.provisional);
+      if (hasProvisional || isPokalRoundLiveWindow(schedule, currentMatchday)) {
+        return { roundName, matchday: Number(schedule.matchday), matches: unresolved };
+      }
+    }
+    return null;
+  }, [data, currentMatchday]);
+
+  const fetchLivePokalScores = useCallback(async () => {
+    if (!liveRoundInfo || Object.keys(nameToId).length === 0) return;
+    const ids = new Set();
+    liveRoundInfo.matches.forEach((m) => {
+      if (nameToId[m.p1]) ids.add(String(nameToId[m.p1]));
+      if (nameToId[m.p2]) ids.add(String(nameToId[m.p2]));
+    });
+    if (ids.size === 0) return;
+
+    setLiveLoading(true);
+    try {
+      const res = await fetch(
+        `/api/live-pokal?dayNumber=${encodeURIComponent(String(liveRoundInfo.matchday))}&userIds=${encodeURIComponent([...ids].join(','))}`
+      );
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json?.scores && typeof json.scores === 'object') {
+        setLiveScoresByDay((prev) => ({
+          ...prev,
+          [liveRoundInfo.matchday]: json.scores,
+        }));
+      }
+    } catch {
+      // Stiller Fallback auf statische pokal-data.json
+    } finally {
+      setLiveLoading(false);
+    }
+  }, [liveRoundInfo, nameToId]);
+
+  useEffect(() => {
+    if (!liveRoundInfo || Object.keys(nameToId).length === 0 || liveFetchedRef.current) return;
+    liveFetchedRef.current = true;
+    fetchLivePokalScores();
+  }, [liveRoundInfo, nameToId, fetchLivePokalScores]);
+
+  const displayData = useMemo(() => {
+    if (!data) return null;
+    if (!liveRoundInfo || !liveScoresByDay[liveRoundInfo.matchday]) return data;
+    const scores = liveScoresByDay[liveRoundInfo.matchday];
+    const targetKeys = ROUND_MATCHES_KEYS[liveRoundInfo.roundName] || [];
+    if (targetKeys.length === 0) return data;
+
+    const next = { ...data };
+    for (const key of targetKeys) {
+      next[key] = (data[key] || []).map((m) => {
+        if (m.winner || m.isBye || isPlaceholderName(m.p1) || isPlaceholderName(m.p2)) return m;
+        const id1 = nameToId[m.p1] != null ? String(nameToId[m.p1]) : null;
+        const id2 = nameToId[m.p2] != null ? String(nameToId[m.p2]) : null;
+        const s1 = id1 ? scores[id1] : null;
+        const s2 = id2 ? scores[id2] : null;
+        const hasLive =
+          s1?.livePoints != null ||
+          s2?.livePoints != null ||
+          Boolean(s1?.hasLineup) ||
+          Boolean(s2?.hasLineup);
+        if (!hasLive) return m;
+        return {
+          ...m,
+          score1: s1?.livePoints ?? m.score1 ?? 0,
+          score2: s2?.livePoints ?? m.score2 ?? 0,
+          provisional: true,
+        };
+      });
+    }
+    return next;
+  }, [data, liveRoundInfo, liveScoresByDay, nameToId]);
+
+  const currentRound = getCurrentRound(displayData || data, currentMatchday);
 
   // Schiebt den horizontalen Runden-Umschalter oben zuverlässig auf die aktive
   // Runde (exaktes scrollTo statt scrollIntoView, damit auch nach dem Splash-Screen
@@ -419,13 +510,27 @@ const Pokal = () => {
         accentColor="#8b5cf6"
         title="Pokal"
         right={(
-          <Link
-            to="/pokal-rules"
-            className="sm:hidden oct-pill oct-bd-purple shrink-0 flex items-center gap-1.5 bg-[#171717] border border-[#8b5cf6]/40 hover:border-[#8b5cf6] transition-colors rounded-full pl-2.5 pr-3 py-1.5 shadow-lg active:scale-95 group"
-          >
-            <span className="oct-sm oct-bd-none text-[7px] font-black uppercase text-white bg-[#8b5cf6] rounded-full px-1.5 py-0.5 tracking-widest leading-none">Neu</span>
-            <span className="text-[10px] font-bold text-gray-300 group-hover:text-white transition-colors whitespace-nowrap">Pokalmodus</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            {liveRoundInfo && (
+              <button
+                type="button"
+                onClick={fetchLivePokalScores}
+                disabled={liveLoading}
+                title="Live-Punkte aktualisieren"
+                className="oct-pill oct-bd-purple shrink-0 flex items-center gap-1.5 bg-[#171717] border border-[#8b5cf6]/40 hover:border-[#8b5cf6] transition-colors rounded-full px-2.5 py-1.5 shadow-lg active:scale-95 disabled:opacity-60 cursor-pointer"
+              >
+                <RefreshCw size={12} className={`text-[#c4b5fd] ${liveLoading ? 'animate-spin' : ''}`} />
+                <span className="text-[10px] font-bold text-gray-200 whitespace-nowrap">Live</span>
+              </button>
+            )}
+            <Link
+              to="/pokal-rules"
+              className="sm:hidden oct-pill oct-bd-purple shrink-0 flex items-center gap-1.5 bg-[#171717] border border-[#8b5cf6]/40 hover:border-[#8b5cf6] transition-colors rounded-full pl-2.5 pr-3 py-1.5 shadow-lg active:scale-95 group"
+            >
+              <span className="oct-sm oct-bd-none text-[7px] font-black uppercase text-white bg-[#8b5cf6] rounded-full px-1.5 py-0.5 tracking-widest leading-none">Neu</span>
+              <span className="text-[10px] font-bold text-gray-300 group-hover:text-white transition-colors whitespace-nowrap">Pokalmodus</span>
+            </Link>
+          </div>
         )}
       >
         {/* Runden-Umschalter (mobil), automatisch auf aktuelle Runde durchgeschoben */}
@@ -491,11 +596,11 @@ const Pokal = () => {
               }}
               className="w-full"
             >
-              {activeRound === 'Sechzehntelfinale' && <MobileRoundView matches={[...data.roundOf32Left, ...data.roundOf32Right]} isFirstRound={true} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />}
-              {activeRound === 'Achtelfinale' && <MobileRoundView matches={[...data.roundOf16Left, ...data.roundOf16Right]} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />}
-              {activeRound === 'Viertelfinale' && <MobileRoundView matches={[...data.quarterFinalsLeft, ...data.quarterFinalsRight]} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />}
-              {activeRound === 'Halbfinale' && <MobileRoundView matches={[...data.semiFinalsLeft, ...data.semiFinalsRight]} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />}
-              {activeRound === 'Finale' && <MobileRoundView matches={data.final} isFinal={true} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />}
+              {activeRound === 'Sechzehntelfinale' && <MobileRoundView matches={[...displayData.roundOf32Left, ...displayData.roundOf32Right]} isFirstRound={true} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />}
+              {activeRound === 'Achtelfinale' && <MobileRoundView matches={[...displayData.roundOf16Left, ...displayData.roundOf16Right]} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />}
+              {activeRound === 'Viertelfinale' && <MobileRoundView matches={[...displayData.quarterFinalsLeft, ...displayData.quarterFinalsRight]} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />}
+              {activeRound === 'Halbfinale' && <MobileRoundView matches={[...displayData.semiFinalsLeft, ...displayData.semiFinalsRight]} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />}
+              {activeRound === 'Finale' && <MobileRoundView matches={displayData.final} isFinal={true} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -529,10 +634,10 @@ const Pokal = () => {
           
           {/* Left Bracket */}
           <div className="flex gap-4 sm:gap-8 flex-1">
-            <RoundColumn matches={data.roundOf32Left} title="Sechzehntelfinale" schedule={roundSchedule.Sechzehntelfinale} isCurrent={currentRound === 'Sechzehntelfinale'} markFirst leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
-            <RoundColumn matches={data.roundOf16Left} title="Achtelfinale" schedule={roundSchedule.Achtelfinale} isCurrent={currentRound === 'Achtelfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
-            <RoundColumn matches={data.quarterFinalsLeft} title="Viertelfinale" schedule={roundSchedule.Viertelfinale} isCurrent={currentRound === 'Viertelfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
-            <RoundColumn matches={data.semiFinalsLeft} title="Halbfinale" schedule={roundSchedule.Halbfinale} isCurrent={currentRound === 'Halbfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
+            <RoundColumn matches={displayData.roundOf32Left} title="Sechzehntelfinale" schedule={roundSchedule.Sechzehntelfinale} isCurrent={currentRound === 'Sechzehntelfinale'} markFirst leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
+            <RoundColumn matches={displayData.roundOf16Left} title="Achtelfinale" schedule={roundSchedule.Achtelfinale} isCurrent={currentRound === 'Achtelfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
+            <RoundColumn matches={displayData.quarterFinalsLeft} title="Viertelfinale" schedule={roundSchedule.Viertelfinale} isCurrent={currentRound === 'Viertelfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
+            <RoundColumn matches={displayData.semiFinalsLeft} title="Halbfinale" schedule={roundSchedule.Halbfinale} isCurrent={currentRound === 'Halbfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
           </div>
 
           {/* Center (Final) */}
@@ -540,7 +645,7 @@ const Pokal = () => {
             <div className="text-[14px] sm:text-[18px] font-black uppercase text-[#8b5cf6] tracking-widest mb-8 text-center drop-shadow-[0_0_10px_rgba(139,92,246,0.5)]">
               Finale
             </div>
-            {data.final.map(match => (
+            {displayData.final.map(match => (
               <MatchBox key={match.id} match={match} isFinal={true} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
             ))}
             {/* Trophy Icon underneath final */}
@@ -551,10 +656,10 @@ const Pokal = () => {
 
           {/* Right Bracket */}
           <div className="flex gap-4 sm:gap-8 flex-1 flex-row-reverse">
-            <RoundColumn matches={data.roundOf32Right} title="Sechzehntelfinale" schedule={roundSchedule.Sechzehntelfinale} isCurrent={currentRound === 'Sechzehntelfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
-            <RoundColumn matches={data.roundOf16Right} title="Achtelfinale" schedule={roundSchedule.Achtelfinale} isCurrent={currentRound === 'Achtelfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
-            <RoundColumn matches={data.quarterFinalsRight} title="Viertelfinale" schedule={roundSchedule.Viertelfinale} isCurrent={currentRound === 'Viertelfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
-            <RoundColumn matches={data.semiFinalsRight} title="Halbfinale" schedule={roundSchedule.Halbfinale} isCurrent={currentRound === 'Halbfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
+            <RoundColumn matches={displayData.roundOf32Right} title="Sechzehntelfinale" schedule={roundSchedule.Sechzehntelfinale} isCurrent={currentRound === 'Sechzehntelfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
+            <RoundColumn matches={displayData.roundOf16Right} title="Achtelfinale" schedule={roundSchedule.Achtelfinale} isCurrent={currentRound === 'Achtelfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
+            <RoundColumn matches={displayData.quarterFinalsRight} title="Viertelfinale" schedule={roundSchedule.Viertelfinale} isCurrent={currentRound === 'Viertelfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
+            <RoundColumn matches={displayData.semiFinalsRight} title="Halbfinale" schedule={roundSchedule.Halbfinale} isCurrent={currentRound === 'Halbfinale'} leagueColors={leagueColors} nameToId={nameToId} onOpenCompare={handleOpenCompare} pokalMembers={pokalMembers} />
           </div>
 
         </div>

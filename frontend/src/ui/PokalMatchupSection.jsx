@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Trophy } from './icons';
+import { RefreshCw, Trophy } from './icons';
 import ManagerAvatar from './ManagerAvatar';
 import LiveLineupPitch from './LiveLineupGrid';
 import { buildLineupWithDummies } from '../liveLineupUtils';
 import { loadPlayerCatalogBundle } from '../playerDetailData';
+import { isPokalRoundLiveWindow } from '../matchdaySchedule';
 
 const ROUND_MAP = [
   { name: 'Sechzehntelfinale', keys: ['roundOf32Left', 'roundOf32Right'] },
@@ -79,6 +80,7 @@ const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
   }, [setSearchParams]);
   // On-demand Live-/Fallback-Ergebnisse pro userId, damit Hin- und Herschalten sofort geht
   const [liveByUserId, setLiveByUserId] = useState({});
+  const [liveRefreshing, setLiveRefreshing] = useState(false);
   const inFlightIdsRef = useRef(new Set());
 
   const currentKey = pokalMatchId || '__default__';
@@ -118,66 +120,114 @@ const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
   const score2 = match ? (isReversed ? match.score1 : match.score2) : null;
   const winner1 = match ? (isReversed ? match.winner === 2 : match.winner === 1) : false;
   const winner2 = match ? (isReversed ? match.winner === 1 : match.winner === 2) : false;
-  const hasResult = Boolean(
-    match &&
-      (match.winner != null ||
-        match.provisional ||
-        (score1 || 0) !== 0 ||
-        (score2 || 0) !== 0)
-  );
 
+  const isLiveWindow = Boolean(
+    match && !match.winner && !match.walkover && isPokalRoundLiveWindow(schedule)
+  );
+  const isProvisional = Boolean(match?.provisional || isLiveWindow);
+
+  const user1Id = user1?.id ? String(user1.id) : null;
+  const user2Id = user2?.id ? String(user2.id) : null;
   const activeUser = activeSide === 'u1' ? user1 : user2;
-  const activeScore = activeSide === 'u1' ? score1 : score2;
   const activeUserId = activeUser?.id ? String(activeUser.id) : null;
 
   const staticDayEntry = matchday != null ? lineupsFile?.matchdays?.[String(matchday)] : null;
   const staticManagerEntry = activeUserId ? staticDayEntry?.managers?.[activeUserId] || null : null;
 
-  const isProvisional = Boolean(match?.provisional);
-  const isUpcoming = Boolean(match && !hasResult);
-  const needsLiveFetch = Boolean(
-    !initialLoading &&
-      match &&
-      matchday != null &&
-      activeUserId &&
-      !isUpcoming &&
-      (isProvisional || !staticManagerEntry)
+  const extractLiveScore = (liveData) => {
+    if (!liveData || liveData.unavailable) return null;
+    if (typeof liveData.officialPoints === 'number') return liveData.officialPoints;
+    if (Array.isArray(liveData.players) && liveData.players.length > 0) {
+      return liveData.players.reduce((s, p) => s + (p?.points || 0), 0);
+    }
+    return null;
+  };
+
+  const liveScore1 = user1Id ? extractLiveScore(liveByUserId[user1Id]) : null;
+  const liveScore2 = user2Id ? extractLiveScore(liveByUserId[user2Id]) : null;
+  const displayScore1 = isProvisional && liveScore1 != null ? liveScore1 : score1;
+  const displayScore2 = isProvisional && liveScore2 != null ? liveScore2 : score2;
+  const activeScore = activeSide === 'u1' ? displayScore1 : displayScore2;
+
+  const hasResult = Boolean(
+    match &&
+      (match.winner != null ||
+        isProvisional ||
+        (displayScore1 || 0) !== 0 ||
+        (displayScore2 || 0) !== 0)
   );
 
-  // Live-/API-Abruf fuer laufende Pokal-Spieltage oder falls fuer den Manager
-  // noch kein Eintrag in pokal-lineups.json existiert.
-  useEffect(() => {
-    if (!needsLiveFetch || !activeUserId || matchday == null) return undefined;
-    const reqKey = `${matchday}:${activeUserId}`;
-    if (liveByUserId[activeUserId] || inFlightIdsRef.current.has(reqKey)) return undefined;
+  const isUpcoming = Boolean(match && !hasResult);
+  const needsLiveFetchFor = useCallback(
+    (uid) =>
+      Boolean(
+        !initialLoading &&
+          match &&
+          matchday != null &&
+          uid &&
+          !isUpcoming &&
+          (isProvisional || !staticDayEntry?.managers?.[uid])
+      ),
+    [initialLoading, match, matchday, isUpcoming, isProvisional, staticDayEntry]
+  );
 
-    let cancelled = false;
-    inFlightIdsRef.current.add(reqKey);
+  const needsLiveFetch = needsLiveFetchFor(activeUserId);
 
-    fetch(`/api/live-lineup?leagueKey=POKAL&userId=${encodeURIComponent(activeUserId)}&dayNumber=${encodeURIComponent(String(matchday))}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (cancelled) return;
-        setLiveByUserId((prev) => ({
-          ...prev,
-          [activeUserId]: json || { players: [], unavailable: true },
-        }));
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setLiveByUserId((prev) => ({
-          ...prev,
-          [activeUserId]: { players: [], unavailable: true },
-        }));
-      })
-      .finally(() => {
-        inFlightIdsRef.current.delete(reqKey);
+  // Live-/API-Abruf fuer beide Pokal-Teilnehmer bei laufenden Runden oder
+  // falls fuer einen Manager noch kein Eintrag in pokal-lineups.json existiert.
+  const fetchLiveForUsers = useCallback(
+    (targetIds, { force = false } = {}) => {
+      if (matchday == null) return Promise.resolve();
+      const toFetch = targetIds.filter((uid) => {
+        if (!uid) return false;
+        const reqKey = `${matchday}:${uid}`;
+        if (inFlightIdsRef.current.has(reqKey)) return false;
+        if (!force && liveByUserId[uid]) return false;
+        return force || needsLiveFetchFor(uid);
       });
+      if (toFetch.length === 0) return Promise.resolve();
 
-    return () => {
-      cancelled = true;
-    };
-  }, [needsLiveFetch, activeUserId, matchday, liveByUserId]);
+      return Promise.all(
+        toFetch.map((uid) => {
+          const reqKey = `${matchday}:${uid}`;
+          inFlightIdsRef.current.add(reqKey);
+          return fetch(
+            `/api/live-lineup?leagueKey=POKAL&userId=${encodeURIComponent(uid)}&dayNumber=${encodeURIComponent(String(matchday))}`
+          )
+            .then((res) => (res.ok ? res.json() : null))
+            .then((json) => {
+              setLiveByUserId((prev) => ({
+                ...prev,
+                [uid]: json || { players: [], unavailable: true },
+              }));
+            })
+            .catch(() => {
+              setLiveByUserId((prev) => ({
+                ...prev,
+                [uid]: { players: [], unavailable: true },
+              }));
+            })
+            .finally(() => {
+              inFlightIdsRef.current.delete(reqKey);
+            });
+        })
+      );
+    },
+    [matchday, liveByUserId, needsLiveFetchFor]
+  );
+
+  const handleRefreshLive = useCallback(() => {
+    const ids = [user1Id, user2Id].filter(Boolean);
+    if (ids.length === 0) return;
+    setLiveRefreshing(true);
+    fetchLiveForUsers(ids, { force: true }).finally(() => setLiveRefreshing(false));
+  }, [user1Id, user2Id, fetchLiveForUsers]);
+
+  useEffect(() => {
+    const ids = [user1Id, user2Id].filter(Boolean);
+    if (ids.length === 0) return;
+    fetchLiveForUsers(ids, { force: false });
+  }, [user1Id, user2Id, fetchLiveForUsers]);
 
   // Bevorzuge Live-API bei provisorischer/laufender Runde, sonst das gespeicherte pokal-lineups.json
   const activeSource = useMemo(() => {
@@ -288,13 +338,13 @@ const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
 
   const statusLabel = match?.walkover
     ? 'Kampflos'
-    : match?.provisional
+    : isProvisional
       ? 'Vorläufig'
       : match?.winner
         ? 'Endstand'
         : 'Anstehend';
 
-  const statusTextClass = match?.provisional
+  const statusTextClass = isProvisional
     ? 'text-amber-300'
     : match?.winner
       ? 'text-emerald-400'
@@ -323,6 +373,18 @@ const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
           <>
             <span className="opacity-40">·</span>
             <span className={statusTextClass}>{statusLabel}</span>
+            {isProvisional && (
+              <button
+                type="button"
+                onClick={handleRefreshLive}
+                disabled={liveRefreshing}
+                title="Live-Punkte aktualisieren"
+                className="ml-1 inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 text-[9px] font-bold text-amber-200 hover:bg-amber-500/25 transition-colors disabled:opacity-60 cursor-pointer"
+              >
+                <RefreshCw size={10} className={liveRefreshing ? 'animate-spin' : ''} />
+                <span>Live</span>
+              </button>
+            )}
           </>
         )}
       </div>
@@ -346,9 +408,9 @@ const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
         <div className="flex flex-col items-center shrink-0 px-1">
           {hasResult ? (
             <div className="text-base sm:text-3xl font-black tabular-nums whitespace-nowrap tracking-tight">
-              <span className={winner1 ? 'text-emerald-400' : 'text-gray-300'}>{score1 ?? 0}</span>
+              <span className={winner1 ? 'text-emerald-400' : 'text-gray-300'}>{displayScore1 ?? 0}</span>
               <span className="text-gray-600 mx-1 sm:mx-2">:</span>
-              <span className={winner2 ? 'text-emerald-400' : 'text-gray-300'}>{score2 ?? 0}</span>
+              <span className={winner2 ? 'text-emerald-400' : 'text-gray-300'}>{displayScore2 ?? 0}</span>
             </div>
           ) : (
             <div className="text-lg sm:text-3xl font-black text-[#2e2e2e] italic">VS</div>

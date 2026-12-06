@@ -1558,6 +1558,7 @@ const Advisor = () => {
   const [catalogBundle, setCatalogBundle] = useState(null);
   const [allTransfers, setAllTransfers] = useState([]);
   const [liveMarketByLeague, setLiveMarketByLeague] = useState({});
+  const [liveSquadByKey, setLiveSquadByKey] = useState({});
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -1615,10 +1616,17 @@ const Advisor = () => {
       .then((json) => {
         setData(json);
         setError(false);
-        // Ersten verfuegbaren Liga-Key automatisch aktiv setzen - fix auf
-        // "LIGA1" waere falsch, solange der Advisor (vorerst) nur gegen die
-        // einzelne "TEST"-Liga laeuft.
-        const firstKey = Object.keys(json.leagues || {})[0];
+        // Bevorzugt die Liga des eigenen verknuepften Accounts waehlen, sonst
+        // den ersten verfuegbaren Liga-Key.
+        const leagueEntries = Object.entries(json.leagues || {});
+        const myId = profile?.kickbaseId != null ? String(profile.kickbaseId) : null;
+        const ownLeagueKey = myId
+          ? leagueEntries.find(([, l]) =>
+              (l?.managers || []).some((m) => String(m.id) === myId) ||
+              Object.prototype.hasOwnProperty.call(l?.managerSquads || {}, myId)
+            )?.[0]
+          : null;
+        const firstKey = ownLeagueKey || leagueEntries[0]?.[0];
         if (firstKey) setActiveLeague(firstKey);
       })
       .catch(() => setError(true));
@@ -1662,6 +1670,42 @@ const Advisor = () => {
     };
   }, [activeLeague]);
 
+  // Live-Kader fuer den ausgewaehlten Manager (standardmaessig eigener Account)
+  // ueber /api/live-squad (1 Call, 60s Edge-Cache) nachladen, damit Kaeufe und
+  // Verkaeufe sofort im Kader-Tab sichtbar sind und nicht bis zum naechsten
+  // naechtlichen Advisor-Lauf veraltet bleiben.
+  useEffect(() => {
+    if (!activeLeague || !selectedManagerId || !/^\d+$/.test(String(selectedManagerId))) return undefined;
+    const normalizedKey = activeLeague === 'LIGA1' ? 'L1' : activeLeague === 'LIGA2' ? 'L2' : activeLeague === 'LIGA3' ? 'L3' : null;
+    if (!normalizedKey) return undefined;
+
+    const cacheKey = `${activeLeague}:${selectedManagerId}`;
+    let cancelled = false;
+    fetch(`/api/live-squad?userId=${encodeURIComponent(String(selectedManagerId))}&leagueKey=${encodeURIComponent(normalizedKey)}`)
+      .then((res) => {
+        if (!res.ok) return null;
+        const ct = res.headers.get('content-type') || '';
+        return ct.includes('application/json') ? res.json() : null;
+      })
+      .then((json) => {
+        if (cancelled || !Array.isArray(json?.players)) return;
+        setLiveSquadByKey((prev) => ({
+          ...prev,
+          [cacheKey]: {
+            fetchedAt: new Date().toISOString(),
+            players: json.players,
+          },
+        }));
+      })
+      .catch(() => {
+        // Stiller Fallback auf statische advisor-data.json
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeLeague, selectedManagerId]);
+
   const handleAdvisorUpdate = async () => {
     const password = window.prompt("Bitte Admin-Passwort eingeben:");
     if (!password) return;
@@ -1704,11 +1748,23 @@ const Advisor = () => {
     [data, allPlayersRaw, catalogMap, xpMap]
   );
 
+  const completePlayersById = useMemo(() => {
+    const map = new Map();
+    for (const p of completePlayers) {
+      if (p?.playerId != null) map.set(String(p.playerId), p);
+    }
+    return map;
+  }, [completePlayers]);
+
   // Saubere Bilanz-Budgets (Startkapital + Gesamtgewinn + Punktepraemien - Teamwert)
   const cleanBudgets = useMemo(
     () => computeCleanLeagueBudgets(league, ratingsMap),
     [league, ratingsMap]
   );
+
+  const activeLiveSquad = activeLeague && selectedManagerId
+    ? liveSquadByKey[`${activeLeague}:${selectedManagerId}`]
+    : null;
 
   const effectiveManagerSquads = useMemo(() => {
     let rawSquads = {};
@@ -1721,8 +1777,34 @@ const Advisor = () => {
     for (const [mid, squad] of Object.entries(rawSquads)) {
       enriched[mid] = (squad || []).map((p) => enrichPlayerWithCatalog(p, catalogMap, xpMap));
     }
+
+    if (selectedManagerId && Array.isArray(activeLiveSquad?.players)) {
+      const POS_LABELS = { 1: 'TW', 2: 'ABW', 3: 'MF', 4: 'ST' };
+      const staticSquad = enriched[selectedManagerId] || [];
+      const staticById = new Map(staticSquad.map((p) => [String(p.playerId), p]));
+      enriched[selectedManagerId] = activeLiveSquad.players.map((liveItem) => {
+        const pid = String(liveItem.playerId);
+        const base = staticById.get(pid) || completePlayersById.get(pid) || {};
+        const posLabel = POS_LABELS[liveItem.position] || base.position || null;
+        return enrichPlayerWithCatalog(
+          {
+            ...base,
+            ...liveItem,
+            position: posLabel,
+            marketValue: liveItem.marketValue ?? base.marketValue ?? 0,
+            changeYesterday: liveItem.mvTrendAmount ?? base.changeYesterday ?? null,
+            avgPoints: typeof liveItem.avgPoints === 'number' ? liveItem.avgPoints : base.avgPoints,
+            seasonPoints: typeof liveItem.points === 'number' ? liveItem.points : base.seasonPoints,
+            inSquad: true,
+          },
+          catalogMap,
+          xpMap
+        );
+      });
+    }
+
     return enriched;
-  }, [league, catalogMap, xpMap]);
+  }, [league, catalogMap, xpMap, selectedManagerId, activeLiveSquad, completePlayersById]);
 
   const resolvedManagers = useMemo(() => {
     if (league?.managers?.length) return league.managers;
@@ -1763,14 +1845,6 @@ const Advisor = () => {
     () => buildLeagueBiddingProfile(allTransfers, activeLeague),
     [allTransfers, activeLeague]
   );
-
-  const completePlayersById = useMemo(() => {
-    const map = new Map();
-    for (const p of completePlayers) {
-      if (p?.playerId != null) map.set(String(p.playerId), p);
-    }
-    return map;
-  }, [completePlayers]);
 
   // Live-Markt (falls ueber /api/live-market geladen) mit ML-Prognosen aus
   // advisor-data.json verknuepfen; sonst Fallback auf statische marketRecommendations.
@@ -2030,8 +2104,9 @@ const Advisor = () => {
       if (selectedManagerId) setSelectedManagerId('');
       return;
     }
-    if (profile?.kickbaseId && managerIds.includes(profile.kickbaseId)) {
-      if (selectedManagerId !== profile.kickbaseId) setSelectedManagerId(profile.kickbaseId);
+    const myId = profile?.kickbaseId != null ? String(profile.kickbaseId) : null;
+    if (myId && managerIds.includes(myId)) {
+      if (selectedManagerId !== myId) setSelectedManagerId(myId);
       return;
     }
     if (!managerIds.includes(selectedManagerId)) {
