@@ -218,7 +218,7 @@ async function reconstructForMatchday(targetMatchdayStr, sharedSessions = null) 
                 try {
                     await sleep(45);
                     const pcRes = await fetch(
-                        `https://api.kickbase.com/v4/competitions/1/players/${pId}/playercenter?dayNumber=${targetMatchday}`,
+                        `https://api.kickbase.com/v4/competitions/1/playercenter/${pId}?dayNumber=${targetMatchday}`,
                         { headers: { Authorization: `Bearer ${token}` } }
                     );
                     if (pcRes.ok) {
