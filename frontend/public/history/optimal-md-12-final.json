@@ -1,8 +1,8 @@
 {
   "matchday": 12,
-  "totalPoints": 2472,
-  "totalBudget": 149937029,
-  "timestamp": "2026-12-07T02:27:40.603Z",
+  "totalPoints": 2680,
+  "totalBudget": 124616562,
+  "timestamp": "2026-12-07T21:25:05.377Z",
   "lineup": [
     {
       "id": "383",
@@ -10,32 +10,21 @@
       "name": "Ulreich",
       "lastName": "Ulreich",
       "position": 1,
-      "marketValue": 2173033,
-      "points": 298,
+      "marketValue": 2545230,
+      "points": 312,
       "imagePath": "content/file/0535504fe45c48b6a905e9a14da5851d.png",
       "teamName": "Bayern"
     },
     {
-      "id": "2300",
-      "teamId": 2,
-      "name": "Stanišić",
-      "lastName": "Stanišić",
+      "id": "3026",
+      "teamId": 77,
+      "name": "Günther",
+      "lastName": "Günther",
       "position": 2,
-      "marketValue": 18363014,
-      "points": 190,
-      "imagePath": "content/file/e5f36d7812254f3cb4534802eb6cd7e9.png",
-      "teamName": "Bayern"
-    },
-    {
-      "id": "10134",
-      "teamId": 10,
-      "name": "Schmetgens",
-      "lastName": "Schmetgens",
-      "position": 2,
-      "marketValue": 3475933,
-      "points": 181,
-      "imagePath": "content/file/cbb89b4949af4997a53ca8ecc1ce7c78.png",
-      "teamName": "Bremen"
+      "marketValue": 6859968,
+      "points": 214,
+      "imagePath": "content/file/efd54edaa770405ba5107ab4d8e895ec.png",
+      "teamName": "Elversberg"
     },
     {
       "id": "2006",
@@ -43,10 +32,21 @@
       "name": "Posch",
       "lastName": "Posch",
       "position": 2,
-      "marketValue": 8277511,
-      "points": 252,
+      "marketValue": 8390398,
+      "points": 236,
       "imagePath": "content/file/890290d8b9bd491fb3c624f1c57d47bd.png",
       "teamName": "Mainz"
+    },
+    {
+      "id": "9754",
+      "teamId": 13,
+      "name": "Bah",
+      "lastName": "Bah",
+      "position": 2,
+      "marketValue": 10392861,
+      "points": 189,
+      "imagePath": "content/file/5627c3fa11834a97ae7c6963d68a09a6.png",
+      "teamName": "Augsburg"
     },
     {
       "id": "3120",
@@ -54,21 +54,21 @@
       "name": "Bischof",
       "lastName": "Bischof",
       "position": 3,
-      "marketValue": 23146294,
-      "points": 224,
+      "marketValue": 23430703,
+      "points": 245,
       "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png",
       "teamName": "Bayern"
     },
     {
-      "id": "7737",
-      "teamId": 3,
-      "name": "Veerman",
-      "lastName": "Veerman",
+      "id": "8252",
+      "teamId": 77,
+      "name": "Krattenmacher",
+      "lastName": "Krattenmacher",
       "position": 3,
-      "marketValue": 18889159,
-      "points": 170,
-      "imagePath": "content/file/529a765a8c184857a82fa881408360cf.png",
-      "teamName": "Dortmund"
+      "marketValue": 5705826,
+      "points": 217,
+      "imagePath": "content/file/9ba6541c944d41ee80df738763e91701.png",
+      "teamName": "Elversberg"
     },
     {
       "id": "7277",
@@ -76,21 +76,10 @@
       "name": "Chaïbi",
       "lastName": "Chaïbi",
       "position": 3,
-      "marketValue": 15431707,
-      "points": 257,
+      "marketValue": 15550023,
+      "points": 256,
       "imagePath": "content/file/774d9ee4bd994b9dae8672fbf45215fe.png",
       "teamName": "Frankfurt"
-    },
-    {
-      "id": "118",
-      "teamId": 5,
-      "name": "Grifo",
-      "lastName": "Grifo",
-      "position": 3,
-      "marketValue": 3019446,
-      "points": 210,
-      "imagePath": "content/file/eabed4e9dee0416bbcc8ff5864f44ea5.png",
-      "teamName": "Freiburg"
     },
     {
       "id": "2897",
@@ -98,10 +87,32 @@
       "name": "Reitz",
       "lastName": "Reitz",
       "position": 3,
-      "marketValue": 10165777,
-      "points": 198,
+      "marketValue": 10367425,
+      "points": 200,
       "imagePath": "content/file/4186115eb899498fbec64508ec48475c.png",
       "teamName": "Leipzig"
+    },
+    {
+      "id": "118",
+      "teamId": 5,
+      "name": "Grifo",
+      "lastName": "Grifo",
+      "position": 3,
+      "marketValue": 3414500,
+      "points": 225,
+      "imagePath": "content/file/eabed4e9dee0416bbcc8ff5864f44ea5.png",
+      "teamName": "Freiburg"
+    },
+    {
+      "id": "6183",
+      "teamId": 77,
+      "name": "Futkeu",
+      "lastName": "Futkeu",
+      "position": 4,
+      "marketValue": 2987152,
+      "points": 275,
+      "imagePath": "content/file/dfbdf3f14b144658845ce17d14108e74.png",
+      "teamName": "Elversberg"
     },
     {
       "id": "2746",
@@ -109,21 +120,10 @@
       "name": "Schick",
       "lastName": "Schick",
       "position": 4,
-      "marketValue": 34877296,
-      "points": 325,
+      "marketValue": 34972476,
+      "points": 311,
       "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png",
       "teamName": "Leverkusen"
-    },
-    {
-      "id": "11959",
-      "teamId": 14,
-      "name": "Daghim",
-      "lastName": "Daghim",
-      "position": 4,
-      "marketValue": 12117859,
-      "points": 167,
-      "imagePath": "content/file/1919dcbd4fb6447aad155fb3c72f3e38.png",
-      "teamName": "Hoffenheim"
     }
   ]
 }
