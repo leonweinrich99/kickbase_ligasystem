@@ -88,6 +88,7 @@ export default async function handler(req, res) {
     async (playerId) => {
       const pc = await getPlayerCenterCached(COMPETITION_ID, playerId, day, token);
       if (!pc) return { playerId, error: true };
+      const isHome = String(pc.t1) === String(pc.tid);
       return {
         playerId,
         name: pc.n,
@@ -96,9 +97,9 @@ export default async function handler(req, res) {
         matchMinute: pc.mt,
         matchStatus: pc.mst, // 2 = beendet, sonst laufend/nicht gestartet
         matchDisplay: pc.mtd,
-        opponentTeamId: pc.t1 === Number(pc.tid) ? pc.t2 : pc.t1,
-        goalsFor: pc.t1g,
-        goalsAgainst: pc.t2g,
+        opponentTeamId: isHome ? pc.t2 : pc.t1,
+        goalsFor: isHome ? pc.t1g : pc.t2g,
+        goalsAgainst: isHome ? pc.t2g : pc.t1g,
         events: (pc.events || [])
           .filter((e) => e.p !== 0)
           .map((e) => ({ eti: e.eti, label: eventTypeMap.get(e.eti) || 'Aktion', points: e.p, minute: e.mt }))
