@@ -9,7 +9,7 @@ import {
   Award, Wallet, Activity, Zap
 } from './ui/icons';
 import { useBackNavigation } from './useBackNavigation';
-import { BackButton } from './ui/CloseButton';
+import { IconBackButton } from './ui/CloseButton';
 import ManagerAvatar from './ui/ManagerAvatar';
 import PokalMatchupSection from './ui/PokalMatchupSection';
 
@@ -227,7 +227,7 @@ const CompareView = ({ dataBase = '', routeBase = '' }) => {
       
       {/* Back Button */}
       <div className="mb-6">
-        <BackButton onClick={goBack} />
+        <IconBackButton onClick={goBack} />
       </div>
 
       {/* Duel Header: im Pokal-Kontext direkt mit Ergebnis & Kader-Umschalter integriert (ohne doppelte Kachel) */}
