@@ -188,9 +188,12 @@ const RankingList = ({ ranking, selectedUserId, ownUserId, pinnedIds, onSelect, 
           <div className="w-8 flex justify-center items-center text-xs font-semibold text-[#8b92a5] shrink-0">
             {i + 1}
           </div>
-          <div className="w-10 h-10 rounded-full ml-2 overflow-hidden border border-white/10 shrink-0">
-            <ManagerAvatar name={r.name} size={40} ringColor={isSelected || isOwn ? accentColor : undefined} />
-          </div>
+          <ManagerAvatar
+            name={r.name}
+            size={40}
+            className="ml-2"
+            ringColor={isSelected || isOwn ? accentColor : undefined}
+          />
           <div className="ml-3 flex-1 flex items-center gap-1.5 min-w-0">
             <div className="text-[15px] font-semibold tracking-wide text-gray-100 truncate">{r.name}</div>
             {isOwn && (
@@ -1822,13 +1825,11 @@ const LiveLineupPage = () => {
                 {activeManagerResolved && (
                   <div className="card-surface rounded-[14px] px-3.5 py-2.5 mb-3 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-full overflow-hidden border border-white/10 shrink-0">
-                        <ManagerAvatar
-                          name={activeManagerResolved.name}
-                          size={32}
-                          ringColor={activeManagerAccentColor}
-                        />
-                      </div>
+                      <ManagerAvatar
+                        name={activeManagerResolved.name}
+                        size={32}
+                        ringColor={activeManagerAccentColor}
+                      />
                       <div className="min-w-0">
                         <div className="text-sm font-semibold text-gray-100 truncate">
                           {formatManagerMatchdayLabel(activeManagerResolved.name)}
