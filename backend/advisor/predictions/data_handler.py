@@ -47,7 +47,24 @@ def _save_perf_cache(path, cache_obj):
         print(f"Warning: perf_cache konnte nicht gespeichert werden: {e}")
 
 
-def _build_player_info_from_roster(roster_entry, player_id):
+def _load_first_names_fallback():
+    """Laedt Vornamen (fn) aus frontend/public/history/all_players.json, da der
+    teamprofile-Endpoint oft nur Nachnamen (ln/n) liefert."""
+    try:
+        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+        all_players_path = os.path.join(repo_root, "frontend", "public", "history", "all_players.json")
+        if not os.path.exists(all_players_path):
+            return {}
+        with open(all_players_path, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+        if not isinstance(raw, list):
+            return {}
+        return {str(p["i"]): str(p["fn"]) for p in raw if isinstance(p, dict) and p.get("i") is not None and p.get("fn")}
+    except Exception:
+        return {}
+
+
+def _build_player_info_from_roster(roster_entry, player_id, first_names_map=None):
     if not isinstance(roster_entry, dict):
         return None
     team_id = roster_entry.get("tid")
@@ -55,14 +72,16 @@ def _build_player_info_from_roster(roster_entry, player_id):
     pos = roster_entry.get("pos")
     if team_id is None or not last_name or pos is None:
         return None
+    pid = roster_entry.get("i", player_id)
+    first_name = roster_entry.get("fn") or (first_names_map or {}).get(str(pid), "") or ""
     return {
-        "player_id": roster_entry.get("i", player_id),
+        "player_id": pid,
         "team_id": team_id,
-        "team_name": roster_entry.get("tn"),
-        "first_name": roster_entry.get("fn"),
+        "team_name": roster_entry.get("tn") or "",
+        "first_name": first_name,
         "last_name": last_name,
         "position": pos,
-        "image_path": roster_entry.get("profileBig") or roster_entry.get("profile") or roster_entry.get("pim"),
+        "image_path": roster_entry.get("profileBig") or roster_entry.get("profile") or roster_entry.get("pim") or "",
     }
 
 
@@ -174,6 +193,7 @@ def fetch_player_data(
 
     all_competitions_dfs = []
     stats = {"info_calls": 0, "mv_calls": 0, "perf_calls": 0, "cache_hits": 0}
+    first_names_map = _load_first_names_fallback()
 
     for competition_id in competition_ids:
         raw_players = get_all_players_raw(token, competition_id)
@@ -186,7 +206,7 @@ def fetch_player_data(
             roster_entry = roster_by_id.get(player_id, {})
             try:
                 # 1) Basisdaten direkt aus teamprofile (spart ~500 Einzelcalls!)
-                player_info = _build_player_info_from_roster(roster_entry, player_id)
+                player_info = _build_player_info_from_roster(roster_entry, player_id, first_names_map)
                 if player_info is None:
                     time.sleep(random.uniform(0.05, 0.12))
                     player_info = get_player_info(token, competition_id, player_id)
@@ -287,6 +307,12 @@ def fetch_player_data(
         return pd.DataFrame()
 
     final_df = pd.concat(all_competitions_dfs, ignore_index=True)
+
+    for required_str_col in ("first_name", "last_name", "team_name", "image_path"):
+        if required_str_col not in final_df.columns:
+            final_df[required_str_col] = ""
+        else:
+            final_df[required_str_col] = final_df[required_str_col].fillna("")
 
     if "k" in final_df.columns:
         final_df["k"] = final_df["k"].apply(

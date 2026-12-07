@@ -31,6 +31,10 @@ def live_data_predictions(today_df, model, model_3d, model_7d, features):
 
     today_df_results = today_df_results.dropna(subset=["mv"])
     
+    for str_col in ("first_name", "last_name", "team_name"):
+        if str_col not in today_df_results.columns:
+            today_df_results[str_col] = ""
+
     # "image_path" unbedingt durchschleifen, sonst crasht df_records spaeter!
     cols_to_keep = [
         "player_id", "first_name", "last_name", "position", "team_name",

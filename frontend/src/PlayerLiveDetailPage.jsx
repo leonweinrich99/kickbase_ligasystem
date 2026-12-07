@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronRight } from './ui/icons';
 import { useBackNavigation } from './useBackNavigation';
@@ -77,8 +77,51 @@ const buildTimeline = (events, matchStatus, matchMinute) => {
 const PlayerLiveDetailPage = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const player = state?.player;
+  const rawPlayer = state?.player;
+  const matchday = state?.matchday ?? rawPlayer?.matchday ?? null;
+  const [liveOverride, setLiveOverride] = useState(null);
   const goBack = useBackNavigation('/live');
+
+  // Falls der Spieler ohne Events uebergeben wurde (z.B. aus statischen
+  // pokal-lineups.json), laden wir den Spieltags-Eventverlauf einmalig nach.
+  useEffect(() => {
+    if (!rawPlayer?.id || !matchday) return undefined;
+    if (Array.isArray(rawPlayer.events) && rawPlayer.events.length > 0) return undefined;
+    const pid = String(rawPlayer.id);
+    if (!/^\d+$/.test(pid)) return undefined;
+
+    let cancelled = false;
+    fetch(
+      `/api/live-lineup?leagueKey=L1&userId=1&dayNumber=${encodeURIComponent(String(matchday))}&onlyPlayerIds=${encodeURIComponent(pid)}`
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (cancelled) return;
+        const found = (json?.players || []).find((p) => p && !p.error && String(p.playerId) === pid);
+        if (found) setLiveOverride(found);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [rawPlayer, matchday]);
+
+  const player = rawPlayer
+    ? {
+        ...rawPlayer,
+        ...(liveOverride
+          ? {
+              points: typeof liveOverride.points === 'number' ? liveOverride.points : rawPlayer.points,
+              events: Array.isArray(liveOverride.events) ? liveOverride.events : rawPlayer.events,
+              matchStatus: liveOverride.matchStatus ?? rawPlayer.matchStatus,
+              matchMinute: liveOverride.matchMinute ?? rawPlayer.matchMinute,
+              goalsFor: liveOverride.goalsFor ?? rawPlayer.goalsFor,
+              goalsAgainst: liveOverride.goalsAgainst ?? rawPlayer.goalsAgainst,
+            }
+          : null),
+      }
+    : null;
 
   const canOpenTrading = Boolean(player?.id);
   const openInTrading = () => {

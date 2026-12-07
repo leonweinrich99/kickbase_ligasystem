@@ -188,32 +188,63 @@ const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
       if (toFetch.length === 0) return Promise.resolve();
 
       return Promise.all(
-        toFetch.map((uid) => {
+        toFetch.map(async (uid) => {
           const reqKey = `${matchday}:${uid}`;
           inFlightIdsRef.current.add(reqKey);
-          return fetch(
-            `/api/live-lineup?leagueKey=POKAL&userId=${encodeURIComponent(uid)}&dayNumber=${encodeURIComponent(String(matchday))}`
-          )
-            .then((res) => (res.ok ? res.json() : null))
-            .then((json) => {
-              setLiveByUserId((prev) => ({
-                ...prev,
-                [uid]: json || { players: [], unavailable: true },
-              }));
-            })
-            .catch(() => {
-              setLiveByUserId((prev) => ({
-                ...prev,
-                [uid]: { players: [], unavailable: true },
-              }));
-            })
-            .finally(() => {
-              inFlightIdsRef.current.delete(reqKey);
-            });
+          try {
+            let json = null;
+            const res = await fetch(
+              `/api/live-lineup?leagueKey=POKAL&userId=${encodeURIComponent(uid)}&dayNumber=${encodeURIComponent(String(matchday))}`
+            );
+            if (res.ok) {
+              json = await res.json();
+            }
+
+            // Fallback: Falls POKAL-Login auf Vercel nicht verfuegbar ist (z.B. 502),
+            // aber die Pokal-Aufstellung in pokal-lineups.json bereits vorliegt,
+            // laden wir die Live-Punkte & Events aller aufgestellten Spieler ueber
+            // den wettbewerbsweiten playercenter-Pfad (onlyPlayerIds).
+            const staticEntry = staticDayEntry?.managers?.[uid];
+            if ((!json || !Array.isArray(json.players) || json.players.length === 0) && staticEntry?.players?.length > 0) {
+              const staticIds = staticEntry.players
+                .map((p) => p?.playerId)
+                .filter((id) => id != null && /^\d+$/.test(String(id)))
+                .map(String);
+              if (staticIds.length > 0) {
+                const fallbackRes = await fetch(
+                  `/api/live-lineup?leagueKey=L1&userId=1&dayNumber=${encodeURIComponent(String(matchday))}&onlyPlayerIds=${encodeURIComponent(staticIds.join(','))}`
+                );
+                if (fallbackRes.ok) {
+                  const fallbackJson = await fallbackRes.json();
+                  if (Array.isArray(fallbackJson?.players) && fallbackJson.players.length > 0) {
+                    const emptySlots = staticEntry.emptySlots ?? 0;
+                    const liveSum = fallbackJson.players.reduce((s, p) => s + (typeof p?.points === 'number' ? p.points : 0), 0);
+                    json = {
+                      ...fallbackJson,
+                      emptySlots,
+                      officialPoints: liveSum - emptySlots * 100,
+                    };
+                  }
+                }
+              }
+            }
+
+            setLiveByUserId((prev) => ({
+              ...prev,
+              [uid]: json || { players: [], unavailable: true },
+            }));
+          } catch {
+            setLiveByUserId((prev) => ({
+              ...prev,
+              [uid]: { players: [], unavailable: true },
+            }));
+          } finally {
+            inFlightIdsRef.current.delete(reqKey);
+          }
         })
       );
     },
-    [matchday, liveByUserId, needsLiveFetchFor]
+    [matchday, liveByUserId, needsLiveFetchFor, staticDayEntry]
   );
 
   const handleRefreshLive = useCallback(() => {
@@ -329,11 +360,8 @@ const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
   }
 
   const handlePlayerClick = (player) => {
-    if (Array.isArray(player?.events) && player.events.length > 0) {
-      navigate('/live-player', { state: { player } });
-    } else if (player?.id) {
-      navigate(`/player/${player.id}`);
-    }
+    if (!player) return;
+    navigate('/live-player', { state: { player: { ...player, matchday }, matchday } });
   };
 
   const statusLabel = match?.walkover

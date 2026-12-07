@@ -36,33 +36,57 @@ export default async function handler(req, res) {
     // Am Montag (getUTCDay === 1) soll ein Snapshot erstellt werden – nur
     // beim regulaeren Cron-Lauf, damit ein manueller Admin-Klick keinen
     // doppelten Wochen-Snapshot erzeugt.
-    const isMonday = caller === 'cron' && new Date().getUTCDay() === 1;
-    
-    const githubRes = await fetch(
-      'https://api.github.com/repos/leonweinrich99/kickbase_ligasystem/actions/workflows/update-data.yml/dispatches',
-      {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/vnd.github+json',
-          'Authorization': `Bearer ${process.env.GITHUB_TOKEN}`,
-          'X-GitHub-Api-Version': '2022-11-28',
-          'User-Agent': 'Vercel-Cron-Job'
-        },
-        body: JSON.stringify({
-          ref: 'main',
-          inputs: {
-            snapshot: isMonday ? "true" : "false"
-          }
-        })
-      }
+    const utcDay = new Date().getUTCDay();
+    const isMonday = caller === 'cron' && utcDay === 1;
+    const isPokalWeekend = caller === 'cron' && (utcDay === 6 || utcDay === 0 || utcDay === 1);
+
+    const dispatchWorkflow = (workflowFile, inputs = null) =>
+      fetch(
+        `https://api.github.com/repos/leonweinrich99/kickbase_ligasystem/actions/workflows/${workflowFile}/dispatches`,
+        {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': `Bearer ${process.env.GITHUB_TOKEN}`,
+            'X-GitHub-Api-Version': '2022-11-28',
+            'User-Agent': 'Vercel-Cron-Job'
+          },
+          body: JSON.stringify(inputs ? { ref: 'main', inputs } : { ref: 'main' })
+        }
+      );
+
+    const githubRes = await dispatchWorkflow('update-data.yml', {
+      snapshot: isMonday ? 'true' : 'false',
+    });
+
+    // GitHub-Actions-schedule-Crons fallen am Wochenende/Montag haeufig um
+    // Stunden verspaetet oder komplett aus. Der zuverlaessige Vercel-Cron
+    // (19:00 UTC Fr/Sa/So/Mo) dient daher als Sicherheitsnetz fuer Pokal- und
+    // Weekly-Updates.
+    const extraDispatches = [];
+    if (isPokalWeekend) extraDispatches.push('update-pokal-results.yml');
+    if (isMonday) extraDispatches.push('weekly-summary.yml');
+    const extraResults = await Promise.all(
+      extraDispatches.map(async (wf) => {
+        try {
+          const r = await dispatchWorkflow(wf);
+          return { workflow: wf, ok: r.status === 204, status: r.status };
+        } catch (err) {
+          return { workflow: wf, ok: false, error: err.message };
+        }
+      })
     );
 
     if (githubRes.status === 204) {
-      return res.status(200).json({ success: true, message: "Workflow triggered successfully" });
+      return res.status(200).json({
+        success: true,
+        message: "Workflow triggered successfully",
+        extra: extraResults,
+      });
     } else {
       const errorText = await githubRes.text();
       console.error("GitHub API Error:", errorText);
-      return res.status(githubRes.status).json({ error: errorText });
+      return res.status(githubRes.status).json({ error: errorText, extra: extraResults });
     }
   } catch (error) {
     console.error("Server Error:", error.message);

@@ -343,12 +343,71 @@ const Pokal = () => {
       const res = await fetch(
         `/api/live-pokal?dayNumber=${encodeURIComponent(String(liveRoundInfo.matchday))}&userIds=${encodeURIComponent([...ids].join(','))}`
       );
-      if (!res.ok) return;
-      const json = await res.json();
-      if (json?.scores && typeof json.scores === 'object') {
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.scores && typeof json.scores === 'object' && Object.keys(json.scores).length > 0) {
+          setLiveScoresByDay((prev) => ({
+            ...prev,
+            [liveRoundInfo.matchday]: json.scores,
+          }));
+          return;
+        }
+      }
+
+      // Fallback: Falls POKAL-Login auf Vercel nicht konfiguriert ist (502),
+      // laden wir die Aufstellungen aus pokal-lineups.json und holen die
+      // aktuellen Spielerpunkte ueber den wettbewerbsweiten playercenter-Pfad.
+      const lineupsRes = await fetch(`/history/pokal-lineups.json?t=${Date.now()}`);
+      if (!lineupsRes.ok) return;
+      const lineupsJson = await lineupsRes.json();
+      const managersMap = lineupsJson?.matchdays?.[String(liveRoundInfo.matchday)]?.managers || {};
+
+      const allPlayerIds = new Set();
+      for (const uid of ids) {
+        const entry = managersMap[uid];
+        (entry?.players || []).forEach((p) => {
+          if (p?.playerId != null && /^\d+$/.test(String(p.playerId))) {
+            allPlayerIds.add(String(p.playerId));
+          }
+        });
+      }
+      if (allPlayerIds.size === 0) return;
+
+      const pidList = [...allPlayerIds];
+      const pointsByPid = new Map();
+      for (let i = 0; i < pidList.length; i += 15) {
+        const chunk = pidList.slice(i, i + 15);
+        const pRes = await fetch(
+          `/api/live-lineup?leagueKey=L1&userId=1&dayNumber=${encodeURIComponent(String(liveRoundInfo.matchday))}&onlyPlayerIds=${encodeURIComponent(chunk.join(','))}`
+        );
+        if (!pRes.ok) continue;
+        const pJson = await pRes.json();
+        (pJson?.players || []).forEach((p) => {
+          if (p && !p.error && p.playerId != null && typeof p.points === 'number') {
+            pointsByPid.set(String(p.playerId), p.points);
+          }
+        });
+      }
+
+      const fallbackScores = {};
+      for (const uid of ids) {
+        const entry = managersMap[uid];
+        if (!entry || !Array.isArray(entry.players) || entry.players.length === 0) continue;
+        const sum = entry.players.reduce((acc, p) => {
+          const liveP = pointsByPid.get(String(p.playerId));
+          return acc + (typeof liveP === 'number' ? liveP : (typeof p.points === 'number' ? p.points : 0));
+        }, 0);
+        const emptySlots = entry.emptySlots ?? 0;
+        fallbackScores[uid] = {
+          livePoints: sum - emptySlots * 100,
+          hasLineup: true,
+        };
+      }
+
+      if (Object.keys(fallbackScores).length > 0) {
         setLiveScoresByDay((prev) => ({
           ...prev,
-          [liveRoundInfo.matchday]: json.scores,
+          [liveRoundInfo.matchday]: fallbackScores,
         }));
       }
     } catch {
