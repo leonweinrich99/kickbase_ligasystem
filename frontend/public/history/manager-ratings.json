@@ -330,9 +330,9 @@
         "leaguePercentile": 56.25,
         "leagueRank": 4,
         "leagueSize": 8,
-        "leagueMean": 572.694594365661,
-        "leagueStd": 166.86426425962412,
-        "zScore": 0.08219078299515295
+        "leagueMean": 572.7098509141267,
+        "leagueStd": 166.8905616420332,
+        "zScore": 0.08208641549380814
       },
       "eff": {
         "score": 83,
@@ -752,9 +752,9 @@
         "leaguePercentile": 6.25,
         "leagueRank": 8,
         "leagueSize": 8,
-        "leagueMean": 572.694594365661,
-        "leagueStd": 166.86426425962412,
-        "zScore": -1.7178560278560018
+        "leagueMean": 572.7098509141267,
+        "leagueStd": 166.8905616420332,
+        "zScore": -1.717676757272164
       },
       "eff": {
         "score": 53,
@@ -1174,9 +1174,9 @@
         "leaguePercentile": 72.22222222222221,
         "leagueRank": 3,
         "leagueSize": 9,
-        "leagueMean": 406.2246181342473,
-        "leagueStd": 335.74233813824964,
-        "zScore": 0.4204480597639728
+        "leagueMean": 406.06722592080615,
+        "leagueStd": 335.7073792323779,
+        "zScore": 0.42096068066012315
       },
       "eff": {
         "score": 88,
@@ -2018,9 +2018,9 @@
         "leaguePercentile": 31.25,
         "leagueRank": 6,
         "leagueSize": 8,
-        "leagueMean": 572.694594365661,
-        "leagueStd": 166.86426425962412,
-        "zScore": -0.19128622744781862
+        "leagueMean": 572.7098509141267,
+        "leagueStd": 166.8905616420332,
+        "zScore": -0.19134750246117038
       },
       "eff": {
         "score": 80,
@@ -2566,7 +2566,7 @@
         "jokerExpectedPoints": 17,
         "avgStartProbability": 0.865527358332765,
         "avgLikelyStarters": 9.3,
-        "avgActualPoints": 1051,
+        "avgActualPoints": 1055,
         "totalMissingSlots": 0,
         "negativeBudgetDays": 0,
         "strengthScore": 1059.5833333333333,
@@ -2713,7 +2713,7 @@
             "avgStartProbability": 0.9136363636363636,
             "likelyStarters": 10,
             "usedOfficialPreProb": true,
-            "actualPoints": 1021
+            "actualPoints": 1066
           }
         ],
         "leaguePercentile": 81.25,
@@ -2852,19 +2852,19 @@
       "kon": {
         "score": 97,
         "weight": 0.1,
-        "consistencyRaw": 824.3288084546407,
+        "consistencyRaw": 824.4508608423664,
         "floor3": 947,
-        "stdPoints": 110,
+        "stdPoints": 109,
         "minPoints": 940,
         "maxPoints": 1236,
-        "cv": 0.10446958265940333,
+        "cv": 0.1037915138387049,
         "matchdaysCount": 12,
         "leaguePercentile": 93.75,
         "leagueRank": 1,
         "leagueSize": 8,
-        "leagueMean": 572.694594365661,
-        "leagueStd": 166.86426425962412,
-        "zScore": 1.5080174008825638
+        "leagueMean": 572.7098509141267,
+        "leagueStd": 166.8905616420332,
+        "zScore": 1.5084196940280175
       },
       "eff": {
         "score": 84,
@@ -3284,9 +3284,9 @@
         "leaguePercentile": 83.33333333333334,
         "leagueRank": 2,
         "leagueSize": 9,
-        "leagueMean": 406.2246181342473,
-        "leagueStd": 335.74233813824964,
-        "zScore": 0.5619136279815692
+        "leagueMean": 406.06722592080615,
+        "leagueStd": 335.7073792323779,
+        "zScore": 0.5624409804022238
       },
       "eff": {
         "score": 75,
@@ -4254,7 +4254,7 @@
         "jokerExpectedPoints": 32,
         "avgStartProbability": 0.7822005197920227,
         "avgLikelyStarters": 7.8,
-        "avgActualPoints": 767,
+        "avgActualPoints": 772,
         "totalMissingSlots": 0,
         "negativeBudgetDays": 0,
         "strengthScore": 816.0833333333334,
@@ -4401,7 +4401,7 @@
             "avgStartProbability": 0.7,
             "likelyStarters": 6,
             "usedOfficialPreProb": true,
-            "actualPoints": 1128
+            "actualPoints": 1188
           }
         ],
         "leaguePercentile": 38.88888888888889,
@@ -4540,19 +4540,19 @@
       "kon": {
         "score": 79,
         "weight": 0.1,
-        "consistencyRaw": 472.36626320588937,
+        "consistencyRaw": 470.8920626387044,
         "floor3": 499,
-        "stdPoints": 242,
+        "stdPoints": 250,
         "minPoints": 476,
         "maxPoints": 1249,
-        "cv": 0.3150022414487625,
+        "cv": 0.32319224459979046,
         "matchdaysCount": 12,
         "leaguePercentile": 50,
         "leagueRank": 5,
         "leagueSize": 9,
-        "leagueMean": 406.2246181342473,
-        "leagueStd": 335.74233813824964,
-        "zScore": 0.19700120466906001
+        "leagueMean": 406.06722592080615,
+        "leagueStd": 335.7073792323779,
+        "zScore": 0.1930992308424243
       },
       "eff": {
         "score": 60,
@@ -6660,9 +6660,9 @@
         "leaguePercentile": 94.44444444444444,
         "leagueRank": 1,
         "leagueSize": 9,
-        "leagueMean": 406.2246181342473,
-        "leagueStd": 335.74233813824964,
-        "zScore": 0.903623612797482
+        "leagueMean": 406.06722592080615,
+        "leagueStd": 335.7073792323779,
+        "zScore": 0.9041865492056614
       },
       "eff": {
         "score": 94,
@@ -7082,9 +7082,9 @@
         "leaguePercentile": 43.75,
         "leagueRank": 5,
         "leagueSize": 8,
-        "leagueMean": 572.694594365661,
-        "leagueStd": 166.86426425962412,
-        "zScore": -0.019034445286087397
+        "leagueMean": 572.7098509141267,
+        "leagueStd": 166.8905616420332,
+        "zScore": -0.019122862463391312
       },
       "eff": {
         "score": 88,
@@ -7492,9 +7492,9 @@
         "leaguePercentile": 5.555555555555555,
         "leagueRank": 9,
         "leagueSize": 9,
-        "leagueMean": 406.2246181342473,
-        "leagueStd": 335.74233813824964,
-        "zScore": -2.5602707408529377
+        "leagueMean": 406.06722592080615,
+        "leagueStd": 335.7073792323779,
+        "zScore": -2.5600685172683364
       },
       "eff": {
         "score": 53,
@@ -7914,9 +7914,9 @@
         "leaguePercentile": 18.75,
         "leagueRank": 7,
         "leagueSize": 8,
-        "leagueMean": 572.694594365661,
-        "leagueStd": 166.86426425962412,
-        "zScore": -0.9497287050501961
+        "leagueMean": 572.7098509141267,
+        "leagueStd": 166.8905616420332,
+        "zScore": -0.949670470298151
       },
       "eff": {
         "score": 52,
@@ -8336,9 +8336,9 @@
         "leaguePercentile": 68.75,
         "leagueRank": 3,
         "leagueSize": 8,
-        "leagueMean": 572.694594365661,
-        "leagueStd": 166.86426425962412,
-        "zScore": 0.6375458415428175
+        "leagueMean": 572.7098509141267,
+        "leagueStd": 166.8905616420332,
+        "zScore": 0.6373539652920039
       },
       "eff": {
         "score": 90,
@@ -8462,7 +8462,7 @@
         "jokerExpectedPoints": 30,
         "avgStartProbability": 0.733436436402518,
         "avgLikelyStarters": 7.5,
-        "avgActualPoints": 968,
+        "avgActualPoints": 971,
         "totalMissingSlots": 0,
         "negativeBudgetDays": 1,
         "strengthScore": 962.0833333333334,
@@ -8609,7 +8609,7 @@
             "avgStartProbability": 0.8227272727272726,
             "likelyStarters": 8,
             "usedOfficialPreProb": true,
-            "actualPoints": 1060
+            "actualPoints": 1105
           }
         ],
         "leaguePercentile": 94.44444444444444,
@@ -8748,19 +8748,19 @@
       "kon": {
         "score": 78,
         "weight": 0.1,
-        "consistencyRaw": 451.94353695295786,
+        "consistencyRaw": 452.0012075991731,
         "floor3": 488,
-        "stdPoints": 373,
+        "stdPoints": 374,
         "minPoints": 0,
         "maxPoints": 1427,
-        "cv": 0.38568405396504896,
+        "cv": 0.38536366148607565,
         "matchdaysCount": 12,
         "leaguePercentile": 38.88888888888889,
         "leagueRank": 6,
         "leagueSize": 9,
-        "leagueMean": 406.2246181342473,
-        "leagueStd": 335.74233813824964,
-        "zScore": 0.1361726348610962
+        "leagueMean": 406.06722592080615,
+        "leagueStd": 335.7073792323779,
+        "zScore": 0.13682744115842405
       },
       "eff": {
         "score": 91,
@@ -9602,9 +9602,9 @@
         "leaguePercentile": 27.77777777777778,
         "leagueRank": 7,
         "leagueSize": 9,
-        "leagueMean": 406.2246181342473,
-        "leagueStd": 335.74233813824964,
-        "zScore": 0.04344511688846757
+        "leagueMean": 406.06722592080615,
+        "leagueStd": 335.7073792323779,
+        "zScore": 0.04391847856301996
       },
       "eff": {
         "score": 95,
@@ -10024,9 +10024,9 @@
         "leaguePercentile": 16.666666666666664,
         "leagueRank": 8,
         "leagueSize": 9,
-        "leagueMean": 406.2246181342473,
-        "leagueStd": 335.74233813824964,
-        "zScore": 0.02153046009692072
+        "leagueMean": 406.06722592080615,
+        "leagueStd": 335.7073792323779,
+        "zScore": 0.022001539687517318
       },
       "eff": {
         "score": 55,
@@ -10446,9 +10446,9 @@
         "leaguePercentile": 81.25,
         "leagueRank": 2,
         "leagueSize": 8,
-        "leagueMean": 572.694594365661,
-        "leagueStd": 166.86426425962412,
-        "zScore": 0.650151380219569
+        "leagueMean": 572.7098509141267,
+        "leagueStd": 166.8905616420332,
+        "zScore": 0.649957517681048
       },
       "eff": {
         "score": 85,
@@ -10868,9 +10868,9 @@
         "leaguePercentile": 61.111111111111114,
         "leagueRank": 4,
         "leagueSize": 9,
-        "leagueMean": 406.2246181342473,
-        "leagueStd": 335.74233813824964,
-        "zScore": 0.27613602379436947
+        "leagueMean": 406.06722592080615,
+        "leagueStd": 335.7073792323779,
+        "zScore": 0.27663361674894416
       },
       "eff": {
         "score": 63,
