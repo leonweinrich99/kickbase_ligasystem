@@ -111,22 +111,61 @@ async function fetchOptimalTeam(force = true) {
                 }
             } catch (e) {}
 
-            // 5. Team-Abrufe (Um alle Spieler zu bekommen)
-            // Lade bestehendes Mapping, falls vorhanden
-            let teamMapping = { teams: [] };
-            if (fs.existsSync(mappingPath)) {
-                try {
-                    teamMapping = JSON.parse(fs.readFileSync(mappingPath, 'utf8'));
-                } catch (e) {}
+            // 5. Team-Abrufe (Um alle Spieler inkl. Aufsteiger wie Elversberg mit ID > 50 zu bekommen)
+            const competitionId = league.cpi || league.competitionId || 1;
+            let teamIds = [];
+
+            // Primaer: offizielle Wettbewerbstabelle (liefert dynamisch alle 18 aktuellen Teams, z.B. Elversberg tid=77)
+            try {
+                const tableRes = await fetch(`https://api.kickbase.com/v4/competitions/${competitionId}/table`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (tableRes.ok) {
+                    const tableData = await tableRes.json();
+                    const ids = (tableData.it || []).map(t => Number(t.tid || t.i || t.id)).filter(id => Number.isFinite(id) && id > 0);
+                    if (ids.length > 0) {
+                        teamIds = [...new Set(ids)];
+                        console.log(`[LOG] ${teamIds.length} Teams dynamisch über /competitions/${competitionId}/table geladen: [${teamIds.join(', ')}]`);
+                    }
+                }
+            } catch (e) {
+                console.warn(`[WARN] /competitions/${competitionId}/table fehlgeschlagen: ${e.message}`);
             }
 
-            let teamIds = [];
-            if (teamMapping.teams.length > 0) {
-                teamIds = teamMapping.teams.map(t => t.teamId);
-                console.log(`[LOG] Nutze gespeichertes Mapping für ${teamIds.length} Teams.`);
-            } else {
-                teamIds = Array.from({length: 50}, (_, i) => i + 1); // Fallback: 1 bis 50 abfragen
-                console.log(`[LOG] Kein Mapping gefunden. Scanne IDs 1 bis 50...`);
+            // Sekundaer: Predictions-Teamliste
+            if (teamIds.length === 0) {
+                try {
+                    const predRes = await fetch(`https://api.kickbase.com/v4/base/predictions/teams/${competitionId}`, {
+                        headers: { Authorization: `Bearer ${token}` }
+                    });
+                    if (predRes.ok) {
+                        const predData = await predRes.json();
+                        const ids = (predData.tms || []).map(t => Number(t.tid || t.i || t.id)).filter(id => Number.isFinite(id) && id > 0);
+                        if (ids.length > 0) {
+                            teamIds = [...new Set(ids)];
+                            console.log(`[LOG] ${teamIds.length} Teams dynamisch über /base/predictions/teams/${competitionId} geladen.`);
+                        }
+                    }
+                } catch (e) {
+                    console.warn(`[WARN] /base/predictions/teams/${competitionId} fehlgeschlagen: ${e.message}`);
+                }
+            }
+
+            // Tertiaerer Fallback: gespeichertes Mapping oder ID-Scan 1..100
+            if (teamIds.length === 0) {
+                let teamMapping = { teams: [] };
+                if (fs.existsSync(mappingPath)) {
+                    try {
+                        teamMapping = JSON.parse(fs.readFileSync(mappingPath, 'utf8'));
+                    } catch (e) {}
+                }
+                if (teamMapping.teams.length > 0) {
+                    teamIds = teamMapping.teams.map(t => t.teamId);
+                    console.log(`[LOG] Fallback: Nutze gespeichertes Mapping für ${teamIds.length} Teams.`);
+                } else {
+                    teamIds = Array.from({length: 100}, (_, i) => i + 1);
+                    console.log(`[LOG] Fallback: Scanne Team-IDs 1 bis 100...`);
+                }
             }
 
             const newTeams = [];
@@ -139,7 +178,7 @@ async function fetchOptimalTeam(force = true) {
                         const d = await r.json();
                         const list = d.it || d.players || d.pl || d.p || [];
                         if (list.length > 0) {
-                            const teamName = list[0].tn || "Unbekannt";
+                            const teamName = list[0].tn || d.tn || "Unbekannt";
                             console.log(`[DEBUG] Team ID ${teamId} (${teamName}): ${list.length} Spieler gefunden.`);
                             
                             // Update Mapping
@@ -160,7 +199,7 @@ async function fetchOptimalTeam(force = true) {
                         }
                     }
                 } catch (e) {
-                    // Ignoriere Fehler bei 404, da wir IDs von 1-50 blind durchprobieren
+                    // Ignoriere Fehler bei 404/Netzwerkproblemen einzelner Teams
                 }
                 await delay(20);
             }
@@ -245,6 +284,7 @@ async function fetchOptimalTeam(force = true) {
                         // siehe Issue 91fcb36f) - echtes Bildfeld wie im Trading Advisor
                         // (backend/advisor/kickbase_api/player.py::image_path).
                         p.imagePath = pData.profileBig || pData.profile || pData.pim;
+                        if (pData.tid) p.teamId = Number(pData.tid) || p.teamId;
                         p.teamName = pData.tn || "Unknown";
                     }
                 } catch (e) {}

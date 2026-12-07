@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion as Motion } from 'framer-motion';
 import { HelpCircle, Link2, ChevronRight, Pencil } from './ui/icons';
 import { useAuth } from './AuthContext';
 import { useTour } from './Tour';
 import { useNextMatchday } from './useNextMatchday';
+import { markInitialDataReady } from './appLoadState';
 import accountLogo from './assets/account_logo.png';
 import rulesLogo from './assets/rules_logo.png';
 import pokalLogo from './assets/pokal_logo.png';
@@ -14,11 +14,6 @@ import advisorLogo from './assets/advisor_logo.png';
 import adminLogo from './assets/admin_logo.png';
 import { SeasonSnapshot } from './AccountStats';
 import TabPageHeader from './ui/TabPageHeader';
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 12 },
-  show: (i = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.32, delay: i * 0.045, ease: 'easeOut' } }),
-};
 
 const BentoTile = ({ to, image, label, subtitle, accentBorder }) => (
   <Link
@@ -52,6 +47,10 @@ const Account = () => {
   const nextMatchday = useNextMatchday();
   const firstName = profile?.displayName?.split(' ')[0];
 
+  useEffect(() => {
+    markInitialDataReady();
+  }, []);
+
   const eyebrow = nextMatchday
     ? `SAISON 26/27 · ST ${nextMatchday.number}`
     : 'SAISON 26/27';
@@ -60,9 +59,8 @@ const Account = () => {
     <div className="min-h-screen bg-[#000000] p-4 sm:p-10">
       <div className="max-w-lg mx-auto">
         {/* Top Header */}
-        <Motion.div variants={fadeUp} initial="hidden" animate="show" custom={0} className="mb-5">
+        <div className="mb-4 sm:mb-6">
           <TabPageHeader
-            bordered={false}
             logo={<img src={accountLogo} alt="Account Logo" className="w-full h-full object-contain" />}
             eyebrow={eyebrow}
             title={`${getGreeting()}${firstName ? `, ${firstName}` : ''}`}
@@ -79,19 +77,19 @@ const Account = () => {
               ) : null
             }
           />
-        </Motion.div>
+        </div>
 
         {/* 1. Manager-Hero-Card + Pokal-Duell-Kachel */}
         {profile?.kickbaseId ? (
-          <Motion.div variants={fadeUp} initial="hidden" animate="show" custom={1}>
+          <div>
             <SeasonSnapshot
               kickbaseId={profile.kickbaseId}
               kickbaseName={profile.kickbaseName}
               photoURL={user?.photoURL}
             />
-          </Motion.div>
+          </div>
         ) : (
-          <Motion.div variants={fadeUp} initial="hidden" animate="show" custom={1}>
+          <div>
             <Link
               to="/account/profile"
               className="oct-box oct-bd-accent flex items-center gap-4 border border-dashed border-[#ff5c3e]/40 rounded-2xl p-5 mb-5 bg-[#141418]/70 hover:border-[#ff5c3e] transition-all active:scale-[0.98]"
@@ -107,11 +105,11 @@ const Account = () => {
               </div>
               <ChevronRight size={16} strokeWidth={2.5} className="text-[#ff5c3e] shrink-0" />
             </Link>
-          </Motion.div>
+          </div>
         )}
 
         {/* 2. 2x2 Bento-Grid: Liga & Mehr */}
-        <Motion.div variants={fadeUp} initial="hidden" animate="show" custom={2} className="mb-5" data-tour="account-menu">
+        <div className="mb-5" data-tour="account-menu">
           <div className="text-[10px] font-black uppercase tracking-[0.16em] text-[#626978] mb-2.5 px-1">
             Liga & Mehr
           </div>
@@ -121,11 +119,11 @@ const Account = () => {
             <BentoTile to="/archiv" image={archiveLogo} label="Quali-Archiv" subtitle="Saison 25/26" />
             <BentoTile to="/account/reminders" image={remindersLogo} label="Push-Alarme" subtitle="Erinnerungen" />
           </div>
-        </Motion.div>
+        </div>
 
         {/* 3. Admin-Bento (nur für Admins sichtbar) */}
         {isAdmin && (
-          <Motion.div variants={fadeUp} initial="hidden" animate="show" custom={3} className="mb-5">
+          <div className="mb-5">
             <div className="flex items-center justify-between mb-2.5 px-1">
               <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#626978]">Verwaltung</span>
               <span className="text-[9px] font-black uppercase tracking-[0.16em] text-purple-400">Admin</span>
@@ -171,17 +169,11 @@ const Account = () => {
                 <ChevronRight size={15} className="text-[#ff5c3e] shrink-0" />
               </Link>
             </div>
-          </Motion.div>
+          </div>
         )}
 
         {/* 4. Kompakter Footer: App-Tutorial & Abmelden */}
-        <Motion.div
-          variants={fadeUp}
-          initial="hidden"
-          animate="show"
-          custom={4}
-          className="mt-6 pt-4 border-t border-white/[0.07] flex items-center justify-between gap-3 px-1"
-        >
+        <div className="mt-6 pt-4 border-t border-white/[0.07] flex items-center justify-between gap-3 px-1">
           <button
             type="button"
             onClick={tour.start}
@@ -200,7 +192,7 @@ const Account = () => {
               Abmelden
             </button>
           )}
-        </Motion.div>
+        </div>
       </div>
     </div>
   );

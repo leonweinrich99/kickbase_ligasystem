@@ -32,6 +32,7 @@ import {
   saveCachedSnapshot,
 } from './livePointsStore';
 import { isMatchdayWindowBerlin } from './matchdaySchedule';
+import { markInitialDataReady } from './appLoadState';
 
 // Live-Tab Struktur (Owner-Wunsch 24.11.2026):
 // - "own" ("Mein Kader"): aktueller Kader mit Startelf auf dem Fussballfeld
@@ -253,6 +254,10 @@ const LiveLineupPage = () => {
   const { profile } = useAuth();
   const kickbaseId = profile?.kickbaseId ? String(profile.kickbaseId) : null;
   const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    markInitialDataReady();
+  }, []);
 
   // Initialzustand aus URL-Parametern wiederherstellen (damit Zurueck-Navigation
   // aus PlayerLiveDetailPage / PlayerDetailPage exakt auf den zuvor betrachteten

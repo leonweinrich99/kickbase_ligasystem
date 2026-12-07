@@ -4,9 +4,7 @@ import Dashboard, { parsePoints } from './Dashboard';
 import UserDetail from './UserDetail';
 import CompareView from './CompareView';
 import OptimalTeam from './OptimalTeam';
-import LoadingScreen from './LoadingScreen';
-import useMinimumDelay from './useMinimumDelay';
-import { shouldShowSplash, markSplashShown } from './appLoadState';
+import { markInitialDataReady } from './appLoadState';
 import { isMatchdayWindowBerlin } from './matchdaySchedule';
 import { readCachedSnapshot, saveCachedSnapshot } from './livePointsStore';
 
@@ -46,16 +44,9 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
   const [currentViewIndex, setCurrentViewIndex] = useState(0);
   const [availableViews, setAvailableViews] = useState(['saison']);
 
-  const minDelayElapsed = useMinimumDelay(1800);
-
-  // Der animierte Splash-Screen soll nur beim allerersten Öffnen der App
-  // erscheinen - bei jedem weiteren Wechsel (z.B. Archiv <-> Liga) reicht
-  // eine stille, dunkle Fläche.
-  const [showSplash] = useState(() => {
-    const should = shouldShowSplash();
-    if (should) markSplashShown();
-    return should;
-  });
+  useEffect(() => {
+    if (data) markInitialDataReady();
+  }, [data]);
 
   // Live-Ranking aller 3 Ligen ueber dieselbe API (/api/live-ranking) laden
   // wie im Live-Tab, damit die Punkte in der Liga-Ansicht immer exakt mit den
@@ -360,8 +351,7 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
   // blockieren waere unnoetig und wuerde die Ladeanimation ein zweites Mal
   // zeigen, obwohl diese Unterseiten laengst eigene, leichtgewichtige
   // Ladezustaende haben.
-  const dashboardReady = effectiveData && !(showSplash && !minDelayElapsed);
-  const dashboardElement = dashboardReady
+  const dashboardElement = effectiveData
     ? (
       <Dashboard
         data={effectiveData}
@@ -373,7 +363,7 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
         routeBase={routeBase}
       />
     )
-    : (showSplash ? <LoadingScreen /> : <div className="min-h-screen bg-[#000000]"></div>);
+    : <div className="min-h-screen bg-[#000000]"></div>;
 
   return (
     <div className="min-h-screen bg-[#000000] font-sans select-none flex flex-col">

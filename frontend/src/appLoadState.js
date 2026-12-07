@@ -1,9 +1,9 @@
-// Einfache modul-weite Markierung, ob der animierte Splash-Screen (Logo +
-// Schriftzug) in dieser Sitzung schon einmal gezeigt wurde. Danach soll beim
-// Wechseln zwischen Tabs/Ansichten nur noch eine stille, dunkle Fläche
-// erscheinen statt der Animation erneut abzuspielen.
+// Zentrale Sitzungs-Flags für den einmaligen App-Start-Splash sowie die
+// Bereitschaftsmeldung der initialen App-Daten (z.B. SeasonView / Pokal / Live).
 let hasShownSplash = false;
 let hasHandledInitialRoute = false;
+let initialDataReady = false;
+const readyListeners = new Set();
 
 export const shouldShowSplash = () => !hasShownSplash;
 
@@ -15,4 +15,30 @@ export const shouldHandleInitialRoute = () => !hasHandledInitialRoute;
 
 export const markInitialRouteHandled = () => {
   hasHandledInitialRoute = true;
+};
+
+export const isInitialDataReady = () => initialDataReady;
+
+export const markInitialDataReady = () => {
+  if (initialDataReady) return;
+  initialDataReady = true;
+  readyListeners.forEach((cb) => {
+    try {
+      cb();
+    } catch {
+      // ignore listener errors
+    }
+  });
+  readyListeners.clear();
+};
+
+export const subscribeInitialDataReady = (cb) => {
+  if (initialDataReady) {
+    cb();
+    return () => {};
+  }
+  readyListeners.add(cb);
+  return () => {
+    readyListeners.delete(cb);
+  };
 };

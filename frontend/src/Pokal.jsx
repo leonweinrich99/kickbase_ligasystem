@@ -3,9 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Minus, Plus, RefreshCw, RotateCcw, Trophy } from './ui/icons';
 import logo from './assets/pokal_logo.png';
-import LoadingScreen from './LoadingScreen';
-import useMinimumDelay from './useMinimumDelay';
-import { shouldShowSplash, markSplashShown } from './appLoadState';
+import { markInitialDataReady } from './appLoadState';
 import ManagerAvatar from './ui/ManagerAvatar';
 import TabPageHeader from './ui/TabPageHeader';
 import { isMatchdayWindowBerlin, isPokalRoundLiveWindow } from './matchdaySchedule';
@@ -264,16 +262,10 @@ const Pokal = () => {
   const [liveLoading, setLiveLoading] = useState(false);
   const liveFetchedRef = useRef(false);
   const navigate = useNavigate();
-  const minDelayElapsed = useMinimumDelay(1800);
 
-  // Der animierte Splash-Screen soll nur beim allerersten Öffnen der App
-  // erscheinen - bei jedem weiteren Besuch von /pokal reicht eine stille,
-  // dunkle Fläche.
-  const [showSplash] = useState(() => {
-    const should = shouldShowSplash();
-    if (should) markSplashShown();
-    return should;
-  });
+  useEffect(() => {
+    if (data) markInitialDataReady();
+  }, [data]);
   const [activeRound, setActiveRound] = useState('Sechzehntelfinale');
   const [direction, setDirection] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(1);
@@ -482,17 +474,17 @@ const Pokal = () => {
     setActiveRound(round);
   };
 
-  // Nach dem Mounten (sobald data geladen & Splash vorbei) und bei jedem
+  // Nach dem Mounten (sobald data geladen) und bei jedem
   // Rundenwechsel die Auswahlleiste oben automatisch auf activeRound durchschieben.
   useEffect(() => {
-    if (!data || (showSplash && !minDelayElapsed)) return;
+    if (!data) return;
     const behavior = initialRoundScrolledRef.current ? 'smooth' : 'auto';
     const raf = requestAnimationFrame(() => {
       scrollRoundIntoView(activeRound, behavior);
       initialRoundScrolledRef.current = true;
     });
     return () => cancelAnimationFrame(raf);
-  }, [activeRound, data, showSplash, minDelayElapsed]);
+  }, [activeRound, data]);
 
   useEffect(() => {
     Promise.all([
@@ -559,8 +551,8 @@ const Pokal = () => {
     return () => cancelAnimationFrame(raf);
   }, [data, zoomLevel]);
 
-  if (!data || (showSplash && !minDelayElapsed)) {
-    return showSplash ? <LoadingScreen /> : <div className="min-h-screen bg-[#000000]"></div>;
+  if (!data) {
+    return <div className="min-h-screen bg-[#000000]"></div>;
   }
 
   return (

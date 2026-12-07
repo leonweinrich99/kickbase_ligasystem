@@ -11,7 +11,7 @@ import { GuestBanner, GuestRouteGuard } from './GuestMode';
 import { useAppAnalytics } from './appAnalytics';
 import { isMatchdayWindowBerlin } from './matchdaySchedule';
 import { readCachedSnapshot } from './livePointsStore';
-import { markSplashShown } from './appLoadState';
+import { AppSplashOverlay } from './LoadingScreen';
 
 function AppAnalyticsTracker() {
   useAppAnalytics();
@@ -35,7 +35,6 @@ function RootSeasonRoute({ initialLiveRedirectPending, onConsumeInitialLiveRedir
 
   useEffect(() => {
     if (shouldRedirect) {
-      markSplashShown();
       onConsumeInitialLiveRedirect();
     }
   }, [shouldRedirect, onConsumeInitialLiveRedirect]);
@@ -136,6 +135,7 @@ function App() {
 
   return (
     <AuthProvider>
+      <AppSplashOverlay />
       <Router>
         <div className="app-shell min-h-screen w-full max-w-full overflow-x-clip">
           <div className="app-hex-backdrop" aria-hidden="true">

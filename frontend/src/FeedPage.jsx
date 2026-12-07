@@ -4,6 +4,7 @@ import { Newspaper, Trophy, TrendingUp, Flame, Clock, BarChart3, ChevronRight, C
 import TabPageHeader from './ui/TabPageHeader';
 import { getCategoryMeta, formatArticleDate, sortArticlesByDateDesc } from './feedMeta';
 import { loadAllArticleStats } from './articleEngagement';
+import { markInitialDataReady } from './appLoadState';
 import newsLogo from './assets/news_logo.png';
 import AdBanner from './ui/AdBanner';
 import HotShotsSection from './ui/HotShotsSection';
@@ -458,6 +459,7 @@ const FeedPage = () => {
         if (!cancelled) {
           setFeedData(json);
           setLoading(false);
+          markInitialDataReady();
         }
       })
       .catch((err) => {
