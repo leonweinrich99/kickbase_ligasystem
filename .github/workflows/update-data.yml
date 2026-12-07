@@ -51,6 +51,7 @@ jobs:
           node scripts/build-player-lite.js
           node scripts/snapshot-kickoff.js
           node scripts/calculate-ratings.js
+          node scripts/build-market-ticker.js
           node scripts/fetch-manager-images.js
           node scripts/fetch-ligainsider-links.js
         env:

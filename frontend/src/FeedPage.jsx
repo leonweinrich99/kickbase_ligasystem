@@ -433,6 +433,7 @@ const FeedPage = () => {
   const [feedData, setFeedData] = useState(null);
   const [weeklyEditions, setWeeklyEditions] = useState([]);
   const [articleStats, setArticleStats] = useState({});
+  const [liveTickerItems, setLiveTickerItems] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -496,6 +497,21 @@ const FeedPage = () => {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/history/market-ticker.json', { cache: 'no-cache' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!cancelled && Array.isArray(json?.items) && json.items.length > 0) {
+          setLiveTickerItems(json.items);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const baseArticles = useMemo(() => sortArticlesByDateDesc(feedData?.articles || []), [feedData]);
   const weeklyArticles = useMemo(
     () => sortArticlesByDateDesc(weeklyEditions),
@@ -505,7 +521,10 @@ const FeedPage = () => {
     () => sortArticlesByDateDesc([...baseArticles, ...weeklyArticles]),
     [baseArticles, weeklyArticles],
   );
-  const ticker = useMemo(() => feedData?.ticker || [], [feedData]);
+  const ticker = useMemo(
+    () => (Array.isArray(liveTickerItems) && liveTickerItems.length > 0 ? liveTickerItems : feedData?.ticker || []),
+    [liveTickerItems, feedData],
+  );
 
   const filtered = useMemo(() => {
     if (activeCat === 'all') return articles;
