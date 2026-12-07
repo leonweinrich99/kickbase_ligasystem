@@ -568,8 +568,8 @@ const Pokal = () => {
     <div className="max-w-[1600px] mx-auto">
       {/* Einheitlicher, overflow-sicherer Header */}
       <TabPageHeader
-        className="mb-4 sm:mb-8"
-        logo={<img src={logo} alt="Kickbase Liga Logo" className="w-full h-full object-contain p-0.5 sm:p-1" />}
+        className="mb-4 sm:mb-6"
+        logo={<img src={logo} alt="Kickbase Liga Logo" className="w-full h-full object-contain" />}
         eyebrow="SAISON 26/27"
         accentColor="#8b5cf6"
         title="Pokal"
@@ -597,46 +597,58 @@ const Pokal = () => {
           </div>
         )}
       >
-        {/* Runden-Umschalter (mobil), automatisch auf aktuelle Runde durchgeschoben */}
-        <div className="flex xl:hidden w-full items-center gap-2 sm:gap-4">
-          <div
-            ref={tabsRef}
-            data-layout-guard="tab-strip"
-            className="oct-md flex overflow-x-auto gap-2 no-scrollbar min-h-[52px] py-1.5 items-center flex-1 bg-[#171717] border border-[#2e2e2e] rounded-xl px-2 shadow-lg"
-          >
-            {rounds.map(round => {
-              const isCurrent = round === currentRound;
-              const isActive = activeRound === round;
-              return (
-                <button
-                  key={round}
-                  data-round={round}
-                  onClick={() => handleRoundChange(round)}
-                  className={`oct-sm px-3.5 py-1.5 rounded-lg whitespace-nowrap text-xs transition-all flex-shrink-0 border ${
-                    isActive
-                      ? 'oct-bd-none bg-white text-black font-semibold border-white'
-                      : isCurrent
-                        ? 'oct-bd-purple text-white font-semibold bg-[#8b5cf6]/15 border-[#8b5cf6]/40'
-                        : 'oct-bd-none text-[#8b92a5] font-medium border-transparent hover:text-white'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-1.5">
+        {/* Runden-Umschalter (mobil): aeussere fixe Oktagon-Huelle (verhindert mitscrollenden
+            ::before-Rahmen-Bug!) + innerer Scroll-Streifen mit einheitlicher h-11 Hoehe */}
+        <div className="flex xl:hidden w-full items-center">
+          <div className="oct-md flex-1 min-w-0 bg-[#171717] border border-[#2e2e2e] rounded-xl shadow-lg overflow-hidden h-11">
+            <div
+              ref={tabsRef}
+              data-layout-guard="tab-strip"
+              className="flex overflow-x-auto gap-1 no-scrollbar items-center p-1 h-full w-full"
+            >
+              {rounds.map(round => {
+                const isCurrent = round === currentRound;
+                const isActive = activeRound === round;
+                return (
+                  <button
+                    key={round}
+                    type="button"
+                    data-round={round}
+                    onClick={() => handleRoundChange(round)}
+                    className={`oct-sm px-3.5 h-full rounded-lg whitespace-nowrap text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all flex-shrink-0 inline-flex items-center justify-center gap-1.5 border cursor-pointer ${
+                      isActive
+                        ? 'oct-bd-none bg-white text-black border-white shadow-sm'
+                        : isCurrent
+                          ? 'oct-bd-purple text-white bg-[#8b5cf6]/15 border-[#8b5cf6]/40'
+                          : 'oct-bd-none text-[#8b92a5] border-transparent hover:text-white'
+                    }`}
+                  >
                     {isCurrent && (
-                      <span className={`w-1.5 h-1.5 rounded-full hex-beacon ${isActive ? 'bg-[#8b5cf6]' : 'bg-purple-400'}`} />
+                      <span className={`w-1.5 h-1.5 rounded-full hex-beacon shrink-0 ${isActive ? 'bg-[#8b5cf6]' : 'bg-purple-400'}`} />
                     )}
                     <span>{round}</span>
-                  </span>
-                  {roundSchedule[round] && (
-                    <span className={`block text-[9px] font-normal mt-0.5 ${isActive ? 'text-[#6d28d9]' : 'text-[#8b5cf6]'}`}>
-                      BL-Spieltag {roundSchedule[round].matchday} · {roundSchedule[round].date}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </TabPageHeader>
+
+      {/* Kompakte Spieltags- & Termin-Info zur aktiven Runde (mobil) */}
+      {roundSchedule[activeRound] && (
+        <div className="flex xl:hidden items-center justify-center gap-2 text-[11px] font-semibold text-[#c4b5fd] mb-3 tabular-nums">
+          <span>BL-Spieltag {roundSchedule[activeRound].matchday}</span>
+          <span className="text-[#626978]">·</span>
+          <span className="text-[#8b92a5]">{roundSchedule[activeRound].date}</span>
+          {roundSchedule[activeRound].highlight && (
+            <>
+              <span className="text-[#626978]">·</span>
+              <span className="text-[#8b92a5] truncate">{roundSchedule[activeRound].highlight}</span>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Mobile Bracket View (Inhalt der Runde) */}
       <div data-tour="pokal-bracket" className="block xl:hidden -mx-4 pb-10 overflow-hidden">

@@ -578,11 +578,11 @@ const FeedPage = () => {
   const isWeeklyView = activeCat === 'weekly';
 
   return (
-    <div className="min-h-screen bg-[#000000] text-white px-4 sm:px-6 pt-5 pb-12 max-w-3xl mx-auto">
+    <div className="min-h-screen bg-[#000000] text-white p-4 sm:p-10 pb-12">
+      <div className="max-w-3xl mx-auto">
       {/* Ebene-1 Header - einheitlicher, overflow-sicherer TabPageHeader */}
       <TabPageHeader
-        bordered={false}
-        className="mb-4"
+        className="mb-4 sm:mb-6"
         logo={<img src={newsLogo} alt="News Logo" className="w-full h-full object-contain" />}
         eyebrow={
           isWeeklyView
@@ -835,6 +835,7 @@ const FeedPage = () => {
           {isTradingView && <HotShotsSection />}
         </div>
       )}
+      </div>
     </div>
   );
 };

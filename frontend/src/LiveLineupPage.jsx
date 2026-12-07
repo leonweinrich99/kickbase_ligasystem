@@ -222,25 +222,27 @@ const RankingList = ({ ranking, selectedUserId, ownUserId, pinnedIds, onSelect, 
 );
 
 const ModeSwitch = ({ mode, onChange }) => (
-  <div data-tour="live-mode-switch" className="oct-md flex gap-1.5 bg-[#171717] border border-[#2e2e2e] rounded-xl p-1 overflow-x-auto no-scrollbar">
-    {[
-      { id: 'own', label: 'Mein Kader' },
-      { id: 'live', label: 'Live' },
-      { id: 'teams', label: 'Spieltag' },
-    ].map((opt) => (
-      <button
-        key={opt.id}
-        type="button"
-        onClick={() => onChange(opt.id)}
-        className={`oct-sm oct-bd-none px-3 py-2 rounded-lg whitespace-nowrap text-xs tracking-wide transition-all flex-1 cursor-pointer ${
-          mode === opt.id
-            ? 'bg-white text-black font-semibold shadow-sm'
-            : 'text-[#8b92a5] font-medium hover:text-white'
-        }`}
-      >
-        {opt.label}
-      </button>
-    ))}
+  <div data-tour="live-mode-switch" className="oct-md bg-[#171717] border border-[#2e2e2e] rounded-xl shadow-lg overflow-hidden h-11 w-full">
+    <div data-layout-guard="tab-strip" className="flex items-center gap-1 p-1 h-full w-full overflow-x-auto no-scrollbar">
+      {[
+        { id: 'own', label: 'Mein Kader' },
+        { id: 'live', label: 'Live' },
+        { id: 'teams', label: 'Spieltag' },
+      ].map((opt) => (
+        <button
+          key={opt.id}
+          type="button"
+          onClick={() => onChange(opt.id)}
+          className={`oct-sm oct-bd-none px-3 h-full rounded-lg whitespace-nowrap text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all flex-1 inline-flex items-center justify-center cursor-pointer ${
+            mode === opt.id
+              ? 'bg-white text-black shadow-sm'
+              : 'text-[#8b92a5] hover:text-white'
+          }`}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
   </div>
 );
 
@@ -1543,12 +1545,12 @@ const LiveLineupPage = () => {
     <div className="min-h-screen bg-[#000000] p-4 sm:p-10 pb-28 sm:pb-28">
       <div className="max-w-[700px] mx-auto">
         <TabPageHeader
-          className="mb-5"
+          className="mb-4 sm:mb-6"
           logo={
             mode === 'own' ? (
-              <img src={kaderLogo} alt="Mein Kader Logo" className="w-full h-full object-contain p-0.5" />
+              <img src={kaderLogo} alt="Mein Kader Logo" className="w-full h-full object-contain" />
             ) : mode === 'teams' ? (
-              <img src={spielplanLogo} alt="Spieltag Logo" className="w-full h-full object-contain p-0.5" />
+              <img src={spielplanLogo} alt="Spieltag Logo" className="w-full h-full object-contain" />
             ) : (
               <div className="oct-md oct-bd-red w-full h-full rounded-2xl bg-[#ef4444]/10 flex items-center justify-center">
                 <span className="relative flex h-3.5 w-3.5 sm:h-4 sm:w-4">

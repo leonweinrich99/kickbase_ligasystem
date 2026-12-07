@@ -23,7 +23,7 @@ export default function TabPageHeader({
   title,
   right = null,
   statusStrip = null,
-  bordered = true,
+  bordered = false,
   className = '',
   children = null,
 }) {
@@ -44,7 +44,7 @@ export default function TabPageHeader({
           className="flex items-center gap-3 sm:gap-6 min-w-0 flex-1 overflow-hidden"
         >
           {logo && (
-            <div className="w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center overflow-hidden flex-shrink-0">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 p-1 sm:p-1.5 flex items-center justify-center overflow-hidden flex-shrink-0">
               {logo}
             </div>
           )}

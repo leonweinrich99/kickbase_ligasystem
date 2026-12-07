@@ -33,8 +33,8 @@ export const Header = ({
 
   return (
     <TabPageHeader
-      className="mb-4 sm:mb-8"
-      logo={<img src={mode === 'archive' ? archiveLogo : logo} alt={mode === 'archive' ? 'Quali-Archiv Logo' : 'Kickbase Liga Logo'} className="w-full h-full object-contain p-0.5 sm:p-1" />}
+      className="mb-4 sm:mb-6"
+      logo={<img src={mode === 'archive' ? archiveLogo : logo} alt={mode === 'archive' ? 'Quali-Archiv Logo' : 'Kickbase Liga Logo'} className="w-full h-full object-contain" />}
       eyebrow="SAISON 26/27"
       eyebrowBadge={mode === 'archive' ? (
         <div className="oct-pill text-[8px] sm:text-[9px] font-semibold tracking-widest text-[#8b92a5] bg-[#1f1f1f] border border-[#2e2e2e] rounded-full px-2 py-0.5 uppercase">
@@ -56,18 +56,18 @@ export const Header = ({
         </Link>
       )}
     >
-      {/* Bottom Row: Controls */}
-      <div className="flex w-full sm:w-auto justify-between sm:justify-end items-center gap-2 sm:gap-4">
+      {/* Bottom Row: Controls (einheitliche h-11 Hoehe & Typografie wie Pokal & Live) */}
+      <div className="flex w-full sm:w-auto justify-between sm:justify-end items-center gap-2 sm:gap-3">
         {/* Spieltag-Wechsler (Pfeil-Design) - "Die wahre Tabelle" ist hier einfach
             ein zusätzlicher Klick-Stopp nach "Gesamt", kein eigenes Element. */}
-        <div data-tour="matchday-switcher" className="oct-md bg-[#171717] border border-[#2e2e2e] rounded-xl flex items-center shadow-lg font-semibold overflow-hidden flex-1 sm:flex-initial justify-between h-12 min-w-0">
+        <div data-tour="matchday-switcher" className="oct-md bg-[#171717] border border-[#2e2e2e] rounded-xl flex items-center shadow-lg overflow-hidden flex-1 sm:flex-initial justify-between h-11 min-w-0">
           <button
             onClick={onPrev}
-            className="px-3 sm:px-5 h-full text-[#8b92a5] hover:text-[#ff5c3e] transition-colors bg-[#141414] active:scale-90 shrink-0"
+            className="px-3 sm:px-4 h-full text-[#8b92a5] hover:text-[#ff5c3e] transition-colors bg-[#141414] active:scale-90 shrink-0 cursor-pointer"
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft size={16} />
           </button>
-          <span className="px-2 sm:px-6 text-[11px] sm:text-sm text-gray-200 whitespace-nowrap uppercase tracking-widest text-center flex-1 flex items-center justify-center gap-1.5 min-w-0 truncate">
+          <span className="px-2 sm:px-5 text-[11px] sm:text-xs font-bold text-gray-100 whitespace-nowrap uppercase tracking-wider text-center flex-1 flex items-center justify-center gap-1.5 min-w-0 truncate">
             {displayLabel}
             {isTrueTable && (
               <span
@@ -85,17 +85,17 @@ export const Header = ({
           </span>
           <button
             onClick={onNext}
-            className="px-3 sm:px-5 h-full text-[#8b92a5] hover:text-[#ff5c3e] transition-colors bg-[#141414] active:scale-90 shrink-0"
+            className="px-3 sm:px-4 h-full text-[#8b92a5] hover:text-[#ff5c3e] transition-colors bg-[#141414] active:scale-90 shrink-0 cursor-pointer"
           >
-            <ChevronRight size={18} />
+            <ChevronRight size={16} />
           </button>
         </div>
 
         {/* Teilnehmer Kachel */}
-        <div className="oct-md bg-[#171717] border border-[#2e2e2e] rounded-xl px-3 sm:px-5 h-12 shadow-lg flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="oct-md bg-[#171717] border border-[#2e2e2e] rounded-xl px-3 sm:px-4 h-11 shadow-lg flex items-center gap-2 shrink-0">
           <UsersIcon className="text-[#8b92a5] sm:hidden" />
-          <span className="text-[8px] sm:text-[10px] font-bold text-[#8b92a5] tracking-widest leading-none uppercase hidden sm:inline">Teilnehmer</span>
-          <span className="text-sm sm:text-base font-bold text-gray-200 leading-none">{participants}</span>
+          <span className="text-[10px] font-bold text-[#8b92a5] tracking-wider leading-none uppercase hidden sm:inline">Teilnehmer</span>
+          <span className="text-xs sm:text-sm font-bold text-gray-100 tabular-nums leading-none">{participants}</span>
         </div>
       </div>
     </TabPageHeader>
