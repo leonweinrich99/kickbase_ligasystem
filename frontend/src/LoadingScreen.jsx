@@ -16,8 +16,8 @@ import newsLogo from './assets/news_logo.png';
 import advisorLogo from './assets/advisor_logo.png';
 import accountLogo from './assets/account_logo.png';
 
-// 6 eigene App-Icons auf den exakten Eckpunkten eines spitzen Sechsecks (Pointy-Top)
-// rund um das zentrale Ligasystem-Logo.
+// 6 eigene App-Icons auf den exakten, perfekt geraden Eckpunkten eines spitzen
+// Sechsecks (12, 2, 4, 6, 8 und 10 Uhr) rund um das zentrale Ligasystem-Logo.
 const ORBIT_ITEMS = [
   { key: 'liga', label: 'Ligasystem', subtitle: 'Alle 3 Ligen im Überblick', angleDeg: -90, icon: logo, color: '#ff5c3e' },
   { key: 'live', label: 'Live Punkte', subtitle: 'Wie bei Kickbase Pro', angleDeg: -30, icon: kaderLogo, color: '#ef4444' },
@@ -30,13 +30,12 @@ const ORBIT_ITEMS = [
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 const CONVERGE_EASE = [0.4, 0, 0.2, 1];
 
-// Zentrales Timing-Raster (alle Phasen perfekt aufeinander abgestimmt)
-const INTRO_MS = 580;
-const SPOTLIGHT_START_MS = 960;
-const SPOTLIGHT_STEP_MS = 1600;
-const CONVERGE_AT_MS = SPOTLIGHT_START_MS + ORBIT_ITEMS.length * SPOTLIGHT_STEP_MS + 80; // 10640ms
-const CONVERGE_DURATION_MS = 950;
-const ORBIT_ROTATION_SEC = (CONVERGE_AT_MS - INTRO_MS) / 1000;
+// Ruhiges, klar nachvollziehbares Timing-Raster (2,80s pro Feature-Showcase)
+const INTRO_MS = 650;
+const SPOTLIGHT_START_MS = 1150;
+const SPOTLIGHT_STEP_MS = 2800;
+const CONVERGE_AT_MS = SPOTLIGHT_START_MS + ORBIT_ITEMS.length * SPOTLIGHT_STEP_MS + 150; // 18100ms
+const CONVERGE_DURATION_MS = 1050;
 
 const getOrbitPoint = (angleDeg, radius) => {
   const rad = (angleDeg * Math.PI) / 180;
@@ -46,7 +45,7 @@ const getOrbitPoint = (angleDeg, radius) => {
   };
 };
 
-// Baut die SVG-Polygon-Punkte für den Sechseck-Ring durch alle 6 Orbit-Stationen
+// Exakt aufrechtes Sechseck (Pointy-Top: Start exakt oben bei 12 Uhr, im Uhrzeigersinn)
 const buildHexPath = (cx, cy, radius) => {
   const pts = ORBIT_ITEMS.map((item) => {
     const { x, y } = getOrbitPoint(item.angleDeg, radius);
@@ -56,14 +55,14 @@ const buildHexPath = (cx, cy, radius) => {
 };
 
 /**
- * 60/120fps-optimierte Hexagon-Orbit + Feature-Showcase Start-Animation:
- * - Phase 'intro'    (0,00s – 0,58s): Hauptlogo gleitet ein + Sechseck-Ring zeichnet sich
- * - Phase 'orbit'    (0,58s – 10,64s): 6 App-Icons fächern auf, Orbit rotiert weich weiter,
- *                                      zu jedem Feature läuft eine eigene App-Mini-Animation
- *                                      (1,60s pro Kategorie) mit 6-Segment-Fortschrittsbalken
- * - Phase 'converge' (10,64s – 11,59s): Icons ziehen seidig ins Hauptlogo zurück → Energy-Pulse
- *                                       + "Alles in einer App"
- * - Danach (sobald Sequenz komplett durch UND App-Daten fertig): weicher 550ms Fade-Out.
+ * Große, exakt gerade Hexagon-Orbit + App-Feature-Showcase Start-Animation:
+ * - Phase 'intro'    (0,00s – 0,65s): Hauptlogo gleitet ein + gerades Sechseck zeichnet sich
+ * - Phase 'orbit'    (0,65s – 18,1s): 6 App-Icons fächern symmetrisch auf die 6 geraden Ecken auf;
+ *                                     ein leuchtender Pfad wandert von Ecke zu Ecke und zeigt zu jedem
+ *                                     Feature 2,80 Sek. lang eine echte App-Mini-Animation
+ * - Phase 'converge' (18,1s – 19,15s): Icons ziehen seidig ins Hauptlogo zurück → Energy-Pulse
+ *                                      + "Alles in einer App"
+ * - Manuelles "Überspringen" jederzeit möglich, aber niemals automatischer Abbruch.
  */
 const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
   const [isDesktop] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 640 : false));
@@ -76,9 +75,10 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
   const timersRef = useRef([]);
   const completedRef = useRef(false);
 
-  const radius = isDesktop ? 96 : 76;
-  const stageSize = isDesktop ? 256 : 208;
-  const iconBox = isDesktop ? 46 : 38;
+  // Großer, präsenter Hexagon-Orbit (exakt gerade auf 12/2/4/6/8/10 Uhr)
+  const radius = isDesktop ? 128 : 104;
+  const stageSize = isDesktop ? 336 : 276;
+  const iconBox = isDesktop ? 60 : 52;
   const center = stageSize / 2;
   const hexPath = buildHexPath(center, center, radius);
 
@@ -111,12 +111,12 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
 
     const timers = [];
 
-    // Phase 2: Alle 6 Icons fächern sanft aus dem Zentrum auf
+    // Phase 2: Alle 6 Icons fächern sanft auf die 6 geraden Sechseck-Ecken auf
     timers.push(setTimeout(() => {
       setPhase('orbit');
     }, INTRO_MS));
 
-    // Spotlight + Mini-Showcase für jedes der 6 Features (1,60s pro Feature)
+    // Ruhiger Spotlight- & Preview-Durchlauf (2,80s pro Feature)
     for (let i = 0; i < ORBIT_ITEMS.length; i += 1) {
       timers.push(setTimeout(() => {
         setActiveIdx(i);
@@ -143,11 +143,11 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
   const isOrbit = phase === 'orbit';
   const isConverged = phase === 'converge' || phase === 'done';
 
-  // Kontinuierliche, sehr ruhige Orbit-Rotation über die gesamte Showcase-Dauer
-  const orbitRotation = phase === 'intro' ? -12 : isOrbit ? 48 : 66;
+  // Leuchtender Fortschritts-Pfad entlang der geraden Sechseck-Kanten (läuft exakt bis zum aktiven Icon)
+  const hexTraceProgress = isConverged ? 1 : activeIdx >= 0 ? activeIdx / ORBIT_ITEMS.length : 0;
 
   return (
-    <div className="min-h-screen w-full bg-[#000000] flex flex-col items-center justify-center px-5 py-4 relative overflow-hidden select-none">
+    <div className="min-h-screen w-full bg-[#000000] flex flex-col items-center justify-center px-4 py-3 relative overflow-hidden select-none">
       {/* Subtiles Sechseck-Hintergrundmuster */}
       <div className="pointer-events-none absolute inset-0 opacity-[0.05]" aria-hidden="true">
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -165,171 +165,186 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
         </svg>
       </div>
 
-      {/* GPU-freundlicher Radial-Glow (keine teure Blur-/Color-Neuberechnung) */}
+      {/* GPU-freundlicher Radial-Glow im Zentrum */}
       <Motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute w-[360px] h-[360px] sm:w-[480px] sm:h-[480px] rounded-full will-change-transform"
+        className="pointer-events-none absolute w-[400px] h-[400px] sm:w-[540px] sm:h-[540px] rounded-full will-change-transform"
         style={{
           background: 'radial-gradient(circle, rgba(255,92,62,0.24) 0%, rgba(255,92,62,0.06) 44%, rgba(0,0,0,0) 72%)',
         }}
         initial={{ opacity: 0.25, scale: 0.85 }}
         animate={{
-          opacity: isConverged ? 0.95 : isOrbit ? 0.55 : 0.38,
+          opacity: isConverged ? 0.95 : isOrbit ? 0.52 : 0.38,
           scale: isConverged ? 1.18 : 1,
         }}
         transition={{ duration: 0.85, ease: SMOOTH_EASE }}
       />
 
-      {/* Kompakter Brand-Header über dem Orbit */}
+      {/* Kompakter 1-Zeilen-Eyebrow ganz oben, damit das große Hexagon die Bühne dominiert */}
       <Motion.div
-        initial={{ opacity: 0, y: -8 }}
+        initial={{ opacity: 0, y: -6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.14, duration: 0.6, ease: SMOOTH_EASE }}
-        className="relative z-30 text-center mb-1"
+        transition={{ delay: 0.14, duration: 0.55, ease: SMOOTH_EASE }}
+        className="relative z-30 flex items-center gap-2 mb-0.5"
       >
-        <div className="text-[10px] sm:text-[11px] font-bold tracking-[0.28em] text-[#ff5c3e] uppercase">
+        <span className="text-[10px] sm:text-xs font-extrabold tracking-[0.26em] text-[#ff5c3e] uppercase">
           SAISON 26/27
-        </div>
-        <div className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white leading-tight mt-0.5">
+        </span>
+        <span className="text-white/25 text-xs">·</span>
+        <span className="text-xs sm:text-sm font-black uppercase tracking-[0.12em] text-white">
           Ligasystem
-        </div>
+        </span>
       </Motion.div>
 
-      {/* Hexagon-Orbit-Bühne */}
+      {/* GROSSE, EXAKT GERADE Hexagon-Orbit-Bühne (0° aufrecht, niemals schief!) */}
       <div
         className="relative flex items-center justify-center shrink-0"
         style={{ width: stageSize, height: stageSize }}
       >
-        {/* Sanft rotierender Orbit-Wrapper */}
-        <Motion.div
-          className="absolute inset-0 will-change-transform"
-          initial={{ rotate: -12 }}
-          animate={{ rotate: orbitRotation }}
-          transition={{
-            duration: isOrbit ? ORBIT_ROTATION_SEC : 0.8,
-            ease: isOrbit ? 'linear' : CONVERGE_EASE,
-          }}
+        {/* Basis-Sechseck + leuchtender Fortschritts-Pfad entlang der geraden Kanten */}
+        <svg
+          width={stageSize}
+          height={stageSize}
+          viewBox={`0 0 ${stageSize} ${stageSize}`}
+          className="absolute inset-0 pointer-events-none"
+          aria-hidden="true"
         >
-          {/* Gezeichneter SVG-Sechseck-Orbit-Ring */}
-          <svg
-            width={stageSize}
-            height={stageSize}
-            viewBox={`0 0 ${stageSize} ${stageSize}`}
-            className="absolute inset-0 pointer-events-none"
-            aria-hidden="true"
-          >
-            <Motion.path
-              d={hexPath}
-              fill="none"
-              stroke="rgba(255, 92, 62, 0.55)"
-              strokeWidth="1.2"
-              strokeLinejoin="round"
-              initial={{ pathLength: 0, opacity: 0, scale: 0.88 }}
-              animate={{
-                pathLength: 1,
-                opacity: isConverged ? 0 : isOrbit ? 0.42 : 0.35,
-                scale: isConverged ? 0.32 : 1,
-              }}
-              style={{ transformOrigin: `${center}px ${center}px` }}
-              transition={{
-                pathLength: { duration: 0.85, ease: SMOOTH_EASE },
-                scale: { duration: 0.7, ease: CONVERGE_EASE },
-                opacity: { duration: 0.5, ease: SMOOTH_EASE },
-              }}
-            />
-          </svg>
+          {/* Basis-Sechseck-Ring */}
+          <Motion.path
+            d={hexPath}
+            fill="none"
+            stroke="rgba(255, 255, 255, 0.16)"
+            strokeWidth="1.4"
+            strokeLinejoin="miter"
+            initial={{ pathLength: 0, opacity: 0, scale: 0.88 }}
+            animate={{
+              pathLength: 1,
+              opacity: isConverged ? 0 : 1,
+              scale: isConverged ? 0.3 : 1,
+            }}
+            style={{ transformOrigin: `${center}px ${center}px` }}
+            transition={{
+              pathLength: { duration: 0.85, ease: SMOOTH_EASE },
+              scale: { duration: 0.72, ease: CONVERGE_EASE },
+              opacity: { duration: 0.5, ease: SMOOTH_EASE },
+            }}
+          />
 
-          {/* 6 App-Icons auf den Sechseck-Eckpunkten */}
-          {ORBIT_ITEMS.map((item, idx) => {
-            const { x, y } = getOrbitPoint(item.angleDeg, radius);
-            const isHighlighted = isOrbit && activeIdx === idx;
+          {/* Leuchtender Fortschritts-Strahl im Uhrzeigersinn entlang der geraden Sechseck-Kanten */}
+          <Motion.path
+            d={hexPath}
+            fill="none"
+            stroke={activeItem?.color || '#ff5c3e'}
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+            initial={{ pathLength: 0, opacity: 0, scale: 1 }}
+            animate={{
+              pathLength: hexTraceProgress,
+              opacity: isConverged ? 0 : activeIdx >= 0 ? 0.88 : 0,
+              scale: isConverged ? 0.3 : 1,
+            }}
+            style={{ transformOrigin: `${center}px ${center}px` }}
+            transition={{
+              pathLength: { duration: 0.65, ease: SMOOTH_EASE },
+              scale: { duration: 0.72, ease: CONVERGE_EASE },
+              opacity: { duration: 0.35, ease: SMOOTH_EASE },
+            }}
+          />
+        </svg>
 
-            return (
+        {/* 6 App-Icons auf den exakten, geraden Sechseck-Eckpunkten im Oktagon-Look */}
+        {ORBIT_ITEMS.map((item, idx) => {
+          const { x, y } = getOrbitPoint(item.angleDeg, radius);
+          const isHighlighted = isOrbit && activeIdx === idx;
+          const isVisited = isOrbit && activeIdx > idx;
+
+          return (
+            <Motion.div
+              key={item.key}
+              className="absolute flex items-center justify-center will-change-transform"
+              style={{
+                left: center,
+                top: center,
+                width: iconBox,
+                height: iconBox,
+                marginLeft: -iconBox / 2,
+                marginTop: -iconBox / 2,
+                zIndex: isHighlighted ? 20 : 10,
+              }}
+              initial={{ x: 0, y: 0, scale: 0.25, opacity: 0 }}
+              animate={
+                isOrbit
+                  ? { x, y, scale: 1, opacity: 1 }
+                  : { x: 0, y: 0, scale: 0.2, opacity: 0 }
+              }
+              transition={
+                isOrbit
+                  ? {
+                      duration: 0.72,
+                      delay: idx * 0.06,
+                      ease: SMOOTH_EASE,
+                    }
+                  : {
+                      duration: 0.68,
+                      delay: idx * 0.03,
+                      ease: CONVERGE_EASE,
+                    }
+              }
+            >
+              {/* Spotlight-Scale + Glow getrennt von x/y-Orbit-Position */}
               <Motion.div
-                key={item.key}
-                className="absolute flex items-center justify-center will-change-transform"
-                style={{
-                  left: center,
-                  top: center,
-                  width: iconBox,
-                  height: iconBox,
-                  marginLeft: -iconBox / 2,
-                  marginTop: -iconBox / 2,
-                  zIndex: isHighlighted ? 20 : 10,
+                className="relative w-full h-full flex items-center justify-center will-change-transform"
+                initial={{ scale: 0.92, opacity: 0.7 }}
+                animate={{
+                  scale: isHighlighted ? 1.24 : 0.92,
+                  opacity: isHighlighted ? 1 : isVisited ? 0.76 : 0.56,
                 }}
-                initial={{ x: 0, y: 0, scale: 0.25, opacity: 0 }}
-                animate={
-                  isOrbit
-                    ? { x, y, scale: 1, opacity: 1 }
-                    : { x: 0, y: 0, scale: 0.2, opacity: 0 }
-                }
-                transition={
-                  isOrbit
-                    ? {
-                        duration: 0.68,
-                        delay: idx * 0.055,
-                        ease: SMOOTH_EASE,
-                      }
-                    : {
-                        duration: 0.64,
-                        delay: idx * 0.025,
-                        ease: CONVERGE_EASE,
-                      }
-                }
+                transition={{
+                  scale: { duration: 0.4, ease: SMOOTH_EASE },
+                  opacity: { duration: 0.32, ease: 'easeOut' },
+                }}
               >
-                {/* Gegen-Rotation + weicher Spotlight-Scale */}
+                {/* GPU-composited Glow-Halo hinter dem aktiven Icon */}
                 <Motion.div
-                  className="relative w-full h-full flex items-center justify-center will-change-transform"
-                  initial={{ rotate: 12, scale: 0.9, opacity: 0.72 }}
-                  animate={{
-                    rotate: -orbitRotation,
-                    scale: isHighlighted ? 1.26 : 0.9,
-                    opacity: isHighlighted ? 1 : 0.58,
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-2.5 rounded-full"
+                  style={{
+                    background: `radial-gradient(circle, ${item.color}70 0%, ${item.color}1e 52%, transparent 74%)`,
                   }}
-                  transition={{
-                    rotate: { duration: isOrbit ? ORBIT_ROTATION_SEC : 0.8, ease: isOrbit ? 'linear' : CONVERGE_EASE },
-                    scale: { duration: 0.34, ease: SMOOTH_EASE },
-                    opacity: { duration: 0.3, ease: 'easeOut' },
+                  animate={{
+                    opacity: isHighlighted ? 1 : 0,
+                    scale: isHighlighted ? 1.2 : 0.72,
+                  }}
+                  transition={{ duration: 0.35, ease: SMOOTH_EASE }}
+                />
+
+                {/* Authentische Oktagon-Kachel (card-surface oct-md) */}
+                <div
+                  className="relative w-full h-full p-1.5 flex items-center justify-center card-surface oct-md bg-[#111116]"
+                  style={{
+                    '--oct-bd': isHighlighted
+                      ? `${item.color}e6`
+                      : isVisited
+                        ? `${item.color}55`
+                        : 'rgba(255,255,255,0.14)',
                   }}
                 >
-                  {/* GPU-composited Glow-Halo hinter dem aktiven Icon */}
-                  <Motion.div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-2 rounded-full"
-                    style={{
-                      background: `radial-gradient(circle, ${item.color}6b 0%, ${item.color}1c 54%, transparent 75%)`,
-                    }}
-                    animate={{
-                      opacity: isHighlighted ? 1 : 0,
-                      scale: isHighlighted ? 1.18 : 0.75,
-                    }}
-                    transition={{ duration: 0.3, ease: SMOOTH_EASE }}
+                  <img
+                    src={item.icon}
+                    alt={item.label}
+                    className="w-full h-full object-contain"
                   />
-
-                  <div
-                    className="relative w-full h-full p-1.5 rounded-xl sm:rounded-2xl flex items-center justify-center bg-[#101014]/95 border"
-                    style={{
-                      borderColor: isHighlighted ? `${item.color}cc` : 'rgba(255,255,255,0.1)',
-                      transition: 'border-color 260ms ease-out',
-                    }}
-                  >
-                    <img
-                      src={item.icon}
-                      alt={item.label}
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
-                </Motion.div>
+                </div>
               </Motion.div>
-            );
-          })}
-        </Motion.div>
+            </Motion.div>
+          );
+        })}
 
         {/* Zentrales Ligasystem-Hauptlogo */}
         <Motion.div
           className="relative z-30 flex items-center justify-center will-change-transform"
-          style={{ width: isDesktop ? 86 : 70, height: isDesktop ? 86 : 70 }}
-          initial={{ scale: 0.74, opacity: 0 }}
+          style={{ width: isDesktop ? 116 : 94, height: isDesktop ? 116 : 94 }}
+          initial={{ scale: 0.76, opacity: 0 }}
           animate={
             phase === 'done' && waitingForData
               ? { scale: [1.02, 1.09, 1.02], opacity: 1 }
@@ -342,20 +357,20 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
               ? { duration: 2.0, repeat: Infinity, ease: 'easeInOut' }
               : isConverged
                 ? { duration: 0.85, ease: SMOOTH_EASE }
-                : { duration: 0.7, ease: SMOOTH_EASE }
+                : { duration: 0.72, ease: SMOOTH_EASE }
           }
         >
           <img
             src={logo}
             alt="Kickbase Ligasystem Logo"
-            className="w-full h-full object-contain drop-shadow-[0_0_24px_rgba(255,92,62,0.38)]"
+            className="w-full h-full object-contain drop-shadow-[0_0_28px_rgba(255,92,62,0.4)]"
           />
         </Motion.div>
       </div>
 
-      {/* Feature-Label + Live Mini-Animation-Bühne */}
-      <div className="relative z-30 w-full max-w-[336px] sm:max-w-[368px] flex flex-col items-center mt-1">
-        {/* Zweizeiliges Feature-Badge */}
+      {/* Feature-Label + Echte App-Element-Vorschau */}
+      <div className="relative z-30 w-full max-w-[356px] sm:max-w-[396px] flex flex-col items-center mt-0.5">
+        {/* Zweizeiliges Feature-Badge im Oktagon-Look */}
         <div className="min-h-[46px] flex items-center justify-center">
           <AnimatePresence mode="wait">
             {activeItem ? (
@@ -364,19 +379,22 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -5 }}
-                transition={{ duration: 0.18, ease: SMOOTH_EASE }}
+                transition={{ duration: 0.22, ease: SMOOTH_EASE }}
                 className="flex flex-col items-center gap-0.5"
               >
-                <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/[0.05] border border-white/10">
+                <div
+                  className="oct-pill card-surface inline-flex items-center gap-2 px-3 py-1"
+                  style={{ '--oct-bd': `${activeItem.color}66` }}
+                >
                   <span
-                    className="w-2 h-2 rounded-full hex-beacon shrink-0"
+                    className="w-2 h-2 hex-beacon shrink-0"
                     style={{ backgroundColor: activeItem.color }}
                   />
-                  <span className="text-[11px] sm:text-xs font-extrabold tracking-wider uppercase text-gray-100">
+                  <span className="text-[11px] sm:text-xs font-extrabold tracking-wider uppercase text-white">
                     {activeItem.label}
                   </span>
                 </div>
-                <span className="text-[11px] font-medium text-[#9aa1b3]">
+                <span className="text-[11px] sm:text-xs font-medium text-[#8b92a5]">
                   {activeItem.subtitle}
                 </span>
               </Motion.div>
@@ -386,7 +404,7 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.42, ease: SMOOTH_EASE }}
+                transition={{ duration: 0.45, ease: SMOOTH_EASE }}
                 className="text-sm sm:text-base font-extrabold tracking-wide text-white"
               >
                 {waitingForData ? 'Daten werden geladen …' : 'Alles in einer App'}
@@ -395,26 +413,25 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
           </AnimatePresence>
         </div>
 
-        {/* Interaktive Feature-Vorschau-Bühne (feste Höhe, null Layout-Shift) */}
-        <div className="relative w-full h-[148px] sm:h-[158px] mt-2.5 flex items-center justify-center">
+        {/* App-Element-Vorschau-Bühne (card-surface oct-md, feste Höhe, kein Springen) */}
+        <div className="relative w-full h-[168px] sm:h-[176px] mt-2 flex items-center justify-center">
           <AnimatePresence mode="wait">
             {activeItem ? (
               <Motion.div
                 key={`preview-${activeItem.key}`}
-                initial={{ opacity: 0, y: 10, scale: 0.96 }}
+                initial={{ opacity: 0, y: 10, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -8, scale: 0.97 }}
-                transition={{ duration: 0.22, ease: SMOOTH_EASE }}
-                className="relative w-full h-full rounded-2xl bg-[#0c0c10]/95 border overflow-hidden will-change-transform"
+                transition={{ duration: 0.26, ease: SMOOTH_EASE }}
+                className="relative w-full h-full card-surface oct-md overflow-hidden will-change-transform"
                 style={{
-                  borderColor: `${activeItem.color}4d`,
-                  boxShadow: `0 12px 32px -12px ${activeItem.color}38`,
+                  '--oct-bd': `${activeItem.color}66`,
                 }}
               >
-                {/* Farbiges Top-Highlight im Showcase-Rahmen */}
+                {/* Farbiges Top-Akzentlicht im Oktagon-Rahmen */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-0 inset-x-6 h-[1.5px]"
+                  className="pointer-events-none absolute top-0 inset-x-6 h-[1.5px] z-20"
                   style={{
                     background: `linear-gradient(90deg, transparent, ${activeItem.color}, transparent)`,
                   }}
@@ -429,9 +446,9 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
                 transition={{ duration: 0.35 }}
                 className="flex flex-col items-center gap-3"
               >
-                <div className="h-[3px] w-32 rounded-full bg-[#171717] overflow-hidden">
+                <div className="h-[3px] w-32 bg-[#171717] overflow-hidden">
                   <Motion.div
-                    className="h-full w-1/3 rounded-full bg-[#ff5c3e]"
+                    className="h-full w-1/3 bg-[#ff5c3e]"
                     animate={{ x: ['-100%', '350%'] }}
                     transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
                   />
@@ -442,7 +459,7 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
         </div>
 
         {/* 6-Segment Story-Fortschrittsbalken */}
-        <div className="w-full max-w-[240px] grid grid-cols-6 gap-1.5 mt-4 h-1">
+        <div className="w-full max-w-[260px] grid grid-cols-6 gap-1.5 mt-3.5 h-1">
           {ORBIT_ITEMS.map((item, idx) => {
             const isPast = isConverged || (activeIdx >= 0 && idx < activeIdx);
             const isCurrent = isOrbit && activeIdx === idx;
@@ -450,18 +467,18 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
             return (
               <div
                 key={item.key}
-                className="relative h-full rounded-full bg-white/[0.1] overflow-hidden"
+                className="relative h-full bg-white/[0.12] overflow-hidden"
               >
                 {isPast && (
                   <div
-                    className="absolute inset-0 rounded-full"
+                    className="absolute inset-0"
                     style={{ backgroundColor: item.color, opacity: 0.65 }}
                   />
                 )}
                 {isCurrent && (
                   <Motion.div
                     key={`bar-${item.key}`}
-                    className="absolute inset-0 rounded-full origin-left will-change-transform"
+                    className="absolute inset-0 origin-left will-change-transform"
                     style={{ backgroundColor: item.color }}
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
@@ -474,7 +491,7 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
         </div>
 
         {/* Dezenter manueller Skip-Button (bricht niemals automatisch ab) */}
-        <div className="h-7 mt-3 flex items-center justify-center">
+        <div className="h-7 mt-2.5 flex items-center justify-center">
           {isOrbit && !reducedMotion && (
             <Motion.button
               type="button"
@@ -482,7 +499,7 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6, duration: 0.4 }}
-              className="inline-flex items-center gap-0.5 px-3 py-1 rounded-full text-[11px] font-semibold text-white/40 hover:text-white/80 active:scale-95 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-0.5 px-3 py-1 text-[11px] font-semibold text-white/40 hover:text-white/80 active:scale-95 transition-colors cursor-pointer"
             >
               <span>Überspringen</span>
               <ChevronRight size={12} />
@@ -516,9 +533,9 @@ export const AppSplashOverlay = () => {
   useEffect(() => {
     if (!shouldMount) return undefined;
     const unsub = subscribeInitialDataReady(() => setDataReady(true));
-    // Sicherheitsfrist (13,5s), damit Routen ohne expliziten dataReady-Signalgeber
+    // Sicherheitsfrist (22s), damit Routen ohne expliziten dataReady-Signalgeber
     // nach Ablauf der Sequenz niemals hängen bleiben.
-    const safetyTimer = setTimeout(() => setSafetyElapsed(true), 13500);
+    const safetyTimer = setTimeout(() => setSafetyElapsed(true), 22000);
     return () => {
       unsub();
       clearTimeout(safetyTimer);
