@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T12:45:48.678Z",
+  "updatedAt": "2026-12-07T18:52:32.604Z",
   "matchdays": {
     "5": {
       "round": "Sechzehntelfinale",
@@ -3194,17 +3194,17 @@
     "12": {
       "round": "Halbfinale",
       "date": "05.12.2026",
-      "final": false,
+      "final": true,
       "managers": {
         "1630703": {
           "name": "Ansgar Trinkmann",
-          "pointsMatchday": 1513,
+          "pointsMatchday": 1518,
           "emptySlots": 0,
           "players": [
             {
               "playerId": "383",
               "name": "Ulreich",
-              "points": 322,
+              "points": 312,
               "teamId": 2,
               "imagePath": "content/file/0535504fe45c48b6a905e9a14da5851d.png"
             },
@@ -3225,14 +3225,14 @@
             {
               "playerId": "2247",
               "name": "Sosa",
-              "points": -14,
+              "points": 1,
               "teamId": 28,
               "imagePath": "content/file/f8cf530ad652442a9688c49f058e3a8a.png"
             },
             {
               "playerId": "8329",
               "name": "Olise",
-              "points": 247,
+              "points": 262,
               "teamId": 2,
               "imagePath": "content/file/2d1bffc491014bb582c5d1c622b0ee37.png"
             },
@@ -3267,7 +3267,7 @@
             {
               "playerId": "18550",
               "name": "Codjo-Evora",
-              "points": 125,
+              "points": 110,
               "teamId": 2,
               "imagePath": "content/file/b4d84155dd3e4274a2a29ba7243afe4a.png"
             },
@@ -3414,7 +3414,7 @@
             {
               "playerId": "8329",
               "name": "Olise",
-              "points": 247,
+              "points": 262,
               "teamId": 2,
               "imagePath": "content/file/2d1bffc491014bb582c5d1c622b0ee37.png"
             },
@@ -3442,7 +3442,7 @@
             {
               "playerId": "18550",
               "name": "Codjo-Evora",
-              "points": 125,
+              "points": 110,
               "teamId": 2,
               "imagePath": "content/file/b4d84155dd3e4274a2a29ba7243afe4a.png"
             }
@@ -3450,13 +3450,13 @@
         },
         "3905417": {
           "name": "Puliester",
-          "pointsMatchday": 693,
+          "pointsMatchday": 708,
           "emptySlots": 0,
           "players": [
             {
               "playerId": "2195",
               "name": "Dahmen",
-              "points": 160,
+              "points": 175,
               "teamId": 13,
               "imagePath": "content/file/78075846ec2d4f2eaeef6be38fdb6681.png"
             },
