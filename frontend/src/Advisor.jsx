@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { Info, RefreshCw, CheckCircle2, XCircle, SlidersHorizontal, X, ChevronDown, AlertTriangle, ArrowRight, Radio } from './ui/icons';
+import { Info, RefreshCw, CheckCircle2, XCircle, SlidersHorizontal, X, ChevronDown, ChevronRight, AlertTriangle, ArrowRight, Radio, Wallet, Zap, Sparkles, Users } from './ui/icons';
 import { useAuth } from './AuthContext';
 import { useBackNavigation } from './useBackNavigation';
 import PageHeader from './ui/PageHeader';
@@ -9,6 +9,7 @@ import advisorLogo from './assets/advisor_logo.png';
 import CloseButton, { IconBackButton } from './ui/CloseButton';
 import StatTile from './ui/StatTile';
 import PlayerCard from './ui/AdvisorPlayerCard';
+import ManagerAvatar from './ui/ManagerAvatar';
 import LigaInsiderButton from './ui/LigaInsiderButton';
 import StartProbBadge, { StartProbLegend } from './ui/StartProbBadge';
 import { START_PROB_LEVELS, normalizeStartProbCode } from './startProbMeta';
@@ -339,35 +340,119 @@ const FilterBar = ({ filters, onChange, teams, showTeamFilter = false, showAvail
   );
 };
 
-const BudgetRow = ({ entry, rank, color }) => {
+const BudgetRow = ({ entry, rank, color, isOwn = false }) => {
   const isNegative = (entry.budget ?? 0) < 0;
+  const accentClass = isNegative ? 'oct-bd-red' : isOwn ? 'oct-bd-cyan' : '';
+  const ringColor = isNegative ? '#ef4444' : isOwn ? '#22d3ee' : color;
+  const dispoValue = typeof entry.midweekBuyingPower === 'number'
+    ? Math.max(0, entry.midweekBuyingPower)
+    : null;
+
   return (
-    <div className="flex items-center p-3 mb-2.5 card-surface rounded-[14px] shadow-sm">
-      <div className="w-8 flex justify-center items-center text-xs font-bold text-[#8b92a5] shrink-0">{rank}</div>
-      <div className="ml-2 flex-1 min-w-0">
-        <div className="text-[15px] font-bold text-gray-100 truncate">{entry.manager}</div>
-        <div className="text-[10px] text-[#8b92a5] mt-0.5 flex flex-wrap gap-x-2">
-          <span>Kader: {formatCompactMoney(entry.teamValue)}</span>
-          {typeof entry.wealth === 'number' && <span>· Finanzkraft: {formatCompactMoney(entry.wealth)}</span>}
-          {typeof entry.totalProfit === 'number' && (
-            <span className={entry.totalProfit >= 0 ? 'text-emerald-400/90' : 'text-red-400/90'}>
-              · Gewinn: {formatSignedCompactMoney(entry.totalProfit)}
-            </span>
-          )}
+    <div
+      className={`card-surface rounded-2xl p-3.5 sm:p-4 mb-2.5 shadow-sm transition-colors ${accentClass}`}
+    >
+      {/* Obere Zeile: Rang + Avatar + Name + Kontostand (overflow-sicher ab 320px) */}
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <span
+            className="w-5 text-center text-[11px] font-black tabular-nums shrink-0"
+            style={{ color: rank <= 3 ? color : '#626978' }}
+          >
+            {rank}
+          </span>
+          <ManagerAvatar name={entry.manager} size={36} ringColor={ringColor} />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-[14px] sm:text-[15px] font-bold text-white truncate">
+                {entry.manager}
+              </span>
+              {isOwn && (
+                <span className="oct-pill shrink-0 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">
+                  Du
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
+              <span
+                className="w-1.5 h-1.5 rounded-full hex-beacon shrink-0"
+                style={{ backgroundColor: isNegative ? '#ef4444' : '#22c55e' }}
+              />
+              <span
+                className={`text-[10px] font-medium truncate ${
+                  isNegative ? 'text-red-300/90' : 'text-[#8b92a5]'
+                }`}
+              >
+                {isNegative ? 'Bis Spieltag auszugleichen' : 'Spieltag-ready (≥ 0 €)'}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="text-right shrink-0 pl-1" title={formatMoney(entry.budget)}>
+          <div
+            className="text-[15px] font-black tabular-nums leading-tight sm:hidden"
+            style={{ color: isNegative ? '#ef4444' : color }}
+          >
+            {formatCompactMoney(entry.budget)}
+          </div>
+          <div
+            className="hidden sm:block text-[16px] font-black tabular-nums leading-tight"
+            style={{ color: isNegative ? '#ef4444' : color }}
+          >
+            {formatMoney(entry.budget)}
+          </div>
+          <div className="text-[9px] font-bold uppercase tracking-wider text-[#6e7687] mt-0.5">
+            Konto-Prognose
+          </div>
         </div>
       </div>
-      <div className="text-right ml-2 shrink-0">
-        <div className="text-[15px] font-bold tabular-nums" style={{ color: isNegative ? '#ef4444' : color }}>
-          {formatMoney(entry.budget)}
-        </div>
-        <div className="text-[9px] font-bold text-[#626978] tracking-widest mt-0.5 uppercase">
-          {isNegative ? 'Bis Spieltag auszugleichen' : 'Konto (Spieltags-Ziel ≥ 0)'}
-        </div>
-        {typeof entry.midweekBuyingPower === 'number' && (
-          <div className="text-[10px] text-[#8b92a5] mt-1 tabular-nums">
-            Mit 33%-Dispo (unter der Woche): <span className="text-gray-200 font-semibold">{formatCompactMoney(Math.max(0, entry.midweekBuyingPower))}</span>
+
+      {/* Untere Zeile: Strukturiertes KPI-Grid (2x2 auf Mobile, 4 Spalten ab sm) */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mt-3 pt-2.5 border-t border-white/[0.06]">
+        <div className="oct-sm bg-black/35 border border-white/[0.05] rounded-lg px-2.5 py-1.5 min-w-0">
+          <div className="text-[9px] font-bold uppercase tracking-wider text-[#6e7687] truncate">
+            Kaderwert
           </div>
-        )}
+          <div className="text-xs font-bold text-gray-100 tabular-nums mt-0.5 truncate">
+            {formatCompactMoney(entry.teamValue)}
+          </div>
+        </div>
+
+        <div className="oct-sm bg-black/35 border border-white/[0.05] rounded-lg px-2.5 py-1.5 min-w-0">
+          <div className="text-[9px] font-bold uppercase tracking-wider text-[#6e7687] truncate">
+            33%-Dispo (Woche)
+          </div>
+          <div className="text-xs font-bold text-cyan-300 tabular-nums mt-0.5 truncate">
+            {dispoValue !== null ? formatCompactMoney(dispoValue) : '–'}
+          </div>
+        </div>
+
+        <div className="oct-sm bg-black/35 border border-white/[0.05] rounded-lg px-2.5 py-1.5 min-w-0">
+          <div className="text-[9px] font-bold uppercase tracking-wider text-[#6e7687] truncate">
+            Finanzkraft
+          </div>
+          <div className="text-xs font-bold text-gray-200 tabular-nums mt-0.5 truncate">
+            {typeof entry.wealth === 'number' ? formatCompactMoney(entry.wealth) : '–'}
+          </div>
+        </div>
+
+        <div className="oct-sm bg-black/35 border border-white/[0.05] rounded-lg px-2.5 py-1.5 min-w-0">
+          <div className="text-[9px] font-bold uppercase tracking-wider text-[#6e7687] truncate">
+            Trading-Gewinn
+          </div>
+          <div
+            className={`text-xs font-bold tabular-nums mt-0.5 truncate ${
+              typeof entry.totalProfit !== 'number'
+                ? 'text-[#8b92a5]'
+                : entry.totalProfit >= 0
+                  ? 'text-emerald-400'
+                  : 'text-red-400'
+            }`}
+          >
+            {typeof entry.totalProfit === 'number' ? formatSignedCompactMoney(entry.totalProfit) : '–'}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -2276,25 +2361,78 @@ const Advisor = () => {
               ))}
             </div>
 
-            {league && sectionTab === 'budgets' && (
-              <>
-                <div className="mb-4">
-                  <h2 className="text-lg font-semibold text-white">Manager-Budgets (Bilanz-Schätzung)</h2>
-                  <p className="text-[11px] text-[#8b92a5] mt-1">
-                    Finanzkraft aus 150 Mio. € Startbudget + Gesamtgewinn + Punkteprämien &amp; Boni; davon abgezogen der aktuelle Kaderwert. Unter der Woche ist ein Minus bis ~33 % erlaubt, vor Spieltagsanfang muss das Konto ≥ 0 € sein.
-                  </p>
-                </div>
-                {cleanBudgets.budgetsList.length ? (
-                  <div className="mb-10">
-                    {cleanBudgets.budgetsList.map((entry, index) => (
-                      <BudgetRow key={entry.manager} entry={entry} rank={index + 1} color={LEAGUE_COLORS[activeLeague] || DEFAULT_LEAGUE_COLOR} />
-                    ))}
+            {league && sectionTab === 'budgets' && (() => {
+              const list = cleanBudgets.budgetsList;
+              const leagueColor = LEAGUE_COLORS[activeLeague] || DEFAULT_LEAGUE_COLOR;
+              const positiveCount = list.filter((e) => (e.budget ?? 0) >= 0).length;
+              const avgBudget = list.length
+                ? list.reduce((acc, e) => acc + (e.budget ?? 0), 0) / list.length
+                : 0;
+              const maxDispo = list.length
+                ? Math.max(...list.map((e) => Math.max(0, e.midweekBuyingPower ?? e.budget ?? 0)))
+                : 0;
+
+              return (
+                <>
+                  <div className="mb-4">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <h2 className="text-lg font-semibold text-white">Manager-Budgets</h2>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#8b92a5]">
+                        Bilanz-Schätzung
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#8b92a5] mt-1 leading-relaxed">
+                      150 Mio. € Startkapital + Trading-Gewinn + Punkteprämien minus Kaderwert. Unter der Woche bis ~33 % Dispo möglich, vor Spieltagsanfang muss das Konto ≥ 0 € sein.
+                    </p>
                   </div>
-                ) : (
-                  <div className="text-center text-[#8b92a5] text-sm py-6 mb-10">Keine Budget-Daten für diese Liga verfügbar.</div>
-                )}
-              </>
-            )}
+
+                  {list.length > 0 && (
+                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2 mb-4">
+                      <div className="card-surface oct-md rounded-xl px-2 sm:px-3 py-2.5 text-center min-w-0">
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#6e7687] truncate">
+                          Im Plus
+                        </div>
+                        <div className="text-xs sm:text-base font-black text-emerald-400 tabular-nums mt-0.5">
+                          {positiveCount}/{list.length}
+                        </div>
+                      </div>
+                      <div className="card-surface oct-md rounded-xl px-2 sm:px-3 py-2.5 text-center min-w-0">
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#6e7687] truncate">
+                          Ø Konto
+                        </div>
+                        <div className={`text-xs sm:text-base font-black tabular-nums mt-0.5 truncate ${avgBudget < 0 ? 'text-red-400' : 'text-white'}`}>
+                          {formatCompactMoney(avgBudget)}
+                        </div>
+                      </div>
+                      <div className="card-surface oct-md rounded-xl px-2 sm:px-3 py-2.5 text-center min-w-0">
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#6e7687] truncate">
+                          Top-Dispo
+                        </div>
+                        <div className="text-xs sm:text-base font-black text-cyan-300 tabular-nums mt-0.5 truncate">
+                          {formatCompactMoney(maxDispo)}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {list.length ? (
+                    <div className="mb-10">
+                      {list.map((entry, index) => (
+                        <BudgetRow
+                          key={entry.manager}
+                          entry={entry}
+                          rank={index + 1}
+                          color={leagueColor}
+                          isOwn={Boolean(profile?.kickbaseId && entry.managerId && String(entry.managerId) === String(profile.kickbaseId))}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center text-[#8b92a5] text-sm py-6 mb-10">Keine Budget-Daten für diese Liga verfügbar.</div>
+                  )}
+                </>
+              );
+            })()}
 
             {league && sectionTab === 'market' && (
               <>
@@ -2338,220 +2476,484 @@ const Advisor = () => {
                 erhalten. Immer sichtbar (auch mit alten/unvollstaendigen
                 Daten, siehe effectiveManagerSquads/resolvedManagers oben),
                 zeigt sonst einen klaren Hinweis statt einfach zu verschwinden. */}
-            {league && sectionTab === 'squad' && (
-              <>
-                <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-                  <div>
-                    <h2 className="text-lg font-semibold text-white">Kader-Empfehlungen</h2>
-                    <p className="text-[10px] text-[#8b92a5] mt-1">
-                      {profile?.kickbaseId && selectedManagerId === profile.kickbaseId ? 'Dein Kader mit Kauf-/Verkaufsempfehlungen.' : 'Personalisiert pro Manager.'}
-                    </p>
-                  </div>
-                  {resolvedManagers.length > 0 && (
-                    <span className="text-[10px] text-[#8b92a5]">{filteredSquad.length} von {(effectiveManagerSquads[selectedManagerId] || []).length} Spielern</span>
-                  )}
-                </div>
-                {resolvedManagers.length > 0 ? (
-                  <>
-                    <button
-                      onClick={() => setShowManagerSwitcher((v) => !v)}
-                      className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#8b92a5] hover:text-white transition-colors mb-3"
-                    >
-                      <ChevronDown size={12} className={`transition-transform ${showManagerSwitcher ? 'rotate-180' : ''}`} />
-                      Testweise anderen Manager anzeigen
-                    </button>
-                    {showManagerSwitcher && (
-                      <select
-                        value={selectedManagerId}
-                        onChange={(e) => setSelectedManagerId(e.target.value)}
-                        className="w-full bg-[#171717] border border-[#2e2e2e] rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-500 mb-4"
-                      >
-                        {resolvedManagers.map((m) => (
-                          <option key={m.id} value={m.id} disabled={!effectiveManagerSquads[m.id]?.length}>
-                            {m.name}{!effectiveManagerSquads[m.id]?.length ? ' (kein Kader gefunden)' : ''}{m.id === profile?.kickbaseId ? ' (Du)' : ''}
-                          </option>
-                        ))}
-                      </select>
-                    )}
+            {league && sectionTab === 'squad' && (() => {
+              const isOwnSelected = Boolean(profile?.kickbaseId && String(selectedManagerId) === String(profile.kickbaseId));
+              const totalSquadCount = (effectiveManagerSquads[selectedManagerId] || []).length;
+              const leagueColor = LEAGUE_COLORS[activeLeague] || DEFAULT_LEAGUE_COLOR;
+              const totalRecommendationsCount =
+                affordableBuyRecommendations.length +
+                dispoUpgradeRecommendations.length +
+                sellUnlockOpportunities.length;
 
-                    {selectedManagerBudget && (
-                      <div className="bg-[#000] border border-[#2e2e2e] rounded-xl p-4 mb-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          <div>
-                            <div className="text-[9px] font-black uppercase tracking-widest text-[#8b92a5] mb-1">
-                              {rawBudget < 0 ? 'Konto (Bis Spieltag auszugleichen)' : 'Konto-Prognose (Spieltags-Ziel ≥ 0 €)'}
-                            </div>
-                            <div className={`text-lg font-black tabular-nums ${rawBudget < 0 ? 'text-red-400' : 'text-white'}`}>
-                              {formatMoney(rawBudget)}
-                            </div>
-                            <div className="text-[10px] text-[#8b92a5] mt-1">
-                              Gebots-Spielraum unter der Woche (33%-Dispo):{' '}
-                              <span className="text-gray-200 font-semibold">{formatCompactMoney(Math.max(0, midweekBuyingPower))}</span>
-                            </div>
-                          </div>
-
-                          {ownSquadAnalysis && (
-                            <div className="sm:border-l sm:border-[#2e2e2e] sm:pl-4">
-                              <div className="text-[9px] font-black uppercase tracking-widest text-[#8b92a5] mb-1">
-                                Beste Startelf ({ownSquadAnalysis.starterCount}/11 · xP)
+              return (
+                <>
+                  {resolvedManagers.length > 0 ? (
+                    <>
+                      {/* Modul A: Kader-Cockpit (Manager-Identitaet, Finanzen, Startelf-xP & Handlungs-Alerts) */}
+                      <div className="card-surface rounded-2xl p-4 sm:p-5 mb-4">
+                        <div className="flex items-center justify-between gap-2.5">
+                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                            <ManagerAvatar
+                              name={selectedManagerName}
+                              size={40}
+                              ringColor={isOwnSelected ? '#22d3ee' : leagueColor}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <h2 className="text-base sm:text-lg font-bold text-white truncate">
+                                  {selectedManagerName || 'Kader-Übersicht'}
+                                </h2>
+                                {isOwnSelected && (
+                                  <span className="oct-pill shrink-0 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">
+                                    Dein Kader
+                                  </span>
+                                )}
                               </div>
-                              <div className="text-lg font-black text-cyan-400 tabular-nums">
-                                {ownSquadAnalysis.bestLineupXp.toLocaleString('de-DE')} xP
-                              </div>
-                              <div className="text-[10px] text-[#8b92a5] mt-1">
-                                Nächster ST (Matchups):{' '}
-                                <span className="text-gray-200 font-semibold">{ownSquadAnalysis.bestLineupNextXp.toLocaleString('de-DE')} xP</span>
-                                {ownSquadAnalysis.weakestPos && (
-                                  <span> · Fokus: <span className="text-amber-400 font-semibold">{POSITION_LABELS[ownSquadAnalysis.weakestPos] || ownSquadAnalysis.weakestPos}</span></span>
+                              <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mt-0.5 text-[10px] text-[#8b92a5] tabular-nums">
+                                <span>{totalSquadCount} Spieler</span>
+                                {totalSquadCount > 0 && (
+                                  <span className="flex items-center gap-1.5">
+                                    <span>·</span>
+                                    {['TW', 'ABW', 'MF', 'ST'].map((pos) => (
+                                      <span key={pos} className="inline-flex items-center gap-0.5">
+                                        <span className="font-black" style={{ color: POSITION_COLORS[pos] }}>{pos}</span>
+                                        <span className="text-gray-300 font-semibold">{squadPositionCounts[pos] || 0}</span>
+                                      </span>
+                                    ))}
+                                  </span>
                                 )}
                               </div>
                             </div>
+                          </div>
+
+                          {resolvedManagers.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => setShowManagerSwitcher((v) => !v)}
+                              className={`oct-pill shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider border transition-colors cursor-pointer ${
+                                showManagerSwitcher
+                                  ? 'bg-cyan-500/15 border-cyan-500/40 oct-bd-cyan text-cyan-300'
+                                  : 'bg-white/[0.04] border-white/10 text-[#8b92a5] hover:text-white hover:bg-white/[0.08]'
+                              }`}
+                            >
+                              <Users size={12} />
+                              <span className="hidden sm:inline">Manager</span>
+                              <ChevronDown size={12} className={`transition-transform ${showManagerSwitcher ? 'rotate-180' : ''}`} />
+                            </button>
                           )}
                         </div>
 
-                        {rawBudget < 0 && (
-                          <div className="mt-3 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2.5">
-                            <div className="flex items-start gap-2">
-                              <AlertTriangle size={14} className="text-red-400 shrink-0 mt-0.5" />
-                              <div className="text-[10px] text-red-200 leading-relaxed">
-                                Geschätzt <span className="font-bold text-white">{formatMoney(Math.abs(rawBudget))}</span> im Minus – muss bis Spieltagsanfang ausgeglichen sein, um Punkte zu erhalten.
-                              </div>
+                        {showManagerSwitcher && (
+                          <div className="mt-3.5 pt-3 border-t border-white/[0.07]">
+                            <div className="text-[9px] font-black uppercase tracking-widest text-[#6e7687] mb-2">
+                              Manager-Ansicht wechseln (Admin-Vorschau)
                             </div>
-                            {deficitClearSales.length > 0 && (
-                              <div className="mt-2 pt-2 border-t border-red-500/20">
-                                <div className="text-[9px] font-black uppercase tracking-widest text-red-300 mb-1.5">
-                                  xP-schonendste Ausgleichs-Verkäufe
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                              {resolvedManagers.map((m) => {
+                                const hasSquad = Boolean(effectiveManagerSquads[m.id]?.length);
+                                const isSelected = String(m.id) === String(selectedManagerId);
+                                const isMe = Boolean(profile?.kickbaseId && String(m.id) === String(profile.kickbaseId));
+                                return (
+                                  <button
+                                    key={m.id}
+                                    type="button"
+                                    disabled={!hasSquad}
+                                    onClick={() => {
+                                      setSelectedManagerId(m.id);
+                                      setShowManagerSwitcher(false);
+                                    }}
+                                    className={`oct-sm flex items-center gap-2 px-2.5 py-2 rounded-lg border text-left transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                                      isSelected
+                                        ? 'bg-cyan-500/15 border-cyan-500/45 oct-bd-cyan text-white'
+                                        : 'bg-black/35 border-white/[0.07] text-gray-300 hover:bg-white/[0.06] hover:text-white'
+                                    }`}
+                                  >
+                                    <ManagerAvatar name={m.name} size={22} ringColor={isSelected ? '#22d3ee' : undefined} />
+                                    <span className="text-xs font-semibold truncate flex-1">{m.name}</span>
+                                    {isMe && (
+                                      <span className="text-[8px] font-black uppercase text-cyan-400 shrink-0">Du</span>
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+
+                        {selectedManagerBudget && (
+                          <>
+                            {/* 2-Spalten-KPI-Karten: Konto & Beste Startelf */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+                              <div
+                                className={`oct-md rounded-xl p-3.5 border ${
+                                  rawBudget < 0
+                                    ? 'bg-red-500/[0.07] border-red-500/30 oct-bd-red'
+                                    : 'bg-black/40 border-white/[0.07]'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2 mb-1.5">
+                                  <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#8b92a5]">
+                                    <Wallet size={12} className={rawBudget < 0 ? 'text-red-400' : 'text-emerald-400'} />
+                                    Konto-Prognose
+                                  </span>
+                                  <span
+                                    className={`oct-pill px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider border ${
+                                      rawBudget < 0
+                                        ? 'bg-red-500/15 text-red-300 border-red-500/35'
+                                        : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                                    }`}
+                                  >
+                                    {rawBudget < 0 ? 'Ausgleich nötig' : 'Spieltag-ready'}
+                                  </span>
                                 </div>
-                                <div className="flex flex-wrap gap-1.5">
-                                  {deficitClearSales.map((p) => (
-                                    <button
-                                      key={p.playerId}
-                                      onClick={() => setSelectedPlayer(p)}
-                                      className="text-[10px] font-semibold bg-black/40 hover:bg-black/70 text-gray-100 border border-red-500/30 rounded px-2 py-1 transition-colors"
-                                    >
-                                      {p.name} ({formatCompactMoney(p.marketValue)} · {getEffectiveXp(p)} xP)
-                                    </button>
-                                  ))}
+                                <div className={`text-xl sm:text-2xl font-black tabular-nums leading-tight ${rawBudget < 0 ? 'text-red-400' : 'text-white'}`}>
+                                  {formatMoney(rawBudget)}
+                                </div>
+                                <div className="mt-2.5 pt-2 border-t border-white/[0.06] space-y-1 text-[11px]">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-[#8b92a5]">33%-Dispo (Woche)</span>
+                                    <span className="font-bold text-cyan-300 tabular-nums">
+                                      {formatCompactMoney(Math.max(0, midweekBuyingPower))}
+                                    </span>
+                                  </div>
+                                  {squadReserveInfo.reserve > 0 && (
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="text-orange-300/90">Frei nach Pflicht-Reserve</span>
+                                      <span className="font-bold text-orange-200 tabular-nums">
+                                        {formatCompactMoney(Math.max(0, netBudgetAfterReserve))}
+                                      </span>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              {ownSquadAnalysis && (
+                                <div className="oct-md rounded-xl p-3.5 bg-black/40 border border-white/[0.07]">
+                                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                                    <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#8b92a5]">
+                                      <Zap size={12} className="text-cyan-400" />
+                                      Beste Startelf
+                                    </span>
+                                    <span className="oct-pill px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider tabular-nums bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">
+                                      {ownSquadAnalysis.starterCount}/11 Starter
+                                    </span>
+                                  </div>
+                                  <div className="text-xl sm:text-2xl font-black text-cyan-400 tabular-nums leading-tight">
+                                    {ownSquadAnalysis.bestLineupXp.toLocaleString('de-DE')} xP
+                                  </div>
+                                  <div className="mt-2.5 pt-2 border-t border-white/[0.06] flex items-center justify-between flex-wrap gap-1.5 text-[11px]">
+                                    <span className="text-[#8b92a5] tabular-nums">
+                                      Nächster ST:{' '}
+                                      <span className="font-bold text-gray-100">
+                                        {ownSquadAnalysis.bestLineupNextXp.toLocaleString('de-DE')} xP
+                                      </span>
+                                    </span>
+                                    {ownSquadAnalysis.weakestPos && (
+                                      <span className="oct-pill shrink-0 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                        Fokus: {POSITION_LABELS[ownSquadAnalysis.weakestPos] || ownSquadAnalysis.weakestPos}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Minus-Warnung inkl. xP-schonendster Ausgleichs-Verkaeufe */}
+                            {rawBudget < 0 && (
+                              <div className="mt-3 oct-md oct-bd-red bg-red-500/10 border border-red-500/30 rounded-xl p-3.5">
+                                <div className="flex items-start gap-2.5">
+                                  <AlertTriangle size={15} className="text-red-400 shrink-0 mt-0.5" />
+                                  <div className="text-xs text-red-100 leading-relaxed">
+                                    Geschätzt <span className="font-bold text-white tabular-nums">{formatMoney(Math.abs(rawBudget))}</span> im Minus – muss bis Spieltagsanfang ausgeglichen sein, um Punkte zu erhalten.
+                                  </div>
+                                </div>
+                                {deficitClearSales.length > 0 && (
+                                  <div className="mt-3 pt-2.5 border-t border-red-500/20">
+                                    <div className="text-[9px] font-black uppercase tracking-widest text-red-300 mb-2">
+                                      xP-schonendste Ausgleichs-Verkäufe
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                      {deficitClearSales.map((p) => (
+                                        <button
+                                          key={p.playerId}
+                                          type="button"
+                                          onClick={() => setSelectedPlayer(p)}
+                                          className="oct-sm flex items-center justify-between gap-2 bg-black/45 hover:bg-black/70 border border-red-500/25 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer"
+                                        >
+                                          <div className="flex items-center gap-2 min-w-0">
+                                            <span
+                                              className="text-[9px] font-black uppercase w-7 text-center py-0.5 rounded bg-white/[0.06] shrink-0"
+                                              style={{ color: POSITION_COLORS[p.position] || '#8b92a5' }}
+                                            >
+                                              {p.position}
+                                            </span>
+                                            <div className="min-w-0">
+                                              <div className="text-xs font-bold text-white truncate">
+                                                {p.firstName ? `${p.firstName} ${p.name}` : p.name}
+                                              </div>
+                                              <div className="text-[10px] text-[#8b92a5] tabular-nums">
+                                                {getEffectiveXp(p)} xP
+                                              </div>
+                                            </div>
+                                          </div>
+                                          <div className="flex items-center gap-1 shrink-0">
+                                            <span className="text-xs font-bold text-emerald-300 tabular-nums">
+                                              +{formatCompactMoney(p.marketValue)}
+                                            </span>
+                                            <ChevronRight size={13} className="text-red-300/70" />
+                                          </div>
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            {/* Hinweis bei fehlenden Pflichtpositionen */}
+                            {Object.keys(squadMissing).length > 0 && (
+                              <div className="mt-3 oct-md oct-bd-accent bg-orange-500/10 border border-orange-500/30 rounded-xl p-3">
+                                <div className="flex items-start gap-2.5">
+                                  <AlertTriangle size={15} className="text-orange-400 shrink-0 mt-0.5" />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="text-xs font-bold text-orange-200">
+                                      Kader ohne Nachbesetzung nicht startelf-fähig
+                                    </div>
+                                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                                      {Object.entries(squadMissing).map(([pos, n]) => (
+                                        <span
+                                          key={pos}
+                                          className="oct-pill px-2 py-0.5 text-[10px] font-bold bg-black/40 border border-orange-500/30 text-orange-200"
+                                        >
+                                          Fehlt: {n}× {POSITION_LABELS[pos] || pos}
+                                        </span>
+                                      ))}
+                                    </div>
+                                    <div className="text-[11px] text-orange-200/85 mt-1.5 tabular-nums">
+                                      Reserviert: <span className="font-bold text-white">{formatCompactMoney(squadReserveInfo.reserve)}</span>
+                                      {' · '}Frei nutzbar: <span className="font-bold text-orange-100">{formatCompactMoney(Math.max(0, netBudgetAfterReserve))}</span>
+                                    </div>
+                                  </div>
                                 </div>
                               </div>
                             )}
-                          </div>
+                          </>
                         )}
+                      </div>
 
-                        {Object.keys(squadMissing).length > 0 && (
-                          <div className="flex items-start gap-2 mt-3 bg-orange-500/10 border border-orange-500/30 rounded-lg px-3 py-2">
-                            <AlertTriangle size={14} className="text-orange-400 shrink-0 mt-0.5" />
-                            <div className="text-[10px] text-orange-300 leading-relaxed">
-                              Kader wäre ohne Nachbesetzung nicht startelf-fähig (fehlt: {Object.entries(squadMissing).map(([pos, n]) => `${n}x ${POSITION_LABELS[pos] || pos}`).join(', ')}).
-                              {' '}Dafür reserviert: <span className="font-bold text-orange-200">{formatMoney(squadReserveInfo.reserve)}</span> → frei nutzbar: <span className="font-bold text-orange-200">{formatMoney(Math.max(0, netBudgetAfterReserve))}</span>
+                      {/* Modul B: Smarte Transfer-Empfehlungen (klar getrennte Sektion mit Banking-Karten & Swap-Karten) */}
+                      {selectedManagerBudget && (
+                        <div className="card-surface rounded-2xl p-4 sm:p-5 mb-5">
+                          <div className="flex items-center justify-between gap-2 mb-3.5">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <Sparkles size={16} className="text-cyan-400 shrink-0" />
+                              <h3 className="text-sm sm:text-base font-bold text-white truncate">
+                                Transfer-Empfehlungen
+                              </h3>
                             </div>
+                            {totalRecommendationsCount > 0 && (
+                              <span className="oct-pill shrink-0 px-2 py-0.5 text-[10px] font-bold tabular-nums bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                                {totalRecommendationsCount} {totalRecommendationsCount === 1 ? 'Option' : 'Optionen'}
+                              </span>
+                            )}
                           </div>
-                        )}
 
-                        <div className="mt-3">
-                          {affordableBuyRecommendations.length > 0 ? (
-                            <>
-                              <div className="text-[9px] font-black uppercase tracking-widest text-green-400 mb-2">Direkt leistbare Top-Empfehlungen (ohne Minus)</div>
-                              <div className="space-y-1.5">
+                          {/* 1. Direkt leistbare Top-Empfehlungen */}
+                          <div>
+                            <div className="flex items-center justify-between gap-2 mb-2.5">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="w-2 h-2 rounded-full hex-beacon bg-emerald-400 shrink-0" />
+                                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400 truncate">
+                                  Direkt leistbar · ohne Minus
+                                </span>
+                              </div>
+                              {affordableBuyRecommendations.length > 0 && (
+                                <span className="text-[10px] font-semibold text-[#8b92a5] tabular-nums shrink-0">
+                                  Top {affordableBuyRecommendations.length}
+                                </span>
+                              )}
+                            </div>
+
+                            {affordableBuyRecommendations.length > 0 ? (
+                              <div>
                                 {affordableBuyRecommendations.map((p, i) => (
-                                  <button
-                                    key={`${p.playerId}-${i}`}
+                                  <PlayerCard
+                                    key={`rec-afford-${p.playerId}-${i}`}
+                                    entry={p}
+                                    ownerName={p.sellerName || playerManagerMap[p.playerId]}
+                                    teamLogo={teamLogos[p.team]}
+                                    nowMs={nowMs}
                                     onClick={() => setSelectedPlayer(p)}
-                                    className="w-full flex items-center justify-between text-xs bg-[#171717] hover:bg-[#1f1f1f] border border-[#2e2e2e] rounded-lg px-3 py-2 text-left transition-colors"
-                                  >
-                                    <div className="flex items-center gap-2 min-w-0">
-                                      <span className="text-[9px] font-black shrink-0" style={{ color: POSITION_COLORS[p.position] || '#8b92a5' }}>{p.position}</span>
-                                      <span className="text-gray-200 font-bold truncate">{p.firstName ? `${p.firstName} ${p.name}` : p.name}</span>
-                                      {p.squadEval?.tier === 'startelf' && (
-                                        <span className="text-[9px] font-bold bg-green-500/15 text-green-400 border border-green-500/35 rounded px-1.5 py-0.5 shrink-0">
-                                          +{p.squadEval.xpDelta} xP
-                                        </span>
-                                      )}
-                                    </div>
-                                    <span className="text-[#8b92a5] shrink-0 ml-2 tabular-nums">
-                                      {getEffectiveXp(p)} xP · {formatCompactMoney(p.marketValue)}
-                                    </span>
-                                  </button>
+                                  />
                                 ))}
                               </div>
-                            </>
-                          ) : (
-                            <div className="text-[10px] text-[#8b92a5]">
-                              {rawBudget < 0
-                                ? 'Ohne vorherigen Verkauf aktuell kein freies Spieltags-Budget.'
-                                : 'Aktuell keine passende, direkt leistbare Kaufempfehlung auf dem Markt.'}
+                            ) : (
+                              <div className="oct-md bg-black/30 border border-white/[0.06] rounded-xl px-3.5 py-3 text-xs text-[#8b92a5] leading-relaxed">
+                                {rawBudget < 0
+                                  ? 'Ohne vorherigen Verkauf aktuell kein freies Spieltags-Budget für direkte Zukäufe.'
+                                  : 'Aktuell keine direkt leistbare Kaufempfehlung auf dem Transfermarkt.'}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* 2. Per 33%-Dispo erreichbare Startelf-Upgrades */}
+                          {dispoUpgradeRecommendations.length > 0 && (
+                            <div className="mt-4 pt-4 border-t border-white/[0.07]">
+                              <div className="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span className="w-2 h-2 rounded-full hex-beacon bg-amber-400 shrink-0" />
+                                  <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+                                    Startelf-Upgrades per 33%-Dispo
+                                  </span>
+                                </div>
+                                <span className="oct-pill px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                  Verkauf bis ST nötig
+                                </span>
+                              </div>
+                              <div>
+                                {dispoUpgradeRecommendations.map((p, i) => (
+                                  <PlayerCard
+                                    key={`rec-dispo-${p.playerId}-${i}`}
+                                    entry={p}
+                                    ownerName={p.sellerName || playerManagerMap[p.playerId]}
+                                    teamLogo={teamLogos[p.team]}
+                                    nowMs={nowMs}
+                                    onClick={() => setSelectedPlayer(p)}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* 3. Verkaufen & Upgraden (Swap-Karten) */}
+                          {sellUnlockOpportunities.length > 0 && (
+                            <div className="mt-4 pt-4 border-t border-white/[0.07]">
+                              <div className="flex items-center gap-2 mb-2.5">
+                                <span className="w-2 h-2 rounded-full hex-beacon bg-cyan-400 shrink-0" />
+                                <span className="text-[10px] font-black uppercase tracking-widest text-cyan-400">
+                                  Verkaufen &amp; Upgraden
+                                </span>
+                              </div>
+                              <div className="space-y-2.5">
+                                {sellUnlockOpportunities.map(({ sellPlayer, budgetAfterSale, unlocked }, i) => (
+                                  <div
+                                    key={`${sellPlayer.playerId}-${i}`}
+                                    className="oct-md bg-black/35 border border-white/[0.08] rounded-xl p-3"
+                                  >
+                                    {/* Verkaufskandidat (anklickbar) */}
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedPlayer(sellPlayer)}
+                                      className="w-full flex items-center justify-between gap-2 text-left group cursor-pointer"
+                                    >
+                                      <div className="flex items-center gap-2 min-w-0">
+                                        <span className="oct-pill shrink-0 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider bg-red-500/15 text-red-400 border border-red-500/30">
+                                          Verkauf
+                                        </span>
+                                        <span
+                                          className="text-[10px] font-black shrink-0"
+                                          style={{ color: POSITION_COLORS[sellPlayer.position] || '#8b92a5' }}
+                                        >
+                                          {sellPlayer.position}
+                                        </span>
+                                        <span className="text-xs sm:text-sm font-bold text-white group-hover:text-cyan-300 truncate transition-colors">
+                                          {sellPlayer.firstName ? `${sellPlayer.firstName} ${sellPlayer.name}` : sellPlayer.name}
+                                        </span>
+                                      </div>
+                                      <div className="flex flex-col items-end shrink-0 tabular-nums leading-tight">
+                                        <span className="text-xs font-bold text-gray-200">
+                                          {formatCompactMoney(sellPlayer.marketValue)}
+                                        </span>
+                                        <span className="text-[10px] text-[#8b92a5] mt-0.5">
+                                          {getEffectiveXp(sellPlayer)} xP
+                                        </span>
+                                      </div>
+                                    </button>
+
+                                    {/* Budget-Bruecke */}
+                                    <div className="flex items-center gap-1.5 my-2 text-[10px] text-[#8b92a5]">
+                                      <ArrowRight size={11} className="text-cyan-400 shrink-0" />
+                                      <span>Danach frei:</span>
+                                      <span className="font-bold text-cyan-300 tabular-nums">
+                                        {formatCompactMoney(budgetAfterSale)}
+                                      </span>
+                                      <span className="text-[#626978]">· schaltet frei:</span>
+                                    </div>
+
+                                    {/* Freigeschaltete Ziele */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                      {unlocked.map((p, j) => (
+                                        <button
+                                          key={`${p.playerId}-${j}`}
+                                          type="button"
+                                          onClick={() => setSelectedPlayer(p)}
+                                          className="oct-sm flex items-center justify-between gap-2 bg-cyan-500/[0.07] hover:bg-cyan-500/[0.15] border border-cyan-500/25 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer"
+                                        >
+                                          <div className="flex items-center gap-1.5 min-w-0">
+                                            <span
+                                              className="text-[9px] font-black shrink-0"
+                                              style={{ color: POSITION_COLORS[p.position] || '#8b92a5' }}
+                                            >
+                                              {p.position}
+                                            </span>
+                                            <span className="text-xs font-bold text-white truncate">
+                                              {p.firstName ? `${p.firstName} ${p.name}` : p.name}
+                                            </span>
+                                            {p.squadEval?.xpDelta > 0 && (
+                                              <span className="text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded px-1 py-0.5 shrink-0 tabular-nums">
+                                                +{p.squadEval.xpDelta} xP
+                                              </span>
+                                            )}
+                                          </div>
+                                          <div className="flex items-center gap-1 shrink-0">
+                                            <span className="text-[11px] font-semibold text-cyan-200 tabular-nums">
+                                              {formatCompactMoney(p.marketValue)}
+                                            </span>
+                                            <ChevronRight size={12} className="text-cyan-400/70" />
+                                          </div>
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
                             </div>
                           )}
                         </div>
+                      )}
 
-                        {dispoUpgradeRecommendations.length > 0 && (
-                          <div className="mt-3 pt-3 border-t border-[#2e2e2e]">
-                            <div className="text-[9px] font-black uppercase tracking-widest text-amber-400 mb-1.5">
-                              Per Dispo unter der Woche erreichbare Startelf-Upgrades (Verkauf vor Spieltag nötig)
-                            </div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {dispoUpgradeRecommendations.map((p) => (
-                                <button
-                                  key={p.playerId}
-                                  onClick={() => setSelectedPlayer(p)}
-                                  className="text-[10px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border border-amber-500/30 rounded px-2 py-1 transition-colors"
-                                >
-                                  {p.position} {p.name} (+{p.squadEval?.xpDelta} xP · {formatCompactMoney(p.marketValue)})
-                                </button>
+                      {/* Modul C: Vollstaendige Kader-Liste */}
+                      {selectedManagerId && effectiveManagerSquads[selectedManagerId]?.length > 0 ? (
+                        <>
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <h3 className="text-sm sm:text-base font-bold text-white">
+                              {isOwnSelected ? 'Dein Kader im Detail' : `${selectedManagerName || 'Kader'} im Detail`}
+                            </h3>
+                            <span className="text-[10px] text-[#8b92a5] tabular-nums">
+                              {filteredSquad.length} von {totalSquadCount} Spielern
+                            </span>
+                          </div>
+                          <FilterBar filters={squadFilters} onChange={setSquadFilters} teams={[]} recommendationMode="sell" />
+                          {filteredSquad.length ? (
+                            <div className="mb-10">
+                              {filteredSquad.map((entry, index) => (
+                                <PlayerCard key={`${entry.playerId ?? entry.name}-${index}`} entry={entry} ownerName={playerManagerMap[entry.playerId]} teamLogo={teamLogos[entry.team]} onClick={() => setSelectedPlayer(entry)} />
                               ))}
                             </div>
-                          </div>
-                        )}
-
-                        {sellUnlockOpportunities.length > 0 && (
-                          <div className="mt-4 pt-3 border-t border-[#2e2e2e]">
-                            <div className="text-[9px] font-black uppercase tracking-widest text-cyan-400 mb-2">Verkaufen schafft zusätzlichen Spielraum</div>
-                            <div className="space-y-2">
-                              {sellUnlockOpportunities.map(({ sellPlayer, budgetAfterSale, unlocked }, i) => (
-                                <div key={`${sellPlayer.playerId}-${i}`} className="bg-[#171717] border border-[#2e2e2e] rounded-lg px-3 py-2">
-                                  <div className="text-[10px] text-gray-300">
-                                    Verkaufe <span className="font-bold text-white">{sellPlayer.firstName ? `${sellPlayer.firstName} ${sellPlayer.name}` : sellPlayer.name}</span> ({formatCompactMoney(sellPlayer.marketValue)} · {getEffectiveXp(sellPlayer)} xP) → {formatMoney(budgetAfterSale)} verfügbar
-                                  </div>
-                                  <div className="flex flex-wrap gap-1.5 mt-1.5">
-                                    {unlocked.map((p, j) => (
-                                      <button
-                                        key={`${p.playerId}-${j}`}
-                                        onClick={() => setSelectedPlayer(p)}
-                                        className="text-[9px] font-bold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 rounded px-1.5 py-0.5 transition-colors"
-                                      >
-                                        {p.firstName ? `${p.firstName} ${p.name}` : p.name}{p.squadEval?.xpDelta > 0 ? ` (+${p.squadEval.xpDelta} xP)` : ''}
-                                      </button>
-                                    ))}
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                    {selectedManagerId && effectiveManagerSquads[selectedManagerId]?.length > 0 ? (
-                      <>
-                        <FilterBar filters={squadFilters} onChange={setSquadFilters} teams={[]} recommendationMode="sell" />
-                        {filteredSquad.length ? (
-                          <div className="mb-10">
-                            {filteredSquad.map((entry, index) => (
-                              <PlayerCard key={`${entry.playerId ?? entry.name}-${index}`} entry={entry} ownerName={playerManagerMap[entry.playerId]} teamLogo={teamLogos[entry.team]} onClick={() => setSelectedPlayer(entry)} />
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="text-center text-[#8b92a5] text-sm py-6 mb-10">Kein Spieler passt zu den aktuellen Filtern.</div>
-                        )}
-                      </>
-                    ) : (
-                      <div className="text-center text-[#8b92a5] text-sm py-6 mb-10">Für diesen Manager konnte kein Kader abgerufen werden.</div>
-                    )}
-                  </>
-                ) : (
-                  <div className="text-center text-[#8b92a5] text-sm py-6 mb-10">Noch keine Kader-Daten vorhanden - bitte den Advisor einmal aktualisieren.</div>
-                )}
-              </>
-            )}
+                          ) : (
+                            <div className="text-center text-[#8b92a5] text-sm py-6 mb-10">Kein Spieler passt zu den aktuellen Filtern.</div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="text-center text-[#8b92a5] text-sm py-6 mb-10">Für diesen Manager konnte kein Kader abgerufen werden.</div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="text-center text-[#8b92a5] text-sm py-6 mb-10">Noch keine Kader-Daten vorhanden - bitte den Advisor einmal aktualisieren.</div>
+                  )}
+                </>
+              );
+            })()}
 
             {sectionTab === 'database' && (
               <>
