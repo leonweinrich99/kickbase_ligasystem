@@ -6,6 +6,7 @@ import LiveLineupPitch from './LiveLineupGrid';
 import { buildLineupWithDummies } from '../liveLineupUtils';
 import { loadPlayerCatalogBundle } from '../playerDetailData';
 import { isPokalRoundLiveWindow } from '../matchdaySchedule';
+import { readCachedSnapshot, saveCachedSnapshot } from '../livePointsStore';
 
 const ROUND_MAP = [
   { name: 'Sechzehntelfinale', keys: ['roundOf32Left', 'roundOf32Right'] },
@@ -143,10 +144,32 @@ const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
     return null;
   };
 
+  const cachedDayScores = useMemo(
+    () => (matchday != null ? readCachedSnapshot('pokal_live_scores')?.[matchday] || null : null),
+    [matchday]
+  );
+
   const liveScore1 = user1Id ? extractLiveScore(liveByUserId[user1Id]) : null;
   const liveScore2 = user2Id ? extractLiveScore(liveByUserId[user2Id]) : null;
-  const displayScore1 = isProvisional && liveScore1 != null ? liveScore1 : score1;
-  const displayScore2 = isProvisional && liveScore2 != null ? liveScore2 : score2;
+  const staticLineupScore1 = user1Id && typeof staticDayEntry?.managers?.[user1Id]?.pointsMatchday === 'number'
+    ? staticDayEntry.managers[user1Id].pointsMatchday
+    : null;
+  const staticLineupScore2 = user2Id && typeof staticDayEntry?.managers?.[user2Id]?.pointsMatchday === 'number'
+    ? staticDayEntry.managers[user2Id].pointsMatchday
+    : null;
+  const cachedScore1 = user1Id && typeof cachedDayScores?.[user1Id]?.livePoints === 'number'
+    ? cachedDayScores[user1Id].livePoints
+    : null;
+  const cachedScore2 = user2Id && typeof cachedDayScores?.[user2Id]?.livePoints === 'number'
+    ? cachedDayScores[user2Id].livePoints
+    : null;
+
+  const displayScore1 = isProvisional
+    ? (liveScore1 ?? cachedScore1 ?? staticLineupScore1 ?? score1)
+    : score1;
+  const displayScore2 = isProvisional
+    ? (liveScore2 ?? cachedScore2 ?? staticLineupScore2 ?? score2)
+    : score2;
   const activeScore = activeSide === 'u1' ? displayScore1 : displayScore2;
 
   const hasResult = Boolean(
@@ -233,6 +256,24 @@ const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
               ...prev,
               [uid]: json || { players: [], unavailable: true },
             }));
+            if (json && !json.unavailable) {
+              const pts =
+                typeof json.officialPoints === 'number'
+                  ? json.officialPoints
+                  : Array.isArray(json.players) && json.players.length > 0
+                    ? json.players.reduce((s, p) => s + (p?.points || 0), 0) - (json.emptySlots ?? 0) * 100
+                    : null;
+              if (pts != null) {
+                const prevSnap = readCachedSnapshot('pokal_live_scores') || {};
+                saveCachedSnapshot('pokal_live_scores', {
+                  ...prevSnap,
+                  [matchday]: {
+                    ...(prevSnap[matchday] || {}),
+                    [uid]: { livePoints: pts, hasLineup: true },
+                  },
+                });
+              }
+            }
           } catch {
             setLiveByUserId((prev) => ({
               ...prev,

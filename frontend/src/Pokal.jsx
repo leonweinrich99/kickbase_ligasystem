@@ -9,6 +9,7 @@ import { shouldShowSplash, markSplashShown } from './appLoadState';
 import ManagerAvatar from './ui/ManagerAvatar';
 import TabPageHeader from './ui/TabPageHeader';
 import { isMatchdayWindowBerlin, isPokalRoundLiveWindow } from './matchdaySchedule';
+import { readCachedSnapshot, saveCachedSnapshot } from './livePointsStore';
 import { isOctagonUI } from './ui/shapeTheme';
 
 // "Sieger SF13" & Co. sind Platzhalter für noch nicht ausgespielte Partien,
@@ -257,7 +258,9 @@ const Pokal = () => {
   const [leagueColors, setLeagueColors] = useState({});
   const [nameToId, setNameToId] = useState({});
   const [pokalMembers, setPokalMembers] = useState(null);
-  const [liveScoresByDay, setLiveScoresByDay] = useState({});
+  const [liveScoresByDay, setLiveScoresByDay] = useState(
+    () => readCachedSnapshot('pokal_live_scores') || {}
+  );
   const [liveLoading, setLiveLoading] = useState(false);
   const liveFetchedRef = useRef(false);
   const navigate = useNavigate();
@@ -346,10 +349,11 @@ const Pokal = () => {
       if (res.ok) {
         const json = await res.json();
         if (json?.scores && typeof json.scores === 'object' && Object.keys(json.scores).length > 0) {
-          setLiveScoresByDay((prev) => ({
-            ...prev,
-            [liveRoundInfo.matchday]: json.scores,
-          }));
+          setLiveScoresByDay((prev) => {
+            const next = { ...prev, [liveRoundInfo.matchday]: json.scores };
+            saveCachedSnapshot('pokal_live_scores', next);
+            return next;
+          });
           return;
         }
       }
@@ -405,10 +409,11 @@ const Pokal = () => {
       }
 
       if (Object.keys(fallbackScores).length > 0) {
-        setLiveScoresByDay((prev) => ({
-          ...prev,
-          [liveRoundInfo.matchday]: fallbackScores,
-        }));
+        setLiveScoresByDay((prev) => {
+          const next = { ...prev, [liveRoundInfo.matchday]: fallbackScores };
+          saveCachedSnapshot('pokal_live_scores', next);
+          return next;
+        });
       }
     } catch {
       // Stiller Fallback auf statische pokal-data.json

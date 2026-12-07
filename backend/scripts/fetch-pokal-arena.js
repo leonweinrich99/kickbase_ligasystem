@@ -275,6 +275,7 @@ async function syncPokalLineups({ token, leagueId, managerByName, pokalData, now
     existing.updatedAt = new Date().toISOString();
     fs.writeFileSync(LINEUPS_PATH, JSON.stringify(existing, null, 2));
     console.log(`Pokal-Aufstellungen synchronisiert: ${fetchedCount} frisch geladen, ${skippedCount} final gecacht.`);
+    return existing;
 }
 
 // Für jede Match-ID: Platzhalter-String, den eine SPÄTERE Runde für ihren Sieger
@@ -435,9 +436,30 @@ async function run() {
         });
     });
 
-    fs.writeFileSync(POKAL_DATA_PATH, JSON.stringify(pokalData, null, 2));
+    const lineupsData = await syncPokalLineups({ token, leagueId, managerByName, pokalData, now });
 
-    await syncPokalLineups({ token, leagueId, managerByName, pokalData, now });
+    // Bei provisorischen Duellen die aktuelleren teamcenter-Punkte aus
+    // pokal-lineups.json in pokal-data.json spiegeln, damit beide Dateien
+    // exakt denselben Stand zeigen (Kickbases /performance hinkt oft hinterher).
+    ROUND_SEQUENCE.forEach(round => {
+        const schedule = roundSchedule[round.scheduleName];
+        if (!schedule?.matchday) return;
+        const managersForDay = lineupsData?.matchdays?.[String(schedule.matchday)]?.managers;
+        if (!managersForDay) return;
+        round.keys.forEach(key => {
+            (pokalData[key] || []).forEach(match => {
+                if (!match.provisional || match.winner) return;
+                const m1 = managerByName[match.p1];
+                const m2 = managerByName[match.p2];
+                const p1Tc = m1 ? managersForDay[m1.id]?.pointsMatchday : null;
+                const p2Tc = m2 ? managersForDay[m2.id]?.pointsMatchday : null;
+                if (typeof p1Tc === 'number') match.score1 = p1Tc;
+                if (typeof p2Tc === 'number') match.score2 = p2Tc;
+            });
+        });
+    });
+
+    fs.writeFileSync(POKAL_DATA_PATH, JSON.stringify(pokalData, null, 2));
 
     console.log(`\nFertig: ${resolvedCount} Duelle ausgewertet, ${tieCount} Unentschieden (manuell prüfen), ${missingDataCount} ohne Daten.`);
 }
