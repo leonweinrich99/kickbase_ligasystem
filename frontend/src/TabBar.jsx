@@ -91,10 +91,16 @@ const TABS = [
 // synchron zur gestaffelten Flugkurve aus LoadingScreen.jsx (0..360ms + ~620ms Flug)
 const TAB_LANDING_DELAYS_MS = [620, 710, 800, 890, 980];
 
-const buildTabBarOctPath = (w, h, c = 14) => {
-  const o = 0.75;
-  const ch = Math.min(c, w / 4, h / 2);
-  return `M ${ch} ${o} L ${w - ch} ${o} L ${w - o} ${ch} L ${w - o} ${h - ch} L ${w - ch} ${h - o} L ${ch} ${h - o} L ${o} ${h - ch} L ${o} ${ch} Z`;
+// Zwei exakt symmetrische Hälften des 8-eckigen Oktagon-Rands (1px Innen-Inset,
+// exakt parallel zur .oct-tabbar clip-path-Fase): starten oben in der Mitte und
+// schließen sich sauber unten in der Mitte zusammen.
+const buildTabBarSymmetricOctPaths = (w, h, c = 14) => {
+  const o = 1;
+  const ch = Math.min(c + o * 0.414, w / 4, h / 2);
+  const mx = w / 2;
+  const right = `M ${mx} ${o} L ${w - ch} ${o} L ${w - o} ${ch} L ${w - o} ${h - ch} L ${w - ch} ${h - o} L ${mx} ${h - o}`;
+  const left = `M ${mx} ${o} L ${ch} ${o} L ${o} ${ch} L ${o} ${h - ch} L ${ch} ${h - o} L ${mx} ${h - o}`;
+  return { left, right };
 };
 
 const TabBar = () => {
@@ -165,28 +171,73 @@ const TabBar = () => {
       >
         {isFraming && (
           <>
-            {/* 1. Oktagon-Rahmen zeichnet sich exakt um die 5 gelandeten Icons */}
-            {navSize && (
-              <svg
-                key={`trace-${intro.seq}`}
-                width={navSize.w}
-                height={navSize.h}
-                viewBox={`0 0 ${navSize.w} ${navSize.h}`}
-                className="pointer-events-none absolute inset-0 z-30"
-                aria-hidden="true"
-              >
-                <path
-                  d={buildTabBarOctPath(navSize.w, navSize.h)}
-                  pathLength={1}
-                  fill="none"
-                  stroke="rgba(255, 255, 255, 0.85)"
-                  strokeWidth="1.6"
-                  strokeLinejoin="miter"
-                  className="tabbar-frame-trace"
-                />
-              </svg>
-            )}
-            {/* 2. Direkt nach dem Zeichnen läuft der Metallic-Schimmer am 8-eckigen Rand ab */}
+            {/* 1. Symmetrischer Titan-Lichtlauf: zieht sich von oben-Mitte über alle 45°-Ecken nach unten-Mitte */}
+            {navSize && (() => {
+              const { left, right } = buildTabBarSymmetricOctPaths(navSize.w, navSize.h);
+              const gradId = `tabbar-metal-grad-${intro.seq}`;
+              return (
+                <svg
+                  key={`trace-${intro.seq}`}
+                  width={navSize.w}
+                  height={navSize.h}
+                  viewBox={`0 0 ${navSize.w} ${navSize.h}`}
+                  className="pointer-events-none absolute inset-0 z-30"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#d8e2f0" stopOpacity="0.95" />
+                      <stop offset="45%" stopColor="#ffffff" stopOpacity="1" />
+                      <stop offset="72%" stopColor="#ffbaa3" stopOpacity="0.92" />
+                      <stop offset="100%" stopColor="#dce6f5" stopOpacity="0.95" />
+                    </linearGradient>
+                  </defs>
+                  {/* Weicher optischer Kanten-Bloom */}
+                  <path
+                    d={left}
+                    pathLength={1}
+                    fill="none"
+                    stroke={`url(#${gradId})`}
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="miter"
+                    className="tabbar-frame-bloom"
+                  />
+                  <path
+                    d={right}
+                    pathLength={1}
+                    fill="none"
+                    stroke={`url(#${gradId})`}
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="miter"
+                    className="tabbar-frame-bloom"
+                  />
+                  {/* Gestochen scharfer gebürsteter Titan-Kern */}
+                  <path
+                    d={left}
+                    pathLength={1}
+                    fill="none"
+                    stroke={`url(#${gradId})`}
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
+                    strokeLinejoin="miter"
+                    className="tabbar-frame-trace"
+                  />
+                  <path
+                    d={right}
+                    pathLength={1}
+                    fill="none"
+                    stroke={`url(#${gradId})`}
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
+                    strokeLinejoin="miter"
+                    className="tabbar-frame-trace"
+                  />
+                </svg>
+              );
+            })()}
+            {/* 2. Direkt beim Schließen läuft der doppelte Liquid-Titanium-Schimmer am 8-eckigen Rand ab */}
             <span key={`sheen-${intro.seq}`} className="tabbar-metallic-sheen" aria-hidden="true" />
             <span key={`rim-${intro.seq}`} className="tabbar-metallic-rim" aria-hidden="true" />
           </>

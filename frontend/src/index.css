@@ -434,17 +434,18 @@ html[data-ui-shape="octagon"] {
 }
 
 /* ============================================================================
-   TABBAR INTRO & METALLIC RIM SHIMMER (nach Splash Genie-Dock)
-   1) Während Icons einfliegen: Rahmen & Glas-Kapsel unsichtbar (.oct-tabbar-bare),
+   TABBAR INTRO & METALLIC RIM SHIMMER (nach Splash-Einflug)
+   1) Dunkler Liquid-Glass-Hintergrund steht bereit, nur der Rand ist aus (.oct-tabbar-bare),
       einzelne Tab-Icons landen versetzt (.tabbar-item-land)
-   2) Nach Ankommen aller 5 Icons: Oktagon-Rahmen zeichnet sich drumherum
-      (.tabbar-frame-trace), Glas-Kapsel materialisiert sich (.oct-tabbar-frame-in)
-   3) Direkt im Anschluss läuft der GPU-Metallic-Schimmer am 8-eckigen Rand ab.
+   2) Nach Ankommen aller 5 Icons: Zwei symmetrische Titan-Lichtlinien ziehen
+      von oben-Mitte über alle 45°-Kanten bis unten-Mitte zusammen (.tabbar-frame-trace),
+      während der permanente Rand weich einrastet (.oct-tabbar-frame-in)
+   3) Direkt beim Schließen läuft ein feiner Liquid-Titanium-Glanz am 8-eckigen Rand ab.
    ============================================================================ */
 @keyframes tabbar-item-land {
   0% {
     opacity: 0;
-    transform: scale(0.84) translateY(3px);
+    transform: scale(0.86) translateY(3px);
   }
   100% {
     opacity: 1;
@@ -455,11 +456,32 @@ html[data-ui-shape="octagon"] {
 @keyframes tabbar-frame-trace {
   0% {
     stroke-dashoffset: 1;
-    opacity: 0.95;
+    opacity: 0.25;
   }
-  72% {
+  14% {
+    opacity: 1;
+  }
+  68% {
     stroke-dashoffset: 0;
     opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes tabbar-frame-bloom {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  68% {
+    stroke-dashoffset: 0;
+    opacity: 0.42;
   }
   100% {
     stroke-dashoffset: 0;
@@ -476,49 +498,57 @@ html[data-ui-shape="octagon"] {
   }
 }
 
-@keyframes tabbar-dock-settle {
-  0% {
-    transform: scale(1);
-  }
-  32% {
-    transform: scale(1.018);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
 @keyframes tabbar-metallic-sweep {
   0% {
     opacity: 0;
-    transform: translate3d(-120%, 0, 0);
+    transform: translate3d(-115%, 0, 0);
   }
-  16% {
+  14% {
+    opacity: 0.95;
+  }
+  58% {
     opacity: 1;
   }
-  72% {
-    opacity: 0.92;
+  84% {
+    opacity: 0.45;
   }
   100% {
     opacity: 0;
-    transform: translate3d(125%, 0, 0);
+    transform: translate3d(120%, 0, 0);
+  }
+}
+
+@keyframes tabbar-metallic-echo {
+  0% {
+    opacity: 0;
+    transform: translate3d(115%, 0, 0);
+  }
+  22% {
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-115%, 0, 0);
   }
 }
 
 @keyframes tabbar-glass-glint {
   0% {
     opacity: 0;
-    transform: translate3d(-115%, 0, 0) skewX(-22deg);
+    transform: translate3d(-115%, 0, 0) skewX(-24deg);
   }
-  22% {
-    opacity: 0.3;
+  20% {
+    opacity: 0.22;
   }
-  68% {
-    opacity: 0.18;
+  65% {
+    opacity: 0.14;
   }
   100% {
     opacity: 0;
-    transform: translate3d(140%, 0, 0) skewX(-22deg);
+    transform: translate3d(145%, 0, 0) skewX(-24deg);
   }
 }
 
@@ -531,22 +561,29 @@ html[data-ui-shape="octagon"] {
 }
 
 .oct-tabbar-frame-in {
-  animation: tabbar-dock-settle 540ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both;
+  transition: box-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .oct-tabbar-frame-in::before {
-  animation: tabbar-border-reveal 440ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both;
+  animation: tabbar-border-reveal 520ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
 }
 
 .tabbar-item-land {
   opacity: 0;
-  animation: tabbar-item-land 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: tabbar-item-land 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .tabbar-frame-trace {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: tabbar-frame-trace 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: tabbar-frame-trace 860ms cubic-bezier(0.32, 0.04, 0.18, 1) forwards;
+}
+
+.tabbar-frame-bloom {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: blur(2.5px);
+  animation: tabbar-frame-bloom 860ms cubic-bezier(0.32, 0.04, 0.18, 1) forwards;
 }
 
 .tabbar-metallic-rim {
@@ -556,27 +593,46 @@ html[data-ui-shape="octagon"] {
   z-index: 20;
   overflow: hidden;
   --c: var(--oct-tabbar, 14px);
-  --bw: 1.75px;
+  --bw: 1.5px;
   border-radius: 9999px;
 }
 
+/* Primärer Liquid-Titanium-Lichtlauf (links → rechts) */
+.tabbar-metallic-rim::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  opacity: 0;
+  background: linear-gradient(
+    108deg,
+    transparent 24%,
+    rgba(168, 182, 204, 0.28) 38%,
+    rgba(240, 246, 255, 0.96) 47%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(255, 188, 168, 0.78) 53.5%,
+    rgba(196, 208, 226, 0.34) 61%,
+    transparent 74%
+  );
+  will-change: transform, opacity;
+  animation: tabbar-metallic-sweep 1350ms cubic-bezier(0.25, 0.1, 0.25, 1) 500ms forwards;
+}
+
+/* Feiner metallischer Gegen-Reflex (rechts → links, gedämpft) */
 .tabbar-metallic-rim::after {
   content: '';
   position: absolute;
-  inset: -10%;
+  inset: -12%;
   opacity: 0;
   background: linear-gradient(
-    112deg,
-    transparent 12%,
-    rgba(176, 190, 212, 0.32) 30%,
-    rgba(255, 255, 255, 0.98) 45%,
-    rgba(255, 186, 166, 0.88) 51%,
-    rgba(234, 242, 255, 0.96) 57%,
-    rgba(164, 178, 200, 0.28) 72%,
-    transparent 88%
+    108deg,
+    transparent 30%,
+    rgba(200, 212, 232, 0.22) 44%,
+    rgba(255, 255, 255, 0.78) 50%,
+    rgba(180, 194, 216, 0.22) 56%,
+    transparent 70%
   );
   will-change: transform, opacity;
-  animation: tabbar-metallic-sweep 1850ms cubic-bezier(0.22, 1, 0.36, 1) 500ms forwards;
+  animation: tabbar-metallic-echo 1150ms cubic-bezier(0.25, 0.1, 0.25, 1) 1180ms forwards;
 }
 
 html[data-ui-shape="octagon"] .tabbar-metallic-rim {
@@ -614,15 +670,15 @@ html[data-ui-shape="octagon"] .tabbar-metallic-rim {
   top: -20%;
   bottom: -20%;
   left: 0;
-  width: 48%;
+  width: 36%;
   opacity: 0;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(220, 232, 250, 0.16) 35%,
-    rgba(255, 255, 255, 0.32) 52%,
-    rgba(255, 168, 145, 0.16) 66%,
+    rgba(220, 232, 250, 0.14) 38%,
+    rgba(255, 255, 255, 0.28) 52%,
+    rgba(255, 178, 156, 0.12) 66%,
     transparent 100%
   );
-  animation: tabbar-glass-glint 1350ms cubic-bezier(0.22, 1, 0.36, 1) 560ms forwards;
+  animation: tabbar-glass-glint 1250ms cubic-bezier(0.25, 0.1, 0.25, 1) 540ms forwards;
 }
