@@ -153,7 +153,7 @@ const TabBar = () => {
       className={`fixed left-1/2 -translate-x-1/2 z-40 ${isBare ? 'pointer-events-none' : ''}`}
       style={{
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 8px)',
-        filter: isBare ? 'none' : 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85))',
+        filter: 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85))',
       }}
     >
       <nav
