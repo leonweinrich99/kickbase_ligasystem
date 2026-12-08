@@ -30,8 +30,11 @@ const ORBIT_ITEMS = [
 ];
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
-const CONVERGE_EASE = [0.4, 0, 0.2, 1];
-const DOCK_EASE = [0.22, 1, 0.36, 1];
+const CONVERGE_EASE = [0.42, 0, 0.24, 1];
+const ARC_X_EASE = [0.16, 1, 0.3, 1];
+const ARC_Y_EASE = [0.36, 0.04, 0.22, 1];
+const ORBIT_SPRING = { type: 'spring', stiffness: 125, damping: 19, mass: 0.9 };
+const SPOTLIGHT_SPRING = { type: 'spring', stiffness: 210, damping: 24 };
 
 // Ruhiges, klar nachvollziehbares Timing-Raster (2,80s pro Feature-Showcase)
 const INTRO_MS = 650;
@@ -146,9 +149,9 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
   }, []);
 
   // 2-Phasen-Übergang beim Klick auf "In die App":
-  // 1) Phase 'gather' (0 – 340ms): Alle Orbit-Icons ziehen weich in die Mitte zum Hauptlogo
-  // 2) Phase 'dock'   (340 – 900ms): Hintergrund blendet aus, die 5 Tab-Icons fächern aus der
-  //    Mitte sauber auf ihre exakten App-Bar-Plätze herunter → Metallic-Schimmer am Rand
+  // 1) Phase 'gather' (0 – 310ms): Alle Orbit-Icons gleiten weich ins Zentrum zum Hauptlogo
+  // 2) Phase 'dock'   (310 – 900ms): Hintergrund blendet fließend aus, die 5 Tab-Icons fliegen
+  //    auf einer durchgehenden Parabel (getrennte X/Y-Kurven ohne Zwischenstopp) in die App Bar
   const handleSkip = useCallback(() => {
     if (!canSkip || completedRef.current || skippingRef.current) return;
     skippingRef.current = true;
@@ -162,7 +165,7 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
       setDockTargets(targets);
       setPhase('dock');
       onDockStartRef.current?.();
-    }, 340);
+    }, 310);
 
     const shimmerTimer = setTimeout(() => {
       if (completedRef.current) return;
@@ -171,7 +174,7 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
 
     const doneTimer = setTimeout(() => {
       finishSequence();
-    }, 940);
+    }, 930);
 
     timersRef.current = [launchTimer, shimmerTimer, doneTimer];
   }, [canSkip, clearAllTimers, finishSequence, measureTabBarTargets]);
@@ -224,8 +227,8 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
   const isLeaving = isGathering || isDocking;
   const isConverged = phase === 'converge' || phase === 'done';
 
-  // Leuchtender Fortschritts-Pfad entlang der geraden Sechseck-Kanten (läuft exakt bis zum aktiven Icon)
-  const hexTraceProgress = isConverged ? 1 : activeIdx >= 0 ? activeIdx / ORBIT_ITEMS.length : 0;
+  // Leuchtender Fortschritts-Pfad fließt kontinuierlich entlang der geraden Sechseck-Kanten
+  const hexTraceProgress = isConverged ? 1 : activeIdx >= 0 ? (activeIdx + 1) / ORBIT_ITEMS.length : 0;
 
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-3 relative overflow-hidden select-none">
@@ -235,7 +238,7 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
         className="pointer-events-none absolute inset-0 bg-[#000000]"
         initial={{ opacity: 1 }}
         animate={{ opacity: isDocking ? 0 : 1 }}
-        transition={{ duration: 0.38, ease: SMOOTH_EASE }}
+        transition={{ duration: 0.46, ease: SMOOTH_EASE }}
       >
         {/* Subtiles Sechseck-Hintergrundmuster */}
         <div className="absolute inset-0 opacity-[0.05]">
@@ -330,14 +333,14 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
             initial={{ pathLength: 0, opacity: 0, scale: 1 }}
             animate={{
               pathLength: hexTraceProgress,
-              opacity: isConverged || isLeaving ? 0 : activeIdx >= 0 ? 0.88 : 0,
+              opacity: isConverged || isLeaving ? 0 : activeIdx >= 0 ? 0.85 : 0,
               scale: isConverged || isLeaving ? 0.28 : 1,
             }}
             style={{ transformOrigin: `${center}px ${center}px` }}
             transition={{
-              pathLength: { duration: 0.65, ease: SMOOTH_EASE },
+              pathLength: { duration: SPOTLIGHT_STEP_MS / 1000, ease: 'linear' },
               scale: { duration: isLeaving ? 0.3 : 0.72, ease: CONVERGE_EASE },
-              opacity: { duration: isLeaving ? 0.2 : 0.35, ease: SMOOTH_EASE },
+              opacity: { duration: isLeaving ? 0.22 : 0.35, ease: SMOOTH_EASE },
             }}
           />
         </svg>
@@ -348,9 +351,6 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
           const isHighlighted = isOrbit && activeIdx === idx;
           const isVisited = isOrbit && activeIdx > idx;
           const dockTarget = isDocking ? dockTargets?.byKey?.[item.key] : null;
-          // Sanfte Parabel-Kurve aus der Mitte (0,0) in die 5 App-Bar-Plätze
-          const midX = dockTarget ? dockTarget.x * 0.42 : 0;
-          const midY = dockTarget ? dockTarget.y * 0.52 : 0;
 
           return (
             <Motion.div
@@ -365,45 +365,45 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
                 marginTop: -iconBox / 2,
                 zIndex: isDocking ? 40 : isHighlighted ? 20 : 10,
               }}
-              initial={{ x: 0, y: 0, scaleX: 0.25, scaleY: 0.25, opacity: 0 }}
+              initial={{ x: 0, y: 0, scale: 0.25, opacity: 0 }}
               animate={
                 isDocking
                   ? dockTarget
                     ? {
-                        x: [0, midX, dockTarget.x, dockTarget.x],
-                        y: [0, midY, dockTarget.y, dockTarget.y],
-                        scaleX: [0.46, 0.78, 0.48, 0.42],
-                        scaleY: [0.46, 1.06, 0.48, 0.42],
-                        opacity: [0.95, 1, 0.92, 0],
+                        x: dockTarget.x,
+                        y: dockTarget.y,
+                        scale: 0.44,
+                        opacity: 0,
                       }
-                    : { x: 0, y: 0, scaleX: 0.2, scaleY: 0.2, opacity: 0 }
+                    : { x: 0, y: 0, scale: 0.2, opacity: 0 }
                   : isGathering
-                    ? { x: 0, y: 0, scaleX: 0.42, scaleY: 0.42, opacity: 0.9 }
+                    ? { x: 0, y: 0, scale: 0.56, opacity: 0.95 }
                     : isOrbit
-                      ? { x, y, scaleX: 1, scaleY: 1, opacity: 1 }
-                      : { x: 0, y: 0, scaleX: 0.2, scaleY: 0.2, opacity: 0 }
+                      ? { x, y, scale: 1, opacity: 1 }
+                      : { x: 0, y: 0, scale: 0.2, opacity: 0 }
               }
               transition={
                 isDocking
                   ? dockTarget
                     ? {
-                        duration: 0.52,
-                        delay: item.dockDelay,
-                        times: [0, 0.46, 0.82, 1],
-                        ease: DOCK_EASE,
+                        x: { duration: 0.52, delay: item.dockDelay, ease: ARC_X_EASE },
+                        y: { duration: 0.52, delay: item.dockDelay, ease: ARC_Y_EASE },
+                        scale: { duration: 0.52, delay: item.dockDelay, ease: SMOOTH_EASE },
+                        opacity: { duration: 0.16, delay: item.dockDelay + 0.39, ease: 'easeOut' },
                       }
-                    : { duration: 0.16, ease: SMOOTH_EASE }
+                    : { duration: 0.18, ease: SMOOTH_EASE }
                   : isGathering
                     ? {
-                        duration: 0.31,
-                        delay: idx * 0.014,
+                        duration: 0.32,
+                        delay: idx * 0.012,
                         ease: CONVERGE_EASE,
                       }
                     : isOrbit
                       ? {
-                          duration: 0.72,
-                          delay: idx * 0.06,
-                          ease: SMOOTH_EASE,
+                          x: { ...ORBIT_SPRING, delay: idx * 0.045 },
+                          y: { ...ORBIT_SPRING, delay: idx * 0.045 },
+                          scale: { ...ORBIT_SPRING, delay: idx * 0.045 },
+                          opacity: { duration: 0.42, delay: idx * 0.045, ease: 'easeOut' },
                         }
                       : {
                           duration: 0.68,
@@ -417,12 +417,12 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
                 className="relative w-full h-full flex items-center justify-center will-change-transform"
                 initial={{ scale: 0.92, opacity: 0.7 }}
                 animate={{
-                  scale: isLeaving ? 1 : isHighlighted ? 1.24 : 0.92,
-                  opacity: isLeaving ? 1 : isHighlighted ? 1 : isVisited ? 0.76 : 0.56,
+                  scale: isLeaving ? 1 : isHighlighted ? 1.2 : 0.92,
+                  opacity: isLeaving ? 1 : isHighlighted ? 1 : isVisited ? 0.78 : 0.58,
                 }}
                 transition={{
-                  scale: { duration: isLeaving ? 0.16 : 0.4, ease: SMOOTH_EASE },
-                  opacity: { duration: isLeaving ? 0.14 : 0.32, ease: 'easeOut' },
+                  scale: isLeaving ? { duration: 0.18, ease: SMOOTH_EASE } : SPOTLIGHT_SPRING,
+                  opacity: { duration: isLeaving ? 0.16 : 0.34, ease: 'easeOut' },
                 }}
               >
                 {/* GPU-composited Glow-Halo hinter dem aktiven Icon */}
@@ -433,10 +433,10 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
                     background: `radial-gradient(circle, ${item.color}70 0%, ${item.color}1e 52%, transparent 74%)`,
                   }}
                   animate={{
-                    opacity: isDocking ? 0.55 : isHighlighted ? 1 : 0,
-                    scale: isDocking ? 0.9 : isHighlighted ? 1.2 : 0.72,
+                    opacity: isDocking ? 0.45 : isHighlighted ? 1 : 0,
+                    scale: isDocking ? 0.85 : isHighlighted ? 1.18 : 0.75,
                   }}
-                  transition={{ duration: 0.28, ease: SMOOTH_EASE }}
+                  transition={{ duration: 0.34, ease: SMOOTH_EASE }}
                 />
 
                 {/* Authentische Oktagon-Kachel (card-surface oct-md) */}
@@ -465,28 +465,28 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
         <Motion.div
           className="relative z-30 flex items-center justify-center will-change-transform"
           style={{ width: isDesktop ? 116 : 94, height: isDesktop ? 116 : 94 }}
-          initial={{ x: 0, y: 0, scale: 0.76, opacity: 0 }}
+          initial={{ x: 0, y: 0, scale: 0.78, opacity: 0 }}
           animate={
             isDocking
-              ? { scale: 0.55, opacity: 0 }
+              ? { scale: 0.72, opacity: 0 }
               : isGathering
-                ? { scale: [1, 1.15, 1.04], opacity: 1 }
+                ? { scale: 1.12, opacity: 1 }
                 : phase === 'done' && waitingForData
-                  ? { scale: [1.02, 1.09, 1.02], opacity: 1 }
+                  ? { scale: [1.02, 1.08, 1.02], opacity: 1 }
                   : isConverged
-                    ? { scale: [1, 1.16, 1.05], opacity: 1 }
+                    ? { scale: 1.08, opacity: 1 }
                     : { scale: 1, opacity: 1 }
           }
           transition={
             isDocking
-              ? { duration: 0.24, ease: SMOOTH_EASE }
+              ? { duration: 0.28, ease: SMOOTH_EASE }
               : isGathering
-                ? { duration: 0.33, ease: SMOOTH_EASE }
+                ? { type: 'spring', stiffness: 180, damping: 20 }
                 : phase === 'done' && waitingForData
-                  ? { duration: 2.0, repeat: Infinity, ease: 'easeInOut' }
+                  ? { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
                   : isConverged
-                    ? { duration: 0.85, ease: SMOOTH_EASE }
-                    : { duration: 0.72, ease: SMOOTH_EASE }
+                    ? { type: 'spring', stiffness: 140, damping: 18 }
+                    : { type: 'spring', stiffness: 130, damping: 20 }
           }
         >
           <img
@@ -503,17 +503,17 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
         transition={{ duration: 0.22, ease: SMOOTH_EASE }}
         className="relative z-30 w-full max-w-[356px] sm:max-w-[396px] flex flex-col items-center mt-0.5 will-change-transform"
       >
-        {/* Zweizeiliges Feature-Badge im Oktagon-Look */}
-        <div className="min-h-[46px] flex items-center justify-center">
-          <AnimatePresence mode="wait">
+        {/* Zweizeiliges Feature-Badge im Oktagon-Look (nahtloser Crossfade ohne Leer-Pause) */}
+        <div className="relative w-full h-[46px] flex items-center justify-center">
+          <AnimatePresence initial={false}>
             {activeItem ? (
               <Motion.div
                 key={activeItem.key}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
-                transition={{ duration: 0.22, ease: SMOOTH_EASE }}
-                className="flex flex-col items-center gap-0.5"
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.34, ease: SMOOTH_EASE }}
+                className="absolute inset-0 flex flex-col items-center justify-center gap-0.5"
               >
                 <div
                   className="oct-pill card-surface inline-flex items-center gap-2 px-3 py-1"
@@ -538,7 +538,7 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.45, ease: SMOOTH_EASE }}
-                className="text-sm sm:text-base font-extrabold tracking-wide text-white"
+                className="absolute inset-0 flex items-center justify-center text-sm sm:text-base font-extrabold tracking-wide text-white"
               >
                 {waitingForData ? 'Daten werden geladen …' : 'Alles in einer App'}
               </Motion.div>
@@ -546,17 +546,17 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
           </AnimatePresence>
         </div>
 
-        {/* App-Element-Vorschau-Bühne (card-surface oct-md, feste Höhe, kein Springen) */}
+        {/* App-Element-Vorschau-Bühne (nahtloser Crossfade ohne schwarze Lücke) */}
         <div className="relative w-full h-[168px] sm:h-[176px] mt-2 flex items-center justify-center">
-          <AnimatePresence mode="wait">
+          <AnimatePresence initial={false}>
             {activeItem ? (
               <Motion.div
                 key={`preview-${activeItem.key}`}
-                initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                initial={{ opacity: 0, y: 10, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -8, scale: 0.97 }}
-                transition={{ duration: 0.26, ease: SMOOTH_EASE }}
-                className="relative w-full h-full card-surface oct-md overflow-hidden will-change-transform"
+                exit={{ opacity: 0, y: -8, scale: 0.985 }}
+                transition={{ duration: 0.38, ease: SMOOTH_EASE }}
+                className="absolute inset-0 card-surface oct-md overflow-hidden will-change-transform"
                 style={{
                   '--oct-bd': `${activeItem.color}66`,
                 }}

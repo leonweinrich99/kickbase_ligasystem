@@ -110,10 +110,7 @@ const TabBar = () => {
       className="fixed left-1/2 -translate-x-1/2 z-40"
       style={{
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 8px)',
-        filter: isShimmering
-          ? 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.16))'
-          : 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85))',
-        transition: 'filter 450ms ease',
+        filter: 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85))',
       }}
     >
       <nav
