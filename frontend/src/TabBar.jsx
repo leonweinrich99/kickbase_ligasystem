@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, Link } from 'react-router-dom';
 import {
   getTabBarIntroState,
@@ -154,14 +155,19 @@ const TabBar = () => {
   const isFraming = intro.mode === 'frame';
   const isBare = isArmed || isLanding;
 
-  return (
+  const bar = (
     <div
-      className={`fixed left-1/2 -translate-x-1/2 z-40 ${isBare ? 'pointer-events-none' : ''}`}
+      className="fixed inset-x-0 z-40 flex justify-center pointer-events-none"
       style={{
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 8px)',
-        filter: 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85))',
       }}
     >
+      <div
+        className={isBare ? 'pointer-events-none' : 'pointer-events-auto'}
+        style={{
+          filter: 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85))',
+        }}
+      >
       <nav
         ref={navRef}
         data-tabbar="true"
@@ -250,7 +256,7 @@ const TabBar = () => {
               key={tab.to}
               to={tab.to}
               data-tour={tab.tourId}
-              className={`oct-tab relative flex flex-col items-center justify-center gap-0.5 px-3 sm:px-4 py-1.5 rounded-full active:scale-95 transition-all duration-300 ${
+              className={`oct-tab relative flex flex-col items-center justify-center gap-0.5 min-w-[54px] sm:min-w-[66px] px-2.5 sm:px-3.5 py-1.5 rounded-full active:scale-95 transition-[background-color,color,transform] duration-200 touch-manipulation select-none ${
                 showActiveCapsule ? 'oct-tab-active bg-[#ff5c3e]/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]' : ''
               } ${isLanding ? 'tabbar-item-land' : ''}`}
               style={
@@ -271,8 +277,11 @@ const TabBar = () => {
           );
         })}
       </nav>
+      </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(bar, document.body) : bar;
 };
 
 export default TabBar;
