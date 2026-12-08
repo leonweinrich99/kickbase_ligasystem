@@ -7,7 +7,7 @@ import {
   isInitialDataReady,
   subscribeInitialDataReady,
 } from './appLoadState';
-import { prefetchAppData } from './appPrefetch';
+import { prefetchAppData, isPrefetchReady } from './appPrefetch';
 import SplashFeaturePreview from './SplashFeaturePreviews';
 import { ChevronRight } from './ui/icons';
 import logo from './assets/logo.png';
@@ -65,7 +65,7 @@ const buildHexPath = (cx, cy, radius) => {
  *                                      + "Alles in einer App"
  * - Manuelles "Überspringen" jederzeit möglich, aber niemals automatischer Abbruch.
  */
-const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
+const LoadingScreen = ({ onSequenceComplete, waitingForData = false, canSkip = true }) => {
   const [isDesktop] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 640 : false));
   const [reducedMotion] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
@@ -91,13 +91,14 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
   }, [onSequenceComplete]);
 
   const handleSkip = useCallback(() => {
+    if (!canSkip) return;
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
     setActiveIdx(-1);
     setPhase('converge');
     const t = setTimeout(finishSequence, 380);
     timersRef.current.push(t);
-  }, [finishSequence]);
+  }, [canSkip, finishSequence]);
 
   useEffect(() => {
     if (reducedMotion) {
@@ -491,24 +492,44 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
           })}
         </div>
 
-        {/* Manueller Skip-Button im Oktagon-Look ("In die App") */}
+        {/* Manueller Skip-Button im Oktagon-Look: erst scharfgeschaltet, wenn alle Daten geladen sind */}
         <div className="h-11 mt-3.5 flex items-center justify-center">
           <AnimatePresence>
             {!isConverged && !reducedMotion && (
               <Motion.button
                 key="splash-skip-btn"
                 type="button"
+                disabled={!canSkip}
                 onClick={handleSkip}
                 initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  scale: canSkip ? [0.97, 1.03, 1] : 1,
+                }}
                 exit={{ opacity: 0, y: 4, scale: 0.96 }}
-                transition={{ delay: phase === 'intro' ? 0.35 : 0, duration: 0.32, ease: SMOOTH_EASE }}
-                className="oct-md inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[11px] font-black uppercase tracking-[0.16em] transition-colors active:scale-[0.97] cursor-pointer"
-                style={{ '--oct-bd': 'rgba(255, 255, 255, 0.24)' }}
+                transition={{
+                  opacity: { delay: phase === 'intro' ? 0.35 : 0, duration: 0.32, ease: SMOOTH_EASE },
+                  y: { delay: phase === 'intro' ? 0.35 : 0, duration: 0.32, ease: SMOOTH_EASE },
+                  scale: { duration: 0.35, ease: SMOOTH_EASE },
+                }}
+                className={`oct-md inline-flex items-center justify-center gap-2 px-6 py-2.5 text-[11px] font-black uppercase tracking-[0.16em] transition-colors ${
+                  canSkip
+                    ? 'bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white active:scale-[0.97] cursor-pointer'
+                    : 'bg-[#16161c] text-[#8b92a5] cursor-wait'
+                }`}
+                style={{
+                  '--oct-bd': canSkip ? 'rgba(255, 255, 255, 0.26)' : 'rgba(255, 255, 255, 0.14)',
+                }}
               >
-                <span className="w-1.5 h-1.5 hex-beacon bg-white/90 shrink-0" aria-hidden="true" />
-                <span>In die App</span>
-                <ChevronRight size={14} strokeWidth={2.75} />
+                <span
+                  className={`w-1.5 h-1.5 hex-beacon shrink-0 ${
+                    canSkip ? 'bg-white/95' : 'bg-[#ff5c3e] animate-pulse'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{canSkip ? 'In die App' : 'Daten laden …'}</span>
+                {canSkip && <ChevronRight size={14} strokeWidth={2.75} />}
               </Motion.button>
             )}
           </AnimatePresence>
@@ -532,6 +553,7 @@ export const AppSplashOverlay = () => {
   const [eligible] = useState(() => shouldShowSplash());
   const [sequenceDone, setSequenceDone] = useState(false);
   const [dataReady, setDataReady] = useState(() => isInitialDataReady());
+  const [prefetchReady, setPrefetchReady] = useState(() => isPrefetchReady());
   const [safetyElapsed, setSafetyElapsed] = useState(false);
 
   const authReady = !isFirebaseConfigured || !authLoading;
@@ -540,8 +562,14 @@ export const AppSplashOverlay = () => {
 
   // Ab 0 ms parallel zu Firebase Auth alle öffentlichen JSONs & Live-Rankings vorwärmen
   useEffect(() => {
-    if (!eligible) return;
-    prefetchAppData();
+    if (!eligible) return undefined;
+    let cancelled = false;
+    prefetchAppData().then(() => {
+      if (!cancelled) setPrefetchReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [eligible]);
 
   // Splash erst dann als "gezeigt" für die Sitzung verbuchen, wenn der Nutzer
@@ -550,16 +578,16 @@ export const AppSplashOverlay = () => {
     if (!eligible || !isAuthenticatedOrOpen) return undefined;
     markSplashShown();
     const unsub = subscribeInitialDataReady(() => setDataReady(true));
-    // Sicherheitsfrist (22s), damit Routen ohne expliziten dataReady-Signalgeber
-    // nach Ablauf der Sequenz niemals hängen bleiben.
-    const safetyTimer = setTimeout(() => setSafetyElapsed(true), 22000);
+    // Sicherheitsfrist (5s nach Auth), damit auch tiefe Routen ohne expliziten
+    // dataReady-Signalgeber (z.B. /rules, /admin) den Button sauber freigeben.
+    const safetyTimer = setTimeout(() => setSafetyElapsed(true), 5000);
     return () => {
       unsub();
       clearTimeout(safetyTimer);
     };
   }, [eligible, isAuthenticatedOrOpen]);
 
-  const isAppReady = isAuthenticatedOrOpen && (dataReady || safetyElapsed);
+  const isAppReady = isAuthenticatedOrOpen && ((dataReady && prefetchReady) || safetyElapsed);
   const visible = eligible && !isLoggedOut && !(sequenceDone && isAppReady);
 
   if (!eligible) return null;
@@ -575,6 +603,7 @@ export const AppSplashOverlay = () => {
           className="fixed inset-0 z-[9999] bg-[#000000] will-change-transform"
         >
           <LoadingScreen
+            canSkip={isAppReady}
             onSequenceComplete={() => {
               if (!isLoggedOut) setSequenceDone(true);
             }}
