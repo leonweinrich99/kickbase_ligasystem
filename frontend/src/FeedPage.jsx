@@ -5,6 +5,7 @@ import TabPageHeader from './ui/TabPageHeader';
 import { getCategoryMeta, formatArticleDate, sortArticlesByDateDesc } from './feedMeta';
 import { loadAllArticleStats } from './articleEngagement';
 import { markInitialDataReady } from './appLoadState';
+import { fetchJsonCached } from './appPrefetch';
 import newsLogo from './assets/news_logo.png';
 import AdBanner from './ui/AdBanner';
 import HotShotsSection from './ui/HotShotsSection';
@@ -223,9 +224,66 @@ const SwipeableMarketTicker = ({ items }) => {
 // Swiper mit bis zu 3 Artikeln (die als "featured" markierten - je einer
 // pro Kategorie) + Punkte-Indikator darunter, wie man es aus Apple
 // News/App-Store-Karussells kennt.
+const HERO_AUTO_ADVANCE_MS = 5500;
+
 const HeroCarousel = ({ articles, activeCat, articleStats = {} }) => {
+  const containerRef = useRef(null);
   const scrollRef = useRef(null);
+  const resumeTimerRef = useRef(null);
+  const programmaticTargetRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const [isTabVisible, setIsTabVisible] = useState(
+    () => (typeof document === 'undefined' ? true : document.visibilityState === 'visible'),
+  );
+  const [resetTick, setResetTick] = useState(0);
+  const [reducedMotion] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,
+  );
+
+  // Nur automatisch weiterschalten, wenn das Karussell sichtbar im Viewport liegt
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        setIsVisible(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const onVisibility = () => setIsTabVisible(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  useEffect(() => () => {
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+  }, []);
+
+  const pauseNow = () => {
+    programmaticTargetRef.current = null;
+    if (resumeTimerRef.current) {
+      clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = null;
+    }
+    setIsPaused(true);
+  };
+
+  const scheduleResume = (delayMs = 1200) => {
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = setTimeout(() => {
+      resumeTimerRef.current = null;
+      setIsPaused(false);
+      setResetTick((t) => t + 1);
+    }, delayMs);
+  };
 
   const handleScroll = () => {
     const el = scrollRef.current;
@@ -239,23 +297,53 @@ const HeroCarousel = ({ articles, activeCat, articleStats = {} }) => {
         closest = i;
       }
     }
-    setActiveIndex(closest);
+    const target = programmaticTargetRef.current;
+    if (target) {
+      if (Date.now() < target.until && closest !== target.index) return;
+      programmaticTargetRef.current = null;
+    }
+    setActiveIndex((prev) => (prev === closest ? prev : closest));
   };
 
-  const goTo = (i) => {
+  const goTo = (i, { fromUser = false } = {}) => {
     const el = scrollRef.current;
     const child = el?.children?.[i];
     if (!el || !child) return;
+    programmaticTargetRef.current = { index: i, until: Date.now() + 700 };
     el.scrollTo({ left: child.offsetLeft, behavior: 'smooth' });
+    setActiveIndex(i);
+    if (fromUser) {
+      setResetTick((t) => t + 1);
+    }
   };
+
+  const autoPlayActive = articles.length > 1 && !reducedMotion && !isPaused && isVisible && isTabVisible;
+
+  useEffect(() => {
+    if (!autoPlayActive) return undefined;
+    const timer = setTimeout(() => {
+      const nextIdx = (activeIndex + 1) % articles.length;
+      goTo(nextIdx);
+    }, HERO_AUTO_ADVANCE_MS);
+    return () => clearTimeout(timer);
+  }, [autoPlayActive, activeIndex, articles.length, resetTick]);
 
   if (articles.length === 0) return null;
 
   return (
-    <div data-tour="feed-hero" className="mb-7">
+    <div
+      ref={containerRef}
+      data-tour="feed-hero"
+      className="mb-7"
+      onMouseEnter={pauseNow}
+      onMouseLeave={() => scheduleResume(600)}
+    >
       <div
         ref={scrollRef}
         onScroll={handleScroll}
+        onTouchStart={pauseNow}
+        onTouchEnd={() => scheduleResume(1800)}
+        onTouchCancel={() => scheduleResume(1800)}
         className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth gap-4"
       >
         {articles.map((article) => {
@@ -331,15 +419,35 @@ const HeroCarousel = ({ articles, activeCat, articleStats = {} }) => {
 
       {articles.length > 1 && (
         <div className="flex items-center justify-center gap-1.5 mt-3">
-          {articles.map((a, i) => (
-            <button
-              key={a.slug}
-              type="button"
-              aria-label={`Zu Artikel ${i + 1}`}
-              onClick={() => goTo(i)}
-              className={`oct-sm oct-bd-none h-1.5 rounded-full transition-all ${i === activeIndex ? 'w-5 bg-white' : 'w-1.5 bg-white/25'}`}
-            />
-          ))}
+          {articles.map((a, i) => {
+            const isActive = i === activeIndex;
+            return (
+              <button
+                key={a.slug}
+                type="button"
+                aria-label={`Zu Artikel ${i + 1}`}
+                onClick={() => goTo(i, { fromUser: true })}
+                className={`oct-sm oct-bd-none relative h-1.5 rounded-full overflow-hidden transition-all cursor-pointer ${
+                  isActive ? 'w-7 bg-white/25' : 'w-1.5 bg-white/25 hover:bg-white/45'
+                }`}
+              >
+                {isActive && (
+                  reducedMotion ? (
+                    <span className="absolute inset-0 bg-white" />
+                  ) : (
+                    <span
+                      key={`dot-progress-${activeIndex}-${resetTick}`}
+                      className="absolute inset-0 bg-white origin-left"
+                      style={{
+                        animation: `hero-dot-progress ${HERO_AUTO_ADVANCE_MS}ms linear forwards`,
+                        animationPlayState: autoPlayActive ? 'running' : 'paused',
+                      }}
+                    />
+                  )
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
@@ -450,11 +558,7 @@ const FeedPage = () => {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/feed-articles.json', { cache: 'no-cache' })
-      .then((res) => {
-        if (!res.ok) throw new Error('Feed konnte nicht geladen werden.');
-        return res.json();
-      })
+    fetchJsonCached('/feed-articles.json')
       .then((json) => {
         if (!cancelled) {
           setFeedData(json);
@@ -462,9 +566,9 @@ const FeedPage = () => {
           markInitialDataReady();
         }
       })
-      .catch((err) => {
+      .catch(() => {
         if (!cancelled) {
-          setError(err.message);
+          setError('Feed konnte nicht geladen werden.');
           setLoading(false);
         }
       });
@@ -475,8 +579,7 @@ const FeedPage = () => {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/weekly-summary.json', { cache: 'no-cache' })
-      .then((res) => (res.ok ? res.json() : null))
+    fetchJsonCached('/weekly-summary.json')
       .then((json) => {
         if (!cancelled && Array.isArray(json?.editions)) {
           setWeeklyEditions(
@@ -501,8 +604,7 @@ const FeedPage = () => {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/history/market-ticker.json', { cache: 'no-cache' })
-      .then((res) => (res.ok ? res.json() : null))
+    fetchJsonCached('/history/market-ticker.json')
       .then((json) => {
         if (!cancelled && Array.isArray(json?.items) && json.items.length > 0) {
           setLiveTickerItems(json.items);

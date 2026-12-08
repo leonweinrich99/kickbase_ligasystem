@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Minus, Plus, RefreshCw, RotateCcw, Trophy } from './ui/icons';
 import logo from './assets/pokal_logo.png';
 import { markInitialDataReady } from './appLoadState';
+import { fetchJsonCached } from './appPrefetch';
 import ManagerAvatar from './ui/ManagerAvatar';
 import TabPageHeader from './ui/TabPageHeader';
 import { isMatchdayWindowBerlin, isPokalRoundLiveWindow } from './matchdaySchedule';
@@ -488,8 +489,8 @@ const Pokal = () => {
 
   useEffect(() => {
     Promise.all([
-      fetch(`/pokal-data.json?t=${Date.now()}`).then((res) => res.json()),
-      fetch(`/data.json?t=${Date.now()}`).then((res) => res.json()).catch(() => null),
+      fetchJsonCached('/pokal-data.json'),
+      fetchJsonCached('/data.json').catch(() => null),
     ])
       .then(([pokalJson, liveJson]) => {
         const mDay = liveJson?.matchday ? Number(liveJson.matchday) : null;

@@ -25,6 +25,8 @@ const loadRatings = () => {
   return pending;
 };
 
+export const preloadManagerRatings = () => loadRatings();
+
 export const useManagerRatings = () => {
   const [ratings, setRatings] = useState(cache || null);
 

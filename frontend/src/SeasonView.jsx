@@ -5,6 +5,7 @@ import UserDetail from './UserDetail';
 import CompareView from './CompareView';
 import OptimalTeam from './OptimalTeam';
 import { markInitialDataReady } from './appLoadState';
+import { fetchJsonCached } from './appPrefetch';
 import { isMatchdayWindowBerlin } from './matchdaySchedule';
 import { readCachedSnapshot, saveCachedSnapshot } from './livePointsStore';
 
@@ -40,6 +41,7 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
   const [liveRanking, setLiveRanking] = useState(() => (mode === 'live' ? readCachedLiveRankings() : null));
   const [liveBaselineMap, setLiveBaselineMap] = useState(null);
   const userChangedViewRef = useRef(false);
+  const skipNextSaisonFetchRef = useRef(false);
 
   const [currentViewIndex, setCurrentViewIndex] = useState(0);
   const [availableViews, setAvailableViews] = useState(['saison']);
@@ -153,8 +155,8 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
 
   useEffect(() => {
     Promise.all([
-      fetch(`${dataBase}/history/index.json`).then(res => res.json()).catch(() => ({ matchdays: [] })),
-      fetch(`${dataBase}/data.json`).then(res => res.json())
+      fetchJsonCached(`${dataBase}/history/index.json`).catch(() => ({ matchdays: [] })),
+      fetchJsonCached(`${dataBase}/data.json`)
     ])
       .then(([index, latestData]) => {
         const mDay = Number(latestData.matchday);
@@ -178,6 +180,9 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
         const initialIdx = showMatchdayDefault
           ? (matchdayIdx >= 0 ? matchdayIdx : Math.max(0, uniqueViews.length - 2))
           : (saisonIdx >= 0 ? saisonIdx : uniqueViews.length - 1);
+        if (uniqueViews[initialIdx] === 'saison') {
+          skipNextSaisonFetchRef.current = true;
+        }
         setCurrentViewIndex(initialIdx);
 
         const mDays = [...uniqueViews.filter(v => typeof v === 'number')].sort((a, b) => b - a);
@@ -223,7 +228,7 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
   }, [mode, liveRanking?.matchday, latestMatchday]);
 
   useEffect(() => {
-    if (availableViews.length === 0) return;
+    if (latestMatchday == null || availableViews.length === 0) return;
 
     const view = availableViews[currentViewIndex];
 
@@ -231,6 +236,10 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
     // liegt am Ende von extendedViews) benoetigen immer die aktuellen Gesamtdaten
     // aus data.json - auch wenn man rueckwaerts von Spieltag 1 auf die Wahre Tabelle springt.
     if (view === 'saison' || view === undefined) {
+      if (view === 'saison' && skipNextSaisonFetchRef.current) {
+        skipNextSaisonFetchRef.current = false;
+        return;
+      }
       fetch(`${dataBase}/data.json?t=${Date.now()}`)
         .then(res => res.json())
         .then(d => setData(d));

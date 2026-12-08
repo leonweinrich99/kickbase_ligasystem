@@ -33,6 +33,7 @@ import {
 } from './livePointsStore';
 import { isMatchdayWindowBerlin } from './matchdaySchedule';
 import { markInitialDataReady } from './appLoadState';
+import { preloadManagerRatings } from './useManagerRatings';
 
 // Live-Tab Struktur (Owner-Wunsch 24.11.2026):
 // - "own" ("Mein Kader"): aktueller Kader mit Startelf auf dem Fussballfeld
@@ -654,11 +655,10 @@ const LiveLineupPage = () => {
     setOwnLoading(Boolean(kickbaseId));
     setSetupError(null);
     try {
-      const [ratingsRes, catalogBundle] = await Promise.all([
-        fetch('/history/manager-ratings.json'),
+      const [ratings, catalogBundle] = await Promise.all([
+        preloadManagerRatings(),
         loadPlayerCatalogBundle(),
       ]);
-      const ratings = await ratingsRes.json();
       setPlayerMap(catalogBundle.catalogMap);
       setTeamLogoMap(catalogBundle.teamLogosById);
       setBlKickbaseTeams(buildKickbaseTeamsFromPlayers(catalogBundle.allPlayersRaw));

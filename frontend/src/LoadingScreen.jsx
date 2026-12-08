@@ -7,6 +7,7 @@ import {
   isInitialDataReady,
   subscribeInitialDataReady,
 } from './appLoadState';
+import { prefetchAppData } from './appPrefetch';
 import SplashFeaturePreview from './SplashFeaturePreviews';
 import { ChevronRight } from './ui/icons';
 import logo from './assets/logo.png';
@@ -490,21 +491,27 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
           })}
         </div>
 
-        {/* Dezenter manueller Skip-Button (bricht niemals automatisch ab) */}
-        <div className="h-7 mt-2.5 flex items-center justify-center">
-          {isOrbit && !reducedMotion && (
-            <Motion.button
-              type="button"
-              onClick={handleSkip}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6, duration: 0.4 }}
-              className="inline-flex items-center gap-0.5 px-3 py-1 text-[11px] font-semibold text-white/40 hover:text-white/80 active:scale-95 transition-colors cursor-pointer"
-            >
-              <span>Überspringen</span>
-              <ChevronRight size={12} />
-            </Motion.button>
-          )}
+        {/* Manueller Skip-Button im Oktagon-Look ("In die App") */}
+        <div className="h-11 mt-3.5 flex items-center justify-center">
+          <AnimatePresence>
+            {!isConverged && !reducedMotion && (
+              <Motion.button
+                key="splash-skip-btn"
+                type="button"
+                onClick={handleSkip}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                transition={{ delay: phase === 'intro' ? 0.35 : 0, duration: 0.32, ease: SMOOTH_EASE }}
+                className="oct-md inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[11px] font-black uppercase tracking-[0.16em] transition-colors active:scale-[0.97] cursor-pointer"
+                style={{ '--oct-bd': 'rgba(255, 255, 255, 0.24)' }}
+              >
+                <span className="w-1.5 h-1.5 hex-beacon bg-white/90 shrink-0" aria-hidden="true" />
+                <span>In die App</span>
+                <ChevronRight size={14} strokeWidth={2.75} />
+              </Motion.button>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>
@@ -513,25 +520,35 @@ const LoadingScreen = ({ onSequenceComplete, waitingForData = false }) => {
 
 /**
  * Einmaliges Top-Level-Overlay in App.jsx:
- * - Liegt als fixed-Overlay über der bereits im Hintergrund ladenden App.
- * - Spielt die komplette Hexagon-Orbit- & Feature-Showcase-Sequenz garantiert zu Ende ab,
- *   egal wie schnell die Daten da sind (kein vorzeitiger Abbruch).
- * - Wartet zusätzlich auf Auth + initiale Daten (mit Safety-Timeout), bevor es
- *   weich in die fertige App ausblendet.
+ * - Startet ab 0 ms parallel zu Firebase Auth das Vorladen aller öffentlichen
+ *   App-Daten (Liga, Ratings, Bilder, Feed, Pokal, Live-Rankings).
+ * - Eingeloggte Nutzer sehen sofort ohne schwarzen Bildschirm die Hexagon-Orbit-
+ *   Animation, während Auth + Daten im Hintergrund fertig laden.
+ * - Ausgeloggte Nutzer landen direkt beim Login (Splash blendet aus, sobald
+ *   Auth "nicht eingeloggt" meldet) und sehen die Animation erst nach dem Login.
  */
 export const AppSplashOverlay = () => {
   const { loading: authLoading, user, isFirebaseConfigured } = useAuth();
-  const [shouldMount] = useState(() => {
-    const should = shouldShowSplash();
-    if (should) markSplashShown();
-    return should;
-  });
+  const [eligible] = useState(() => shouldShowSplash());
   const [sequenceDone, setSequenceDone] = useState(false);
   const [dataReady, setDataReady] = useState(() => isInitialDataReady());
   const [safetyElapsed, setSafetyElapsed] = useState(false);
 
+  const authReady = !isFirebaseConfigured || !authLoading;
+  const isLoggedOut = isFirebaseConfigured && !authLoading && !user;
+  const isAuthenticatedOrOpen = authReady && !isLoggedOut;
+
+  // Ab 0 ms parallel zu Firebase Auth alle öffentlichen JSONs & Live-Rankings vorwärmen
   useEffect(() => {
-    if (!shouldMount) return undefined;
+    if (!eligible) return;
+    prefetchAppData();
+  }, [eligible]);
+
+  // Splash erst dann als "gezeigt" für die Sitzung verbuchen, wenn der Nutzer
+  // eingeloggt ist (oder Firebase lokal aus ist).
+  useEffect(() => {
+    if (!eligible || !isAuthenticatedOrOpen) return undefined;
+    markSplashShown();
     const unsub = subscribeInitialDataReady(() => setDataReady(true));
     // Sicherheitsfrist (22s), damit Routen ohne expliziten dataReady-Signalgeber
     // nach Ablauf der Sequenz niemals hängen bleiben.
@@ -540,14 +557,12 @@ export const AppSplashOverlay = () => {
       unsub();
       clearTimeout(safetyTimer);
     };
-  }, [shouldMount]);
+  }, [eligible, isAuthenticatedOrOpen]);
 
-  const authReady = !isFirebaseConfigured || !authLoading;
-  const isLoginOnly = isFirebaseConfigured && !authLoading && !user;
-  const isAppReady = authReady && (dataReady || isLoginOnly || safetyElapsed);
-  const visible = shouldMount && !(sequenceDone && isAppReady);
+  const isAppReady = isAuthenticatedOrOpen && (dataReady || safetyElapsed);
+  const visible = eligible && !isLoggedOut && !(sequenceDone && isAppReady);
 
-  if (!shouldMount) return null;
+  if (!eligible) return null;
 
   return (
     <AnimatePresence>
@@ -556,11 +571,13 @@ export const AppSplashOverlay = () => {
           key="app-splash-overlay"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.03 }}
-          transition={{ duration: 0.55, ease: SMOOTH_EASE }}
+          transition={{ duration: 0.45, ease: SMOOTH_EASE }}
           className="fixed inset-0 z-[9999] bg-[#000000] will-change-transform"
         >
           <LoadingScreen
-            onSequenceComplete={() => setSequenceDone(true)}
+            onSequenceComplete={() => {
+              if (!isLoggedOut) setSequenceDone(true);
+            }}
             waitingForData={sequenceDone && !isAppReady}
           />
         </Motion.div>

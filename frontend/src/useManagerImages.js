@@ -23,6 +23,8 @@ const loadImages = () => {
   return pending;
 };
 
+export const preloadManagerImages = () => loadImages();
+
 // Liefert die Name -> Bild-URL-Zuordnung. Solange sie noch laedt, wird ein
 // leeres Objekt zurueckgegeben (ManagerAvatar faellt dann auf den
 // Buchstaben-Fallback zurueck, bis die Daten da sind).

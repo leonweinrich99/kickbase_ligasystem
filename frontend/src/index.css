@@ -423,3 +423,12 @@ html[data-ui-shape="octagon"] {
 .app-shell .min-h-screen.bg-\[\#000000\] {
   background-color: transparent;
 }
+
+@keyframes hero-dot-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
