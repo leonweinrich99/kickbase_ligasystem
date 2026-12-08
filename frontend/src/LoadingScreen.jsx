@@ -21,18 +21,18 @@ import accountLogo from './assets/account_logo.png';
 // 6 eigene App-Icons auf den exakten, perfekt geraden Eckpunkten eines spitzen
 // Sechsecks (12, 2, 4, 6, 8 und 10 Uhr) rund um das zentrale Ligasystem-Logo.
 const ORBIT_ITEMS = [
-  { key: 'liga', label: 'Ligasystem', subtitle: 'Alle 3 Ligen im Überblick', angleDeg: -90, icon: logo, color: '#ff5c3e', tabTourId: 'tab-liga', fallbackSlot: 1, dockDelay: 0.03 },
-  { key: 'live', label: 'Live Punkte', subtitle: 'Wie bei Kickbase Pro', angleDeg: -30, icon: kaderLogo, color: '#ef4444', tabTourId: 'tab-live', fallbackSlot: 2, dockDelay: 0 },
-  { key: 'pokal', label: 'Pokalmodus', subtitle: 'Mit Aufstiegschance', angleDeg: 30, icon: pokalLogo, color: '#a855f7', tabTourId: 'tab-pokal', fallbackSlot: 3, dockDelay: 0.03 },
-  { key: 'news', label: 'Newsfeed', subtitle: 'Aktuelle Artikel & dein Weekly', angleDeg: 90, icon: newsLogo, color: '#f97316', tabTourId: 'tab-feed', fallbackSlot: 0, dockDelay: 0.06 },
+  { key: 'liga', label: 'Ligasystem', subtitle: 'Alle 3 Ligen im Überblick', angleDeg: -90, icon: logo, color: '#ff5c3e', tabTourId: 'tab-liga', fallbackSlot: 1, dockDelay: 0.09 },
+  { key: 'live', label: 'Live Punkte', subtitle: 'Wie bei Kickbase Pro', angleDeg: -30, icon: kaderLogo, color: '#ef4444', tabTourId: 'tab-live', fallbackSlot: 2, dockDelay: 0.18 },
+  { key: 'pokal', label: 'Pokalmodus', subtitle: 'Mit Aufstiegschance', angleDeg: 30, icon: pokalLogo, color: '#a855f7', tabTourId: 'tab-pokal', fallbackSlot: 3, dockDelay: 0.27 },
+  { key: 'news', label: 'Newsfeed', subtitle: 'Aktuelle Artikel & dein Weekly', angleDeg: 90, icon: newsLogo, color: '#f97316', tabTourId: 'tab-feed', fallbackSlot: 0, dockDelay: 0 },
   { key: 'advisor', label: 'Trading Advisor', subtitle: 'Coming Soon', angleDeg: 150, icon: advisorLogo, color: '#22d3ee', tabTourId: null, fallbackSlot: 4, dockDelay: 0 },
-  { key: 'rating', label: 'Eigenes Rating', subtitle: 'Mit deiner FIFA-Karte', angleDeg: 210, icon: accountLogo, color: '#eab308', tabTourId: 'tab-account', fallbackSlot: 4, dockDelay: 0.06 },
+  { key: 'rating', label: 'Eigenes Rating', subtitle: 'Mit deiner FIFA-Karte', angleDeg: 210, icon: accountLogo, color: '#eab308', tabTourId: 'tab-account', fallbackSlot: 4, dockDelay: 0.36 },
 ];
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
-const CONVERGE_EASE = [0.42, 0, 0.24, 1];
-const ARC_X_EASE = [0.16, 1, 0.3, 1];
-const ARC_Y_EASE = [0.36, 0.04, 0.22, 1];
+const CONVERGE_EASE = [0.36, 0.04, 0.24, 1];
+const ARC_X_EASE = [0.32, 0.0, 0.2, 1];
+const ARC_Y_EASE = [0.42, 0.0, 0.2, 1];
 const ORBIT_SPRING = { type: 'spring', stiffness: 125, damping: 19, mass: 0.9 };
 const SPOTLIGHT_SPRING = { type: 'spring', stiffness: 210, damping: 24 };
 
@@ -41,7 +41,8 @@ const INTRO_MS = 650;
 const SPOTLIGHT_START_MS = 1150;
 const SPOTLIGHT_STEP_MS = 2800;
 const CONVERGE_AT_MS = SPOTLIGHT_START_MS + ORBIT_ITEMS.length * SPOTLIGHT_STEP_MS + 150; // 18100ms
-const CONVERGE_DURATION_MS = 1050;
+const GATHER_TO_LAUNCH_MS = 540;
+const DOCK_DURATION_S = 0.82;
 
 const getOrbitPoint = (angleDeg, radius) => {
   const rad = (angleDeg * Math.PI) / 180;
@@ -148,12 +149,12 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
     return { byKey };
   }, []);
 
-  // 2-Phasen-Übergang beim Klick auf "In die App":
-  // 1) Phase 'gather' (0 – 310ms): Alle Orbit-Icons gleiten weich ins Zentrum zum Hauptlogo
-  // 2) Phase 'dock'   (310 – 900ms): Hintergrund blendet fließend aus, die 5 Tab-Icons fliegen
-  //    auf einer durchgehenden Parabel (getrennte X/Y-Kurven ohne Zwischenstopp) in die App Bar
-  const handleSkip = useCallback(() => {
-    if (!canSkip || completedRef.current || skippingRef.current) return;
+  // Einheitlicher 2-Phasen-Übergang (sowohl beim Klick auf "In die App" als auch am Durchlauf-Ende):
+  // 1) Phase 'gather' (0 – 540ms): Alle 6 Orbit-Icons tauchen weich ins große zentrale Hauptlogo ein
+  // 2) Phase 'dock'   (540 – 1760ms): Hintergrund blendet weich aus, die 5 Tab-Icons lösen sich
+  //    versetzt (News → Liga → Live → Pokal → Account) aus der Mitte und gleiten sanft in die App Bar
+  const startDockSequence = useCallback(() => {
+    if (completedRef.current || skippingRef.current) return;
     skippingRef.current = true;
     clearAllTimers();
     setActiveIdx(-1);
@@ -165,23 +166,29 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
       setDockTargets(targets);
       setPhase('dock');
       onDockStartRef.current?.();
-    }, 310);
+    }, GATHER_TO_LAUNCH_MS);
 
+    // Metallic-Schimmer setzt ein, sobald die ersten Icons weich auf der App Bar landen
     const shimmerTimer = setTimeout(() => {
       if (completedRef.current) return;
       triggerTabBarDockShimmer();
-    }, 760);
+    }, GATHER_TO_LAUNCH_MS + 660);
 
     const doneTimer = setTimeout(() => {
       finishSequence();
-    }, 930);
+    }, GATHER_TO_LAUNCH_MS + 1240);
 
     timersRef.current = [launchTimer, shimmerTimer, doneTimer];
-  }, [canSkip, clearAllTimers, finishSequence, measureTabBarTargets]);
+  }, [clearAllTimers, finishSequence, measureTabBarTargets]);
+
+  const handleSkip = useCallback(() => {
+    if (!canSkip) return;
+    startDockSequence();
+  }, [canSkip, startDockSequence]);
 
   useEffect(() => {
     if (reducedMotion) {
-      const t1 = setTimeout(() => setPhase('converge'), 150);
+      const t1 = setTimeout(() => setPhase('gather'), 150);
       const t2 = setTimeout(() => {
         triggerTabBarDockShimmer();
         finishSequence();
@@ -204,21 +211,15 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
       }, SPOTLIGHT_START_MS + i * SPOTLIGHT_STEP_MS));
     }
 
-    // Phase 3: Alle 6 Icons ziehen seidig zurück ins Zentrum
+    // Phase 3: Durchlauf-Ende nutzt exakt denselben Übergang wie der "In die App"-Button
+    // (erst groß ins zentrale Haupticon, dann versetzt weich in die App Bar)
     timers.push(setTimeout(() => {
-      setActiveIdx(-1);
-      setPhase('converge');
+      startDockSequence();
     }, CONVERGE_AT_MS));
-
-    // Phase 4: Sequenz vollständig abgeschlossen
-    timers.push(setTimeout(() => {
-      triggerTabBarDockShimmer();
-      finishSequence();
-    }, CONVERGE_AT_MS + CONVERGE_DURATION_MS));
 
     timersRef.current = timers;
     return clearAllTimers;
-  }, [clearAllTimers, finishSequence, reducedMotion]);
+  }, [clearAllTimers, finishSequence, reducedMotion, startDockSequence]);
 
   const activeItem = phase === 'orbit' && activeIdx >= 0 ? ORBIT_ITEMS[activeIdx] : null;
   const isOrbit = phase === 'orbit';
@@ -232,13 +233,13 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
 
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-3 relative overflow-hidden select-none">
-      {/* Hintergrund-Ebene: bleibt beim Sammeln in der Mitte deckend, blendet beim Flug in die App Bar weich aus */}
+      {/* Hintergrund-Ebene: bleibt beim Sammeln im Haupticon deckend, blendet beim Flug in die App Bar ruhig aus */}
       <Motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[#000000]"
         initial={{ opacity: 1 }}
         animate={{ opacity: isDocking ? 0 : 1 }}
-        transition={{ duration: 0.46, ease: SMOOTH_EASE }}
+        transition={{ duration: 0.72, ease: SMOOTH_EASE }}
       >
         {/* Subtiles Sechseck-Hintergrundmuster */}
         <div className="absolute inset-0 opacity-[0.05]">
@@ -363,7 +364,9 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
                 height: iconBox,
                 marginLeft: -iconBox / 2,
                 marginTop: -iconBox / 2,
-                zIndex: isDocking ? 40 : isHighlighted ? 20 : 10,
+                // Beim Sammeln tauchen die Icons sauber HINTER das große Hauptlogo (z-30),
+                // beim Abflug schweben sie vorne (z-40) weich in die App Bar
+                zIndex: isDocking ? 40 : isGathering ? 15 : isHighlighted ? 20 : 10,
               }}
               initial={{ x: 0, y: 0, scale: 0.25, opacity: 0 }}
               animate={
@@ -377,7 +380,7 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
                       }
                     : { x: 0, y: 0, scale: 0.2, opacity: 0 }
                   : isGathering
-                    ? { x: 0, y: 0, scale: 0.56, opacity: 0.95 }
+                    ? { x: 0, y: 0, scale: 0.4, opacity: 0.88 }
                     : isOrbit
                       ? { x, y, scale: 1, opacity: 1 }
                       : { x: 0, y: 0, scale: 0.2, opacity: 0 }
@@ -386,16 +389,16 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
                 isDocking
                   ? dockTarget
                     ? {
-                        x: { duration: 0.52, delay: item.dockDelay, ease: ARC_X_EASE },
-                        y: { duration: 0.52, delay: item.dockDelay, ease: ARC_Y_EASE },
-                        scale: { duration: 0.52, delay: item.dockDelay, ease: SMOOTH_EASE },
-                        opacity: { duration: 0.16, delay: item.dockDelay + 0.39, ease: 'easeOut' },
+                        x: { duration: DOCK_DURATION_S, delay: item.dockDelay, ease: ARC_X_EASE },
+                        y: { duration: DOCK_DURATION_S, delay: item.dockDelay, ease: ARC_Y_EASE },
+                        scale: { duration: DOCK_DURATION_S, delay: item.dockDelay, ease: SMOOTH_EASE },
+                        opacity: { duration: 0.22, delay: item.dockDelay + DOCK_DURATION_S - 0.18, ease: 'easeOut' },
                       }
-                    : { duration: 0.18, ease: SMOOTH_EASE }
+                    : { duration: 0.22, ease: SMOOTH_EASE }
                   : isGathering
                     ? {
-                        duration: 0.32,
-                        delay: idx * 0.012,
+                        duration: 0.46,
+                        delay: idx * 0.02,
                         ease: CONVERGE_EASE,
                       }
                     : isOrbit
@@ -421,8 +424,8 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
                   opacity: isLeaving ? 1 : isHighlighted ? 1 : isVisited ? 0.78 : 0.58,
                 }}
                 transition={{
-                  scale: isLeaving ? { duration: 0.18, ease: SMOOTH_EASE } : SPOTLIGHT_SPRING,
-                  opacity: { duration: isLeaving ? 0.16 : 0.34, ease: 'easeOut' },
+                  scale: isLeaving ? { duration: 0.22, ease: SMOOTH_EASE } : SPOTLIGHT_SPRING,
+                  opacity: { duration: isLeaving ? 0.18 : 0.34, ease: 'easeOut' },
                 }}
               >
                 {/* GPU-composited Glow-Halo hinter dem aktiven Icon */}
@@ -433,7 +436,7 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
                     background: `radial-gradient(circle, ${item.color}70 0%, ${item.color}1e 52%, transparent 74%)`,
                   }}
                   animate={{
-                    opacity: isDocking ? 0.45 : isHighlighted ? 1 : 0,
+                    opacity: isDocking ? 0.4 : isHighlighted ? 1 : 0,
                     scale: isDocking ? 0.85 : isHighlighted ? 1.18 : 0.75,
                   }}
                   transition={{ duration: 0.34, ease: SMOOTH_EASE }}
@@ -461,32 +464,28 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
           );
         })}
 
-        {/* Zentrales Ligasystem-Hauptlogo: fängt die Icons beim Sammeln auf und gibt sie in die App Bar frei */}
+        {/* Zentrales Ligasystem-Hauptlogo: wächst beim Einsammeln groß in die Mitte und gibt die Icons sanft frei */}
         <Motion.div
           className="relative z-30 flex items-center justify-center will-change-transform"
           style={{ width: isDesktop ? 116 : 94, height: isDesktop ? 116 : 94 }}
           initial={{ x: 0, y: 0, scale: 0.78, opacity: 0 }}
           animate={
             isDocking
-              ? { scale: 0.72, opacity: 0 }
+              ? { scale: 0.82, opacity: 0 }
               : isGathering
-                ? { scale: 1.12, opacity: 1 }
+                ? { scale: 1.28, opacity: 1 }
                 : phase === 'done' && waitingForData
-                  ? { scale: [1.02, 1.08, 1.02], opacity: 1 }
-                  : isConverged
-                    ? { scale: 1.08, opacity: 1 }
-                    : { scale: 1, opacity: 1 }
+                  ? { scale: [1.04, 1.1, 1.04], opacity: 1 }
+                  : { scale: 1, opacity: 1 }
           }
           transition={
             isDocking
-              ? { duration: 0.28, ease: SMOOTH_EASE }
+              ? { duration: 0.56, ease: SMOOTH_EASE }
               : isGathering
-                ? { type: 'spring', stiffness: 180, damping: 20 }
+                ? { type: 'spring', stiffness: 135, damping: 18 }
                 : phase === 'done' && waitingForData
                   ? { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
-                  : isConverged
-                    ? { type: 'spring', stiffness: 140, damping: 18 }
-                    : { type: 'spring', stiffness: 130, damping: 20 }
+                  : { type: 'spring', stiffness: 130, damping: 20 }
           }
         >
           <img
@@ -531,16 +530,16 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
                   {activeItem.subtitle}
                 </span>
               </Motion.div>
-            ) : isConverged ? (
+            ) : phase === 'done' && waitingForData ? (
               <Motion.div
-                key="converged-tagline"
+                key="waiting-tagline"
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+                transition={{ duration: 0.35, ease: SMOOTH_EASE }}
                 className="absolute inset-0 flex items-center justify-center text-sm sm:text-base font-extrabold tracking-wide text-white"
               >
-                {waitingForData ? 'Daten werden geladen …' : 'Alles in einer App'}
+                Daten werden geladen …
               </Motion.div>
             ) : null}
           </AnimatePresence>
