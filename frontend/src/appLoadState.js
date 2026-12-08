@@ -4,6 +4,24 @@ let hasShownSplash = false;
 let hasHandledInitialRoute = false;
 let initialDataReady = false;
 const readyListeners = new Set();
+const tabBarShimmerListeners = new Set();
+
+export const triggerTabBarDockShimmer = () => {
+  tabBarShimmerListeners.forEach((cb) => {
+    try {
+      cb();
+    } catch {
+      // ignore listener errors
+    }
+  });
+};
+
+export const subscribeTabBarDockShimmer = (cb) => {
+  tabBarShimmerListeners.add(cb);
+  return () => {
+    tabBarShimmerListeners.delete(cb);
+  };
+};
 
 export const shouldShowSplash = () => !hasShownSplash;
 

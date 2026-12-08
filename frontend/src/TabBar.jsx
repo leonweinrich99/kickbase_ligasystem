@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
+import { subscribeTabBarDockShimmer } from './appLoadState';
 import ligaLogo from './assets/logo.png';
 import pokalLogo from './assets/pokal_logo.png';
 import accountLogo from './assets/account_logo.png';
@@ -84,19 +85,49 @@ const TABS = [
 // "Glass-Capsule"-Indikator fuer den selektierten Tab).
 const TabBar = () => {
   const { pathname } = useLocation();
+  const [shimmerId, setShimmerId] = useState(0);
+  const shimmerTimerRef = useRef(null);
+
+  useEffect(() => {
+    const unsub = subscribeTabBarDockShimmer(() => {
+      setShimmerId((id) => id + 1);
+      if (shimmerTimerRef.current) window.clearTimeout(shimmerTimerRef.current);
+      shimmerTimerRef.current = window.setTimeout(() => {
+        setShimmerId(0);
+        shimmerTimerRef.current = null;
+      }, 2050);
+    });
+    return () => {
+      unsub();
+      if (shimmerTimerRef.current) window.clearTimeout(shimmerTimerRef.current);
+    };
+  }, []);
+
+  const isShimmering = shimmerId > 0;
 
   return (
     <div
       className="fixed left-1/2 -translate-x-1/2 z-40"
       style={{
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 8px)',
-        filter: 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85))',
+        filter: isShimmering
+          ? 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.16))'
+          : 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85))',
+        transition: 'filter 450ms ease',
       }}
     >
       <nav
         data-tabbar="true"
-        className="oct-tabbar flex items-stretch gap-1 px-2 py-1.5 rounded-full bg-[#15151a]/92 border border-white/22 backdrop-blur-2xl backdrop-saturate-[1.35] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
+        className={`oct-tabbar relative overflow-hidden flex items-stretch gap-1 px-2 py-1.5 rounded-full bg-[#15151a]/92 border border-white/22 backdrop-blur-2xl backdrop-saturate-[1.35] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] ${
+          isShimmering ? 'tabbar-dock-settle' : ''
+        }`}
       >
+        {isShimmering && (
+          <>
+            <span key={`sheen-${shimmerId}`} className="tabbar-metallic-sheen" aria-hidden="true" />
+            <span key={`rim-${shimmerId}`} className="tabbar-metallic-rim" aria-hidden="true" />
+          </>
+        )}
         {TABS.map((tab) => {
           const active = tab.match(pathname);
           return (
