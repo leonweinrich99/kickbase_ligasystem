@@ -4,23 +4,39 @@ let hasShownSplash = false;
 let hasHandledInitialRoute = false;
 let initialDataReady = false;
 const readyListeners = new Set();
-const tabBarShimmerListeners = new Set();
 
-export const triggerTabBarDockShimmer = () => {
-  tabBarShimmerListeners.forEach((cb) => {
+// Phasen für den synchronisierten Aufbau der App Bar am Splash-Ende:
+// 'normal'  -> Standardzustand (sofort sichtbar & interaktiv)
+// 'armed'   -> Splash läuft: App Bar liegt maßhaltig im DOM, Rahmen & Icons noch unsichtbar
+// 'landing' -> Die 5 Icons fliegen ein und erscheinen versetzt genau beim Aufsetzen
+// 'frame'   -> Alle Icons sitzen: Oktagon-Rahmen zeichnet sich drumherum → Metallic-Schimmer
+let tabBarIntroState = { mode: 'normal', seq: 0 };
+const tabBarIntroListeners = new Set();
+
+export const getTabBarIntroState = () => tabBarIntroState;
+
+export const setTabBarIntroMode = (mode) => {
+  if (tabBarIntroState.mode === mode && mode !== 'frame' && mode !== 'landing') return;
+  tabBarIntroState = { mode, seq: tabBarIntroState.seq + 1 };
+  tabBarIntroListeners.forEach((cb) => {
     try {
-      cb();
+      cb(tabBarIntroState);
     } catch {
       // ignore listener errors
     }
   });
 };
 
-export const subscribeTabBarDockShimmer = (cb) => {
-  tabBarShimmerListeners.add(cb);
+export const subscribeTabBarIntro = (cb) => {
+  tabBarIntroListeners.add(cb);
   return () => {
-    tabBarShimmerListeners.delete(cb);
+    tabBarIntroListeners.delete(cb);
   };
+};
+
+// Rückwärtskompatibler Helfer für reduziertes Motion-Finale
+export const triggerTabBarDockShimmer = () => {
+  setTabBarIntroMode('frame');
 };
 
 export const shouldShowSplash = () => !hasShownSplash;

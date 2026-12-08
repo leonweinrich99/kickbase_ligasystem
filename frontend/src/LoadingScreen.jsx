@@ -6,6 +6,8 @@ import {
   markSplashShown,
   isInitialDataReady,
   subscribeInitialDataReady,
+  setTabBarIntroMode,
+  getTabBarIntroState,
   triggerTabBarDockShimmer,
 } from './appLoadState';
 import { prefetchAppData, isPrefetchReady } from './appPrefetch';
@@ -165,20 +167,22 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
       const targets = measureTabBarTargets();
       setDockTargets(targets);
       setPhase('dock');
+      setTabBarIntroMode('landing');
       onDockStartRef.current?.();
     }, GATHER_TO_LAUNCH_MS);
 
-    // Metallic-Schimmer setzt ein, sobald die ersten Icons weich auf der App Bar landen
-    const shimmerTimer = setTimeout(() => {
+    // Erst nachdem alle 5 Icons (News → Account, letzter bei ~1020ms) aufgesetzt haben,
+    // zieht sich der Oktagon-Rahmen um die App Bar und startet danach den Metallic-Schimmer
+    const frameTimer = setTimeout(() => {
       if (completedRef.current) return;
-      triggerTabBarDockShimmer();
-    }, GATHER_TO_LAUNCH_MS + 660);
+      setTabBarIntroMode('frame');
+    }, GATHER_TO_LAUNCH_MS + 1060);
 
     const doneTimer = setTimeout(() => {
       finishSequence();
-    }, GATHER_TO_LAUNCH_MS + 1240);
+    }, GATHER_TO_LAUNCH_MS + 1320);
 
-    timersRef.current = [launchTimer, shimmerTimer, doneTimer];
+    timersRef.current = [launchTimer, frameTimer, doneTimer];
   }, [clearAllTimers, finishSequence, measureTabBarTargets]);
 
   const handleSkip = useCallback(() => {
@@ -704,10 +708,16 @@ export const AppSplashOverlay = () => {
   }, [eligible]);
 
   // Splash erst dann als "gezeigt" für die Sitzung verbuchen, wenn der Nutzer
-  // eingeloggt ist (oder Firebase lokal aus ist).
+  // eingeloggt ist (oder Firebase lokal aus ist) – und TabBar für den
+  // synchronisierten Einflug-Aufbau scharfschalten.
   useEffect(() => {
     if (!eligible || !isAuthenticatedOrOpen) return undefined;
     markSplashShown();
+    const prefersReduced =
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (!prefersReduced && getTabBarIntroState().mode === 'normal' && !sequenceDone) {
+      setTabBarIntroMode('armed');
+    }
     const unsub = subscribeInitialDataReady(() => setDataReady(true));
     // Sicherheitsfrist (5s nach Auth), damit auch tiefe Routen ohne expliziten
     // dataReady-Signalgeber (z.B. /rules, /admin) den Button sauber freigeben.
@@ -716,10 +726,18 @@ export const AppSplashOverlay = () => {
       unsub();
       clearTimeout(safetyTimer);
     };
-  }, [eligible, isAuthenticatedOrOpen]);
+  }, [eligible, isAuthenticatedOrOpen, sequenceDone]);
 
   const isAppReady = isAuthenticatedOrOpen && ((dataReady && prefetchReady) || safetyElapsed);
   const visible = eligible && !isLoggedOut && !(sequenceDone && isAppReady);
+
+  // Sicherheitsnetz: Falls das Overlay aus irgendeinem Grund schließt, ohne
+  // den TabBar-Rahmen freigegeben zu haben, TabBar sofort normal einblenden.
+  useEffect(() => {
+    if (!visible && getTabBarIntroState().mode === 'armed') {
+      setTabBarIntroMode('normal');
+    }
+  }, [visible]);
 
   const handleDockStart = useCallback(() => {
     setDocking(true);

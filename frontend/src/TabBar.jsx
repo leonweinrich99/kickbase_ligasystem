@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import { subscribeTabBarDockShimmer } from './appLoadState';
+import {
+  getTabBarIntroState,
+  setTabBarIntroMode,
+  subscribeTabBarIntro,
+} from './appLoadState';
 import ligaLogo from './assets/logo.png';
 import pokalLogo from './assets/pokal_logo.png';
 import accountLogo from './assets/account_logo.png';
@@ -83,58 +87,128 @@ const TABS = [
 // die Kapsel vom Inhalt abhebt. Aktiver Tab bekommt eine eigene kleine
 // Glas-Kapsel in der App-Akzentfarbe dahinter (wie Apples eigener
 // "Glass-Capsule"-Indikator fuer den selektierten Tab).
+// Exakte Lande-Verzögerungen je Tab (News → Liga → Live → Pokal → Account),
+// synchron zur gestaffelten Flugkurve aus LoadingScreen.jsx (0..360ms + ~620ms Flug)
+const TAB_LANDING_DELAYS_MS = [620, 710, 800, 890, 980];
+
+const buildTabBarOctPath = (w, h, c = 14) => {
+  const o = 0.75;
+  const ch = Math.min(c, w / 4, h / 2);
+  return `M ${ch} ${o} L ${w - ch} ${o} L ${w - o} ${ch} L ${w - o} ${h - ch} L ${w - ch} ${h - o} L ${ch} ${h - o} L ${o} ${h - ch} L ${o} ${ch} Z`;
+};
+
 const TabBar = () => {
   const { pathname } = useLocation();
-  const [shimmerId, setShimmerId] = useState(0);
-  const shimmerTimerRef = useRef(null);
+  const [intro, setIntro] = useState(() => getTabBarIntroState());
+  const [navSize, setNavSize] = useState(null);
+  const navRef = useRef(null);
+  const timerRef = useRef(null);
 
   useEffect(() => {
-    const unsub = subscribeTabBarDockShimmer(() => {
-      setShimmerId((id) => id + 1);
-      if (shimmerTimerRef.current) window.clearTimeout(shimmerTimerRef.current);
-      shimmerTimerRef.current = window.setTimeout(() => {
-        setShimmerId(0);
-        shimmerTimerRef.current = null;
-      }, 2050);
-    });
+    const clearTimer = () => {
+      if (timerRef.current) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+
+    const handleState = (next) => {
+      setIntro(next);
+      clearTimer();
+
+      if (next.mode === 'frame') {
+        const rect = navRef.current?.getBoundingClientRect();
+        if (rect && rect.width > 0 && rect.height > 0) {
+          setNavSize({ w: rect.width, h: rect.height });
+        }
+        timerRef.current = window.setTimeout(() => {
+          setTabBarIntroMode('normal');
+        }, 2500);
+      } else if (next.mode === 'landing') {
+        // Sicherheits-Fallback, falls der Splash vorzeitig endet
+        timerRef.current = window.setTimeout(() => {
+          setTabBarIntroMode('frame');
+        }, 2400);
+      } else if (next.mode === 'armed') {
+        timerRef.current = window.setTimeout(() => {
+          setTabBarIntroMode('normal');
+        }, 24000);
+      }
+    };
+
+    const unsub = subscribeTabBarIntro(handleState);
     return () => {
       unsub();
-      if (shimmerTimerRef.current) window.clearTimeout(shimmerTimerRef.current);
+      clearTimer();
     };
   }, []);
 
-  const isShimmering = shimmerId > 0;
+  const isArmed = intro.mode === 'armed';
+  const isLanding = intro.mode === 'landing';
+  const isFraming = intro.mode === 'frame';
+  const isBare = isArmed || isLanding;
 
   return (
     <div
-      className="fixed left-1/2 -translate-x-1/2 z-40"
+      className={`fixed left-1/2 -translate-x-1/2 z-40 ${isBare ? 'pointer-events-none' : ''}`}
       style={{
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 8px)',
-        filter: 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85))',
+        filter: isBare ? 'none' : 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85))',
       }}
     >
       <nav
+        ref={navRef}
         data-tabbar="true"
         className={`oct-tabbar relative overflow-hidden flex items-stretch gap-1 px-2 py-1.5 rounded-full bg-[#15151a]/92 border border-white/22 backdrop-blur-2xl backdrop-saturate-[1.35] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] ${
-          isShimmering ? 'tabbar-dock-settle' : ''
+          isBare ? 'oct-tabbar-bare' : isFraming ? 'oct-tabbar-frame-in' : ''
         }`}
       >
-        {isShimmering && (
+        {isFraming && (
           <>
-            <span key={`sheen-${shimmerId}`} className="tabbar-metallic-sheen" aria-hidden="true" />
-            <span key={`rim-${shimmerId}`} className="tabbar-metallic-rim" aria-hidden="true" />
+            {/* 1. Oktagon-Rahmen zeichnet sich exakt um die 5 gelandeten Icons */}
+            {navSize && (
+              <svg
+                key={`trace-${intro.seq}`}
+                width={navSize.w}
+                height={navSize.h}
+                viewBox={`0 0 ${navSize.w} ${navSize.h}`}
+                className="pointer-events-none absolute inset-0 z-30"
+                aria-hidden="true"
+              >
+                <path
+                  d={buildTabBarOctPath(navSize.w, navSize.h)}
+                  pathLength={1}
+                  fill="none"
+                  stroke="rgba(255, 255, 255, 0.85)"
+                  strokeWidth="1.6"
+                  strokeLinejoin="miter"
+                  className="tabbar-frame-trace"
+                />
+              </svg>
+            )}
+            {/* 2. Direkt nach dem Zeichnen läuft der Metallic-Schimmer am 8-eckigen Rand ab */}
+            <span key={`sheen-${intro.seq}`} className="tabbar-metallic-sheen" aria-hidden="true" />
+            <span key={`rim-${intro.seq}`} className="tabbar-metallic-rim" aria-hidden="true" />
           </>
         )}
-        {TABS.map((tab) => {
+        {TABS.map((tab, idx) => {
           const active = tab.match(pathname);
+          const showActiveCapsule = active && !isBare;
           return (
             <Link
               key={tab.to}
               to={tab.to}
               data-tour={tab.tourId}
-              className={`oct-tab relative flex flex-col items-center justify-center gap-0.5 px-3 sm:px-4 py-1.5 rounded-full active:scale-95 transition-all duration-200 ${
-                active ? 'oct-tab-active bg-[#ff5c3e]/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]' : ''
-              }`}
+              className={`oct-tab relative flex flex-col items-center justify-center gap-0.5 px-3 sm:px-4 py-1.5 rounded-full active:scale-95 transition-all duration-300 ${
+                showActiveCapsule ? 'oct-tab-active bg-[#ff5c3e]/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]' : ''
+              } ${isLanding ? 'tabbar-item-land' : ''}`}
+              style={
+                isArmed
+                  ? { opacity: 0, transform: 'scale(0.84)' }
+                  : isLanding
+                    ? { animationDelay: `${TAB_LANDING_DELAYS_MS[idx] ?? 750}ms` }
+                    : undefined
+              }
             >
               <span className={active ? 'text-[#ff5c3e]' : 'text-[#8b92a5]'}>
                 {React.createElement(tab.Icon, { active })}
