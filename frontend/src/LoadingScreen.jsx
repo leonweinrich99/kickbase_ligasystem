@@ -21,17 +21,17 @@ import accountLogo from './assets/account_logo.png';
 // 6 eigene App-Icons auf den exakten, perfekt geraden Eckpunkten eines spitzen
 // Sechsecks (12, 2, 4, 6, 8 und 10 Uhr) rund um das zentrale Ligasystem-Logo.
 const ORBIT_ITEMS = [
-  { key: 'liga', label: 'Ligasystem', subtitle: 'Alle 3 Ligen im Überblick', angleDeg: -90, icon: logo, color: '#ff5c3e', tabTourId: 'tab-liga', fallbackSlot: 1 },
-  { key: 'live', label: 'Live Punkte', subtitle: 'Wie bei Kickbase Pro', angleDeg: -30, icon: kaderLogo, color: '#ef4444', tabTourId: 'tab-live', fallbackSlot: 2 },
-  { key: 'pokal', label: 'Pokalmodus', subtitle: 'Mit Aufstiegschance', angleDeg: 30, icon: pokalLogo, color: '#a855f7', tabTourId: 'tab-pokal', fallbackSlot: 3 },
-  { key: 'news', label: 'Newsfeed', subtitle: 'Aktuelle Artikel & dein Weekly', angleDeg: 90, icon: newsLogo, color: '#f97316', tabTourId: 'tab-feed', fallbackSlot: 0 },
-  { key: 'advisor', label: 'Trading Advisor', subtitle: 'Coming Soon', angleDeg: 150, icon: advisorLogo, color: '#22d3ee', tabTourId: 'tab-account', fallbackSlot: 4 },
-  { key: 'rating', label: 'Eigenes Rating', subtitle: 'Mit deiner FIFA-Karte', angleDeg: 210, icon: accountLogo, color: '#eab308', tabTourId: 'tab-account', fallbackSlot: 4 },
+  { key: 'liga', label: 'Ligasystem', subtitle: 'Alle 3 Ligen im Überblick', angleDeg: -90, icon: logo, color: '#ff5c3e', tabTourId: 'tab-liga', fallbackSlot: 1, dockDelay: 0.03 },
+  { key: 'live', label: 'Live Punkte', subtitle: 'Wie bei Kickbase Pro', angleDeg: -30, icon: kaderLogo, color: '#ef4444', tabTourId: 'tab-live', fallbackSlot: 2, dockDelay: 0 },
+  { key: 'pokal', label: 'Pokalmodus', subtitle: 'Mit Aufstiegschance', angleDeg: 30, icon: pokalLogo, color: '#a855f7', tabTourId: 'tab-pokal', fallbackSlot: 3, dockDelay: 0.03 },
+  { key: 'news', label: 'Newsfeed', subtitle: 'Aktuelle Artikel & dein Weekly', angleDeg: 90, icon: newsLogo, color: '#f97316', tabTourId: 'tab-feed', fallbackSlot: 0, dockDelay: 0.06 },
+  { key: 'advisor', label: 'Trading Advisor', subtitle: 'Coming Soon', angleDeg: 150, icon: advisorLogo, color: '#22d3ee', tabTourId: null, fallbackSlot: 4, dockDelay: 0 },
+  { key: 'rating', label: 'Eigenes Rating', subtitle: 'Mit deiner FIFA-Karte', angleDeg: 210, icon: accountLogo, color: '#eab308', tabTourId: 'tab-account', fallbackSlot: 4, dockDelay: 0.06 },
 ];
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 const CONVERGE_EASE = [0.4, 0, 0.2, 1];
-const GENIE_EASE = [0.32, 0, 0.2, 1];
+const DOCK_EASE = [0.22, 1, 0.36, 1];
 
 // Ruhiges, klar nachvollziehbares Timing-Raster (2,80s pro Feature-Showcase)
 const INTRO_MS = 650;
@@ -73,12 +73,25 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
     typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
   );
 
-  const [phase, setPhase] = useState('intro'); // 'intro' | 'orbit' | 'converge' | 'dock' | 'done'
+  // 'intro' | 'orbit' | 'converge' | 'gather' (erst in die Mitte) | 'dock' (aus der Mitte auf die App Bar) | 'done'
+  const [phase, setPhase] = useState('intro');
   const [activeIdx, setActiveIdx] = useState(-1);
   const [dockTargets, setDockTargets] = useState(null);
   const stageRef = useRef(null);
   const timersRef = useRef([]);
   const completedRef = useRef(false);
+  const skippingRef = useRef(false);
+
+  // Callbacks in Refs halten, damit Re-Renders im Parent (z.B. setDocking(true))
+  // NIEMALS den Sequenz-useEffect abbrechen oder neu starten!
+  const onSequenceCompleteRef = useRef(onSequenceComplete);
+  const onDockStartRef = useRef(onDockStart);
+  useEffect(() => {
+    onSequenceCompleteRef.current = onSequenceComplete;
+  }, [onSequenceComplete]);
+  useEffect(() => {
+    onDockStartRef.current = onDockStart;
+  }, [onDockStart]);
 
   // Großer, präsenter Hexagon-Orbit (exakt gerade auf 12/2/4/6/8/10 Uhr)
   const radius = isDesktop ? 128 : 104;
@@ -87,14 +100,20 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
   const center = stageSize / 2;
   const hexPath = buildHexPath(center, center, radius);
 
+  const clearAllTimers = useCallback(() => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+  }, []);
+
   const finishSequence = useCallback(() => {
     if (completedRef.current) return;
     completedRef.current = true;
+    clearAllTimers();
     setPhase('done');
-    onSequenceComplete?.();
-  }, [onSequenceComplete]);
+    onSequenceCompleteRef.current?.();
+  }, [clearAllTimers]);
 
-  const measureTabBarTargets = useCallback((fromOrbit) => {
+  const measureTabBarTargets = useCallback(() => {
     const stageEl = stageRef.current;
     const stageRect = stageEl?.getBoundingClientRect();
     const stageCenterX = stageRect ? stageRect.left + stageRect.width / 2 : window.innerWidth / 2;
@@ -105,6 +124,7 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
     const byKey = {};
 
     ORBIT_ITEMS.forEach((item) => {
+      if (!item.tabTourId) return;
       const tabEl = document.querySelector(`[data-tour="${item.tabTourId}"]`);
       if (tabEl) {
         const iconEl = tabEl.firstElementChild || tabEl;
@@ -122,40 +142,49 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
       }
     });
 
-    return {
-      fromOrbit,
-      byKey,
-      center: byKey.liga || { x: 0, y: fallbackY },
-    };
+    return { byKey };
   }, []);
 
+  // 2-Phasen-Übergang beim Klick auf "In die App":
+  // 1) Phase 'gather' (0 – 340ms): Alle Orbit-Icons ziehen weich in die Mitte zum Hauptlogo
+  // 2) Phase 'dock'   (340 – 900ms): Hintergrund blendet aus, die 5 Tab-Icons fächern aus der
+  //    Mitte sauber auf ihre exakten App-Bar-Plätze herunter → Metallic-Schimmer am Rand
   const handleSkip = useCallback(() => {
-    if (!canSkip || completedRef.current) return;
-    timersRef.current.forEach(clearTimeout);
-    timersRef.current = [];
-    const targets = measureTabBarTargets(phase === 'orbit');
-    setDockTargets(targets);
+    if (!canSkip || completedRef.current || skippingRef.current) return;
+    skippingRef.current = true;
+    clearAllTimers();
     setActiveIdx(-1);
-    setPhase('dock');
-    onDockStart?.();
+    setPhase('gather');
 
-    // Sobald die Icons in der App Bar aufsetzen, startet der Metallic-Schimmer am Rand
+    const launchTimer = setTimeout(() => {
+      if (completedRef.current) return;
+      const targets = measureTabBarTargets();
+      setDockTargets(targets);
+      setPhase('dock');
+      onDockStartRef.current?.();
+    }, 340);
+
     const shimmerTimer = setTimeout(() => {
+      if (completedRef.current) return;
       triggerTabBarDockShimmer();
-    }, 430);
-    const doneTimer = setTimeout(finishSequence, 670);
-    timersRef.current.push(shimmerTimer, doneTimer);
-  }, [canSkip, finishSequence, measureTabBarTargets, onDockStart, phase]);
+    }, 760);
+
+    const doneTimer = setTimeout(() => {
+      finishSequence();
+    }, 940);
+
+    timersRef.current = [launchTimer, shimmerTimer, doneTimer];
+  }, [canSkip, clearAllTimers, finishSequence, measureTabBarTargets]);
 
   useEffect(() => {
     if (reducedMotion) {
       const t1 = setTimeout(() => setPhase('converge'), 150);
-      const t2 = setTimeout(finishSequence, 1100);
+      const t2 = setTimeout(() => {
+        triggerTabBarDockShimmer();
+        finishSequence();
+      }, 1100);
       timersRef.current = [t1, t2];
-      return () => {
-        timersRef.current.forEach(clearTimeout);
-        timersRef.current = [];
-      };
+      return clearAllTimers;
     }
 
     const timers = [];
@@ -185,15 +214,14 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
     }, CONVERGE_AT_MS + CONVERGE_DURATION_MS));
 
     timersRef.current = timers;
-    return () => {
-      timersRef.current.forEach(clearTimeout);
-      timersRef.current = [];
-    };
-  }, [finishSequence, reducedMotion]);
+    return clearAllTimers;
+  }, [clearAllTimers, finishSequence, reducedMotion]);
 
   const activeItem = phase === 'orbit' && activeIdx >= 0 ? ORBIT_ITEMS[activeIdx] : null;
   const isOrbit = phase === 'orbit';
+  const isGathering = phase === 'gather';
   const isDocking = phase === 'dock';
+  const isLeaving = isGathering || isDocking;
   const isConverged = phase === 'converge' || phase === 'done';
 
   // Leuchtender Fortschritts-Pfad entlang der geraden Sechseck-Kanten (läuft exakt bis zum aktiven Icon)
@@ -201,13 +229,13 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
 
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-3 relative overflow-hidden select-none">
-      {/* Hintergrund-Ebene: blendet beim Genie-Dock weich aus, damit App & TabBar sichtbar werden */}
+      {/* Hintergrund-Ebene: bleibt beim Sammeln in der Mitte deckend, blendet beim Flug in die App Bar weich aus */}
       <Motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[#000000]"
         initial={{ opacity: 1 }}
         animate={{ opacity: isDocking ? 0 : 1 }}
-        transition={{ duration: 0.42, ease: SMOOTH_EASE }}
+        transition={{ duration: 0.38, ease: SMOOTH_EASE }}
       >
         {/* Subtiles Sechseck-Hintergrundmuster */}
         <div className="absolute inset-0 opacity-[0.05]">
@@ -234,18 +262,18 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
           }}
           initial={{ opacity: 0.25, scale: 0.85 }}
           animate={{
-            opacity: isDocking ? 0 : isConverged ? 0.95 : isOrbit ? 0.52 : 0.38,
-            scale: isConverged ? 1.18 : 1,
+            opacity: isDocking ? 0 : isGathering || isConverged ? 0.92 : isOrbit ? 0.52 : 0.38,
+            scale: isGathering || isConverged ? 1.16 : 1,
           }}
-          transition={{ duration: isDocking ? 0.3 : 0.85, ease: SMOOTH_EASE }}
+          transition={{ duration: isLeaving ? 0.32 : 0.85, ease: SMOOTH_EASE }}
         />
       </Motion.div>
 
       {/* Kompakter 1-Zeilen-Eyebrow ganz oben, damit das große Hexagon die Bühne dominiert */}
       <Motion.div
         initial={{ opacity: 0, y: -6 }}
-        animate={isDocking ? { opacity: 0, y: 12, scale: 0.94 } : { opacity: 1, y: 0, scale: 1 }}
-        transition={isDocking ? { duration: 0.22, ease: SMOOTH_EASE } : { delay: 0.14, duration: 0.55, ease: SMOOTH_EASE }}
+        animate={isLeaving ? { opacity: 0, y: -8, scale: 0.95 } : { opacity: 1, y: 0, scale: 1 }}
+        transition={isLeaving ? { duration: 0.22, ease: SMOOTH_EASE } : { delay: 0.14, duration: 0.55, ease: SMOOTH_EASE }}
         className="relative z-30 flex items-center gap-2 mb-0.5"
       >
         <span className="text-[10px] sm:text-xs font-extrabold tracking-[0.26em] text-[#ff5c3e] uppercase">
@@ -281,14 +309,14 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
             initial={{ pathLength: 0, opacity: 0, scale: 0.88 }}
             animate={{
               pathLength: 1,
-              opacity: isConverged || isDocking ? 0 : 1,
-              scale: isConverged ? 0.3 : isDocking ? 0.72 : 1,
+              opacity: isConverged || isLeaving ? 0 : 1,
+              scale: isConverged || isLeaving ? 0.28 : 1,
             }}
             style={{ transformOrigin: `${center}px ${center}px` }}
             transition={{
               pathLength: { duration: 0.85, ease: SMOOTH_EASE },
-              scale: { duration: isDocking ? 0.26 : 0.72, ease: CONVERGE_EASE },
-              opacity: { duration: isDocking ? 0.22 : 0.5, ease: SMOOTH_EASE },
+              scale: { duration: isLeaving ? 0.3 : 0.72, ease: CONVERGE_EASE },
+              opacity: { duration: isLeaving ? 0.24 : 0.5, ease: SMOOTH_EASE },
             }}
           />
 
@@ -302,14 +330,14 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
             initial={{ pathLength: 0, opacity: 0, scale: 1 }}
             animate={{
               pathLength: hexTraceProgress,
-              opacity: isConverged || isDocking ? 0 : activeIdx >= 0 ? 0.88 : 0,
-              scale: isConverged ? 0.3 : isDocking ? 0.72 : 1,
+              opacity: isConverged || isLeaving ? 0 : activeIdx >= 0 ? 0.88 : 0,
+              scale: isConverged || isLeaving ? 0.28 : 1,
             }}
             style={{ transformOrigin: `${center}px ${center}px` }}
             transition={{
               pathLength: { duration: 0.65, ease: SMOOTH_EASE },
-              scale: { duration: isDocking ? 0.26 : 0.72, ease: CONVERGE_EASE },
-              opacity: { duration: isDocking ? 0.2 : 0.35, ease: SMOOTH_EASE },
+              scale: { duration: isLeaving ? 0.3 : 0.72, ease: CONVERGE_EASE },
+              opacity: { duration: isLeaving ? 0.2 : 0.35, ease: SMOOTH_EASE },
             }}
           />
         </svg>
@@ -320,10 +348,9 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
           const isHighlighted = isOrbit && activeIdx === idx;
           const isVisited = isOrbit && activeIdx > idx;
           const dockTarget = isDocking ? dockTargets?.byKey?.[item.key] : null;
-          const startX = dockTargets?.fromOrbit ? x : 0;
-          const startY = dockTargets?.fromOrbit ? y : 0;
-          const midX = dockTarget ? startX * 0.28 + dockTarget.x * 0.72 : 0;
-          const midY = dockTarget ? startY + (dockTarget.y - startY) * 0.46 : 0;
+          // Sanfte Parabel-Kurve aus der Mitte (0,0) in die 5 App-Bar-Plätze
+          const midX = dockTarget ? dockTarget.x * 0.42 : 0;
+          const midY = dockTarget ? dockTarget.y * 0.52 : 0;
 
           return (
             <Motion.div
@@ -340,37 +367,49 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
               }}
               initial={{ x: 0, y: 0, scaleX: 0.25, scaleY: 0.25, opacity: 0 }}
               animate={
-                isDocking && dockTarget
-                  ? {
-                      x: [startX, midX, dockTarget.x, dockTarget.x],
-                      y: [startY, midY, dockTarget.y, dockTarget.y],
-                      scaleX: [1, 0.66, 0.46, 0.36],
-                      scaleY: [1, 1.34, 0.46, 0.36],
-                      opacity: [1, 1, 0.92, 0],
-                    }
-                  : isOrbit
-                    ? { x, y, scaleX: 1, scaleY: 1, opacity: 1 }
+                isDocking
+                  ? dockTarget
+                    ? {
+                        x: [0, midX, dockTarget.x, dockTarget.x],
+                        y: [0, midY, dockTarget.y, dockTarget.y],
+                        scaleX: [0.46, 0.78, 0.48, 0.42],
+                        scaleY: [0.46, 1.06, 0.48, 0.42],
+                        opacity: [0.95, 1, 0.92, 0],
+                      }
                     : { x: 0, y: 0, scaleX: 0.2, scaleY: 0.2, opacity: 0 }
+                  : isGathering
+                    ? { x: 0, y: 0, scaleX: 0.42, scaleY: 0.42, opacity: 0.9 }
+                    : isOrbit
+                      ? { x, y, scaleX: 1, scaleY: 1, opacity: 1 }
+                      : { x: 0, y: 0, scaleX: 0.2, scaleY: 0.2, opacity: 0 }
               }
               transition={
-                isDocking && dockTarget
-                  ? {
-                      duration: 0.56,
-                      delay: idx * 0.026,
-                      times: [0, 0.48, 0.84, 1],
-                      ease: GENIE_EASE,
-                    }
-                  : isOrbit
+                isDocking
+                  ? dockTarget
                     ? {
-                        duration: 0.72,
-                        delay: idx * 0.06,
-                        ease: SMOOTH_EASE,
+                        duration: 0.52,
+                        delay: item.dockDelay,
+                        times: [0, 0.46, 0.82, 1],
+                        ease: DOCK_EASE,
                       }
-                    : {
-                        duration: 0.68,
-                        delay: idx * 0.03,
+                    : { duration: 0.16, ease: SMOOTH_EASE }
+                  : isGathering
+                    ? {
+                        duration: 0.31,
+                        delay: idx * 0.014,
                         ease: CONVERGE_EASE,
                       }
+                    : isOrbit
+                      ? {
+                          duration: 0.72,
+                          delay: idx * 0.06,
+                          ease: SMOOTH_EASE,
+                        }
+                      : {
+                          duration: 0.68,
+                          delay: idx * 0.03,
+                          ease: CONVERGE_EASE,
+                        }
               }
             >
               {/* Spotlight-Scale + Glow getrennt von x/y-Orbit-Position */}
@@ -378,12 +417,12 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
                 className="relative w-full h-full flex items-center justify-center will-change-transform"
                 initial={{ scale: 0.92, opacity: 0.7 }}
                 animate={{
-                  scale: isDocking ? 1 : isHighlighted ? 1.24 : 0.92,
-                  opacity: isDocking ? 1 : isHighlighted ? 1 : isVisited ? 0.76 : 0.56,
+                  scale: isLeaving ? 1 : isHighlighted ? 1.24 : 0.92,
+                  opacity: isLeaving ? 1 : isHighlighted ? 1 : isVisited ? 0.76 : 0.56,
                 }}
                 transition={{
-                  scale: { duration: isDocking ? 0.16 : 0.4, ease: SMOOTH_EASE },
-                  opacity: { duration: isDocking ? 0.14 : 0.32, ease: 'easeOut' },
+                  scale: { duration: isLeaving ? 0.16 : 0.4, ease: SMOOTH_EASE },
+                  opacity: { duration: isLeaving ? 0.14 : 0.32, ease: 'easeOut' },
                 }}
               >
                 {/* GPU-composited Glow-Halo hinter dem aktiven Icon */}
@@ -394,10 +433,10 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
                     background: `radial-gradient(circle, ${item.color}70 0%, ${item.color}1e 52%, transparent 74%)`,
                   }}
                   animate={{
-                    opacity: isDocking ? 0.65 : isHighlighted ? 1 : 0,
+                    opacity: isDocking ? 0.55 : isHighlighted ? 1 : 0,
                     scale: isDocking ? 0.9 : isHighlighted ? 1.2 : 0.72,
                   }}
-                  transition={{ duration: 0.3, ease: SMOOTH_EASE }}
+                  transition={{ duration: 0.28, ease: SMOOTH_EASE }}
                 />
 
                 {/* Authentische Oktagon-Kachel (card-surface oct-md) */}
@@ -422,34 +461,32 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
           );
         })}
 
-        {/* Zentrales Ligasystem-Hauptlogo */}
+        {/* Zentrales Ligasystem-Hauptlogo: fängt die Icons beim Sammeln auf und gibt sie in die App Bar frei */}
         <Motion.div
           className="relative z-30 flex items-center justify-center will-change-transform"
           style={{ width: isDesktop ? 116 : 94, height: isDesktop ? 116 : 94 }}
-          initial={{ x: 0, y: 0, scaleX: 0.76, scaleY: 0.76, opacity: 0 }}
+          initial={{ x: 0, y: 0, scale: 0.76, opacity: 0 }}
           animate={
-            isDocking && dockTargets?.center
-              ? {
-                  x: [0, dockTargets.center.x * 0.65, dockTargets.center.x, dockTargets.center.x],
-                  y: [0, dockTargets.center.y * 0.44, dockTargets.center.y, dockTargets.center.y],
-                  scaleX: [1, 0.56, 0.26, 0.2],
-                  scaleY: [1, 1.26, 0.26, 0.2],
-                  opacity: [1, 0.95, 0.82, 0],
-                }
-              : phase === 'done' && waitingForData
-                ? { x: 0, y: 0, scaleX: [1.02, 1.09, 1.02], scaleY: [1.02, 1.09, 1.02], opacity: 1 }
-                : isConverged
-                  ? { x: 0, y: 0, scaleX: [1, 1.16, 1.05], scaleY: [1, 1.16, 1.05], opacity: 1 }
-                  : { x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 }
+            isDocking
+              ? { scale: 0.55, opacity: 0 }
+              : isGathering
+                ? { scale: [1, 1.15, 1.04], opacity: 1 }
+                : phase === 'done' && waitingForData
+                  ? { scale: [1.02, 1.09, 1.02], opacity: 1 }
+                  : isConverged
+                    ? { scale: [1, 1.16, 1.05], opacity: 1 }
+                    : { scale: 1, opacity: 1 }
           }
           transition={
-            isDocking && dockTargets?.center
-              ? { duration: 0.52, times: [0, 0.48, 0.82, 1], ease: GENIE_EASE }
-              : phase === 'done' && waitingForData
-                ? { duration: 2.0, repeat: Infinity, ease: 'easeInOut' }
-                : isConverged
-                  ? { duration: 0.85, ease: SMOOTH_EASE }
-                  : { duration: 0.72, ease: SMOOTH_EASE }
+            isDocking
+              ? { duration: 0.24, ease: SMOOTH_EASE }
+              : isGathering
+                ? { duration: 0.33, ease: SMOOTH_EASE }
+                : phase === 'done' && waitingForData
+                  ? { duration: 2.0, repeat: Infinity, ease: 'easeInOut' }
+                  : isConverged
+                    ? { duration: 0.85, ease: SMOOTH_EASE }
+                    : { duration: 0.72, ease: SMOOTH_EASE }
           }
         >
           <img
@@ -462,8 +499,8 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
 
       {/* Feature-Label + Echte App-Element-Vorschau */}
       <Motion.div
-        animate={isDocking ? { opacity: 0, y: 24, scaleY: 0.9 } : { opacity: 1, y: 0, scaleY: 1 }}
-        transition={{ duration: 0.24, ease: SMOOTH_EASE }}
+        animate={isLeaving ? { opacity: 0, y: 16, scale: 0.96 } : { opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.22, ease: SMOOTH_EASE }}
         className="relative z-30 w-full max-w-[356px] sm:max-w-[396px] flex flex-col items-center mt-0.5 will-change-transform"
       >
         {/* Zweizeiliges Feature-Badge im Oktagon-Look */}
@@ -589,7 +626,7 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
         {/* Manueller Skip-Button im Oktagon-Look: erst scharfgeschaltet, wenn alle Daten geladen sind */}
         <div className="h-11 mt-3.5 flex items-center justify-center">
           <AnimatePresence>
-            {!isConverged && !isDocking && !reducedMotion && (
+            {!isConverged && !isLeaving && !reducedMotion && (
               <Motion.button
                 key="splash-skip-btn"
                 type="button"
@@ -685,6 +722,14 @@ export const AppSplashOverlay = () => {
   const isAppReady = isAuthenticatedOrOpen && ((dataReady && prefetchReady) || safetyElapsed);
   const visible = eligible && !isLoggedOut && !(sequenceDone && isAppReady);
 
+  const handleDockStart = useCallback(() => {
+    setDocking(true);
+  }, []);
+
+  const handleSequenceComplete = useCallback(() => {
+    setSequenceDone(true);
+  }, []);
+
   if (!eligible) return null;
 
   return (
@@ -699,10 +744,8 @@ export const AppSplashOverlay = () => {
         >
           <LoadingScreen
             canSkip={isAppReady}
-            onDockStart={() => setDocking(true)}
-            onSequenceComplete={() => {
-              if (!isLoggedOut) setSequenceDone(true);
-            }}
+            onDockStart={handleDockStart}
+            onSequenceComplete={handleSequenceComplete}
             waitingForData={sequenceDone && !isAppReady}
           />
         </Motion.div>
