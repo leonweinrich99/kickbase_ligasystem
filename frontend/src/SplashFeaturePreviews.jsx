@@ -380,124 +380,278 @@ const LivePointsPreview = () => {
 };
 
 /* ============================================================================
- * 3. POKALMODUS — Echter Pokal-Runden-Switcher (bg-white text-black oct-sm)
- *    + echte MatchBox-Karten (card-surface oct-md + ManagerAvatar)
+ * 3. POKALMODUS — 3-Runden-K.o.-Reise (Viertelfinale → Halbfinale → Finale)
+ *    mit echtem Runden-Switcher, hochzählenden Punkten & grüner Sieger-Markierung
  * ========================================================================== */
-const MiniMatchBox = ({ p1, p2, s1, s2, winner, color1, color2, isFinal = false }) => (
-  <div
-    className={`flex items-center gap-1.5 card-surface oct-md w-full px-2.5 py-2 ${
-      isFinal ? 'oct-bd-purple shadow-[0_0_20px_rgba(139,92,246,0.28)]' : ''
-    }`}
-  >
-    <div className="flex items-center gap-1.5 flex-1 min-w-0">
-      <ManagerAvatar name={p1} size={isFinal ? 34 : 26} ringColor={color1} ringWidth={1.3} />
-      <span className={`text-[11px] font-bold truncate ${winner === 1 || isFinal ? 'text-white' : 'text-gray-400'}`}>
-        {p1}
-      </span>
-    </div>
+const AnimatedMatchBox = ({
+  p1,
+  p2,
+  s1 = 0,
+  s2 = 0,
+  start1 = 420,
+  start2 = 390,
+  winner = 1,
+  revealWinner = false,
+  color1,
+  color2,
+  isFinal = false,
+}) => {
+  const val1 = useCountUp(isFinal ? 0 : start1, isFinal ? 0 : s1, 180, 760);
+  const val2 = useCountUp(isFinal ? 0 : start2, isFinal ? 0 : s2, 180, 760);
 
-    <div className="flex flex-col items-center shrink-0 px-1 min-w-[54px]">
-      {isFinal ? (
-        <>
-          <Trophy size={13} className="text-amber-400" />
-          <span className="text-[8.5px] font-black uppercase tracking-widest text-[#c4b5fd] mt-0.5">
-            Finale
-          </span>
-        </>
-      ) : (
-        <div className="text-xs font-black whitespace-nowrap tabular-nums">
-          <span className={winner === 1 ? 'text-green-400' : 'text-gray-500'}>{s1}</span>
-          <span className="text-gray-600 mx-0.5">:</span>
-          <span className={winner === 2 ? 'text-green-400' : 'text-gray-500'}>{s2}</span>
-        </div>
-      )}
-    </div>
+  const p1Won = revealWinner && winner === 1;
+  const p2Won = revealWinner && winner === 2;
+  const p1Lost = revealWinner && winner === 2;
+  const p2Lost = revealWinner && winner === 1;
 
-    <div className="flex flex-row-reverse items-center gap-1.5 flex-1 min-w-0">
-      <ManagerAvatar name={p2} size={isFinal ? 34 : 26} ringColor={color2} ringWidth={1.3} />
-      <span className={`text-[11px] font-bold truncate text-right ${winner === 2 || isFinal ? 'text-white' : 'text-gray-400'}`}>
-        {p2}
-      </span>
+  return (
+    <div
+      className={`flex items-center gap-1.5 card-surface oct-md w-full px-2.5 py-2 transition-colors duration-300 ${
+        isFinal ? 'oct-bd-purple shadow-[0_0_20px_rgba(139,92,246,0.28)]' : ''
+      }`}
+    >
+      <div className="flex items-center gap-1.5 flex-1 min-w-0">
+        <ManagerAvatar name={p1} size={isFinal ? 34 : 26} ringColor={color1} ringWidth={1.3} />
+        <span
+          className={`text-[11px] font-bold truncate transition-colors duration-300 ${
+            isFinal || p1Won ? 'text-white' : p1Lost ? 'text-gray-500' : 'text-gray-200'
+          }`}
+        >
+          {p1}
+        </span>
+      </div>
+
+      <div className="flex flex-col items-center shrink-0 px-1 min-w-[58px]">
+        {isFinal ? (
+          <>
+            <Trophy size={13} className="text-amber-400" />
+            <span className="text-[8.5px] font-black uppercase tracking-widest text-[#c4b5fd] mt-0.5">
+              Finale
+            </span>
+          </>
+        ) : (
+          <div className="text-xs font-black whitespace-nowrap tabular-nums flex items-center">
+            <Motion.span
+              animate={p1Won ? { scale: [1, 1.15, 1] } : { scale: 1 }}
+              transition={{ duration: 0.34, ease: SMOOTH_EASE }}
+              className={`inline-block transition-colors duration-300 ${
+                p1Won ? 'text-green-400' : p1Lost ? 'text-gray-500' : 'text-gray-200'
+              }`}
+            >
+              {val1}
+            </Motion.span>
+            <span className="text-gray-600 mx-0.5">:</span>
+            <Motion.span
+              animate={p2Won ? { scale: [1, 1.15, 1] } : { scale: 1 }}
+              transition={{ duration: 0.34, ease: SMOOTH_EASE }}
+              className={`inline-block transition-colors duration-300 ${
+                p2Won ? 'text-green-400' : p2Lost ? 'text-gray-500' : 'text-gray-200'
+              }`}
+            >
+              {val2}
+            </Motion.span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-row-reverse items-center gap-1.5 flex-1 min-w-0">
+        <ManagerAvatar name={p2} size={isFinal ? 34 : 26} ringColor={color2} ringWidth={1.3} />
+        <span
+          className={`text-[11px] font-bold truncate text-right transition-colors duration-300 ${
+            isFinal || p2Won ? 'text-white' : p2Lost ? 'text-gray-500' : 'text-gray-200'
+          }`}
+        >
+          {p2}
+        </span>
+      </div>
     </div>
-  </div>
-);
+  );
+};
+
+const POKAL_ROUNDS = [
+  { id: 'quarter', label: 'Viertelfinale' },
+  { id: 'semi', label: 'Halbfinale' },
+  { id: 'final', label: 'Finale', isFinal: true },
+];
 
 const PokalPreview = () => {
-  const [round, setRound] = useState('semi'); // 'semi' | 'final'
+  const [round, setRound] = useState('quarter'); // 'quarter' | 'semi' | 'final'
+  const [winnerRevealed, setWinnerRevealed] = useState(false);
 
   useEffect(() => {
-    const t = window.setTimeout(() => setRound('final'), 1120);
-    return () => window.clearTimeout(t);
+    // 5,2s Gesamtdauer (exakt synchron zum 180ms + 760ms Count-Up je Runde):
+    // 0,00 – 1,85s: Viertelfinale (Punkte zählen bis 0,94s hoch → ab 0,96s Sieger grün)
+    // 1,85 – 3,70s: Halbfinale    (Punkte zählen bis 2,79s hoch → ab 2,81s Sieger grün)
+    // 3,70 – 5,20s: Finale        (Casper vs. Ansgar + Aufstiegschance)
+    const timers = [
+      window.setTimeout(() => setWinnerRevealed(true), 960),
+      window.setTimeout(() => {
+        setWinnerRevealed(false);
+        setRound('semi');
+      }, 1850),
+      window.setTimeout(() => setWinnerRevealed(true), 2810),
+      window.setTimeout(() => {
+        setWinnerRevealed(false);
+        setRound('final');
+      }, 3700),
+    ];
+    return () => timers.forEach((t) => window.clearTimeout(t));
   }, []);
 
-  const isFinal = round === 'final';
+  const isQuarter = round === 'quarter';
+  const isSemi = round === 'semi';
 
   return (
     <div className="w-full h-full flex flex-col justify-between px-3 py-2.5 overflow-hidden">
-      {/* Echter Pokal-Runden-Switcher wie in Pokal.jsx */}
-      <div className="card-surface oct-md h-9 p-1 grid grid-cols-2 gap-1 shrink-0">
-        <div
-          className={`oct-sm h-full flex items-center justify-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider transition-all duration-300 ${
-            !isFinal
-              ? 'oct-bd-none bg-white text-black shadow-sm'
-              : 'oct-bd-none text-[#8b92a5]'
-          }`}
-        >
-          <span>Halbfinale</span>
-        </div>
-        <div
-          className={`oct-sm h-full flex items-center justify-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider transition-all duration-300 ${
-            isFinal
-              ? 'oct-bd-none bg-white text-black shadow-sm'
-              : 'oct-bd-purple text-white bg-[#8b5cf6]/15'
-          }`}
-        >
-          <span className={`w-1.5 h-1.5 hex-beacon shrink-0 ${isFinal ? 'bg-[#8b5cf6]' : 'bg-purple-400'}`} />
-          <span>Finale</span>
-        </div>
+      {/* 3-Runden Pokal-Switcher (Viertelfinale · Halbfinale · Finale) */}
+      <div className="card-surface oct-md h-8 p-1 grid grid-cols-3 gap-1 shrink-0">
+        {POKAL_ROUNDS.map((r) => {
+          const active = round === r.id;
+          return (
+            <div
+              key={r.id}
+              className={`oct-sm h-full flex items-center justify-center gap-1 text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider transition-all duration-300 ${
+                active
+                  ? 'oct-bd-none bg-white text-black shadow-sm'
+                  : r.isFinal
+                    ? 'oct-bd-purple text-white/90 bg-[#8b5cf6]/15'
+                    : 'oct-bd-none text-[#8b92a5]'
+              }`}
+            >
+              {r.isFinal && (
+                <span className={`w-1.5 h-1.5 hex-beacon shrink-0 ${active ? 'bg-[#8b5cf6]' : 'bg-purple-400'}`} />
+              )}
+              <span className="truncate">{r.label}</span>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Echter Pokal-Swipe-Übergang (Halbfinale → Finale) */}
-      <div className="relative flex-1 flex items-center justify-center mt-2 overflow-hidden">
-        <AnimatePresence mode="wait">
-          {!isFinal ? (
+      {/* Nahtloser Pokal-Swipe-Übergang (Viertelfinale → Halbfinale → Finale) */}
+      <div className="relative flex-1 mt-2 overflow-hidden">
+        <AnimatePresence initial={false}>
+          {isQuarter ? (
             <Motion.div
-              key="pokal-semi"
-              initial={{ opacity: 1, x: 0 }}
+              key="pokal-quarter"
+              initial={{ opacity: 0.9, x: 0 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -44 }}
-              transition={{ duration: 0.34, ease: SMOOTH_EASE }}
-              className="w-full flex items-center gap-2"
+              exit={{ opacity: 0, x: -42 }}
+              transition={{ duration: 0.36, ease: SMOOTH_EASE }}
+              className="absolute inset-0 flex items-center gap-2"
             >
               <div className="flex-1 flex flex-col gap-2">
-                <MiniMatchBox p1="Casper" p2="Justin" s1={1518} s2={708} winner={1} color1="#ff5c3e" color2="#4ba6ff" />
-                <MiniMatchBox p1="Ansgar" p2="Marco" s1={1412} s2={980} winner={1} color1="#22c55e" color2="#4ba6ff" />
+                <AnimatedMatchBox
+                  p1="Casper"
+                  p2="Lukas"
+                  start1={610}
+                  start2={580}
+                  s1={1340}
+                  s2={1095}
+                  winner={1}
+                  revealWinner={winnerRevealed}
+                  color1="#ff5c3e"
+                  color2="#4ba6ff"
+                />
+                <AnimatedMatchBox
+                  p1="Ansgar"
+                  p2="Tim"
+                  start1={590}
+                  start2={560}
+                  s1={1285}
+                  s2={1040}
+                  winner={1}
+                  revealWinner={winnerRevealed}
+                  color1="#22c55e"
+                  color2="#4ba6ff"
+                />
               </div>
-              {/* Echte 45°-Chamfer Bracket-Linie wie in Pokal.jsx */}
               <svg width="18" height="72" viewBox="0 0 18 72" className="shrink-0">
                 <polyline
                   points="0,16 9,16 15,23 15,49 9,56 0,56"
                   fill="none"
-                  stroke="#52525b"
+                  stroke={winnerRevealed ? '#8b5cf6' : '#52525b'}
                   strokeWidth="1.8"
+                  className="transition-colors duration-300"
                 />
-                <line x1="15" y1="36" x2="18" y2="36" stroke="#8b5cf6" strokeWidth="1.8" />
+                <line
+                  x1="15"
+                  y1="36"
+                  x2="18"
+                  y2="36"
+                  stroke={winnerRevealed ? '#c4b5fd' : '#52525b'}
+                  strokeWidth="1.8"
+                  className="transition-colors duration-300"
+                />
+              </svg>
+            </Motion.div>
+          ) : isSemi ? (
+            <Motion.div
+              key="pokal-semi"
+              initial={{ opacity: 0, x: 42 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -42 }}
+              transition={{ duration: 0.38, ease: SMOOTH_EASE }}
+              className="absolute inset-0 flex items-center gap-2"
+            >
+              <div className="flex-1 flex flex-col gap-2">
+                <AnimatedMatchBox
+                  p1="Casper"
+                  p2="Justin"
+                  start1={640}
+                  start2={410}
+                  s1={1518}
+                  s2={708}
+                  winner={1}
+                  revealWinner={winnerRevealed}
+                  color1="#ff5c3e"
+                  color2="#4ba6ff"
+                />
+                <AnimatedMatchBox
+                  p1="Ansgar"
+                  p2="Marco"
+                  start1={620}
+                  start2={540}
+                  s1={1412}
+                  s2={980}
+                  winner={1}
+                  revealWinner={winnerRevealed}
+                  color1="#22c55e"
+                  color2="#4ba6ff"
+                />
+              </div>
+              <svg width="18" height="72" viewBox="0 0 18 72" className="shrink-0">
+                <polyline
+                  points="0,16 9,16 15,23 15,49 9,56 0,56"
+                  fill="none"
+                  stroke={winnerRevealed ? '#8b5cf6' : '#52525b'}
+                  strokeWidth="1.8"
+                  className="transition-colors duration-300"
+                />
+                <line
+                  x1="15"
+                  y1="36"
+                  x2="18"
+                  y2="36"
+                  stroke={winnerRevealed ? '#c4b5fd' : '#52525b'}
+                  strokeWidth="1.8"
+                  className="transition-colors duration-300"
+                />
               </svg>
             </Motion.div>
           ) : (
             <Motion.div
               key="pokal-final"
-              initial={{ opacity: 0, x: 44, scale: 0.96 }}
+              initial={{ opacity: 0, x: 42, scale: 0.96 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.42, ease: SMOOTH_EASE }}
-              className="w-full flex flex-col items-center gap-2.5"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-2.5"
             >
-              <MiniMatchBox p1="Casper" p2="Ansgar" color1="#ff5c3e" color2="#22c55e" isFinal />
+              <AnimatedMatchBox p1="Casper" p2="Ansgar" color1="#ff5c3e" color2="#22c55e" isFinal />
               <Motion.div
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.35 }}
+                transition={{ delay: 0.22, duration: 0.35 }}
                 className="oct-pill oct-bd-purple px-3 py-1 bg-[#8b5cf6]/15 text-[10px] font-bold uppercase tracking-wider text-[#c4b5fd]"
               >
                 Sieger sichert Aufstiegschance

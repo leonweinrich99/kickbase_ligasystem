@@ -22,13 +22,15 @@ import accountLogo from './assets/account_logo.png';
 
 // 6 eigene App-Icons auf den exakten, perfekt geraden Eckpunkten eines spitzen
 // Sechsecks (12, 2, 4, 6, 8 und 10 Uhr) rund um das zentrale Ligasystem-Logo.
+const DEFAULT_STEP_MS = 2800;
+
 const ORBIT_ITEMS = [
-  { key: 'liga', label: 'Ligasystem', subtitle: 'Alle 3 Ligen im Überblick', angleDeg: -90, icon: logo, color: '#ff5c3e', tabTourId: 'tab-liga', fallbackSlot: 1, dockDelay: 0.09 },
-  { key: 'live', label: 'Live Punkte', subtitle: 'Wie bei Kickbase Pro', angleDeg: -30, icon: kaderLogo, color: '#ef4444', tabTourId: 'tab-live', fallbackSlot: 2, dockDelay: 0.18 },
-  { key: 'pokal', label: 'Pokalmodus', subtitle: 'Mit Aufstiegschance', angleDeg: 30, icon: pokalLogo, color: '#a855f7', tabTourId: 'tab-pokal', fallbackSlot: 3, dockDelay: 0.27 },
-  { key: 'news', label: 'Newsfeed', subtitle: 'Aktuelle Artikel & dein Weekly', angleDeg: 90, icon: newsLogo, color: '#f97316', tabTourId: 'tab-feed', fallbackSlot: 0, dockDelay: 0 },
-  { key: 'advisor', label: 'Trading Advisor', subtitle: 'Coming Soon', angleDeg: 150, icon: advisorLogo, color: '#22d3ee', tabTourId: null, fallbackSlot: 4, dockDelay: 0 },
-  { key: 'rating', label: 'Eigenes Rating', subtitle: 'Mit deiner FIFA-Karte', angleDeg: 210, icon: accountLogo, color: '#eab308', tabTourId: 'tab-account', fallbackSlot: 4, dockDelay: 0.36 },
+  { key: 'liga', label: 'Ligasystem', subtitle: 'Alle 3 Ligen im Überblick', angleDeg: -90, icon: logo, color: '#ff5c3e', tabTourId: 'tab-liga', fallbackSlot: 1, dockDelay: 0.09, durationMs: DEFAULT_STEP_MS },
+  { key: 'live', label: 'Live Punkte', subtitle: 'Wie bei Kickbase Pro', angleDeg: -30, icon: kaderLogo, color: '#ef4444', tabTourId: 'tab-live', fallbackSlot: 2, dockDelay: 0.18, durationMs: DEFAULT_STEP_MS },
+  { key: 'pokal', label: 'Pokalmodus', subtitle: 'Mit Aufstiegschance', angleDeg: 30, icon: pokalLogo, color: '#a855f7', tabTourId: 'tab-pokal', fallbackSlot: 3, dockDelay: 0.27, durationMs: 5200 },
+  { key: 'news', label: 'Newsfeed', subtitle: 'Aktuelle Artikel & dein Weekly', angleDeg: 90, icon: newsLogo, color: '#f97316', tabTourId: 'tab-feed', fallbackSlot: 0, dockDelay: 0, durationMs: DEFAULT_STEP_MS },
+  { key: 'advisor', label: 'Trading Advisor', subtitle: 'Coming Soon', angleDeg: 150, icon: advisorLogo, color: '#22d3ee', tabTourId: null, fallbackSlot: 4, dockDelay: 0, durationMs: DEFAULT_STEP_MS },
+  { key: 'rating', label: 'Eigenes Rating', subtitle: 'Mit deiner FIFA-Karte', angleDeg: 210, icon: accountLogo, color: '#eab308', tabTourId: 'tab-account', fallbackSlot: 4, dockDelay: 0.36, durationMs: DEFAULT_STEP_MS },
 ];
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
@@ -38,11 +40,20 @@ const ARC_Y_EASE = [0.42, 0.0, 0.2, 1];
 const ORBIT_SPRING = { type: 'spring', stiffness: 125, damping: 19, mass: 0.9 };
 const SPOTLIGHT_SPRING = { type: 'spring', stiffness: 210, damping: 24 };
 
-// Ruhiges, klar nachvollziehbares Timing-Raster (2,80s pro Feature-Showcase)
+// Ruhiges, klar nachvollziehbares Timing-Raster (individuell je Feature, Pokal 5,2s für 3 Runden)
 const INTRO_MS = 650;
 const SPOTLIGHT_START_MS = 1150;
-const SPOTLIGHT_STEP_MS = 2800;
-const CONVERGE_AT_MS = SPOTLIGHT_START_MS + ORBIT_ITEMS.length * SPOTLIGHT_STEP_MS + 150; // 18100ms
+const SPOTLIGHT_TIMELINE = ORBIT_ITEMS.reduce((acc, item) => {
+  const startMs = acc.length === 0
+    ? SPOTLIGHT_START_MS
+    : acc[acc.length - 1].startMs + acc[acc.length - 1].durationMs;
+  acc.push({ startMs, durationMs: item.durationMs });
+  return acc;
+}, []);
+const CONVERGE_AT_MS =
+  SPOTLIGHT_TIMELINE[SPOTLIGHT_TIMELINE.length - 1].startMs +
+  SPOTLIGHT_TIMELINE[SPOTLIGHT_TIMELINE.length - 1].durationMs +
+  150;
 const GATHER_TO_LAUNCH_MS = 540;
 const DOCK_DURATION_S = 0.82;
 
@@ -208,11 +219,11 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
       setPhase('orbit');
     }, INTRO_MS));
 
-    // Ruhiger Spotlight- & Preview-Durchlauf (2,80s pro Feature)
+    // Ruhiger Spotlight- & Preview-Durchlauf (jeweils mit eigener Feature-Dauer)
     for (let i = 0; i < ORBIT_ITEMS.length; i += 1) {
       timers.push(setTimeout(() => {
         setActiveIdx(i);
-      }, SPOTLIGHT_START_MS + i * SPOTLIGHT_STEP_MS));
+      }, SPOTLIGHT_TIMELINE[i].startMs));
     }
 
     // Phase 3: Durchlauf-Ende nutzt exakt denselben Übergang wie der "In die App"-Button
@@ -343,7 +354,7 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
             }}
             style={{ transformOrigin: `${center}px ${center}px` }}
             transition={{
-              pathLength: { duration: SPOTLIGHT_STEP_MS / 1000, ease: 'linear' },
+              pathLength: { duration: (activeItem?.durationMs || DEFAULT_STEP_MS) / 1000, ease: 'linear' },
               scale: { duration: isLeaving ? 0.3 : 0.72, ease: CONVERGE_EASE },
               opacity: { duration: isLeaving ? 0.22 : 0.35, ease: SMOOTH_EASE },
             }}
@@ -618,7 +629,7 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
                     style={{ backgroundColor: item.color }}
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
-                    transition={{ duration: SPOTLIGHT_STEP_MS / 1000, ease: 'linear' }}
+                    transition={{ duration: item.durationMs / 1000, ease: 'linear' }}
                   />
                 )}
               </div>
