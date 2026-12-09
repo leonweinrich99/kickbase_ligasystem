@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T19:05:00.000Z",
+  "updatedAt": "2026-12-09T15:38:47.845Z",
   "ticker": [
     {
       "tag": "MAKRO",
@@ -231,6 +231,233 @@
     }
   ],
   "articles": [
+    {
+      "slug": "wsj-dezember-blase-overpay-im-saisonendspurt",
+      "category": "trading",
+      "featured": true,
+      "edition": "Market Desk · Spezialanalyse",
+      "date": "2026-12-09",
+      "readTimeMin": 5,
+      "author": "The Trading Journal",
+      "kicker": "MARKET DESK · SPEZIALANALYSE",
+      "title": "Die Dezember-Blase: Warum der Overpay im Saisonendspurt explodiert",
+      "subtitle": "Alle 15 höchsten Overpays der gesamten Saison fielen in den letzten acht Tagen. Kurz vor dem Hinrunden-Reset nach Spieltag 14 verdreifachen sich die Aufschläge für Topspieler – unsere Auswertung von 1.864 Marktkäufen zeigt die Anatomie der Endspurt-Inflation und was Manager daraus lernen können.",
+      "heroStats": [
+        {
+          "label": "Ø OVP Dez (≥10M €)",
+          "value": "+16,7 %"
+        },
+        {
+          "label": "Neuer Saisonrekord",
+          "value": "+10,10M €"
+        },
+        {
+          "label": "Dez-Overpay (9 Tage)",
+          "value": "270,72M €"
+        }
+      ],
+      "tags": [
+        "Wall Street",
+        "Overpay",
+        "Saisonendspurt",
+        "Leon Weinrich",
+        "Justin",
+        "leongarcon"
+      ],
+      "image": "/feed-images/wsj-dezember-blase.jpg",
+      "sections": [
+        {
+          "heading": "Die U-Kurve der Saison – und der Dezember-Schock",
+          "paragraphs": [
+            "Wer den Transfermarkt über die gesamte Hinrunde hinweg vermisst, sieht kein gleichmäßiges Rauschen, sondern eine lehrbuchhafte U-Kurve mit einem extremen Ausschlag auf den letzten Metern. Zum Saisonstart im August herrschte klassische Aufbau-Euphorie: Der gewichtete Overpay über alle Marktkäufe lag bei +13,2 Prozent (bei Spielern ab 10 Mio. € Marktwert bei +8,5 Prozent).",
+            "Danach kühlte der Markt spürbar ab. Im September sank der gewichtete Aufschlag auf +10,0 Prozent, im Oktober erreichte das Ligasystem seinen vernünftigsten Punkt: nur noch +8,4 Prozent über alle Transfers und gerade einmal +5,3 Prozent (Median +4,1 %) für echte Starspieler ab 10 Mio. € Marktwert. Selbst im November blieb der Markt mit +9,5 Prozent (Topspieler +6,5 %) vergleichsweise diszipliniert – kein einziger 10-Millionen-Spieler ging im gesamten November mit mehr als 30 Prozent Overpay über den Tisch.",
+            "Und dann kam der Dezember: Innerhalb von gerade einmal neun Tagen (1. bis 9. Dezember) schoss der gewichtete Overpay über alle Marktkäufe auf +19,8 Prozent hoch. Noch dramatischer ist der Sprung im Premium-Segment (Marktwert ≥ 10 Mio. €): Dort verdreifachte sich der Aufschlag gegenüber dem Oktober auf +16,7 Prozent – im Schnitt zahlten Manager plötzlich +3,53 Mio. € über Marktwert pro Starspieler (im Oktober: +1,01 Mio. €). Insgesamt verbrannten die drei Ligen in den ersten neun Dezembertagen 270,72 Mio. € reinen Overpay."
+          ],
+          "table": {
+            "caption": "Overpay-Entwicklung über die Hinrunde (1.864 Marktkäufe mit Marktwert, alle 3 Ligen)",
+            "columns": [
+              "Phase",
+              "Deals",
+              "Gew. OVP (alle)",
+              "Gew. OVP (≥10M)",
+              "Ø OVP (≥10M)",
+              "≥20 % OVP"
+            ],
+            "rows": [
+              [
+                "August (Start)",
+                "149",
+                "+13,2 %",
+                "+8,5 %",
+                "+1,57M €",
+                "9,1 %"
+              ],
+              [
+                "September (Frühphase)",
+                "569",
+                "+10,0 %",
+                "+6,7 %",
+                "+1,24M €",
+                "6,9 %"
+              ],
+              [
+                "Oktober (Tiefpunkt)",
+                "548",
+                "+8,4 %",
+                "+5,3 %",
+                "+1,01M €",
+                "3,8 %"
+              ],
+              [
+                "November (Stabil)",
+                "479",
+                "+9,5 %",
+                "+6,5 %",
+                "+1,32M €",
+                "3,9 %"
+              ],
+              [
+                "Dezember (1.–9.12.)",
+                "119",
+                "+19,8 %",
+                "+16,7 %",
+                "+3,53M €",
+                "29,2 %"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Alle 15 Rekord-Overpays der Saison fielen in einer einzigen Woche",
+          "paragraphs": [
+            "Wie radikal der Regimewechsel am Markt ist, zeigt ein einzelner Fakt: Über die gesamten ersten dreieinhalb Monate (August bis Ende November, 1.745 Marktkäufe) lag der höchste absolute Overpay der Saison bei +5,86 Mio. € (kushler für Konstantelias am 28. August). Seit dem 2. Dezember wurde diese Bestmarke fünfzehnmal hintereinander gebrochen.",
+            "Besonders symbolträchtig ist der neue Allzeit-Spitzenreiter: Ausgerechnet Leon Weinrich – bis Ende November mit +10,2 Prozent Durchschnitts-Overpay der Inbegriff der Preisdisziplin in Liga 1 – legte am 8. Dezember 45,00 Mio. € für Serhou Guirassy (Marktwert 34,90 Mio. €) auf den Tisch: +10,10 Mio. € (+28,9 %) und damit der erste zweistellige Millionen-Overpay der Saison. Nur einen Tag später zog leongarcon in Liga 2 mit +9,92 Mio. € (+39,8 %) für Ebnoutalib fast gleich."
+          ],
+          "table": {
+            "caption": "Die höchsten Overpays der Dezember-Welle (Stand 09.12.2026)",
+            "columns": [
+              "Datum",
+              "Liga",
+              "Manager → Spieler",
+              "Preis (MW)",
+              "Overpay"
+            ],
+            "rows": [
+              [
+                "08.12.",
+                "L1",
+                "Leon Weinrich → Guirassy",
+                "45,00M (34,90M)",
+                "+10,10M (+28,9 %)"
+              ],
+              [
+                "09.12.",
+                "L2",
+                "leongarcon → Ebnoutalib",
+                "34,88M (24,95M)",
+                "+9,92M (+39,8 %)"
+              ],
+              [
+                "08.12.",
+                "L1",
+                "Justin → Grifo",
+                "12,60M (3,41M)",
+                "+9,19M (+269,0 %)"
+              ],
+              [
+                "03.12.",
+                "L1",
+                "Justin → Sosa",
+                "21,30M (12,54M)",
+                "+8,76M (+69,8 %)"
+              ],
+              [
+                "02.12.",
+                "L1",
+                "Vinnie JR → Bischof",
+                "30,05M (21,50M)",
+                "+8,55M (+39,7 %)"
+              ],
+              [
+                "03.12.",
+                "L1",
+                "Wat Mamba → Tapsoba",
+                "33,56M (25,19M)",
+                "+8,38M (+33,3 %)"
+              ],
+              [
+                "03.12.",
+                "L2",
+                "JulianD47 → García",
+                "49,00M (40,71M)",
+                "+8,29M (+20,4 %)"
+              ],
+              [
+                "06.12.",
+                "L2",
+                "Ansgar Trinkmann → Díaz",
+                "51,70M (43,67M)",
+                "+8,03M (+18,4 %)"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Warum der Overpay genau am Saisonende explodiert",
+          "paragraphs": [
+            "Die Dezember-Blase ist kein Zufall und auch keine kollektive Unvernunft – sie folgt drei klaren ökonomischen Gesetzen der Kickbase-Endgame-Phase. Erstens fällt der Zeitwert des Geldes auf Null: Nach Spieltag 14 endet die Hinrunde mit dem Reset. Im September oder Oktober tut ein 9-Millionen-Overpay richtig weh, weil dieses Kapital über zehn weitere Spieltage fehlt, um Marktwertgewinne zu erwirtschaften. Zwei Spieltage vor Schluss existiert diese Opportunitätskosten-Rechnung nicht mehr – jeder Euro, der am 14. Spieltag ungenutzt auf dem Konto liegt, verpufft wertlos. Kapitalerhalt wird komplett durch Grenzpunkte ersetzt.",
+            "Zweitens prallt maximale Geldmenge auf einen leergefegten Markt: Über zwölf Spieltage haben sich durch Trading-Gewinne und Spieltagsprämien gigantische Budgets angesammelt, während fast alle Stammkräfte längst fest in den Kadern geparkt sind. Kommt dann durch die 250-Punkte-MVP-Regel oder einen späten Verkauf doch noch ein Star auf den Markt, treffen prall gefüllte Kriegskassen auf ein winziges Angebot – klassische Hyperinflation.",
+            "Drittens wirkt der Tabellendruck als Brandbeschleuniger. In Liga 1 (+27,4 % im Dezember, 152,45M € OVP) trennen Esel (12.335 Pkt) und Justin (12.310 Pkt) winzige 25 Punkte im Titelkampf – Justin feuert prompt +37,44M € Overpay (+44,7 %) in neun Deals raus. Unten kämpft Wat Mamba (Platz 8, 9.650 Pkt) mit nur 114 Punkten Rückstand auf Mo6 (9.764 Pkt) ums Überleben und legt +35,36M € (+53,2 %) in fünf Transfers drauf, während Mo6 mit +17,16M € kontert. In Liga 2 (+17,1 %, 89,60M €) liefern sich leongarcon (12.688) und Stomping Tantrum (12.677) ein 11-Punkte-Duell, dahinter liegen J0tt, Ansgar Trinkmann und franzi__j innerhalb von 100 Punkten. Und Liga 3 (+10,0 %, 28,68M €) liefert die Gegenprobe: Wo casper mit 459 Punkten Vorsprung und Geißbock mit 656 Punkten Polster auf Platz 3 enteilt sind, bleibt selbst der reichste Manager der Liga cool (casper: nur +10,5 % OVP über 11 Deals)."
+          ],
+          "table": {
+            "caption": "Ligenvergleich im Dezember: Wo die Tabelle brennt, brennen die Gebote",
+            "columns": [
+              "Liga",
+              "Okt-OVP",
+              "Dez-OVP",
+              "Dez-Summe",
+              "Haupttreiber"
+            ],
+            "rows": [
+              [
+                "Liga 1",
+                "+8,8 %",
+                "+27,4 %",
+                "152,45M €",
+                "25-Pkt-Titelkampf & 114-Pkt-Abstiegskampf"
+              ],
+              [
+                "Liga 2",
+                "+7,8 %",
+                "+17,1 %",
+                "89,60M €",
+                "11-Pkt-Spitzenduell & 100-Pkt-Kampf um Platz 3"
+              ],
+              [
+                "Liga 3",
+                "+8,6 %",
+                "+10,0 %",
+                "28,68M €",
+                "Klare Abstände an der Spitze"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Vier Lehren für die nächste Saison",
+          "paragraphs": [
+            "Erstens – antizyklisch kaufen und die Oktober-Delle nutzen: Wer seinen Kernkader in der ruhigen Saisonmitte (Spieltage 5 bis 9) zusammenstellt, zahlt für Topspieler nur rund ein Drittel der Endspurt-Aufschläge (+5,3 % statt +16,7 %). Im Dezember baut man keinen Kader mehr auf – dort kauft man nur noch das letzte fehlende Puzzleteil.",
+            "Zweitens – frühe Disziplin finanziert späte Dominanz: Der Fall Leon Weinrich zeigt das perfekte Timing. Über drei Monate hinweg sparsam traden (+10,2 % Ø Overpay) und erst dann die volle Feuerkraft auf den Tisch legen (+10,10M € für Guirassy), wenn es um alles geht. Wer schon im September blind überzahlt, hat im Endspurt schlicht keine Munition mehr.",
+            "Drittens – im Endspurt die Sparsamkeit bewusst abschalten: In den letzten zwei bis drei Spieltagen vor dem Reset ist vernünftiges Bieten (+5 %) oft der teuerste Fehler überhaupt. Wenn das Budget ohnehin verfällt, gewinnt nicht der sparsamste Bieter, sondern derjenige, der sein freies Kapital konsequent in sichere Startelf-Punkte umwandelt.",
+            "Viertens – aber nur Sofortpunkte überbezahlen, keine Projekte: Hoher Overpay im Dezember lohnt sich ausschließlich für Spieler mit sofortigem Stammplatz und klarem Punkte-Floor an den letzten Spieltagen. Marktwert-Spekulationen oder angeschlagene Rückkehrer haben kurz vor dem Reset keinen Horizont mehr, um ihren Aufpreis wieder einzuspielen."
+          ],
+          "quote": {
+            "text": "Die Dezember-Blase ist kein Marktversagen, sondern die logische Konsequenz des Reset-Formats. Wer im Herbst diszipliniert Kapital aufbaut, im Oktober günstig einkauft und im Dezember furchtlos all-in geht, schlägt den Markt gleich zweimal.",
+            "attribution": "The Trading Journal · Market Desk"
+          }
+        }
+      ]
+    },
     {
       "slug": "pokal-halbfinale-casper-stuerzt-justin-ulreich-coup-ansgar",
       "category": "pokal",
@@ -614,10 +841,42 @@
               "Bestspiel"
             ],
             "rows": [
-              ["2023/24", "21 (6)", "841", "638", "30,4 / 38,8", "1", "119 Pkt (ST 34 · SGE)"],
-              ["2024/25", "30 (20)", "2.256", "2.159", "72,0 / 90,1", "9", "150 Pkt (ST 13 · KIE)"],
-              ["2025/26", "33 (31)", "2.910", "2.839", "86,0 / 89,4", "11", "175 Pkt (ST 13 · SGE)"],
-              ["2026/27*", "8 (2)", "371", "312", "39,0 / 82,0", "1", "109 Pkt (ST 1 · BMG)"]
+              [
+                "2023/24",
+                "21 (6)",
+                "841",
+                "638",
+                "30,4 / 38,8",
+                "1",
+                "119 Pkt (ST 34 · SGE)"
+              ],
+              [
+                "2024/25",
+                "30 (20)",
+                "2.256",
+                "2.159",
+                "72,0 / 90,1",
+                "9",
+                "150 Pkt (ST 13 · KIE)"
+              ],
+              [
+                "2025/26",
+                "33 (31)",
+                "2.910",
+                "2.839",
+                "86,0 / 89,4",
+                "11",
+                "175 Pkt (ST 13 · SGE)"
+              ],
+              [
+                "2026/27*",
+                "8 (2)",
+                "371",
+                "312",
+                "39,0 / 82,0",
+                "1",
+                "109 Pkt (ST 1 · BMG)"
+              ]
             ]
           }
         },
@@ -638,16 +897,76 @@
               "Punkte"
             ],
             "rows": [
-              ["1", "H vs. M'gladbach (3:0)", "Startelf", "97", "109"],
-              ["2", "A vs. Bremen (1:3)", "Startelf", "99", "55"],
-              ["3", "H vs. Hamburger SV (5:0)", "Bank", "0", "–"],
-              ["4", "A vs. Leverkusen (0:2)", "Eingewechselt", "27", "11"],
-              ["5", "H vs. Frankfurt (6:0)", "Eingewechselt", "35", "44"],
-              ["6", "A vs. Bayern (1:6)", "Eingewechselt", "49", "3"],
-              ["7", "H vs. Elversberg (4:0)", "Eingewechselt", "24", "33"],
-              ["8", "A vs. Schalke 04 (2:0)", "Eingewechselt", "7", "17"],
-              ["9", "H vs. Augsburg (5:2)", "Bank", "0", "–"],
-              ["10", "A vs. Union Berlin (5:1)", "Eingewechselt", "33", "40"]
+              [
+                "1",
+                "H vs. M'gladbach (3:0)",
+                "Startelf",
+                "97",
+                "109"
+              ],
+              [
+                "2",
+                "A vs. Bremen (1:3)",
+                "Startelf",
+                "99",
+                "55"
+              ],
+              [
+                "3",
+                "H vs. Hamburger SV (5:0)",
+                "Bank",
+                "0",
+                "–"
+              ],
+              [
+                "4",
+                "A vs. Leverkusen (0:2)",
+                "Eingewechselt",
+                "27",
+                "11"
+              ],
+              [
+                "5",
+                "H vs. Frankfurt (6:0)",
+                "Eingewechselt",
+                "35",
+                "44"
+              ],
+              [
+                "6",
+                "A vs. Bayern (1:6)",
+                "Eingewechselt",
+                "49",
+                "3"
+              ],
+              [
+                "7",
+                "H vs. Elversberg (4:0)",
+                "Eingewechselt",
+                "24",
+                "33"
+              ],
+              [
+                "8",
+                "A vs. Schalke 04 (2:0)",
+                "Eingewechselt",
+                "7",
+                "17"
+              ],
+              [
+                "9",
+                "H vs. Augsburg (5:2)",
+                "Bank",
+                "0",
+                "–"
+              ],
+              [
+                "10",
+                "A vs. Union Berlin (5:1)",
+                "Eingewechselt",
+                "33",
+                "40"
+              ]
             ]
           }
         },
@@ -674,13 +993,69 @@
               "S11-Status"
             ],
             "rows": [
-              ["Antonio Nusa (#7)", "781", "1.883", "188", "5 / 7", "33,33M €", "Sicher"],
-              ["Brajan Gruda (#10)", "549", "1.132", "142", "1 / 5", "22,94M €", "Sicher"],
-              ["Ezechiel Banzuzi (#6)", "792", "1.000", "100", "2 / 2", "14,98M €", "Unsicher"],
-              ["Neil El Aynaoui (#21)", "786", "905", "101", "0 / 1", "17,86M €", "Sicher"],
-              ["Rocco Reitz (#20)", "328", "557", "93", "2 / 0", "7,39M €", "Unsicher"],
-              ["Christoph Baumgartner (#14)", "148", "385", "96", "2 / 0", "15,22M €", "Unsicher"],
-              ["Nicolas Seiwald (#13)", "371", "312", "39", "0 / 0", "2,30M €", "Unwahrsch."]
+              [
+                "Antonio Nusa (#7)",
+                "781",
+                "1.883",
+                "188",
+                "5 / 7",
+                "33,33M €",
+                "Sicher"
+              ],
+              [
+                "Brajan Gruda (#10)",
+                "549",
+                "1.132",
+                "142",
+                "1 / 5",
+                "22,94M €",
+                "Sicher"
+              ],
+              [
+                "Ezechiel Banzuzi (#6)",
+                "792",
+                "1.000",
+                "100",
+                "2 / 2",
+                "14,98M €",
+                "Unsicher"
+              ],
+              [
+                "Neil El Aynaoui (#21)",
+                "786",
+                "905",
+                "101",
+                "0 / 1",
+                "17,86M €",
+                "Sicher"
+              ],
+              [
+                "Rocco Reitz (#20)",
+                "328",
+                "557",
+                "93",
+                "2 / 0",
+                "7,39M €",
+                "Unsicher"
+              ],
+              [
+                "Christoph Baumgartner (#14)",
+                "148",
+                "385",
+                "96",
+                "2 / 0",
+                "15,22M €",
+                "Unsicher"
+              ],
+              [
+                "Nicolas Seiwald (#13)",
+                "371",
+                "312",
+                "39",
+                "0 / 0",
+                "2,30M €",
+                "Unwahrsch."
+              ]
             ]
           }
         },
@@ -862,15 +1237,105 @@
               "EFF"
             ],
             "rows": [
-              ["1.", "Justin", "90", "95", "92", "87", "92", "79", "86"],
-              ["2.", "Esel", "88", "85", "90", "89", "90", "93", "85"],
-              ["3.", "Blake", "85", "93", "85", "67", "93", "92", "82"],
-              ["4.", "Vinnie JR", "85", "87", "83", "80", "87", "83", "88"],
-              ["5.", "Leon Weinrich", "84", "84", "75", "95", "73", "87", "92"],
-              ["6.", "DeinHomieEnobi", "78", "62", "92", "94", "58", "80", "90"],
-              ["7.", "Wat Mamba", "66", "61", "65", "65", "67", "78", "67"],
-              ["8.", "Mo6", "60", "62", "58", "52", "76", "54", "52"],
-              ["9.", "Curl3z", "52", "51", "51", "53", "51", "51", "52"]
+              [
+                "1.",
+                "Justin",
+                "90",
+                "95",
+                "92",
+                "87",
+                "92",
+                "79",
+                "86"
+              ],
+              [
+                "2.",
+                "Esel",
+                "88",
+                "85",
+                "90",
+                "89",
+                "90",
+                "93",
+                "85"
+              ],
+              [
+                "3.",
+                "Blake",
+                "85",
+                "93",
+                "85",
+                "67",
+                "93",
+                "92",
+                "82"
+              ],
+              [
+                "4.",
+                "Vinnie JR",
+                "85",
+                "87",
+                "83",
+                "80",
+                "87",
+                "83",
+                "88"
+              ],
+              [
+                "5.",
+                "Leon Weinrich",
+                "84",
+                "84",
+                "75",
+                "95",
+                "73",
+                "87",
+                "92"
+              ],
+              [
+                "6.",
+                "DeinHomieEnobi",
+                "78",
+                "62",
+                "92",
+                "94",
+                "58",
+                "80",
+                "90"
+              ],
+              [
+                "7.",
+                "Wat Mamba",
+                "66",
+                "61",
+                "65",
+                "65",
+                "67",
+                "78",
+                "67"
+              ],
+              [
+                "8.",
+                "Mo6",
+                "60",
+                "62",
+                "58",
+                "52",
+                "76",
+                "54",
+                "52"
+              ],
+              [
+                "9.",
+                "Curl3z",
+                "52",
+                "51",
+                "51",
+                "53",
+                "51",
+                "51",
+                "52"
+              ]
             ]
           }
         },
@@ -893,14 +1358,94 @@
               "EFF"
             ],
             "rows": [
-              ["1.", "Stomping Tantrum", "93", "94", "94", "95", "92", "88", "92"],
-              ["2.", "leongarcon", "90", "92", "93", "85", "91", "97", "84"],
-              ["3.", "J0tt", "85", "87", "83", "76", "93", "88", "85"],
-              ["4.", "franzi__j", "81", "81", "79", "84", "82", "72", "84"],
-              ["5.", "Ansgar Trinkmann", "78", "71", "80", "90", "68", "75", "86"],
-              ["6.", "JulianD47", "74", "81", "65", "74", "74", "68", "79"],
-              ["7.", "AchtSieben", "58", "56", "64", "54", "57", "63", "51"],
-              ["8.", "CarlCarlsenCarlsen", "51", "51", "51", "51", "51", "51", "55"]
+              [
+                "1.",
+                "Stomping Tantrum",
+                "93",
+                "94",
+                "94",
+                "95",
+                "92",
+                "88",
+                "92"
+              ],
+              [
+                "2.",
+                "leongarcon",
+                "90",
+                "92",
+                "93",
+                "85",
+                "91",
+                "97",
+                "84"
+              ],
+              [
+                "3.",
+                "J0tt",
+                "85",
+                "87",
+                "83",
+                "76",
+                "93",
+                "88",
+                "85"
+              ],
+              [
+                "4.",
+                "franzi__j",
+                "81",
+                "81",
+                "79",
+                "84",
+                "82",
+                "72",
+                "84"
+              ],
+              [
+                "5.",
+                "Ansgar Trinkmann",
+                "78",
+                "71",
+                "80",
+                "90",
+                "68",
+                "75",
+                "86"
+              ],
+              [
+                "6.",
+                "JulianD47",
+                "74",
+                "81",
+                "65",
+                "74",
+                "74",
+                "68",
+                "79"
+              ],
+              [
+                "7.",
+                "AchtSieben",
+                "58",
+                "56",
+                "64",
+                "54",
+                "57",
+                "63",
+                "51"
+              ],
+              [
+                "8.",
+                "CarlCarlsenCarlsen",
+                "51",
+                "51",
+                "51",
+                "51",
+                "51",
+                "51",
+                "55"
+              ]
             ]
           }
         },
@@ -923,15 +1468,105 @@
               "EFF"
             ],
             "rows": [
-              ["1.", "Geißbock", "94", "94", "96", "92", "94", "98", "94"],
-              ["2.", "casper", "87", "93", "94", "97", "67", "66", "92"],
-              ["3.", "Sebastian", "83", "92", "87", "63", "95", "88", "68"],
-              ["4.", "Puliester", "81", "85", "83", "93", "63", "60", "95"],
-              ["5.", "kushler", "79", "77", "77", "83", "72", "81", "89"],
-              ["6.", "KönigMichi", "72", "79", "69", "57", "94", "68", "60"],
-              ["7.", "Fynn", "62", "59", "63", "56", "66", "73", "61"],
-              ["8.", "Marci", "59", "53", "54", "59", "75", "61", "54"],
-              ["9.", "Flocke", "54", "52", "52", "58", "51", "55", "55"]
+              [
+                "1.",
+                "Geißbock",
+                "94",
+                "94",
+                "96",
+                "92",
+                "94",
+                "98",
+                "94"
+              ],
+              [
+                "2.",
+                "casper",
+                "87",
+                "93",
+                "94",
+                "97",
+                "67",
+                "66",
+                "92"
+              ],
+              [
+                "3.",
+                "Sebastian",
+                "83",
+                "92",
+                "87",
+                "63",
+                "95",
+                "88",
+                "68"
+              ],
+              [
+                "4.",
+                "Puliester",
+                "81",
+                "85",
+                "83",
+                "93",
+                "63",
+                "60",
+                "95"
+              ],
+              [
+                "5.",
+                "kushler",
+                "79",
+                "77",
+                "77",
+                "83",
+                "72",
+                "81",
+                "89"
+              ],
+              [
+                "6.",
+                "KönigMichi",
+                "72",
+                "79",
+                "69",
+                "57",
+                "94",
+                "68",
+                "60"
+              ],
+              [
+                "7.",
+                "Fynn",
+                "62",
+                "59",
+                "63",
+                "56",
+                "66",
+                "73",
+                "61"
+              ],
+              [
+                "8.",
+                "Marci",
+                "59",
+                "53",
+                "54",
+                "59",
+                "75",
+                "61",
+                "54"
+              ],
+              [
+                "9.",
+                "Flocke",
+                "54",
+                "52",
+                "52",
+                "58",
+                "51",
+                "55",
+                "55"
+              ]
             ]
           }
         }
