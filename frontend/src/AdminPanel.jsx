@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { collection, onSnapshot, doc, updateDoc, deleteField, query, orderBy, writeBatch } from 'firebase/firestore';
-import { Check, X, AlertTriangle, MoreVertical, RefreshCw, CheckCircle2, XCircle, Clock, Bell, BarChart3, Users, UserCheck } from './ui/icons';
+import { Check, X, AlertTriangle, MoreVertical, RefreshCw, CheckCircle2, XCircle, Clock, Bell, BarChart3, Users, UserCheck, Wallet } from './ui/icons';
 import { db } from './firebase';
 import { useAuth } from './AuthContext';
 import PushNotificationCard from './PushNotificationCard';
@@ -17,6 +17,8 @@ import StatusPill from './ui/StatusPill';
 import adminLogo from './assets/admin_logo.png';
 import archiveLogo from './assets/archive_logo.png';
 import AdminApplicationsCard, { ApplicationCard } from './AdminApplicationsCard';
+import AdminEntryFeeCard from './AdminEntryFeeCard';
+import { getEntryFeeStatus } from './entryFeeConfig';
 
 const STATUS_VARIANTS = { approved: 'green', pending: 'yellow', rejected: 'red' };
 const STATUS_ICONS = { approved: CheckCircle2, pending: Clock, rejected: XCircle };
@@ -268,6 +270,7 @@ const AdminPanel = () => {
   const filteredUsers = users.filter(u => filter === 'all' || (filter === 'admin' ? u.role === 'admin' : filter === 'unlinked' ? !u.kickbaseId : filter === 'changeRequests' ? Boolean(u.kickbaseChangeRequest) : u.status === filter));
   const pendingCount = users.filter(u => u.status === 'pending').length;
   const openApplicationsCount = users.filter(u => u.application && u.status === 'pending').length;
+  const claimedEntryFeeCount = users.filter(u => u.status === 'approved' && getEntryFeeStatus(u) === 'claimed').length;
   const adminCount = users.filter(u => u.role === 'admin').length;
   const unlinkedCount = users.filter(u => !u.kickbaseId).length;
   const changeRequestsCount = users.filter(u => u.kickbaseChangeRequest).length;
@@ -332,8 +335,8 @@ const AdminPanel = () => {
           </div>
         )}
 
-        {/* Haupt-Tabs: Nutzung, Nutzer, Bewerbungen, Push */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+        {/* Haupt-Tabs: Nutzung, Nutzer, Bewerbungen, Startgeld, Push */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-6">
           <button
             type="button"
             onClick={() => setActiveTab('analytics')}
@@ -372,6 +375,23 @@ const AdminPanel = () => {
             {openApplicationsCount > 0 && (
               <span className={`oct-sm oct-bd-none shrink-0 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-black flex items-center justify-center tracking-normal ${activeTab === 'applications' ? 'bg-white text-[#ff5c3e]' : 'bg-[#ff5c3e] text-white'}`}>
                 {openApplicationsCount}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('entryFee')}
+            className={`relative flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-[10px] sm:text-[11px] font-black uppercase tracking-widest border transition-all cursor-pointer ${
+              activeTab === 'entryFee'
+                ? 'bg-[#ff5c3e] text-white border-[#ff5c3e]'
+                : 'bg-[#171717] border-[#2e2e2e] text-[#8b92a5] hover:text-white'
+            }`}
+          >
+            <Wallet size={14} className="shrink-0" />
+            <span className="truncate">Startgeld</span>
+            {claimedEntryFeeCount > 0 && (
+              <span className={`oct-sm oct-bd-none shrink-0 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-black flex items-center justify-center tracking-normal ${activeTab === 'entryFee' ? 'bg-white text-[#ff5c3e]' : 'bg-yellow-500 text-black'}`}>
+                {claimedEntryFeeCount}
               </span>
             )}
           </button>
@@ -418,6 +438,8 @@ const AdminPanel = () => {
           </div>
         ) : activeTab === 'applications' ? (
           <AdminApplicationsCard users={users} loading={loading} onSetStatus={setStatus} />
+        ) : activeTab === 'entryFee' ? (
+          <AdminEntryFeeCard users={users} loading={loading} />
         ) : activeTab === 'analytics' ? (
           <AdminAnalyticsCard users={users} />
         ) : (

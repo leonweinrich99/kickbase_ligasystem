@@ -13,6 +13,7 @@ import remindersLogo from './assets/reminders_logo.png';
 import advisorLogo from './assets/advisor_logo.png';
 import adminLogo from './assets/admin_logo.png';
 import { SeasonSnapshot } from './AccountStats';
+import EntryFeeCard from './EntryFeeCard';
 import TabPageHeader from './ui/TabPageHeader';
 
 const BentoTile = ({ to, image, label, subtitle, accentBorder }) => (
@@ -108,7 +109,10 @@ const Account = () => {
           </div>
         )}
 
-        {/* 2. 2x2 Bento-Grid: Liga & Mehr */}
+        {/* 2. Startgeld-Pool (PayPal) */}
+        <EntryFeeCard />
+
+        {/* 3. 2x2 Bento-Grid: Liga & Mehr */}
         <div className="mb-5" data-tour="account-menu">
           <div className="text-[10px] font-black uppercase tracking-[0.16em] text-[#626978] mb-2.5 px-1">
             Liga & Mehr
