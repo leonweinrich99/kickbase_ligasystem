@@ -8,7 +8,7 @@ import {
   updateProfile,
   signOut as firebaseSignOut
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import { auth, db, googleProvider, isFirebaseConfigured } from './firebase';
 import { initForegroundPushListener } from './pushNotifications';
 
@@ -66,6 +66,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(isFirebaseConfigured);
   const [authError, setAuthError] = useState(null);
   const pendingDisplayNameRef = useRef(null);
+  const autoLinkAttemptRef = useRef(null);
 
   useEffect(() => {
     if (!isFirebaseConfigured) {
@@ -147,6 +148,47 @@ export const AuthProvider = ({ children }) => {
       unsubscribeAuth();
     };
   }, []);
+
+  // Automatische Kickbase-Verknüpfung für angenommene Bewerber: Sobald der
+  // hinterlegte Kickbase-Name (aus dem Profil oder der Bewerbung) nach dem
+  // Saison-Reset eindeutig in data.json auftaucht, wird kickbaseId automatisch
+  // gesetzt – damit erkennt die App selbstständig Liga, Kader und Pokal.
+  useEffect(() => {
+    if (!user?.uid || profile?.status !== 'approved' || profile?.kickbaseId) return undefined;
+    const candidateName = (profile?.kickbaseName || profile?.application?.kickbaseName || '').trim();
+    if (!candidateName) return undefined;
+
+    const attemptKey = `${user.uid}:${candidateName.toLowerCase()}`;
+    if (autoLinkAttemptRef.current === attemptKey) return undefined;
+    autoLinkAttemptRef.current = attemptKey;
+
+    let cancelled = false;
+    fetch('/data.json')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (cancelled || !json) return;
+        const target = candidateName.toLowerCase();
+        const matches = [];
+        (json.leagues || []).forEach((league) => {
+          (league.users || []).forEach((u) => {
+            if (String(u.name || '').trim().toLowerCase() === target) {
+              matches.push(u);
+            }
+          });
+        });
+        if (matches.length === 1) {
+          updateDoc(doc(db, 'users', user.uid), {
+            kickbaseId: String(matches[0].id),
+            kickbaseName: matches[0].name,
+          }).catch(() => {});
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.uid, profile?.status, profile?.kickbaseId, profile?.kickbaseName, profile?.application?.kickbaseName]);
 
   const signInWithGoogle = useCallback(async () => {
     setAuthError(null);

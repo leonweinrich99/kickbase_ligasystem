@@ -236,7 +236,15 @@ const AdminPanel = () => {
   }
 
   const setStatus = (id, status) => {
-    updateDoc(doc(db, 'users', id), { status });
+    const patch = { status };
+    if (status === 'approved') {
+      const target = users.find((u) => u.id === id);
+      const appKickbaseName = target?.application?.kickbaseName?.trim();
+      if (!target?.kickbaseName && appKickbaseName) {
+        patch.kickbaseName = appKickbaseName;
+      }
+    }
+    updateDoc(doc(db, 'users', id), patch);
     setOpenMenuId(null);
   };
   const setRole = (id, role) => {

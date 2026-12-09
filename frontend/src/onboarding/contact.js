@@ -24,7 +24,24 @@ export function normalizePhone(raw) {
 
 export const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(value || '').trim());
 
-export const whatsappLink = (phone) => {
+export const APP_PWA_URL = 'https://kickbase-ligasystem.vercel.app';
+
+export function buildWelcomeWhatsappText(application) {
+  const firstName = String(application?.name || '').trim().split(/\s+/)[0];
+  const greeting = firstName ? `Hey ${firstName}!` : 'Hey!';
+  return [
+    `${greeting} Willkommen im Kickbase Ligasystem – dein Account ist jetzt freigeschaltet 🎉`,
+    '',
+    `Hier geht's direkt zur App: ${APP_PWA_URL}`,
+    'Tipp: Die App funktioniert am besten, wenn du sie dir wie im Tutorial gezeigt auf deinen Homescreen legst (PWA).',
+    '',
+    'Sobald der Reset zur neuen Saison gestartet ist, bekommst du von uns einen Einladungslink, damit du direkt der Kickbase-Gruppe beitreten kannst.',
+  ].join('\n');
+}
+
+export const whatsappLink = (phone, text) => {
   const normalized = normalizePhone(phone);
-  return normalized ? `https://wa.me/${normalized.slice(1)}` : null;
+  if (!normalized) return null;
+  const base = `https://wa.me/${normalized.slice(1)}`;
+  return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 };

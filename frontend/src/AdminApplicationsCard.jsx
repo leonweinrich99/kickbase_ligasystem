@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { formatRelativeTime } from './articleEngagement';
-import { normalizePhone, whatsappLink } from './onboarding/contact';
+import { buildWelcomeWhatsappText, normalizePhone, whatsappLink } from './onboarding/contact';
 import { Check, X, CheckCircle2, XCircle, Clock } from './ui/icons';
 import StatusPill from './ui/StatusPill';
 import Toggle from './Toggle';
@@ -18,7 +18,8 @@ export const ApplicationCard = ({ application }) => {
   const [copiedPhone, setCopiedPhone] = useState(false);
   const submitted = application.submittedAt?.toDate ? application.submittedAt.toDate() : null;
   const normalizedPhone = application.phone ? normalizePhone(application.phone) : null;
-  const waHref = application.phone ? whatsappLink(application.phone) : null;
+  const welcomeText = buildWelcomeWhatsappText(application);
+  const waHref = application.phone ? whatsappLink(application.phone, welcomeText) : null;
   const displayPhone = normalizedPhone || application.phone;
 
   const copyPhone = () => {
