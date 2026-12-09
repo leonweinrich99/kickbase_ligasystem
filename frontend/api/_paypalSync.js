@@ -176,16 +176,19 @@ export default async function handlePaypalSync(req, res) {
         continue;
       }
 
+      const existingFee = target.entryFee?.season === SEASON_KEY ? target.entryFee : {};
       await target.ref.update({
         entryFee: {
+          ...existingFee,
           season: SEASON_KEY,
           amountEur: payment.amountEur || MIN_AMOUNT_EUR,
           status: 'confirmed',
-          ...(target.entryFee?.claimedAt ? { claimedAt: target.entryFee.claimedAt } : {}),
           confirmedAt: FieldValue.serverTimestamp(),
+          confirmedByName: 'PayPal Auto-Sync',
           updatedAt: FieldValue.serverTimestamp(),
           source: 'paypal-auto',
           payerName: payment.senderName || null,
+          paypalReceivedAt: payment.receivedAt || null,
           paypalMessageId: payment.id,
         },
       });

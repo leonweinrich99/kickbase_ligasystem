@@ -24,19 +24,29 @@ export default function EntryFeeCard() {
   const kickbaseHint = profile?.kickbaseName || profile?.displayName || '';
 
   const copyHintBeforePaypal = () => {
-    if (!kickbaseHint || !navigator.clipboard?.writeText) return;
-    navigator.clipboard.writeText(kickbaseHint).then(() => {
-      setCopiedHint(true);
-      window.setTimeout(() => setCopiedHint(false), 3500);
+    if (kickbaseHint && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(kickbaseHint).then(() => {
+        setCopiedHint(true);
+        window.setTimeout(() => setCopiedHint(false), 3500);
+      }).catch(() => {});
+    }
+    // Zeitpunkt des PayPal-Pool-Klicks für die Gegenprüfung im Admin-Panel protokollieren
+    updateDoc(doc(db, 'users', user.uid), {
+      'entryFee.season': ENTRY_FEE_CONFIG.seasonKey,
+      'entryFee.amountEur': ENTRY_FEE_CONFIG.amountEur,
+      'entryFee.paypalClickedAt': serverTimestamp(),
+      'entryFee.updatedAt': serverTimestamp(),
     }).catch(() => {});
   };
 
   const updateStatus = async (nextStatus) => {
     if (saving) return;
     setSaving(true);
+    const existingFee = profile?.entryFee?.season === ENTRY_FEE_CONFIG.seasonKey ? profile.entryFee : {};
     try {
       await updateDoc(doc(db, 'users', user.uid), {
         entryFee: {
+          ...existingFee,
           season: ENTRY_FEE_CONFIG.seasonKey,
           amountEur: ENTRY_FEE_CONFIG.amountEur,
           status: nextStatus,

@@ -1,10 +1,22 @@
 import React, { useMemo, useState } from 'react';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
+import { useAuth } from './AuthContext';
 import { ENTRY_FEE_CONFIG, getEntryFeeStatus } from './entryFeeConfig';
-import { formatRelativeTime } from './articleEngagement';
 import { Check, X, CheckCircle2, Clock, ExternalLink, Wallet } from './ui/icons';
 import StatusPill from './ui/StatusPill';
+
+function formatShortDateTime(val) {
+  if (!val) return null;
+  const d = val?.toDate ? val.toDate() : new Date(val);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleString('de-DE', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
 
 const STATUS_META = {
   claimed: { label: 'Prüfen', variant: 'yellow', icon: Clock, order: 0 },
@@ -22,6 +34,7 @@ const FILTERS = [
 ];
 
 export default function AdminEntryFeeCard({ users, loading }) {
+  const { user: adminUser, profile: adminProfile } = useAuth();
   const [filter, setFilter] = useState('all');
   const [busyId, setBusyId] = useState(null);
 
@@ -56,17 +69,24 @@ export default function AdminEntryFeeCard({ users, loading }) {
   const setUserFeeStatus = async (u, nextStatus) => {
     if (busyId) return;
     setBusyId(u.id);
+    const adminName = adminProfile?.kickbaseName || adminProfile?.displayName || adminUser?.email || 'Admin';
+    const existingFee = u.entryFee?.season === ENTRY_FEE_CONFIG.seasonKey ? u.entryFee : {};
     try {
-      await updateDoc(doc(db, 'users', u.id), {
-        entryFee: {
-          season: ENTRY_FEE_CONFIG.seasonKey,
-          amountEur: ENTRY_FEE_CONFIG.amountEur,
-          status: nextStatus,
-          ...(u.entryFee?.claimedAt ? { claimedAt: u.entryFee.claimedAt } : {}),
-          ...(nextStatus === 'confirmed' ? { confirmedAt: serverTimestamp() } : {}),
-          updatedAt: serverTimestamp(),
-        },
-      });
+      const nextFee = {
+        season: ENTRY_FEE_CONFIG.seasonKey,
+        amountEur: existingFee.amountEur || ENTRY_FEE_CONFIG.amountEur,
+        status: nextStatus,
+        ...(existingFee.paypalClickedAt ? { paypalClickedAt: existingFee.paypalClickedAt } : {}),
+        ...(existingFee.claimedAt ? { claimedAt: existingFee.claimedAt } : {}),
+        updatedAt: serverTimestamp(),
+      };
+      if (nextStatus === 'confirmed') {
+        nextFee.confirmedAt = serverTimestamp();
+        nextFee.confirmedByUid = adminUser?.uid || null;
+        nextFee.confirmedByName = adminName;
+        nextFee.source = 'admin-manual';
+      }
+      await updateDoc(doc(db, 'users', u.id), { entryFee: nextFee });
     } catch (err) {
       console.error('Startgeld-Status konnte nicht aktualisiert werden:', err);
     } finally {
@@ -159,49 +179,86 @@ export default function AdminEntryFeeCard({ users, loading }) {
         <div className="flex flex-col gap-2">
           {shown.map((u) => {
             const st = STATUS_META[u._feeStatus] || STATUS_META.open;
-            const claimedDate = u.entryFee?.claimedAt?.toDate ? u.entryFee.claimedAt.toDate() : null;
+            const fee = u.entryFee?.season === ENTRY_FEE_CONFIG.seasonKey ? u.entryFee : null;
+            const clickedStr = formatShortDateTime(fee?.paypalClickedAt);
+            const claimedStr = formatShortDateTime(fee?.claimedAt);
+            const confirmedStr = formatShortDateTime(fee?.confirmedAt);
+            const paypalMailStr = formatShortDateTime(fee?.paypalReceivedAt);
+            const isDoubleVerified = Boolean(u._feeStatus === 'confirmed' && fee?.source === 'paypal-auto' && fee?.claimedAt);
             const isBusy = busyId === u.id;
             return (
-              <div key={u.id} className="card-surface oct-md rounded-xl p-3 flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
-                <div className="w-8 h-8 rounded-full hex-beacon bg-[#1f1f1f] flex items-center justify-center font-black text-[#ff5c3e] text-xs shrink-0">
-                  {(u.kickbaseName || u.displayName || '?').charAt(0).toUpperCase()}
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="font-bold text-[13px] text-gray-100 truncate">
-                    {u.kickbaseName || u.displayName || u.email}
+              <div key={u.id} className="card-surface oct-md rounded-xl p-3 space-y-2">
+                <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
+                  <div className="w-8 h-8 rounded-full hex-beacon bg-[#1f1f1f] flex items-center justify-center font-black text-[#ff5c3e] text-xs shrink-0">
+                    {(u.kickbaseName || u.displayName || '?').charAt(0).toUpperCase()}
                   </div>
-                  <div className="text-[10px] text-[#8b92a5] truncate">
-                    {u.kickbaseName && u.displayName ? `${u.displayName} · ` : ''}
-                    {u._feeStatus === 'claimed' && claimedDate
-                      ? `Gemeldet ${formatRelativeTime(claimedDate)}`
-                      : u.email}
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-bold text-[13px] text-gray-100 truncate">
+                        {u.kickbaseName || u.displayName || u.email}
+                      </span>
+                      {isDoubleVerified && (
+                        <span className="text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0">
+                          2× geprüft
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[10px] text-[#8b92a5] truncate">
+                      {u.kickbaseName && u.displayName ? `${u.displayName} · ` : ''}
+                      {u.email}
+                    </div>
+                  </div>
+
+                  <StatusPill icon={st.icon} variant={st.variant}>{st.label}</StatusPill>
+
+                  <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+                    {u._feeStatus !== 'confirmed' ? (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setUserFeeStatus(u, 'confirmed')}
+                        className="oct-sm oct-bd-green flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-green-500/10 text-green-400 border border-green-500/30 hover:bg-green-500/20 transition-colors text-[10px] font-black uppercase tracking-widest cursor-pointer disabled:opacity-50"
+                      >
+                        <Check size={12} strokeWidth={3} /> Bestätigen
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setUserFeeStatus(u, 'open')}
+                        className="oct-sm flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#171717] text-[#8b92a5] border border-[#2e2e2e] hover:text-white transition-colors text-[10px] font-bold uppercase tracking-widest cursor-pointer disabled:opacity-50"
+                      >
+                        <X size={11} strokeWidth={2.5} /> Offen
+                      </button>
+                    )}
                   </div>
                 </div>
 
-                <StatusPill icon={st.icon} variant={st.variant}>{st.label}</StatusPill>
-
-                <div className="flex items-center gap-1.5 shrink-0 ml-auto">
-                  {u._feeStatus !== 'confirmed' ? (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => setUserFeeStatus(u, 'confirmed')}
-                      className="oct-sm oct-bd-green flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-green-500/10 text-green-400 border border-green-500/30 hover:bg-green-500/20 transition-colors text-[10px] font-black uppercase tracking-widest cursor-pointer disabled:opacity-50"
-                    >
-                      <Check size={12} strokeWidth={3} /> Bestätigen
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => setUserFeeStatus(u, 'open')}
-                      className="oct-sm flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#171717] text-[#8b92a5] border border-[#2e2e2e] hover:text-white transition-colors text-[10px] font-bold uppercase tracking-widest cursor-pointer disabled:opacity-50"
-                    >
-                      <X size={11} strokeWidth={2.5} /> Offen
-                    </button>
-                  )}
-                </div>
+                {(clickedStr || claimedStr || confirmedStr) && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-white/[0.06] text-[10px] text-[#8b92a5] tabular-nums">
+                    {clickedStr && (
+                      <span>
+                        Pool-Link: <span className="text-gray-300 font-semibold">{clickedStr}</span>
+                      </span>
+                    )}
+                    {claimedStr && (
+                      <span>
+                        Button geklickt: <span className="text-yellow-300 font-semibold">{claimedStr}</span>
+                      </span>
+                    )}
+                    {u._feeStatus === 'confirmed' && confirmedStr && (
+                      <span>
+                        Bestätigt:{' '}
+                        <span className="text-emerald-300 font-semibold">
+                          {fee?.source === 'paypal-auto'
+                            ? `PayPal Auto-Sync (${paypalMailStr || confirmedStr}${fee?.payerName ? ` · ${fee.payerName}` : ''})`
+                            : `${fee?.confirmedByName || 'Admin'} (${confirmedStr})`}
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}
