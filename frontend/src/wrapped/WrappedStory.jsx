@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { X, Play, Pause, ChevronLeft, ChevronRight } from '../ui/icons';
 import { getWrappedSlideConfigs } from './wrappedData';
@@ -190,7 +191,7 @@ export default function WrappedStory({ wrapped, onClose }) {
   const isLight = activeSlide.chromeTheme === 'light';
   const canvasBg = activeSlide.canvasBg || '#06060b';
 
-  return (
+  const overlay = (
     <div
       className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex items-center justify-center sm:p-4 select-none"
       role="dialog"
@@ -371,4 +372,6 @@ export default function WrappedStory({ wrapped, onClose }) {
       </button>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(overlay, document.body) : overlay;
 }

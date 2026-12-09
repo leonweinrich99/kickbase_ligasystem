@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { formatRelativeTime } from './articleEngagement';
-import { whatsappLink } from './onboarding/contact';
+import { normalizePhone, whatsappLink } from './onboarding/contact';
 import { Check, X, CheckCircle2, XCircle, Clock } from './ui/icons';
 import StatusPill from './ui/StatusPill';
 import Toggle from './Toggle';
@@ -15,7 +15,20 @@ const EXPERIENCE_LABELS = { new: 'Neu bei Kickbase', some: 'Schon mal gespielt',
 
 // Bewerbung aus der Neulings-Reise (users/{uid}.application).
 export const ApplicationCard = ({ application }) => {
+  const [copiedPhone, setCopiedPhone] = useState(false);
   const submitted = application.submittedAt?.toDate ? application.submittedAt.toDate() : null;
+  const normalizedPhone = application.phone ? normalizePhone(application.phone) : null;
+  const waHref = application.phone ? whatsappLink(application.phone) : null;
+  const displayPhone = normalizedPhone || application.phone;
+
+  const copyPhone = () => {
+    if (!displayPhone || !navigator.clipboard?.writeText) return;
+    navigator.clipboard.writeText(displayPhone).then(() => {
+      setCopiedPhone(true);
+      window.setTimeout(() => setCopiedPhone(false), 1800);
+    }).catch(() => {});
+  };
+
   const facts = [
     ['Kickbase', application.kickbaseName],
     ['Erfahrung', EXPERIENCE_LABELS[application.experience] || '–'],
@@ -44,14 +57,23 @@ export const ApplicationCard = ({ application }) => {
             </a>
           )}
           {application.phone && (
-            <a
-              href={whatsappLink(application.phone) || `tel:${application.phone}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="oct-sm oct-bd-green text-[10px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 rounded-lg px-2 py-1"
-            >
-              WhatsApp · {application.phone}
-            </a>
+            <>
+              <a
+                href={waHref || `tel:${displayPhone}`}
+                target={waHref ? '_blank' : undefined}
+                rel={waHref ? 'noopener noreferrer' : undefined}
+                className="oct-sm oct-bd-green text-[10px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 rounded-lg px-2 py-1"
+              >
+                WhatsApp · {displayPhone}
+              </a>
+              <button
+                type="button"
+                onClick={copyPhone}
+                className="oct-sm text-[10px] font-bold text-gray-300 bg-[#171717] border border-[#2e2e2e] hover:border-[#404040] rounded-lg px-2 py-1 cursor-pointer"
+              >
+                {copiedPhone ? 'Kopiert ✓' : 'Kopieren'}
+              </button>
+            </>
           )}
           {application.phone && (
             <span className={`text-[9px] font-black uppercase tracking-widest ${application.whatsappGroup ? 'text-emerald-400' : 'text-[#626978]'}`}>
