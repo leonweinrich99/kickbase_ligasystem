@@ -21,7 +21,7 @@ const UNMATCHED_LABEL = 'Kickbase-Pool-Pruefen';
 
 // Sucht nach PayPal-Pool-Benachrichtigungen der letzten 14 Tage, die noch nicht verarbeitet wurden.
 const GMAIL_QUERY =
-  'from:paypal (Pool OR MoneyPool OR Spendenpool OR "zu deinem Pool" OR "added to your pool" OR "beigetragen") newer_than:14d -label:' +
+  'from:paypal (Pool OR MoneyPool OR Spendenpool OR "in deinen Pool" OR "zu deinem Pool" OR "eingezahlt" OR "added to your pool" OR "beigetragen") newer_than:14d -label:' +
   PROCESSED_LABEL;
 
 function syncPayPalPoolPayments() {
@@ -92,23 +92,45 @@ function parsePayPalPoolEmail(msg) {
   // Ignoriere "Pool erstellt"-Bestätigungsmails
   if (/pool.*erstellt|created.*pool/i.test(subject)) return null;
 
-  // Betrag extrahieren (z. B. "5,00 €", "5,00 EUR", "€5.00")
+  const combined = subject + '\n' + body;
+
+  // Betrag extrahieren (z. B. "5,00 €", "5 €", "5,00 EUR", "€5.00")
   const amountMatch =
-    (subject + '\n' + body).match(/(\d{1,4}[.,]\d{2})\s*(?:€|EUR)/i) ||
-    (subject + '\n' + body).match(/(?:€|EUR)\s*(\d{1,4}[.,]\d{2})/i);
+    combined.match(/(\d{1,4}(?:[.,]\d{2})?)\s*(?:€|EUR)/i) ||
+    combined.match(/(?:€|EUR)\s*(\d{1,4}(?:[.,]\d{2})?)/i);
   const amountEur = amountMatch ? Number(amountMatch[1].replace(',', '.')) : 0;
 
   // Absendername aus Betreff oder Text extrahieren
   const nameMatch =
-    subject.match(/^(.+?)\s+(?:hat|has)\s+.*?(?:beigetragen|hinzugefügt|gesendet|added|contributed|chipped in)/i) ||
-    body.match(/^([^\n]{2,60}?)\s+(?:hat|has)\s+\d{1,4}[.,]\d{2}\s*(?:€|EUR)/im);
-  const senderName = nameMatch ? nameMatch[1].trim() : '';
+    subject.match(/^(.+?)\s+(?:hat|hast|haben|has)\s+.*?(?:eingezahlt|beigetragen|hinzugefügt|gesendet|überwiesen|bezahlt|gespendet|added|contributed|chipped in)/i) ||
+    body.match(/^([^\n]{2,60}?)\s+(?:hat|hast|haben|has)\s+.*?(?:in deinen Pool|zu deinem Pool|eingezahlt|beigetragen|hinzugefügt)/im) ||
+    body.match(/^([^\n]{2,60}?)\s+(?:hat|hast|has)\s+\d{1,4}(?:[.,]\d{2})?\s*(?:€|EUR)/im);
+  let senderName = nameMatch ? nameMatch[1].trim() : '';
 
   // Optionale Nachricht / Verwendungszweck aus dem Mail-Text
   const noteMatch =
-    body.match(/(?:Nachricht|Mitteilung|Kommentar|Note|Message)\s*[:\-]\s*(.+)/i) ||
+    body.match(/(?:Nachricht|Mitteilung|Kommentar|Notiz|Note|Message)\s*[:\-]\s*(.+)/i) ||
     body.match(/[„"]([^„"\n]{2,80})[“"]/);
-  const note = noteMatch ? noteMatch[1].trim() : '';
+  let note = noteMatch ? noteMatch[1].trim() : '';
+
+  // Wenn du selbst in deinen eigenen Pool einzahlst ("Du hast ... in deinen Pool eingezahlt"):
+  if (/^(?:du|sie|you)$/i.test(senderName)) {
+    const ownerEmail = Session.getActiveUser().getEmail() || '';
+    senderName = '';
+    if (ownerEmail && !note) note = ownerEmail.split('@')[0];
+  }
+
+  Logger.log(
+    'Parsed Mail | subject="' +
+      subject +
+      '" | sender="' +
+      senderName +
+      '" | amount=' +
+      amountEur +
+      ' | note="' +
+      note +
+      '"'
+  );
 
   if (!senderName && !note && !amountEur) return null;
 
