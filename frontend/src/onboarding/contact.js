@@ -17,6 +17,8 @@ export function normalizePhone(raw) {
   }
   // Häufiger Eingabefehler: "+49 (0) 151..." / "+49 0151..." -> führende 0 nach DACH-Vorwahl entfernen
   s = s.replace(/^\+(49|43|41)0+/, '+$1');
+  // Altdaten-Korrektur: Frühere Version machte aus "157..." / "176..." ohne führende 0 fälschlich "+157..."
+  if (/^\+1[567]\d{7,9}$/.test(s)) s = `+49${s.slice(1)}`;
   const digits = s.slice(1);
   if (!/^\d{8,15}$/.test(digits)) return null;
   return s;
