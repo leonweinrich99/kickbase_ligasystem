@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { HelpCircle, Link2, ChevronRight, Pencil } from './ui/icons';
+import { HelpCircle, Link2, ChevronRight, Pencil, Wallet } from './ui/icons';
 import { useAuth } from './AuthContext';
 import { useTour } from './Tour';
 import { useNextMatchday } from './useNextMatchday';
@@ -14,6 +14,7 @@ import advisorLogo from './assets/advisor_logo.png';
 import adminLogo from './assets/admin_logo.png';
 import { SeasonSnapshot } from './AccountStats';
 import EntryFeeCard from './EntryFeeCard';
+import { ENTRY_FEE_CONFIG, getEntryFeeStatus } from './entryFeeConfig';
 import TabPageHeader from './ui/TabPageHeader';
 
 const BentoTile = ({ to, image, label, subtitle, accentBorder }) => (
@@ -43,10 +44,11 @@ const getGreeting = () => {
 };
 
 const Account = () => {
-  const { user, profile, isAdmin, isFirebaseConfigured, signOut } = useAuth();
+  const { user, profile, isAdmin, isApproved, isFirebaseConfigured, signOut } = useAuth();
   const tour = useTour();
   const nextMatchday = useNextMatchday();
   const firstName = profile?.displayName?.split(' ')[0];
+  const entryFeeConfirmed = Boolean(isFirebaseConfigured && user && isApproved && getEntryFeeStatus(profile) === 'confirmed');
 
   useEffect(() => {
     markInitialDataReady();
@@ -122,6 +124,28 @@ const Account = () => {
             <BentoTile to="/pokal-rules" image={pokalLogo} label="Pokal-Regeln" subtitle="Modus & Ablauf" />
             <BentoTile to="/archiv" image={archiveLogo} label="Quali-Archiv" subtitle="Saison 25/26" />
             <BentoTile to="/account/reminders" image={remindersLogo} label="Push-Alarme" subtitle="Erinnerungen" />
+            {entryFeeConfirmed && (
+              <a
+                href={ENTRY_FEE_CONFIG.paypalPoolUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="card-surface oct-md rounded-2xl p-3.5 flex items-center gap-3 hover:bg-[#1d1e24] active:scale-[0.98] transition-all group min-w-0"
+                style={{
+                  borderColor: 'rgba(16, 185, 129, 0.32)',
+                  '--oct-bd': 'rgba(16, 185, 129, 0.32)',
+                }}
+              >
+                <div className="oct-sm oct-bd-none w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                  <Wallet size={16} strokeWidth={2.2} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13px] font-bold text-gray-100 leading-tight truncate">Startgeld</div>
+                  <div className="text-[10px] font-bold text-emerald-400 mt-0.5 truncate">
+                    {ENTRY_FEE_CONFIG.amountEur} € bezahlt ✓
+                  </div>
+                </div>
+              </a>
+            )}
           </div>
         </div>
 

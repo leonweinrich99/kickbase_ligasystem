@@ -17,6 +17,10 @@ export default function EntryFeeCard() {
   if (!isFirebaseConfigured || !user || !isApproved) return null;
 
   const status = getEntryFeeStatus(profile);
+  // Sobald das Startgeld bestätigt ist, wird es platzsparend als kleine
+  // Bento-Kachel im Abschnitt "Liga & Mehr" in Account.jsx angezeigt.
+  if (status === 'confirmed') return null;
+
   const kickbaseHint = profile?.kickbaseName || profile?.displayName || '';
 
   const copyHintBeforePaypal = () => {
