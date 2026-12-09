@@ -20,6 +20,7 @@
     { "source": "/api/notify-pokal-results", "destination": "/api/push?action=pokal-results" },
     { "source": "/api/squad-reminder", "destination": "/api/push?action=squad-reminder" },
     { "source": "/api/live-event-push", "destination": "/api/push?action=live-events" },
+    { "source": "/api/paypal-sync", "destination": "/api/push?action=paypal-sync" },
     { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
   ]
 }

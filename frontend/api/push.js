@@ -19,6 +19,7 @@ import {
 } from './_pushScheduled.js';
 import handleSquadAlert from './_pushSquadAlert.js';
 import handleLiveEventPush from './_pushLiveEvents.js';
+import handlePaypalSync from './_paypalSync.js';
 
 export default async function handler(req, res) {
   const action = String(req.query?.action || req.body?.action || '').trim();
@@ -44,6 +45,8 @@ export default async function handler(req, res) {
       return handleSquadAlert(req, res);
     case 'live-events':
       return handleLiveEventPush(req, res);
+    case 'paypal-sync':
+      return handlePaypalSync(req, res);
     default:
       return res.status(400).json({ error: `Unbekannte Push-Aktion: "${action}"` });
   }

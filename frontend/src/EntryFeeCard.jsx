@@ -12,11 +12,20 @@ import StatusPill from './ui/StatusPill';
 export default function EntryFeeCard() {
   const { user, profile, isApproved, isFirebaseConfigured } = useAuth();
   const [saving, setSaving] = useState(false);
+  const [copiedHint, setCopiedHint] = useState(false);
 
   if (!isFirebaseConfigured || !user || !isApproved) return null;
 
   const status = getEntryFeeStatus(profile);
   const kickbaseHint = profile?.kickbaseName || profile?.displayName || '';
+
+  const copyHintBeforePaypal = () => {
+    if (!kickbaseHint || !navigator.clipboard?.writeText) return;
+    navigator.clipboard.writeText(kickbaseHint).then(() => {
+      setCopiedHint(true);
+      window.setTimeout(() => setCopiedHint(false), 3500);
+    }).catch(() => {});
+  };
 
   const updateStatus = async (nextStatus) => {
     if (saving) return;
@@ -110,6 +119,7 @@ export default function EntryFeeCard() {
               href={ENTRY_FEE_CONFIG.paypalPoolUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={copyHintBeforePaypal}
               className="oct-sm oct-bd-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[10px] font-black uppercase tracking-widest transition-colors"
             >
               <span>Zum PayPal-Pool</span>
@@ -148,6 +158,11 @@ export default function EntryFeeCard() {
               </button>
             )}
           </div>
+        )}
+        {copiedHint && (
+          <p className="text-[10px] text-emerald-300 mt-2">
+            „{kickbaseHint}“ wurde in deine Zwischenablage kopiert – einfach bei PayPal als Nachricht einfügen.
+          </p>
         )}
       </div>
     </div>
