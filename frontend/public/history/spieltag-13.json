@@ -1,0 +1,312 @@
+{
+  "name": "LIGASYSTEM",
+  "matchday": 13,
+  "participants": 26,
+  "timestamp": "2026-12-11T19:16:57.443Z",
+  "leagues": [
+    {
+      "name": "LIGA 1",
+      "color": "#3b82f6",
+      "users": [
+        {
+          "id": "3606931",
+          "rank": 1,
+          "name": "Esel",
+          "points": "12.335",
+          "pointsMatchday": "0",
+          "estimatedBudget": "258.336.835 €",
+          "isTrophy": true,
+          "trophyColor": "gold",
+          "status": "green"
+        },
+        {
+          "id": "3283685",
+          "rank": 2,
+          "name": "Justin",
+          "points": "12.310",
+          "pointsMatchday": "0",
+          "estimatedBudget": "207.665.744 €",
+          "isTrophy": true,
+          "trophyColor": "silver",
+          "status": "green"
+        },
+        {
+          "id": "3639851",
+          "rank": 3,
+          "name": "DeinHomieEnobi",
+          "points": "11.790",
+          "pointsMatchday": "0",
+          "estimatedBudget": "237.996.962 €",
+          "isTrophy": true,
+          "trophyColor": "bronze",
+          "status": "yellow"
+        },
+        {
+          "id": "3607127",
+          "rank": 4,
+          "name": "Blake",
+          "points": "11.319",
+          "pointsMatchday": "0",
+          "estimatedBudget": "218.320.571 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": ""
+        },
+        {
+          "id": "2926287",
+          "rank": 5,
+          "name": "Vinnie JR",
+          "points": "11.201",
+          "pointsMatchday": "0",
+          "estimatedBudget": "209.728.919 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": ""
+        },
+        {
+          "id": "3607082",
+          "rank": 6,
+          "name": "Leon Weinrich",
+          "points": "11.072",
+          "pointsMatchday": "0",
+          "estimatedBudget": "230.996.315 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": ""
+        },
+        {
+          "id": "3901400",
+          "rank": 7,
+          "name": "Mo6",
+          "points": "9.764",
+          "pointsMatchday": "0",
+          "estimatedBudget": "150.022.191 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": "yellow"
+        },
+        {
+          "id": "2582689",
+          "rank": 8,
+          "name": "Wat Mamba",
+          "points": "9.650",
+          "pointsMatchday": "0",
+          "estimatedBudget": "197.455.342 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": "red"
+        },
+        {
+          "id": "3397700",
+          "rank": 9,
+          "name": "Curl3z",
+          "points": "7.033",
+          "pointsMatchday": "0",
+          "estimatedBudget": "149.229.122 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": "red"
+        }
+      ]
+    },
+    {
+      "name": "LIGA 2",
+      "color": "#f97316",
+      "users": [
+        {
+          "id": "2934339",
+          "rank": 1,
+          "name": "leongarcon",
+          "points": "12.688",
+          "pointsMatchday": "0",
+          "estimatedBudget": "279.052.351 €",
+          "isTrophy": true,
+          "trophyColor": "gold",
+          "status": "green"
+        },
+        {
+          "id": "3792325",
+          "rank": 2,
+          "name": "Stomping Tantrum",
+          "points": "12.677",
+          "pointsMatchday": "0",
+          "estimatedBudget": "250.757.520 €",
+          "isTrophy": true,
+          "trophyColor": "silver",
+          "status": "green"
+        },
+        {
+          "id": "3906724",
+          "rank": 3,
+          "name": "J0tt",
+          "points": "11.204",
+          "pointsMatchday": "0",
+          "estimatedBudget": "216.874.066 €",
+          "isTrophy": true,
+          "trophyColor": "bronze",
+          "status": "yellow"
+        },
+        {
+          "id": "1630703",
+          "rank": 4,
+          "name": "Ansgar Trinkmann",
+          "points": "11.110",
+          "pointsMatchday": "0",
+          "estimatedBudget": "260.516.940 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": ""
+        },
+        {
+          "id": "3650803",
+          "rank": 5,
+          "name": "franzi__j",
+          "points": "11.104",
+          "pointsMatchday": "0",
+          "estimatedBudget": "208.325.802 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": ""
+        },
+        {
+          "id": "2651349",
+          "rank": 6,
+          "name": "JulianD47",
+          "points": "10.354",
+          "pointsMatchday": "0",
+          "estimatedBudget": "209.161.907 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": ""
+        },
+        {
+          "id": "3779246",
+          "rank": 7,
+          "name": "AchtSieben",
+          "points": "9.009",
+          "pointsMatchday": "0",
+          "estimatedBudget": "142.166.412 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": "yellow"
+        },
+        {
+          "id": "2479430",
+          "rank": 8,
+          "name": "CarlCarlsenCarlsen",
+          "points": "6.754",
+          "pointsMatchday": "0",
+          "estimatedBudget": "84.533.692 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": "red"
+        }
+      ]
+    },
+    {
+      "name": "LIGA 3",
+      "color": "#22c55e",
+      "users": [
+        {
+          "id": "3850715",
+          "rank": 1,
+          "name": "casper",
+          "points": "11.670",
+          "pointsMatchday": "0",
+          "estimatedBudget": "332.602.522 €",
+          "isTrophy": true,
+          "trophyColor": "gold",
+          "status": "green"
+        },
+        {
+          "id": "3646277",
+          "rank": 2,
+          "name": "Geißbock",
+          "points": "11.211",
+          "pointsMatchday": "0",
+          "estimatedBudget": "176.014.798 €",
+          "isTrophy": true,
+          "trophyColor": "silver",
+          "status": "green"
+        },
+        {
+          "id": "2934402",
+          "rank": 3,
+          "name": "Sebastian",
+          "points": "10.555",
+          "pointsMatchday": "0",
+          "estimatedBudget": "162.094.721 €",
+          "isTrophy": true,
+          "trophyColor": "bronze",
+          "status": "yellow"
+        },
+        {
+          "id": "3905417",
+          "rank": 4,
+          "name": "Puliester",
+          "points": "10.476",
+          "pointsMatchday": "0",
+          "estimatedBudget": "267.170.991 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": ""
+        },
+        {
+          "id": "2492332",
+          "rank": 5,
+          "name": "kushler",
+          "points": "9.737",
+          "pointsMatchday": "0",
+          "estimatedBudget": "212.011.725 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": ""
+        },
+        {
+          "id": "3511512",
+          "rank": 6,
+          "name": "KönigMichi",
+          "points": "9.268",
+          "pointsMatchday": "0",
+          "estimatedBudget": "117.516.047 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": ""
+        },
+        {
+          "id": "4097257",
+          "rank": 7,
+          "name": "Fynn",
+          "points": "8.612",
+          "pointsMatchday": "0",
+          "estimatedBudget": "139.593.723 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": "yellow"
+        },
+        {
+          "id": "3906287",
+          "rank": 8,
+          "name": "Marci",
+          "points": "6.957",
+          "pointsMatchday": "0",
+          "estimatedBudget": "69.261.697 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": "red"
+        },
+        {
+          "id": "3694149",
+          "rank": 9,
+          "name": "Flocke",
+          "points": "1.548",
+          "pointsMatchday": "-1.100",
+          "estimatedBudget": "0 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": "red"
+        }
+      ]
+    }
+  ]
+}
