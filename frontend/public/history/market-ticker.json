@@ -1,35 +1,41 @@
 {
-  "updatedAt": "2026-12-11T19:17:20.812Z",
+  "updatedAt": "2026-12-12T19:17:18.349Z",
   "matchday": 13,
   "items": [
     {
       "tag": "MAKRO",
       "label": "LIGA 1 REALISIERT",
-      "value": "+230,9M €",
+      "value": "+229,7M €",
       "positive": true
     },
     {
       "tag": "MAKRO",
       "label": "LIGA 2 REALISIERT",
-      "value": "+184,6M €",
+      "value": "+192,3M €",
       "positive": true
     },
     {
       "tag": "MAKRO",
       "label": "LIGA 3 REALISIERT",
-      "value": "+52,3M €",
+      "value": "+50,3M €",
       "positive": true
     },
     {
       "tag": "DEALS",
       "label": "GESAMT-VOLUMEN",
-      "value": "4.681 Transfers",
+      "value": "4.711 Transfers",
+      "positive": true
+    },
+    {
+      "tag": "ST 13",
+      "label": "TAGESSIEGER · Stomping Tantrum (L2)",
+      "value": "1.346 Pkt",
       "positive": true
     },
     {
       "tag": "SPITZE",
-      "label": "GESAMT #1 · leongarcon (L2)",
-      "value": "12.688 Pkt",
+      "label": "GESAMT #1 · Stomping Tantrum (L2)",
+      "value": "14.023 Pkt",
       "positive": true
     },
     {
@@ -41,7 +47,7 @@
     {
       "tag": "KADER",
       "label": "TOP KADER-COUP · Makengo (Stomping Tantrum)",
-      "value": "+15,10M €",
+      "value": "+15,63M €",
       "positive": true
     },
     {
@@ -59,7 +65,7 @@
     {
       "tag": "EFFIZIENZ",
       "label": "BESTE WIN-RATE · Puliester",
-      "value": "77 % (Ø +991k €)",
+      "value": "77 % (Ø +1,02M €)",
       "positive": true
     },
     {
@@ -77,13 +83,13 @@
     {
       "tag": "TRADER #1",
       "label": "Leon Weinrich (L1)",
-      "value": "+84,46M € · 64% Win",
+      "value": "+84,96M € · 65% Win",
       "positive": true
     },
     {
       "tag": "TRADER #2",
       "label": "casper (L3)",
-      "value": "+82,08M € · 63% Win",
+      "value": "+82,64M € · 63% Win",
       "positive": true
     },
     {
@@ -95,7 +101,7 @@
     {
       "tag": "TRADER #4",
       "label": "DeinHomieEnobi (L1)",
-      "value": "+58,83M € · 60% Win",
+      "value": "+58,39M € · 59% Win",
       "positive": true
     },
     {
@@ -107,31 +113,31 @@
     {
       "tag": "TRADER #6",
       "label": "Esel (L1)",
-      "value": "+50,22M € · 60% Win",
+      "value": "+49,98M € · 59% Win",
       "positive": true
     },
     {
       "tag": "TRADER #7",
+      "label": "leongarcon (L2)",
+      "value": "+43,83M € · 59% Win",
+      "positive": true
+    },
+    {
+      "tag": "TRADER #8",
       "label": "Ansgar Trinkmann (L2)",
       "value": "+41,95M € · 57% Win",
       "positive": true
     },
     {
-      "tag": "TRADER #8",
+      "tag": "TRADER #9",
       "label": "Geißbock (L3)",
       "value": "+40,69M € · 62% Win",
       "positive": true
     },
     {
-      "tag": "TRADER #9",
+      "tag": "TRADER #10",
       "label": "franzi__j (L2)",
       "value": "+40,53M € · 49% Win",
-      "positive": true
-    },
-    {
-      "tag": "TRADER #10",
-      "label": "leongarcon (L2)",
-      "value": "+35,75M € · 58% Win",
       "positive": true
     },
     {
@@ -143,13 +149,13 @@
     {
       "tag": "TRADER #12",
       "label": "JulianD47 (L2)",
-      "value": "+31,20M € · 54% Win",
+      "value": "+30,75M € · 53% Win",
       "positive": true
     },
     {
       "tag": "TRADER #13",
       "label": "Justin (L1)",
-      "value": "+24,61M € · 62% Win",
+      "value": "+21,04M € · 61% Win",
       "positive": true
     },
     {
@@ -191,25 +197,25 @@
     {
       "tag": "TRADER #20",
       "label": "Mo6 (L1)",
-      "value": "-17,24M € · +14,7M € offen",
+      "value": "-14,74M € · +17,9M € offen",
       "positive": false
     },
     {
       "tag": "TRADER #21",
       "label": "Curl3z (L1)",
-      "value": "-18,47M € · +20,1M € offen",
+      "value": "-18,47M € · +23,6M € offen",
       "positive": false
     },
     {
       "tag": "TRADER #22",
-      "label": "Sebastian (L3)",
-      "value": "-20,22M € · +26,6M € offen",
+      "label": "AchtSieben (L2)",
+      "value": "-22,51M € · +14,7M € offen",
       "positive": false
     },
     {
       "tag": "TRADER #23",
-      "label": "AchtSieben (L2)",
-      "value": "-22,51M € · +15,8M € offen",
+      "label": "Sebastian (L3)",
+      "value": "-22,80M € · +28,2M € offen",
       "positive": false
     },
     {
@@ -221,7 +227,7 @@
     {
       "tag": "TRADER #25",
       "label": "Fynn (L3)",
-      "value": "-41,01M € · +17,5M € offen",
+      "value": "-41,01M € · +16,7M € offen",
       "positive": false
     },
     {
