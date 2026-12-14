@@ -21,7 +21,7 @@ const UNMATCHED_LABEL = 'Kickbase-Pool-Pruefen';
 
 // Sucht nach PayPal-Pool-Benachrichtigungen der letzten 14 Tage, die noch nicht verarbeitet wurden.
 const GMAIL_QUERY =
-  'from:paypal (Pool OR MoneyPool OR Spendenpool OR "in deinen Pool" OR "zu deinem Pool" OR "eingezahlt" OR "added to your pool" OR "beigetragen") newer_than:14d -label:' +
+  'from:paypal (Pool OR MoneyPool OR Spendenpool OR "Beitrag erhalten" OR "beteiligt hat" OR "in deinen Pool" OR "zu deinem Pool" OR "eingezahlt" OR "added to your pool" OR "beigetragen") newer_than:14d -label:' +
   PROCESSED_LABEL;
 
 function syncPayPalPoolPayments() {
@@ -85,33 +85,171 @@ function syncPayPalPoolPayments() {
   });
 }
 
+function stripHtmlToText(html) {
+  return String(html || '')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<(?:br|\/p|\/div|\/tr|\/td|\/th|\/li|\/h[1-6])\b[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&bdquo;/gi, '„')
+    .replace(/&ldquo;/gi, '“')
+    .replace(/\r\n/g, '\n')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function isBoilerplateLine(line) {
+  const s = String(line || '').trim();
+  if (!s || s.length < 2) return true;
+  if (/^https?:\/\//i.test(s)) return true;
+  if (/^(?:transaktionscode|transaktions-id|transaction id|details anzeigen|pool anzeigen|zu deinem pool|gesamtbetrag|betrag|gebühr|paypal|hilfe|datenschutz|impressum|copyright)/i.test(s)) {
+    return true;
+  }
+  return false;
+}
+
+function cleanNoteValue(raw) {
+  return String(raw || '')
+    .replace(/^[\s:„"'\-–—>]+/, '')
+    .replace(/[\s“"']+$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractLabeledField(text, labelRegexSource) {
+  const normalized = String(text || '')
+    .replace(/\u00a0/g, ' ')
+    .replace(/\r\n/g, '\n');
+
+  // Unterstuetzt sowohl einzeilig ("Label: Wert") als auch mehrzeilige PayPal-Tabellen
+  // ("Anmerkung der einzahlenden Person\n\nfranzi__j" oder "Wer sich beteiligt hat\nMax Mustermann").
+  const pattern = new RegExp(
+    '(?:^|\\n)[ \\t]*(?:' +
+      labelRegexSource +
+      ')[ \\t]*(?:[:\\-][ \\t]*([^\\n]+)|[:\\-]?[ \\t]*\\n(?:[ \\t]*\\n){0,3}[ \\t]*([^\\n]+))',
+    'gi'
+  );
+
+  const matches = [];
+  let m;
+  while ((m = pattern.exec(normalized)) !== null) {
+    const val = cleanNoteValue(m[1] || m[2] || '');
+    if (val) matches.push(val);
+  }
+  return matches;
+}
+
+function extractNoteFromText(text, poolTitle) {
+  const normalized = String(text || '')
+    .replace(/\u00a0/g, ' ')
+    .replace(/\r\n/g, '\n');
+
+  // 1. Explizite PayPal-Labels (inkl. PayPal-Template RT000397 "Anmerkung der einzahlenden Person"!)
+  const noteLabels = [
+    'Anmerkung(?:[ \\t]+(?:der[ \\t]+einzahlenden[ \\t]+Person|des[ \\t]+Absenders|von[ \\t]+[^\\n:]{1,60}))?',
+    'Nachricht(?:[ \\t]+(?:von|der[ \\t]+einzahlenden[ \\t]+Person)[ \\t]*[^\\n:]{0,60})?',
+    'Mitteilung(?:[ \\t]+(?:von|der[ \\t]+einzahlenden[ \\t]+Person)[ \\t]*[^\\n:]{0,60})?',
+    'Kommentar(?:[ \\t]+von[ \\t]+[^\\n:]{1,60})?',
+    'Notiz(?:[ \\t]+von[ \\t]+[^\\n:]{1,60})?',
+    'Verwendungszweck',
+    'Beschreibung',
+    'Note(?:[ \\t]+from[ \\t]+[^\\n:]{1,60})?',
+    'Message(?:[ \\t]+from[ \\t]+[^\\n:]{1,60})?',
+  ].join('|');
+
+  const candidates = extractLabeledField(normalized, noteLabels);
+  for (let i = 0; i < candidates.length; i++) {
+    const candidate = candidates[i];
+    if (!candidate || isBoilerplateLine(candidate)) continue;
+    if (poolTitle && candidate.toLowerCase() === poolTitle.toLowerCase()) continue;
+    return candidate.slice(0, 140);
+  }
+
+  // 2. Fallback: Zitat in Anfuehrungszeichen (aber NICHT der Pool-Name selbst!)
+  const quotePattern = /[„"]([^„"\n]{2,100})[“"]/g;
+  let m;
+  while ((m = quotePattern.exec(normalized)) !== null) {
+    const candidate = cleanNoteValue(m[1]);
+    if (!candidate || isBoilerplateLine(candidate)) continue;
+    if (poolTitle && candidate.toLowerCase() === poolTitle.toLowerCase()) continue;
+    if (/^(?:kickbase|startgeld|spendenpool|pool)\b/i.test(candidate) && candidate.length > 14) continue;
+    return candidate.slice(0, 140);
+  }
+
+  return '';
+}
+
+function buildSafeBodyExcerpt(text, poolTitle) {
+  let cleaned = String(text || '')
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/\r\n/g, '\n');
+
+  // Pool-Titel entfernen, damit er spaeter nicht faelschlich als Manager-Name matcht
+  if (poolTitle && poolTitle.length >= 3) {
+    const escaped = poolTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    cleaned = cleaned.replace(new RegExp(escaped, 'gi'), ' ');
+  }
+
+  // Typischen PayPal-Footer abschneiden
+  const footerIdx = cleaned.search(/(?:^|\n)\s*(?:Hilfe\s*\|\s*Sicherheit|Bitte antworten Sie nicht auf diese E-Mail|Copyright\s*©|PayPal\s*\(Europe\))/i);
+  if (footerIdx > 40) {
+    cleaned = cleaned.slice(0, footerIdx);
+  }
+
+  return cleaned
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !isBoilerplateLine(l) && !/^(?:hallo|hi|hey|guten tag|dear)\s+[^\n]{1,60}[!,.:]?$/i.test(l))
+    .join(' · ')
+    .slice(0, 1500);
+}
+
 function parsePayPalPoolEmail(msg) {
-  const subject = String(msg.getSubject() || '').trim();
-  const body = String(msg.getPlainBody() || '').replace(/\r\n/g, '\n');
+  const subject = String(msg.getSubject() || '').replace(/\u00a0/g, ' ').trim();
+  const plainBody = String(msg.getPlainBody() || '').replace(/\u00a0/g, ' ').replace(/\r\n/g, '\n');
+  const htmlText = stripHtmlToText(msg.getBody()).replace(/\u00a0/g, ' ');
+  const body = plainBody.trim().length >= 20 ? plainBody : htmlText;
 
   // Ignoriere "Pool erstellt"-Bestätigungsmails
   if (/pool.*erstellt|created.*pool/i.test(subject)) return null;
 
   const combined = subject + '\n' + body;
 
-  // Betrag extrahieren (z. B. "5,00 €", "5 €", "5,00 EUR", "€5.00")
+  // Pool-Titel erkennen (z. B. Tabellenfeld "Name des Pools", "für „...“ beigetragen", "in deinen Pool „...“"),
+  // damit er niemals faelschlich als Anmerkung gewertet wird
+  const poolTitleFromField =
+    extractLabeledField(plainBody, 'Name des Pools|Pool name')[0] ||
+    extractLabeledField(htmlText, 'Name des Pools|Pool name')[0] ||
+    '';
+  const poolTitleMatch =
+    combined.match(/(?:in deinen Pool|zu deinem Pool|to your pool|f[üu]r|an)\s*[„"]([^„"\n]{2,80})[“"]\s*(?:eingezahlt|beigetragen|beteiligt)/i) ||
+    combined.match(/(?:Pool|MoneyPool|Spendenpool)\s*[„"]([^„"\n]{2,80})[“"]/i);
+  const poolTitle = poolTitleFromField || (poolTitleMatch ? cleanNoteValue(poolTitleMatch[1]) : '');
+
+  // Betrag extrahieren (z. B. "5,00 €", "5,00 € EUR", "5 €", "€5.00")
   const amountMatch =
     combined.match(/(\d{1,4}(?:[.,]\d{2})?)\s*(?:€|EUR)/i) ||
     combined.match(/(?:€|EUR)\s*(\d{1,4}(?:[.,]\d{2})?)/i);
   const amountEur = amountMatch ? Number(amountMatch[1].replace(',', '.')) : 0;
 
-  // Absendername aus Betreff oder Text extrahieren
+  // Absendername aus Tabellenfeld ("Wer sich beteiligt hat"), Betreff oder Text extrahieren
+  const senderFromField =
+    extractLabeledField(plainBody, 'Wer sich beteiligt hat|Einzahlende Person|Contributor|From')[0] ||
+    extractLabeledField(htmlText, 'Wer sich beteiligt hat|Einzahlende Person|Contributor|From')[0] ||
+    '';
   const nameMatch =
     subject.match(/^(.+?)\s+(?:hat|hast|haben|has)\s+.*?(?:eingezahlt|beigetragen|hinzugefügt|gesendet|überwiesen|bezahlt|gespendet|added|contributed|chipped in)/i) ||
     body.match(/^([^\n]{2,60}?)\s+(?:hat|hast|haben|has)\s+.*?(?:in deinen Pool|zu deinem Pool|eingezahlt|beigetragen|hinzugefügt)/im) ||
     body.match(/^([^\n]{2,60}?)\s+(?:hat|hast|has)\s+\d{1,4}(?:[.,]\d{2})?\s*(?:€|EUR)/im);
-  let senderName = nameMatch ? nameMatch[1].trim() : '';
+  let senderName = senderFromField || (nameMatch ? nameMatch[1].trim() : '');
 
-  // Optionale Nachricht / Verwendungszweck aus dem Mail-Text
-  const noteMatch =
-    body.match(/(?:Nachricht|Mitteilung|Kommentar|Notiz|Note|Message)\s*[:\-]\s*(.+)/i) ||
-    body.match(/[„"]([^„"\n]{2,80})[“"]/);
-  let note = noteMatch ? noteMatch[1].trim() : '';
+  // Optionale Anmerkung / Nachricht / Verwendungszweck aus Plaintext UND HTML-Fallback extrahieren
+  let note = extractNoteFromText(plainBody, poolTitle) || extractNoteFromText(htmlText, poolTitle);
 
   // Wenn du selbst in deinen eigenen Pool einzahlst ("Du hast ... in deinen Pool eingezahlt"):
   if (/^(?:du|sie|you)$/i.test(senderName)) {
@@ -119,6 +257,8 @@ function parsePayPalPoolEmail(msg) {
     senderName = '';
     if (ownerEmail && !note) note = ownerEmail.split('@')[0];
   }
+
+  const bodyExcerpt = buildSafeBodyExcerpt(body, poolTitle);
 
   Logger.log(
     'Parsed Mail | subject="' +
@@ -140,6 +280,7 @@ function parsePayPalPoolEmail(msg) {
     amountEur,
     note,
     subject,
+    bodyExcerpt,
     receivedAt: msg.getDate().toISOString(),
   };
 }

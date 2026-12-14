@@ -1,3 +1,4 @@
+/* global process, Buffer */
 // Automatischer Abgleich von PayPal-Spendenpool-Benachrichtigungen (via Gmail Apps Script).
 // Dateiname mit Unterstrich -> zaehlt NICHT gegen Vercels 12-Function-Hobby-Limit.
 import crypto from 'node:crypto';
@@ -9,12 +10,44 @@ const MIN_AMOUNT_EUR = 5;
 
 function normalizeText(value) {
   return String(value || '')
+    .replace(/ß/g, 'ss')
+    .replace(/ẞ/g, 'ss')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+// Zweite Variante mit deutscher Umlaut-Umschrift (ä->ae, ö->oe, ü->ue),
+// damit z. B. "KoenigMichi" zu "KönigMichi" passt.
+function normalizeGermanAscii(value) {
+  return String(value || '')
+    .replace(/ä/gi, 'ae')
+    .replace(/ö/gi, 'oe')
+    .replace(/ü/gi, 'ue')
+    .replace(/ß/g, 'ss')
+    .replace(/ẞ/g, 'ss')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function compactText(value) {
+  return normalizeText(value).replace(/\s+/g, '');
+}
+
+function buildNameVariants(value) {
+  const variants = new Set();
+  const base = normalizeText(value);
+  const ascii = normalizeGermanAscii(value);
+  if (base) variants.add(base);
+  if (ascii) variants.add(ascii);
+  return [...variants];
 }
 
 function tokenList(value) {
@@ -26,6 +59,24 @@ function tokenList(value) {
 function containsPhrase(haystack, needle) {
   if (!haystack || !needle || needle.length < 3) return false;
   return ` ${haystack} `.includes(` ${needle} `);
+}
+
+function matchesAnyVariantIn(haystackVariants, needleVariants, { allowCompact = false } = {}) {
+  for (const h of haystackVariants) {
+    if (!h) continue;
+    const hCompact = allowCompact ? h.replace(/\s+/g, '') : '';
+    for (const n of needleVariants) {
+      if (!n || n.length < 3) continue;
+      if (h === n || containsPhrase(h, n)) return true;
+      if (allowCompact) {
+        const nCompact = n.replace(/\s+/g, '');
+        if (nCompact.length >= 4 && (hCompact === nCompact || (nCompact.length >= 5 && hCompact.includes(nCompact)))) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
 }
 
 function verifySecret(req) {
@@ -45,50 +96,87 @@ function verifySecret(req) {
   return { ok: true };
 }
 
-function scoreUserMatch(userDoc, payment) {
-  const senderNorm = normalizeText(payment.senderName);
-  const noteNorm = normalizeText(payment.note);
-  const subjectNorm = normalizeText(payment.subject);
-  const combinedText = [noteNorm, senderNorm, subjectNorm].filter(Boolean).join(' ');
+export function scoreUserMatch(userDoc, payment) {
+  const senderVariants = buildNameVariants(payment.senderName);
+  const noteVariants = buildNameVariants(payment.note);
+  const bodyVariants = buildNameVariants(payment.bodyExcerpt);
 
-  const kbName = normalizeText(userDoc.kickbaseName || userDoc.application?.kickbaseName);
-  const displayName = normalizeText(userDoc.displayName);
-  const appName = normalizeText(userDoc.application?.name);
+  const senderNorm = senderVariants[0] || '';
+  const noteNorm = noteVariants[0] || '';
+  const combinedVariants = buildNameVariants(
+    [payment.note, payment.senderName, payment.subject].filter(Boolean).join(' ')
+  );
+  const fullMailVariants = buildNameVariants(
+    [payment.note, payment.senderName, payment.subject, payment.bodyExcerpt].filter(Boolean).join(' ')
+  );
+
+  const kbRaw = userDoc.kickbaseName || userDoc.application?.kickbaseName || '';
+  const kbVariants = buildNameVariants(kbRaw);
+  const kbCompact = compactText(kbRaw);
+  const displayVariants = buildNameVariants(userDoc.displayName);
+  const appVariants = buildNameVariants(userDoc.application?.name);
+  const displayName = displayVariants[0] || '';
+  const appName = appVariants[0] || '';
   const emailLocal = normalizeText(String(userDoc.email || '').split('@')[0]);
 
   let score = 0;
 
-  // 1. Exakter Kickbase-Name in Nachricht oder Absender (stärkstes Signal)
-  if (kbName && (noteNorm === kbName || senderNorm === kbName || containsPhrase(noteNorm, kbName))) {
+  // 1. Kickbase-Name in der Anmerkung/Nachricht oder als Absender (staerkstes Signal,
+  //    inkl. Unterstrich-/Leerzeichen-/Umlaut-Toleranz wie "franzi_j" / "Geissbock" / "Mo6")
+  if (
+    kbVariants.length > 0 &&
+    (matchesAnyVariantIn(noteVariants, kbVariants, { allowCompact: true }) ||
+      matchesAnyVariantIn(senderVariants, kbVariants, { allowCompact: true }))
+  ) {
     score = Math.max(score, 100);
   }
 
-  // 2. Exakter Klarname (Profil oder Bewerbung) stimmt mit PayPal-Absender überein
-  if (senderNorm && ((displayName && senderNorm === displayName) || (appName && senderNorm === appName))) {
+  // 2. Exakter Klarname (Profil oder Bewerbung) stimmt mit PayPal-Absender ueberein
+  if (
+    senderNorm &&
+    (matchesAnyVariantIn(senderVariants, displayVariants) && displayVariants.some((d) => senderVariants.includes(d)) ||
+      matchesAnyVariantIn(senderVariants, appVariants) && appVariants.some((a) => senderVariants.includes(a)))
+  ) {
     score = Math.max(score, 95);
   }
 
-  // 3. Alle Namens-Tokens (Vor- + Nachname, mind. 2 Wörter) kommen im Absender oder in der Nachricht vor
+  // 3. Kickbase-Name steht direkt im Mail-Text (Fallback, falls PayPal das Anmerkungs-Label aendert)
+  if (
+    kbVariants.length > 0 &&
+    matchesAnyVariantIn(bodyVariants, kbVariants, { allowCompact: kbCompact.length >= 6 })
+  ) {
+    score = Math.max(score, 90);
+  }
+
+  // 4. Alle Namens-Tokens (Vor- + Nachname, mind. 2 Woerter) kommen im Absender, der Notiz oder im Mailtext vor
   for (const fullName of [displayName, appName]) {
     const tokens = tokenList(fullName);
-    if (tokens.length >= 2 && tokens.every((t) => containsPhrase(combinedText, t))) {
+    if (
+      tokens.length >= 2 &&
+      (combinedVariants.some((c) => tokens.every((t) => containsPhrase(c, t))) ||
+        fullMailVariants.some((c) => tokens.every((t) => containsPhrase(c, t))))
+    ) {
       score = Math.max(score, 85);
     }
   }
 
-  // 4. Kickbase-Name irgendwo im kombinierten Text (mind. 4 Zeichen)
-  if (kbName && kbName.length >= 4 && containsPhrase(combinedText, kbName)) {
-    score = Math.max(score, 80);
+  // 5. Kickbase-Name irgendwo im kombinierten Header/Notiz-Text (auch 3-Zeichen-Namen wie "Mo6")
+  if (kbVariants.length > 0 && matchesAnyVariantIn(combinedVariants, kbVariants, { allowCompact: true })) {
+    score = Math.max(score, 82);
   }
 
-  // 5. E-Mail-Prefix in der Nachricht
+  // 6. E-Mail-Prefix in der Nachricht
   if (emailLocal && emailLocal.length >= 4 && containsPhrase(noteNorm, emailLocal)) {
     score = Math.max(score, 75);
   }
 
-  // Tie-Breaker: Wer gerade "Ich habe eingezahlt" gemeldet hat, bekommt +5
-  if (score > 0 && userDoc.entryFee?.season === SEASON_KEY && userDoc.entryFee?.status === 'claimed') {
+  // Tie-Breaker: Wer gerade "Ich habe eingezahlt" gemeldet hat, bekommt +5;
+  // wer noch nicht bestaetigt ist, bekommt +2 gegenueber bereits bestaetigten Managern.
+  const feeStatus = userDoc.entryFee?.season === SEASON_KEY ? userDoc.entryFee?.status : null;
+  if (score > 0 && feeStatus === 'claimed') {
     score += 5;
+  } else if (score > 0 && feeStatus !== 'confirmed') {
+    score += 2;
   }
 
   return score;
@@ -134,6 +222,7 @@ export default async function handlePaypalSync(req, res) {
         amountEur: Number(raw.amountEur || 0),
         note: String(raw.note || '').trim(),
         subject: String(raw.subject || '').trim(),
+        bodyExcerpt: String(raw.bodyExcerpt || '').trim().slice(0, 1500),
         receivedAt: raw.receivedAt ? String(raw.receivedAt) : null,
       };
 
@@ -188,6 +277,7 @@ export default async function handlePaypalSync(req, res) {
           updatedAt: FieldValue.serverTimestamp(),
           source: 'paypal-auto',
           payerName: payment.senderName || null,
+          paypalNote: payment.note || null,
           paypalReceivedAt: payment.receivedAt || null,
           paypalMessageId: payment.id,
         },
