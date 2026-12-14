@@ -2,6 +2,35 @@
 // - eigene Datei statt in LiveLineupGrid.jsx selbst, weil eine .jsx-Datei mit
 // react-refresh NUR Komponenten exportieren darf (sonst bricht Fast Refresh).
 
+// Gibt null zurueck (= zeigt "–"), wenn ein Spieler am Spieltag nicht zum
+// Einsatz kam oder sein Spiel noch nicht begonnen hat. Kickbase laesst bei
+// ungespielten Spielern `points` weg bzw. liefert `0` ohne ein einziges Event
+// (jeder eingesetzte Spieler hat mind. Startelf +5 oder Eingewechselt +2).
+export const resolveLivePlayerPoints = (player) => {
+  if (!player || typeof player.points !== 'number' || Number.isNaN(player.points)) {
+    return null;
+  }
+  if (player.points === 0 && Array.isArray(player.events) && player.events.length === 0) {
+    return null;
+  }
+  return player.points;
+};
+
+// Nutzt die offizielle Kickbase-Spieltagswertung (`officialPoints` = teamcenter.mdp),
+// damit Sonderfaelle wie "Im Minus zum Spieltagsstart" (0 Pkt) oder leere Positionen
+// (-100 Pkt/Slot) exakt mit Kickbase und dem Live-Ranking uebereinstimmen.
+export const resolveOfficialLineupTotal = (data) => {
+  if (!data) return null;
+  if (typeof data.officialPoints === 'number' && !Number.isNaN(data.officialPoints)) {
+    return data.officialPoints;
+  }
+  if (!Array.isArray(data.players) || data.players.length === 0) return null;
+  return data.players.reduce((sum, p) => {
+    const pts = resolveLivePlayerPoints(p);
+    return sum + (typeof pts === 'number' ? pts : 0);
+  }, 0);
+};
+
 // Fuellt die Startelf auf 11 Spieler auf (Flaschenhals-Positionsverteilung
 // wie backend/squadRules.js: 1 TW, min. 3 ABW, min. 3 MF, min. 2 ST, Rest
 // MF/ST) - Platzhalter zeigen "-" statt einer Zahl (siehe LivePlayerCircle).

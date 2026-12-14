@@ -10,7 +10,11 @@ import AnimatedPoints from './ui/AnimatedPoints';
 import LiveLineupPitch from './ui/LiveLineupGrid';
 import CurrentSquadView from './ui/CurrentSquadView';
 import BundesligaMatchesSection, { SelectedTeamMatchBanner } from './ui/BundesligaMatchesSection';
-import { buildLineupWithDummies } from './liveLineupUtils';
+import {
+  buildLineupWithDummies,
+  resolveLivePlayerPoints,
+  resolveOfficialLineupTotal,
+} from './liveLineupUtils';
 import { loadPlayerCatalogBundle } from './playerDetailData';
 import {
   fetchBundesligaMatches,
@@ -1426,7 +1430,7 @@ const LiveLineupPage = () => {
           position: full?.pos || 3,
           name: full ? `${full.fn || ''} ${full.ln || ''}`.trim() : p.name,
           lastName: full?.ln || p.name,
-          points: p.points ?? 0,
+          points: resolveLivePlayerPoints(p),
           imagePath: full?.pim || null,
           events: p.events || [],
           teamLogo: teamLogoMap?.get(String(p.teamId)) || null,
@@ -1441,10 +1445,10 @@ const LiveLineupPage = () => {
   }, [playerMap, teamLogoMap]);
 
   const ownLineup = useMemo(() => enrichKickbaseLineup(ownData), [ownData, enrichKickbaseLineup]);
-  const ownTotalPoints = sumPlayersPoints(ownData?.players);
+  const ownTotalPoints = resolveOfficialLineupTotal(ownData);
 
   const managerLineup = useMemo(() => enrichKickbaseLineup(managerData), [managerData, enrichKickbaseLineup]);
-  const managerTotalPoints = sumPlayersPoints(managerData?.players);
+  const managerTotalPoints = resolveOfficialLineupTotal(managerData);
   const activeRankingList = rankingsByLeague[rankingLeagueKey] || null;
   const activeRankingPrev = rankingPrevByLeague[rankingLeagueKey] || null;
   const activeRankingAnimId = rankingAnimByLeague[rankingLeagueKey] || null;
@@ -1476,7 +1480,7 @@ const LiveLineupPage = () => {
       position: p.position || 3,
       name: p.name,
       lastName: p.name,
-      points: p.points ?? 0,
+      points: resolveLivePlayerPoints(p),
       imagePath: p.imagePath || null,
       events: p.events || [],
       teamLogo: p.teamLogo || null,

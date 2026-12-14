@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { RefreshCw, Trophy } from './icons';
 import ManagerAvatar from './ManagerAvatar';
 import LiveLineupPitch from './LiveLineupGrid';
-import { buildLineupWithDummies } from '../liveLineupUtils';
+import { buildLineupWithDummies, resolveLivePlayerPoints } from '../liveLineupUtils';
 import { loadPlayerCatalogBundle } from '../playerDetailData';
 import { isPokalRoundLiveWindow } from '../matchdaySchedule';
 import { readCachedSnapshot, saveCachedSnapshot } from '../livePointsStore';
@@ -351,7 +351,7 @@ const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
           position: full?.pos || 3,
           name: fullName || p.name || 'Spieler',
           lastName: full?.ln || p.name || 'Spieler',
-          points: typeof p.points === 'number' ? p.points : 0,
+          points: resolveLivePlayerPoints(p),
           imagePath: full?.pim || p.imagePath || null,
           events: Array.isArray(p.events) ? p.events : [],
           teamLogo: tid ? teamLogosById?.get(tid) || null : null,

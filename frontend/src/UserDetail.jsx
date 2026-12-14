@@ -23,7 +23,11 @@ import {
   readCachedSnapshot,
   saveCachedSnapshot,
 } from './livePointsStore';
-import { buildLineupWithDummies } from './liveLineupUtils';
+import {
+  buildLineupWithDummies,
+  resolveLivePlayerPoints,
+  resolveOfficialLineupTotal,
+} from './liveLineupUtils';
 import { loadPlayerCatalogBundle } from './playerDetailData';
 import { isLikelyStarterProb } from './startProbMeta';
 import { PlayerDetailView } from './Advisor';
@@ -420,7 +424,7 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
           position: full?.pos || 3,
           name: full ? `${full.fn || ''} ${full.ln || ''}`.trim() : p.name,
           lastName: full?.ln || p.name,
-          points: p.points ?? 0,
+          points: resolveLivePlayerPoints(p),
           imagePath: full?.pim || null,
           events: p.events || [],
           teamLogo: teamLogoMap?.get(String(p.teamId)) || null,
@@ -434,7 +438,7 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
     return buildLineupWithDummies(enriched);
   }, [liveLineup, allPlayersMap, teamLogoMap]);
 
-  const liveLineupTotalPoints = liveLineup?.players?.reduce((sum, p) => sum + (p.points || 0), 0) ?? null;
+  const liveLineupTotalPoints = resolveOfficialLineupTotal(liveLineup);
 
   useEffect(() => {
     if (liveLineup?._userId && liveLineupEnriched && allPlayersMap) {

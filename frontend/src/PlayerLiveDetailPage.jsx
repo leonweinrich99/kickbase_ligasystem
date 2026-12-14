@@ -6,6 +6,7 @@ import { IconBackButton } from './ui/CloseButton';
 import AnimatedPoints from './ui/AnimatedPoints';
 import HexFrame from './ui/HexFrame';
 import LigaInsiderButton from './ui/LigaInsiderButton';
+import { resolveLivePlayerPoints } from './liveLineupUtils';
 
 // Eigene Seite statt Overlay/Modal fuer die Live-Punkte-Event-Liste eines
 // Spielers (Owner-Wunsch 23.11.2026: "als extra Seite machen und nicht als
@@ -112,7 +113,7 @@ const PlayerLiveDetailPage = () => {
         ...rawPlayer,
         ...(liveOverride
           ? {
-              points: typeof liveOverride.points === 'number' ? liveOverride.points : rawPlayer.points,
+              points: resolveLivePlayerPoints(liveOverride),
               events: Array.isArray(liveOverride.events) ? liveOverride.events : rawPlayer.events,
               matchStatus: liveOverride.matchStatus ?? rawPlayer.matchStatus,
               matchMinute: liveOverride.matchMinute ?? rawPlayer.matchMinute,

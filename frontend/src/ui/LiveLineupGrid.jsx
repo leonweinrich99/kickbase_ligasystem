@@ -234,6 +234,17 @@ const LiveLineupPitch = ({ lineup, totalPoints, prevPointsMap, animId, onPlayerC
     };
   }, [lineup, totalPoints, isScrubbing, activeMinute, timelineMeta.maxMinute]);
 
+  // Erkennt Kickbases Minus-Budget-Nullung: offiziell 0 Punkte gewertet, obwohl
+  // die aufgestellten Spieler am Spieltag zusammen positiv gepunktet haben.
+  const isMinusBudgetZero = useMemo(() => {
+    if (isScrubbing || computed.total !== 0) return false;
+    const rawSum = (lineup || []).reduce(
+      (sum, p) => sum + (!p?.isDummy && typeof p?.points === 'number' ? p.points : 0),
+      0
+    );
+    return rawSum > 0;
+  }, [isScrubbing, computed.total, lineup]);
+
   const st = computed.players.filter((p) => p.position === 4);
   const mf = computed.players.filter((p) => p.position === 3 || p.position === 0);
   const aw = computed.players.filter((p) => p.position === 2);
@@ -582,7 +593,13 @@ const LiveLineupPitch = ({ lineup, totalPoints, prevPointsMap, animId, onPlayerC
                   className="text-3xl sm:text-4xl font-extrabold text-white leading-none"
                   deltaPlacement="left"
                 />
-                <div className="text-[10px] font-semibold uppercase tracking-widest text-[#8b92a5] mt-1">Punkte</div>
+                <div
+                  className={`text-[10px] font-semibold uppercase tracking-widest mt-1 ${
+                    isMinusBudgetZero ? 'text-[#ff5c3e]' : 'text-[#8b92a5]'
+                  }`}
+                >
+                  {isMinusBudgetZero ? 'Im Minus · 0 Pkt' : 'Punkte'}
+                </div>
               </div>
             )}
           </div>
