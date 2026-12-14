@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Users, Star, Trophy, Info, ChevronLeft, ChevronRight, TrendingUp, TrendingDown } from './ui/icons';
 import logo from './assets/logo.png';
 import archiveLogo from './assets/archive_logo.png';
@@ -8,6 +8,7 @@ import CloseButton from './ui/CloseButton';
 import ManagerAvatar from './ui/ManagerAvatar';
 import ManagerRatingHex from './ui/ManagerRatingHex';
 import AdBanner from './ui/AdBanner';
+import RelegationSection from './ui/RelegationSection';
 import { useManagerRatings } from './useManagerRatings';
 
 export const TrophyIcon = ({ type }) => {
@@ -232,12 +233,22 @@ const TrueTableInfoModal = ({ onClose }) => (
 // mode 'archive' = altes Qualigruppen-Verhalten: alle Ligen zusammen global sortieren
 //                  und dann wieder in 3 Blöcke á 9 aufteilen (so wie es zur Quali lief).
 // mode 'live'     = neues Ligasystem: jede Liga läuft komplett unabhängig, eigenes Ranking.
-const Dashboard = ({ data, currentView, onNext, onPrev, prevRanks, mode = 'live', routeBase = '' }) => {
+const Dashboard = ({ data, relegationData = null, currentView, onNext, onPrev, prevRanks, mode = 'live', routeBase = '' }) => {
   const isTrueTable = currentView === 'wahre-tabelle';
   // "Die wahre Tabelle" zeigt immer die zuletzt geladenen Gesamt-Daten - für
   // Punkte-/Sortierzwecke verhält sie sich wie die Saisonansicht.
   const isSaisonView = currentView === 'saison' || isTrueTable;
   const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isRelegationTab = mode === 'live' && searchParams.get('tab') === 'relegation';
+  const setLeagueSubTab = (tab) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (tab === 'relegation') next.set('tab', 'relegation');
+      else next.delete('tab');
+      return next;
+    }, { replace: true });
+  };
   const allRatings = useManagerRatings();
   const managerRatings = mode !== 'archive' ? allRatings : null;
 
@@ -284,14 +295,62 @@ const Dashboard = ({ data, currentView, onNext, onPrev, prevRanks, mode = 'live'
       <Header
         participants={data.participants}
         currentView={currentView}
-        onNext={onNext}
-        onPrev={onPrev}
+        onNext={() => {
+          if (isRelegationTab) setLeagueSubTab('tabelle');
+          onNext();
+        }}
+        onPrev={() => {
+          if (isRelegationTab) setLeagueSubTab('tabelle');
+          onPrev();
+        }}
         mode={mode}
         routeBase={routeBase}
         onOpenTrueTableInfo={() => setIsInfoOpen(true)}
       />
 
-      {isTrueTable ? (
+      {mode === 'live' && (
+        <div className="mb-4 sm:mb-6 flex justify-start">
+          <div className="oct-md bg-[#171717] border border-[#2e2e2e] rounded-xl shadow-lg overflow-hidden h-11 w-full sm:w-auto sm:min-w-[300px]">
+            <div data-layout-guard="tab-strip" className="flex items-center gap-1 p-1 h-full w-full">
+              <button
+                type="button"
+                onClick={() => setLeagueSubTab('tabelle')}
+                className={`oct-sm oct-bd-none px-3 sm:px-4 h-full rounded-lg whitespace-nowrap text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all flex-1 inline-flex items-center justify-center cursor-pointer ${
+                  !isRelegationTab
+                    ? 'bg-white text-black shadow-sm'
+                    : 'text-[#8b92a5] hover:text-white'
+                }`}
+              >
+                Tabellen
+              </button>
+              <button
+                type="button"
+                onClick={() => setLeagueSubTab('relegation')}
+                className={`oct-sm oct-bd-none px-3 sm:px-4 h-full rounded-lg whitespace-nowrap text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all flex-1 inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                  isRelegationTab
+                    ? 'bg-white text-black shadow-sm'
+                    : 'text-[#8b92a5] hover:text-white'
+                }`}
+              >
+                <span>Relegation</span>
+                <span
+                  className={`text-[9px] font-black px-1.5 py-0.5 rounded-full leading-none ${
+                    isRelegationTab
+                      ? 'bg-amber-500 text-black'
+                      : 'bg-amber-500/20 text-amber-400'
+                  }`}
+                >
+                  ST 14
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isRelegationTab ? (
+        <RelegationSection data={relegationData || data} routeBase={routeBase} />
+      ) : isTrueTable ? (
         <div className="max-w-2xl mx-auto">
           <div className="flex flex-col">
             {trueTableUsers.map((u, index) => (
@@ -333,8 +392,8 @@ const Dashboard = ({ data, currentView, onNext, onPrev, prevRanks, mode = 'live'
         </div>
       )}
 
-      {/* Werbe-Easter-Egg unter der Tabelle (Desktop-3-Spalten & Wahre Tabelle). */}
-      <div className={`max-w-md mx-auto mt-4 ${isTrueTable ? '' : 'hidden lg:block'}`}>
+      {/* Werbe-Easter-Egg unter der Tabelle (Desktop-3-Spalten, Wahre Tabelle & Relegation). */}
+      <div className={`max-w-md mx-auto mt-4 ${isTrueTable || isRelegationTab ? '' : 'hidden lg:block'}`}>
         <AdBanner />
       </div>
 

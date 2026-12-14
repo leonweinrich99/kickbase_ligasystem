@@ -30,12 +30,81 @@ const readCachedLiveRankings = () => {
   return Object.keys(byUserId).length > 0 ? { matchday, byUserId } : null;
 };
 
+const applyLiveRankingOverlay = (baseData, liveRanking, liveBaselineMap) => {
+  if (!baseData || !liveRanking?.byUserId) return baseData;
+  const liveMd = liveRanking.matchday != null ? Number(liveRanking.matchday) : null;
+  if (liveMd != null && Number(baseData.matchday) > liveMd) return baseData;
+
+  const dataMd = Number(baseData.matchday);
+  const sameMatchdayAsData = liveMd == null || dataMd === liveMd;
+
+  return {
+    ...baseData,
+    matchday: liveMd ?? baseData.matchday,
+    leagues: (baseData.leagues || []).map((league) => {
+      const updatedUsers = (league.users || []).map((u) => {
+        const livePts = liveRanking.byUserId[String(u.id)];
+        if (typeof livePts !== 'number') return u;
+
+        let baseline;
+        if (liveMd === 1) {
+          baseline = 0;
+        } else if (liveBaselineMap && typeof liveBaselineMap[String(u.id)] === 'number') {
+          baseline = liveBaselineMap[String(u.id)];
+        } else if (sameMatchdayAsData) {
+          baseline = parsePoints(u.points) - parsePoints(u.pointsMatchday);
+        } else {
+          baseline = parsePoints(u.points);
+        }
+
+        const liveTotal = baseline + livePts;
+        return {
+          ...u,
+          _liveTotal: liveTotal,
+          points: liveTotal.toLocaleString('de-DE'),
+          pointsMatchday: livePts.toLocaleString('de-DE'),
+        };
+      });
+
+      const sortedForMeta = [...updatedUsers].sort(
+        (a, b) => (b._liveTotal ?? parsePoints(b.points)) - (a._liveTotal ?? parsePoints(a.points))
+      );
+      const metaById = new Map();
+      sortedForMeta.forEach((u, idx) => {
+        const rank = idx + 1;
+        let status = '';
+        if (rank <= 2) status = 'green';
+        else if (rank === 3) status = 'yellow';
+        else if (rank >= 8) status = 'red';
+        else if (rank === 7) status = 'yellow';
+        metaById.set(u.id, {
+          rank,
+          isTrophy: rank <= 3,
+          trophyColor: rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '',
+          status,
+        });
+      });
+
+      return {
+        ...league,
+        users: updatedUsers.map((u) => {
+          const meta = metaById.get(u.id);
+          const clean = { ...u };
+          delete clean._liveTotal;
+          return meta ? { ...clean, ...meta } : clean;
+        }),
+      };
+    }),
+  };
+};
+
 // SeasonView kapselt eine komplette "Saison-Ansicht" (Dashboard + User-Detail + Vergleich)
 // und kann sowohl auf die LIVE-Daten (dataBase="") als auch auf ARCHIVIERTE Daten
 // (dataBase="/archive/...") zeigen. routeBase sorgt dafür, dass interne Links
 // (z.B. /user/:id) im richtigen Teilbaum bleiben ("" für live, "/archiv" fürs Archiv).
 const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
   const [data, setData] = useState(null);
+  const [latestSeasonData, setLatestSeasonData] = useState(null);
   const [latestMatchday, setLatestMatchday] = useState(null);
   const [prevRanks, setPrevRanks] = useState({});
   const [liveRanking, setLiveRanking] = useState(() => (mode === 'live' ? readCachedLiveRankings() : null));
@@ -161,6 +230,7 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
       .then(([index, latestData]) => {
         const mDay = Number(latestData.matchday);
         setData(latestData);
+        setLatestSeasonData(latestData);
         setLatestMatchday(mDay);
 
         const historyDays = (index.matchdays || []).map(Number);
@@ -242,7 +312,10 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
       }
       fetch(`${dataBase}/data.json?t=${Date.now()}`)
         .then(res => res.json())
-        .then(d => setData(d));
+        .then(d => {
+          setData(d);
+          setLatestSeasonData(d);
+        });
     } else if (typeof view === 'number') {
       const path = `${dataBase}/history/spieltag-${view}.json?t=${Date.now()}`;
 
@@ -287,72 +360,16 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
     const isAggregateView = activeView === 'saison' || activeView === 'wahre-tabelle';
     const isCurrentLiveMatchday = liveMd != null && activeView === liveMd;
     if (!isAggregateView && !isCurrentLiveMatchday) return data;
-    if (liveMd != null && Number(data.matchday) > liveMd) return data;
-
-    const dataMd = Number(data.matchday);
-    const sameMatchdayAsData = liveMd == null || dataMd === liveMd;
-
-    return {
-      ...data,
-      matchday: liveMd ?? data.matchday,
-      leagues: (data.leagues || []).map((league) => {
-        const updatedUsers = (league.users || []).map((u) => {
-          const livePts = liveRanking.byUserId[String(u.id)];
-          if (typeof livePts !== 'number') return u;
-
-          let baseline;
-          if (liveMd === 1) {
-            baseline = 0;
-          } else if (liveBaselineMap && typeof liveBaselineMap[String(u.id)] === 'number') {
-            baseline = liveBaselineMap[String(u.id)];
-          } else if (sameMatchdayAsData) {
-            baseline = parsePoints(u.points) - parsePoints(u.pointsMatchday);
-          } else {
-            baseline = parsePoints(u.points);
-          }
-
-          const liveTotal = baseline + livePts;
-          return {
-            ...u,
-            _liveTotal: liveTotal,
-            points: liveTotal.toLocaleString('de-DE'),
-            pointsMatchday: livePts.toLocaleString('de-DE'),
-          };
-        });
-
-        // Rang, Pokale & Auf-/Abstiegszonen analog zu backend/kickbase.js nach Gesamtpunkten aktualisieren
-        // (Platz 1-2 gruen, Platz 3 & 7 gelb, Platz 8+ rot — gilt auch fuer 8er-Liga 2 mit 1 Direktabsteiger).
-        const sortedForMeta = [...updatedUsers].sort(
-          (a, b) => (b._liveTotal ?? parsePoints(b.points)) - (a._liveTotal ?? parsePoints(a.points))
-        );
-        const metaById = new Map();
-        sortedForMeta.forEach((u, idx) => {
-          const rank = idx + 1;
-          let status = '';
-          if (rank <= 2) status = 'green';
-          else if (rank === 3) status = 'yellow';
-          else if (rank >= 8) status = 'red';
-          else if (rank === 7) status = 'yellow';
-          metaById.set(u.id, {
-            rank,
-            isTrophy: rank <= 3,
-            trophyColor: rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '',
-            status,
-          });
-        });
-
-        return {
-          ...league,
-          users: updatedUsers.map((u) => {
-            const meta = metaById.get(u.id);
-            const clean = { ...u };
-            delete clean._liveTotal;
-            return meta ? { ...clean, ...meta } : clean;
-          }),
-        };
-      }),
-    };
+    return applyLiveRankingOverlay(data, liveRanking, liveBaselineMap);
   }, [data, mode, liveRanking, liveBaselineMap, activeView]);
+
+  // Fuer den Relegations-Tab immer den aktuellen Gesamtstand (+ Live-Punkte)
+  // verwenden, unabhaengig davon ob im Spieltag-Wechsler ein aelterer Spieltag gewaehlt war.
+  const relegationData = useMemo(() => {
+    const base = latestSeasonData || data;
+    if (!base || mode !== 'live') return base;
+    return applyLiveRankingOverlay(base, liveRanking, liveBaselineMap);
+  }, [latestSeasonData, data, mode, liveRanking, liveBaselineMap]);
 
   // Nur die Dashboard-Startseite braucht die hier geladenen Saison-Daten
   // (data/availableViews) - UserDetail und CompareView holen ihre Daten
@@ -364,6 +381,7 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
     ? (
       <Dashboard
         data={effectiveData}
+        relegationData={relegationData}
         currentView={activeView}
         onNext={() => navigate(1)}
         onPrev={() => navigate(-1)}

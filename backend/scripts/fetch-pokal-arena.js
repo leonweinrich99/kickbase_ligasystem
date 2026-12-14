@@ -203,6 +203,14 @@ async function syncPokalLineups({ token, leagueId, managerByName, pokalData, now
                 if (mgr) targetManagers.set(mgr.id, mgr);
             }
         }
+        // Am Final-Spieltag (ST 14) laeuft parallel die Relegation in der Pokal-Liga:
+        // Alle Mitglieder der Pokal-Liga erfassen, damit Relegations-Scores & -Aufstellungen
+        // ebenfalls persistent in pokal-lineups.json gespeichert werden.
+        if (round.scheduleName === 'Finale') {
+            for (const mgr of Object.values(managerByName)) {
+                if (mgr?.id) targetManagers.set(mgr.id, mgr);
+            }
+        }
         if (targetManagers.size === 0) continue;
 
         const prevDay = existing.matchdays[dayKey] || {
