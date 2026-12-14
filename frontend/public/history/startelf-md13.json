@@ -1,9 +1,9 @@
 {
   "matchday": 13,
-  "timestamp": "2026-12-13T09:00:57.252Z",
+  "timestamp": "2026-12-14T09:25:40.095Z",
   "managers": {
     "1630703": {
-      "pointsMatchday": 660,
+      "pointsMatchday": 1132,
       "source": "official_lp",
       "lineup": [
         {
@@ -12,8 +12,8 @@
           "name": "Mio Backhaus",
           "lastName": "Backhaus",
           "position": 1,
-          "marketValue": 10918815,
-          "points": 0,
+          "marketValue": 10952621,
+          "points": 164,
           "imagePath": "content/file/5b9a29bca41244bb8c7e691643d00e7d.png",
           "teamName": "Freiburg"
         },
@@ -23,8 +23,8 @@
           "name": "Nathaniel Brown",
           "lastName": "Brown",
           "position": 2,
-          "marketValue": 24685422,
-          "points": 0,
+          "marketValue": 24776330,
+          "points": 201,
           "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png",
           "teamName": "Bayern"
         },
@@ -34,7 +34,7 @@
           "name": "Nico Schlotterbeck",
           "lastName": "Schlotterbeck",
           "position": 2,
-          "marketValue": 33246822,
+          "marketValue": 33304048,
           "points": 132,
           "imagePath": "content/file/bc913364cbca4d48b0393c36b9f01728.png",
           "teamName": "Dortmund"
@@ -45,7 +45,7 @@
           "name": "Joane Gadou",
           "lastName": "Gadou",
           "position": 2,
-          "marketValue": 25985138,
+          "marketValue": 26059501,
           "points": 96,
           "imagePath": "content/file/48c386df17604a3cbfeaffff6bdffae7.png",
           "teamName": "Dortmund"
@@ -56,7 +56,7 @@
           "name": "Elias Baum",
           "lastName": "Baum",
           "position": 2,
-          "marketValue": 8590213,
+          "marketValue": 8770921,
           "points": 84,
           "imagePath": "content/file/0f3d607126284679ac5bc7ee81f890ad.png",
           "teamName": "Frankfurt"
@@ -67,8 +67,8 @@
           "name": "Nathan Tella",
           "lastName": "Tella",
           "position": 3,
-          "marketValue": 8501655,
-          "points": 0,
+          "marketValue": 8536319,
+          "points": 71,
           "imagePath": "content/file/e0df07546d38465080767efd17a0898e.png",
           "teamName": "Leverkusen"
         },
@@ -78,7 +78,7 @@
           "name": "Grischa Prömel",
           "lastName": "Prömel",
           "position": 3,
-          "marketValue": 16050628,
+          "marketValue": 16077032,
           "points": 17,
           "imagePath": "content/file/08b903ec758e4ca3be71c96efaf7d324.png",
           "teamName": "Stuttgart"
@@ -89,7 +89,7 @@
           "name": "Bilal El Khannouss",
           "lastName": "El Khannouss",
           "position": 3,
-          "marketValue": 18852394,
+          "marketValue": 18922684,
           "points": 307,
           "imagePath": "content/file/5647309665b04428a87e221756ac45de.png",
           "teamName": "Stuttgart"
@@ -100,8 +100,8 @@
           "name": "Eric Martel",
           "lastName": "Martel",
           "position": 3,
-          "marketValue": 3778708,
-          "points": 0,
+          "marketValue": 4031228,
+          "points": 62,
           "imagePath": "content/file/8744ec1d907e4042b8afa0f7d030628c.png",
           "teamName": "Mainz"
         },
@@ -111,8 +111,8 @@
           "name": "Luis Díaz",
           "lastName": "Díaz",
           "position": 4,
-          "marketValue": 44309652,
-          "points": 0,
+          "marketValue": 44415359,
+          "points": -26,
           "imagePath": "content/file/43b93afe59614450a4de3fd8e08c486b.png",
           "teamName": "Bayern"
         },
@@ -122,7 +122,7 @@
           "name": "Rômulo",
           "lastName": "Rômulo",
           "position": 4,
-          "marketValue": 21447922,
+          "marketValue": 21522737,
           "points": 24,
           "imagePath": "content/file/040691ff56a547f291aae153a0681fac.png",
           "teamName": "Leipzig"
@@ -130,7 +130,7 @@
       ]
     },
     "2479430": {
-      "pointsMatchday": 893,
+      "pointsMatchday": 1082,
       "source": "official_lp",
       "lineup": [
         {
@@ -139,8 +139,8 @@
           "name": "Mark Flekken",
           "lastName": "Flekken",
           "position": 1,
-          "marketValue": 10312947,
-          "points": 0,
+          "marketValue": 10357270,
+          "points": 149,
           "imagePath": "content/file/98ea8901b970421b88f6a41a3137142f.png",
           "teamName": "Leverkusen"
         },
@@ -150,7 +150,7 @@
           "name": "Zakaria El Ouahdi",
           "lastName": "El Ouahdi",
           "position": 2,
-          "marketValue": 6122680,
+          "marketValue": 6347941,
           "points": 67,
           "imagePath": "content/file/aaa59ffd4dbb4a3ca8cbdc97f7a6f5d3.png",
           "teamName": "Hamburg"
@@ -161,7 +161,7 @@
           "name": "Nikola Katic",
           "lastName": "Katic",
           "position": 2,
-          "marketValue": 13571174,
+          "marketValue": 13625411,
           "points": 226,
           "imagePath": "content/file/74d1dd6590234bdb8e0d4bd266d6c531.png",
           "teamName": "Schalke"
@@ -172,7 +172,7 @@
           "name": "Jordan Torunarigha",
           "lastName": "Torunarigha",
           "position": 2,
-          "marketValue": 2451502,
+          "marketValue": 2340866,
           "points": 0,
           "imagePath": "content/file/58a51dcb3fef41de90e23a162e7fe44e.png",
           "teamName": "Hamburg"
@@ -183,7 +183,7 @@
           "name": "Han-Noah Massengo",
           "lastName": "Massengo",
           "position": 3,
-          "marketValue": 3752068,
+          "marketValue": 3755665,
           "points": 19,
           "imagePath": "content/file/d5c086e505984d7ba4c7e0af23d1a901.png",
           "teamName": "Augsburg"
@@ -194,7 +194,7 @@
           "name": "Ayoube Amaimouni",
           "lastName": "Amaimouni",
           "position": 3,
-          "marketValue": 2380796,
+          "marketValue": 2331936,
           "points": 0,
           "imagePath": "content/file/5f68ec42f258435a8233881431dc3c75.png",
           "teamName": "Frankfurt"
@@ -205,7 +205,7 @@
           "name": "Wael Mohya",
           "lastName": "Mohya",
           "position": 3,
-          "marketValue": 12096340,
+          "marketValue": 12277694,
           "points": 200,
           "imagePath": "content/file/4fc954ae0ffd4f5ab6d58a98b51cccd9.png",
           "teamName": "M'gladbach"
@@ -216,7 +216,7 @@
           "name": "Noël Aséko",
           "lastName": "Aséko",
           "position": 3,
-          "marketValue": 4525653,
+          "marketValue": 4479229,
           "points": 84,
           "imagePath": "content/file/4c3b212857824d74bed5f3922ab26e64.png",
           "teamName": "Frankfurt"
@@ -227,7 +227,7 @@
           "name": "Mikey Moore",
           "lastName": "Moore",
           "position": 3,
-          "marketValue": 10056800,
+          "marketValue": 9697115,
           "points": 294,
           "imagePath": "content/file/7f5524d22efb4465a313919dd3014114.png",
           "teamName": "Köln"
@@ -238,7 +238,7 @@
           "name": "Alexander Røssing-Lelesiit",
           "lastName": "Røssing-Lelesiit",
           "position": 4,
-          "marketValue": 5398472,
+          "marketValue": 5612735,
           "points": 3,
           "imagePath": "content/file/1e0140e6053349279a689f6bac4fdc91.png",
           "teamName": "Hamburg"
@@ -249,15 +249,15 @@
           "name": "Keisuke Goto",
           "lastName": "Goto",
           "position": 4,
-          "marketValue": 2716556,
-          "points": 0,
+          "marketValue": 2609726,
+          "points": 40,
           "imagePath": "content/file/51c1a52f7444432aab2f7b125fe5ac33.png",
           "teamName": "Freiburg"
         }
       ]
     },
     "2492332": {
-      "pointsMatchday": 7,
+      "pointsMatchday": 381,
       "source": "official_lp",
       "lineup": [
         {
@@ -266,8 +266,8 @@
           "name": "Karl Hein",
           "lastName": "Hein",
           "position": 1,
-          "marketValue": 15683640,
-          "points": 0,
+          "marketValue": 15744570,
+          "points": 32,
           "imagePath": "content/file/0342913c28ed45b18f310732f9b90b16.png",
           "teamName": "Bremen"
         },
@@ -277,7 +277,7 @@
           "name": "Jordy Makengo",
           "lastName": "Makengo",
           "position": 2,
-          "marketValue": 20835788,
+          "marketValue": 20959900,
           "points": 0,
           "imagePath": "content/file/fd0567aa1f2a49ac97f7b4bdc6aa87a7.png",
           "teamName": "Freiburg"
@@ -288,8 +288,8 @@
           "name": "Koki Machida",
           "lastName": "Machida",
           "position": 2,
-          "marketValue": 15556287,
-          "points": 0,
+          "marketValue": 15639403,
+          "points": 110,
           "imagePath": "content/file/80f0a50727b54ea5a90a99a754cc7a6c.png",
           "teamName": "Hoffenheim"
         },
@@ -299,7 +299,7 @@
           "name": "Ko Itakura",
           "lastName": "Itakura",
           "position": 2,
-          "marketValue": 1208999,
+          "marketValue": 1118050,
           "points": 0,
           "imagePath": "content/file/4b21780a283045729069fef7f989f200.png",
           "teamName": "M'gladbach"
@@ -310,8 +310,8 @@
           "name": "Nathan Tella",
           "lastName": "Tella",
           "position": 3,
-          "marketValue": 8501655,
-          "points": 0,
+          "marketValue": 8536319,
+          "points": 71,
           "imagePath": "content/file/e0df07546d38465080767efd17a0898e.png",
           "teamName": "Leverkusen"
         },
@@ -321,8 +321,8 @@
           "name": "Aleksandar Pavlović",
           "lastName": "Pavlović",
           "position": 3,
-          "marketValue": 39932503,
-          "points": 0,
+          "marketValue": 39996040,
+          "points": 66,
           "imagePath": "content/file/958c27ad7cf943a8b9e380f72fdc5b4f.png",
           "teamName": "Bayern"
         },
@@ -332,8 +332,8 @@
           "name": "Yannik Engelhardt",
           "lastName": "Engelhardt",
           "position": 3,
-          "marketValue": 18771289,
-          "points": 0,
+          "marketValue": 18854794,
+          "points": 75,
           "imagePath": "content/file/026c80a428ef428ba28a09167853739e.png",
           "teamName": "Freiburg"
         },
@@ -343,8 +343,8 @@
           "name": "Marco Grüll",
           "lastName": "Grüll",
           "position": 3,
-          "marketValue": 20210863,
-          "points": 0,
+          "marketValue": 20364434,
+          "points": 16,
           "imagePath": "content/file/73071b81354346399a14dd6431d4e823.png",
           "teamName": "Bremen"
         },
@@ -354,7 +354,7 @@
           "name": "Christopher Nkunku",
           "lastName": "Nkunku",
           "position": 4,
-          "marketValue": 30264358,
+          "marketValue": 30291018,
           "points": 7,
           "imagePath": "content/file/bf619920e0d34e138aa57fe52dbcde21.png",
           "teamName": "Leipzig"
@@ -365,8 +365,8 @@
           "name": "Noah Codjo-Evora",
           "lastName": "Codjo-Evora",
           "position": 4,
-          "marketValue": 6741710,
-          "points": 0,
+          "marketValue": 7090139,
+          "points": 4,
           "imagePath": "content/file/b4d84155dd3e4274a2a29ba7243afe4a.png",
           "teamName": "Bayern"
         },
@@ -376,7 +376,7 @@
           "name": "Patrik Schick",
           "lastName": "Schick",
           "position": 4,
-          "marketValue": 35357153,
+          "marketValue": 35415535,
           "points": 0,
           "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png",
           "teamName": "Leverkusen"
@@ -384,7 +384,7 @@
       ]
     },
     "2582689": {
-      "pointsMatchday": 848,
+      "pointsMatchday": 1280,
       "source": "official_lp",
       "lineup": [
         {
@@ -393,7 +393,7 @@
           "name": "Maarten Vandevoordt",
           "lastName": "Vandevoordt",
           "position": 1,
-          "marketValue": 21988215,
+          "marketValue": 22031953,
           "points": 74,
           "imagePath": "content/file/1aa808600ddb4c5b9883e7caedba5966.png",
           "teamName": "Leipzig"
@@ -404,7 +404,7 @@
           "name": "Lilian Brassier",
           "lastName": "Brassier",
           "position": 2,
-          "marketValue": 18363509,
+          "marketValue": 18507488,
           "points": 143,
           "imagePath": "content/file/951b525cdfe04feaba0ac1724d5faf27.png",
           "teamName": "Frankfurt"
@@ -415,7 +415,7 @@
           "name": "Maximilian Rohr",
           "lastName": "Rohr",
           "position": 2,
-          "marketValue": 15441589,
+          "marketValue": 15513349,
           "points": 93,
           "imagePath": "content/file/42996bfe19eb43e8ab7a10cabb206982.png",
           "teamName": "Elversberg"
@@ -426,8 +426,8 @@
           "name": "Edmond Tapsoba",
           "lastName": "Tapsoba",
           "position": 2,
-          "marketValue": 26172193,
-          "points": 0,
+          "marketValue": 26230839,
+          "points": 174,
           "imagePath": "content/file/21031db97a054165806a98d2f0c0d73b.png",
           "teamName": "Leverkusen"
         },
@@ -437,7 +437,7 @@
           "name": "Jobe Bellingham",
           "lastName": "Bellingham",
           "position": 3,
-          "marketValue": 21615159,
+          "marketValue": 21701657,
           "points": 112,
           "imagePath": "content/file/5f42cc7cc7c5447aa341c17ba41ebcbe.png",
           "teamName": "Dortmund"
@@ -448,7 +448,7 @@
           "name": "Rocco Reitz",
           "lastName": "Reitz",
           "position": 3,
-          "marketValue": 11075398,
+          "marketValue": 11204014,
           "points": 0,
           "imagePath": "content/file/4186115eb899498fbec64508ec48475c.png",
           "teamName": "Leipzig"
@@ -459,7 +459,7 @@
           "name": "Mikey Moore",
           "lastName": "Moore",
           "position": 3,
-          "marketValue": 10056800,
+          "marketValue": 9697115,
           "points": 294,
           "imagePath": "content/file/7f5524d22efb4465a313919dd3014114.png",
           "teamName": "Köln"
@@ -481,8 +481,8 @@
           "name": "Igor Matanović",
           "lastName": "Matanović",
           "position": 4,
-          "marketValue": 29005115,
-          "points": 0,
+          "marketValue": 29081263,
+          "points": 258,
           "imagePath": "content/file/6bb42fe3c2da4e1e9f8ad8dc25f1cc85.png",
           "teamName": "Freiburg"
         },
@@ -492,7 +492,7 @@
           "name": "Marius Bülter",
           "lastName": "Bülter",
           "position": 4,
-          "marketValue": 7358117,
+          "marketValue": 7158244,
           "points": 0,
           "imagePath": "content/file/020abec0763842a7af00f1ec5aafeea4.png",
           "teamName": "Köln"
@@ -503,7 +503,7 @@
           "name": "Younes Ebnoutalib",
           "lastName": "Ebnoutalib",
           "position": 4,
-          "marketValue": 25566498,
+          "marketValue": 25655673,
           "points": 132,
           "imagePath": "content/file/0a607bef8a9448cabbf3308c90e0dc6f.png",
           "teamName": "Frankfurt"
@@ -511,7 +511,7 @@
       ]
     },
     "2651349": {
-      "pointsMatchday": 889,
+      "pointsMatchday": 1435,
       "source": "official_lp",
       "lineup": [
         {
@@ -520,7 +520,7 @@
           "name": "Frederik Rönnow",
           "lastName": "Rönnow",
           "position": 1,
-          "marketValue": 11597310,
+          "marketValue": 11658027,
           "points": 100,
           "imagePath": "content/file/a74539007fa347f28af0ce83caafef6f.png",
           "teamName": "Union Berlin"
@@ -531,7 +531,7 @@
           "name": "Lasse Günther",
           "lastName": "Günther",
           "position": 2,
-          "marketValue": 7126956,
+          "marketValue": 7239128,
           "points": 81,
           "imagePath": "content/file/efd54edaa770405ba5107ab4d8e895ec.png",
           "teamName": "Elversberg"
@@ -553,8 +553,8 @@
           "name": "Hiroki Ito",
           "lastName": "Ito",
           "position": 2,
-          "marketValue": 6223074,
-          "points": 0,
+          "marketValue": 6324768,
+          "points": 68,
           "imagePath": "content/file/7d48858483334caca6c4315882270919.png",
           "teamName": "Bayern"
         },
@@ -564,7 +564,7 @@
           "name": "Fabian Rieder",
           "lastName": "Rieder",
           "position": 3,
-          "marketValue": 26298739,
+          "marketValue": 26382077,
           "points": 165,
           "imagePath": "content/file/bdc22db52af641168bf48d012401bd6b.png",
           "teamName": "Augsburg"
@@ -575,7 +575,7 @@
           "name": "Santiago Castañeda",
           "lastName": "Castañeda",
           "position": 3,
-          "marketValue": 16121072,
+          "marketValue": 16178959,
           "points": 84,
           "imagePath": "content/file/37ddcd7042414ce59c844f52d87ee300.png",
           "teamName": "Paderborn"
@@ -586,8 +586,8 @@
           "name": "Aleix García",
           "lastName": "García",
           "position": 3,
-          "marketValue": 41698459,
-          "points": 0,
+          "marketValue": 41775395,
+          "points": 220,
           "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png",
           "teamName": "Leverkusen"
         },
@@ -597,7 +597,7 @@
           "name": "Lukas Emanuel Petkov",
           "lastName": "Petkov",
           "position": 3,
-          "marketValue": 14802229,
+          "marketValue": 14898455,
           "points": 306,
           "imagePath": "content/file/128565baaabc492cb4552221f5309f70.png",
           "teamName": "Elversberg"
@@ -608,8 +608,8 @@
           "name": "Igor Matanović",
           "lastName": "Matanović",
           "position": 4,
-          "marketValue": 29005115,
-          "points": 0,
+          "marketValue": 29081263,
+          "points": 258,
           "imagePath": "content/file/6bb42fe3c2da4e1e9f8ad8dc25f1cc85.png",
           "teamName": "Freiburg"
         },
@@ -619,7 +619,7 @@
           "name": "Anton Kade",
           "lastName": "Kade",
           "position": 4,
-          "marketValue": 16301485,
+          "marketValue": 16356403,
           "points": 172,
           "imagePath": "content/file/023539a6ce2b4b2d971d98593d7ce584.png",
           "teamName": "Augsburg"
@@ -630,7 +630,7 @@
           "name": "Deniz Undav",
           "lastName": "Undav",
           "position": 4,
-          "marketValue": 30292024,
+          "marketValue": 30322578,
           "points": 0,
           "imagePath": "content/file/09b0fa82db54498db93794d443c5dd46.png",
           "teamName": "Stuttgart"
@@ -638,7 +638,7 @@
       ]
     },
     "2926287": {
-      "pointsMatchday": 470,
+      "pointsMatchday": 1056,
       "source": "official_lp",
       "lineup": [
         {
@@ -647,7 +647,7 @@
           "name": "Loris Karius",
           "lastName": "Karius",
           "position": 1,
-          "marketValue": 16231669,
+          "marketValue": 16268830,
           "points": 149,
           "imagePath": "content/file/9b53a17786bd45d8b843b3e188f2ceae.png",
           "teamName": "Schalke"
@@ -658,8 +658,8 @@
           "name": "Miguel Gutiérrez",
           "lastName": "Gutiérrez",
           "position": 2,
-          "marketValue": 29799965,
-          "points": 0,
+          "marketValue": 29855814,
+          "points": 173,
           "imagePath": "content/file/e1b364b32dcc44539649cf1c88d0eba9.png",
           "teamName": "Leverkusen"
         },
@@ -669,8 +669,8 @@
           "name": "Josip Stanišić",
           "lastName": "Stanišić",
           "position": 2,
-          "marketValue": 19060001,
-          "points": 0,
+          "marketValue": 19131249,
+          "points": 30,
           "imagePath": "content/file/e5f36d7812254f3cb4534802eb6cd7e9.png",
           "teamName": "Bayern"
         },
@@ -680,8 +680,8 @@
           "name": "Marco Friedl",
           "lastName": "Friedl",
           "position": 2,
-          "marketValue": 19690628,
-          "points": 0,
+          "marketValue": 19775855,
+          "points": -12,
           "imagePath": "content/file/7ab07056637e493d80590700542ee887.png",
           "teamName": "Bremen"
         },
@@ -691,7 +691,7 @@
           "name": "Ridle  Baku",
           "lastName": "Baku",
           "position": 2,
-          "marketValue": 19686830,
+          "marketValue": 19753196,
           "points": 100,
           "imagePath": "content/file/938a124759354a928af165b155e6925a.png",
           "teamName": "Leipzig"
@@ -702,7 +702,7 @@
           "name": "Jano ter Horst",
           "lastName": "ter Horst",
           "position": 2,
-          "marketValue": 6330142,
+          "marketValue": 6383772,
           "points": 68,
           "imagePath": "content/file/a931e1f10bb84a9bb35b795a7857b8ee.png",
           "teamName": "Paderborn"
@@ -713,7 +713,7 @@
           "name": "Neil El Aynaoui",
           "lastName": "El Aynaoui",
           "position": 3,
-          "marketValue": 19346799,
+          "marketValue": 19379540,
           "points": 81,
           "imagePath": "content/file/380772e2d5eb4e13834c2af58d468869.png",
           "teamName": "Leipzig"
@@ -724,8 +724,8 @@
           "name": "Tom Bischof",
           "lastName": "Bischof",
           "position": 3,
-          "marketValue": 24480501,
-          "points": 0,
+          "marketValue": 24709008,
+          "points": 63,
           "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png",
           "teamName": "Bayern"
         },
@@ -735,7 +735,7 @@
           "name": "Ansgar Knauff",
           "lastName": "Knauff",
           "position": 3,
-          "marketValue": 9759920,
+          "marketValue": 10070893,
           "points": 72,
           "imagePath": "content/file/df49f152f9bc4fd99f45742758ff5cfc.png",
           "teamName": "Frankfurt"
@@ -746,8 +746,8 @@
           "name": "Yuito Suzuki",
           "lastName": "Suzuki",
           "position": 3,
-          "marketValue": 21745821,
-          "points": 0,
+          "marketValue": 21815505,
+          "points": 183,
           "imagePath": "content/file/b6f12e7f20704297b8205da224ce56f1.png",
           "teamName": "Freiburg"
         },
@@ -757,15 +757,15 @@
           "name": "Moussa Diaby",
           "lastName": "Diaby",
           "position": 4,
-          "marketValue": 18907415,
-          "points": 0,
+          "marketValue": 19029304,
+          "points": 149,
           "imagePath": "content/file/62cedf2a843f49b496969fb2c21fc150.png",
           "teamName": "Leverkusen"
         }
       ]
     },
     "2934339": {
-      "pointsMatchday": 136,
+      "pointsMatchday": 691,
       "source": "official_lp",
       "lineup": [
         {
@@ -774,7 +774,7 @@
           "name": "Daniel Heuer Fernandes",
           "lastName": "Heuer Fernandes",
           "position": 1,
-          "marketValue": 12287620,
+          "marketValue": 12331042,
           "points": 9,
           "imagePath": "content/file/25bb5ce570244f8296d6e817316ad707.png",
           "teamName": "Hamburg"
@@ -785,8 +785,8 @@
           "name": "Amos Pieper",
           "lastName": "Pieper",
           "position": 2,
-          "marketValue": 19693798,
-          "points": 0,
+          "marketValue": 19757202,
+          "points": 37,
           "imagePath": "content/file/32262c6e17164fd1a62ee34e358e2540.png",
           "teamName": "Bremen"
         },
@@ -796,8 +796,8 @@
           "name": "Matthias Ginter",
           "lastName": "Ginter",
           "position": 2,
-          "marketValue": 30705413,
-          "points": 0,
+          "marketValue": 30769067,
+          "points": 88,
           "imagePath": "content/file/a8c1cfae192947a6b91e1c32238cf2d6.png",
           "teamName": "Freiburg"
         },
@@ -807,7 +807,7 @@
           "name": "Luca Jaquez",
           "lastName": "Jaquez",
           "position": 2,
-          "marketValue": 7089490,
+          "marketValue": 7435037,
           "points": 17,
           "imagePath": "content/file/723a3008f59f42d2bc35e506cca0cae0.png",
           "teamName": "Stuttgart"
@@ -818,7 +818,7 @@
           "name": "Juma Bah",
           "lastName": "Bah",
           "position": 2,
-          "marketValue": 11271651,
+          "marketValue": 11481479,
           "points": -22,
           "imagePath": "content/file/5627c3fa11834a97ae7c6963d68a09a6.png",
           "teamName": "Augsburg"
@@ -829,8 +829,8 @@
           "name": "Jonathan Tah",
           "lastName": "Tah",
           "position": 2,
-          "marketValue": 31327041,
-          "points": 0,
+          "marketValue": 31391711,
+          "points": 54,
           "imagePath": "content/file/cd9c5cb89a074d1ea56f7d952e5074e4.png",
           "teamName": "Bayern"
         },
@@ -840,8 +840,8 @@
           "name": "Ibrahim Maza",
           "lastName": "Maza",
           "position": 3,
-          "marketValue": 35612140,
-          "points": 0,
+          "marketValue": 35686687,
+          "points": 210,
           "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png",
           "teamName": "Leverkusen"
         },
@@ -851,8 +851,8 @@
           "name": "Maximilian Eggestein",
           "lastName": "Eggestein",
           "position": 3,
-          "marketValue": 25284732,
-          "points": 0,
+          "marketValue": 25342959,
+          "points": 68,
           "imagePath": "content/file/7b762754c912496287f84b3c38b24a82.png",
           "teamName": "Freiburg"
         },
@@ -862,7 +862,7 @@
           "name": "Rocco Reitz",
           "lastName": "Reitz",
           "position": 3,
-          "marketValue": 11075398,
+          "marketValue": 11204014,
           "points": 0,
           "imagePath": "content/file/4186115eb899498fbec64508ec48475c.png",
           "teamName": "Leipzig"
@@ -873,8 +873,8 @@
           "name": "Lennart Karl",
           "lastName": "Karl",
           "position": 3,
-          "marketValue": 22076508,
-          "points": 0,
+          "marketValue": 22148156,
+          "points": 98,
           "imagePath": "content/file/64b2f60104dd4a96af2c8b9d4af6f07d.png",
           "teamName": "Bayern"
         },
@@ -884,7 +884,7 @@
           "name": "Younes Ebnoutalib",
           "lastName": "Ebnoutalib",
           "position": 4,
-          "marketValue": 25566498,
+          "marketValue": 25655673,
           "points": 132,
           "imagePath": "content/file/0a607bef8a9448cabbf3308c90e0dc6f.png",
           "teamName": "Frankfurt"
@@ -892,7 +892,7 @@
       ]
     },
     "2934402": {
-      "pointsMatchday": 255,
+      "pointsMatchday": 697,
       "source": "official_lp",
       "lineup": [
         {
@@ -901,7 +901,7 @@
           "name": "Loris Karius",
           "lastName": "Karius",
           "position": 1,
-          "marketValue": 16231669,
+          "marketValue": 16268830,
           "points": 149,
           "imagePath": "content/file/9b53a17786bd45d8b843b3e188f2ceae.png",
           "teamName": "Schalke"
@@ -912,7 +912,7 @@
           "name": "Felix Keidel",
           "lastName": "Keidel",
           "position": 2,
-          "marketValue": 14291134,
+          "marketValue": 14363071,
           "points": 106,
           "imagePath": "content/file/d6f20538ad104c5cb3d4ba7d427f874d.png",
           "teamName": "Elversberg"
@@ -923,8 +923,8 @@
           "name": "Josip Stanišić",
           "lastName": "Stanišić",
           "position": 2,
-          "marketValue": 19060001,
-          "points": 0,
+          "marketValue": 19131249,
+          "points": 30,
           "imagePath": "content/file/e5f36d7812254f3cb4534802eb6cd7e9.png",
           "teamName": "Bayern"
         },
@@ -945,7 +945,7 @@
           "name": "Olivier Deman",
           "lastName": "Deman",
           "position": 2,
-          "marketValue": 11251504,
+          "marketValue": 10452778,
           "points": 0,
           "imagePath": "content/file/581d084f390f47a38c3d2d35085fb1e4.png",
           "teamName": "Bremen"
@@ -956,8 +956,8 @@
           "name": "Maximilian Eggestein",
           "lastName": "Eggestein",
           "position": 3,
-          "marketValue": 25284732,
-          "points": 0,
+          "marketValue": 25342959,
+          "points": 68,
           "imagePath": "content/file/7b762754c912496287f84b3c38b24a82.png",
           "teamName": "Freiburg"
         },
@@ -967,8 +967,8 @@
           "name": "Kaishu Sano",
           "lastName": "Sano",
           "position": 3,
-          "marketValue": 17753814,
-          "points": 0,
+          "marketValue": 17787037,
+          "points": 24,
           "imagePath": "content/file/aa2bb0e7fba5493db89b7b6646147ddc.png",
           "teamName": "Mainz"
         },
@@ -978,8 +978,8 @@
           "name": "Eren Sami Dinkçi",
           "lastName": "Dinkçi",
           "position": 3,
-          "marketValue": 11276691,
-          "points": 0,
+          "marketValue": 11383274,
+          "points": -6,
           "imagePath": "content/file/174ad85385c44b14afdb5c2c71ce799f.png",
           "teamName": "Bremen"
         },
@@ -989,8 +989,8 @@
           "name": "Ezequiél Fernández",
           "lastName": "Fernández",
           "position": 3,
-          "marketValue": 17846180,
-          "points": 0,
+          "marketValue": 18001626,
+          "points": 133,
           "imagePath": "content/file/2c37f7daf46f4c9693ffa9ef33ff980b.png",
           "teamName": "Leverkusen"
         },
@@ -1000,8 +1000,8 @@
           "name": "Chuki",
           "lastName": "Chuki",
           "position": 3,
-          "marketValue": 12241007,
-          "points": 0,
+          "marketValue": 12250365,
+          "points": 12,
           "imagePath": "content/file/480d2ef5bfd94f57a5db7545d63b0828.png",
           "teamName": "Bremen"
         },
@@ -1011,15 +1011,15 @@
           "name": "Christian Kofane",
           "lastName": "Kofane",
           "position": 4,
-          "marketValue": 6411983,
-          "points": 0,
+          "marketValue": 6572581,
+          "points": 181,
           "imagePath": "content/file/ce8356c51b154a87a40a56f723f2e3e3.png",
           "teamName": "Leverkusen"
         }
       ]
     },
     "3283685": {
-      "pointsMatchday": 534,
+      "pointsMatchday": 1080,
       "source": "official_lp",
       "lineup": [
         {
@@ -1028,8 +1028,8 @@
           "name": "Mio Backhaus",
           "lastName": "Backhaus",
           "position": 1,
-          "marketValue": 10918815,
-          "points": 0,
+          "marketValue": 10952621,
+          "points": 164,
           "imagePath": "content/file/5b9a29bca41244bb8c7e691643d00e7d.png",
           "teamName": "Freiburg"
         },
@@ -1039,7 +1039,7 @@
           "name": "David Raum",
           "lastName": "Raum",
           "position": 2,
-          "marketValue": 33045515,
+          "marketValue": 33096112,
           "points": 144,
           "imagePath": "content/file/ff40a7c5554548ee8a8a51168c408d77.png",
           "teamName": "Leipzig"
@@ -1050,8 +1050,8 @@
           "name": "Fabio Gruber",
           "lastName": "Gruber",
           "position": 2,
-          "marketValue": 11001380,
-          "points": 0,
+          "marketValue": 11195310,
+          "points": 41,
           "imagePath": "content/file/278ee138191a434c98f6a644a68e553c.png",
           "teamName": "Mainz"
         },
@@ -1061,7 +1061,7 @@
           "name": "Nico Schlotterbeck",
           "lastName": "Schlotterbeck",
           "position": 2,
-          "marketValue": 33246822,
+          "marketValue": 33304048,
           "points": 132,
           "imagePath": "content/file/bc913364cbca4d48b0393c36b9f01728.png",
           "teamName": "Dortmund"
@@ -1072,8 +1072,8 @@
           "name": "Vincenzo Grifo",
           "lastName": "Grifo",
           "position": 3,
-          "marketValue": 5114509,
-          "points": 0,
+          "marketValue": 5408332,
+          "points": 94,
           "imagePath": "content/file/eabed4e9dee0416bbcc8ff5864f44ea5.png",
           "teamName": "Freiburg"
         },
@@ -1083,8 +1083,8 @@
           "name": "Aleksandar Pavlović",
           "lastName": "Pavlović",
           "position": 3,
-          "marketValue": 39932503,
-          "points": 0,
+          "marketValue": 39996040,
+          "points": 66,
           "imagePath": "content/file/958c27ad7cf943a8b9e380f72fdc5b4f.png",
           "teamName": "Bayern"
         },
@@ -1094,7 +1094,7 @@
           "name": "Albert Grønbæk",
           "lastName": "Grønbæk",
           "position": 3,
-          "marketValue": 13507178,
+          "marketValue": 13656088,
           "points": 93,
           "imagePath": "content/file/02b24cefd3da410ca1d4639a2fb7ccac.png",
           "teamName": "Hamburg"
@@ -1105,7 +1105,7 @@
           "name": "Grischa Prömel",
           "lastName": "Prömel",
           "position": 3,
-          "marketValue": 16050628,
+          "marketValue": 16077032,
           "points": 17,
           "imagePath": "content/file/08b903ec758e4ca3be71c96efaf7d324.png",
           "teamName": "Stuttgart"
@@ -1116,8 +1116,8 @@
           "name": "Christian Kofane",
           "lastName": "Kofane",
           "position": 4,
-          "marketValue": 6411983,
-          "points": 0,
+          "marketValue": 6572581,
+          "points": 181,
           "imagePath": "content/file/ce8356c51b154a87a40a56f723f2e3e3.png",
           "teamName": "Leverkusen"
         },
@@ -1127,7 +1127,7 @@
           "name": "Rodrigo Ribeiro",
           "lastName": "Ribeiro",
           "position": 4,
-          "marketValue": 1576700,
+          "marketValue": 1736038,
           "points": -24,
           "imagePath": "content/file/7d60acf2c66d45288438f5f879775e01.png",
           "teamName": "Augsburg"
@@ -1138,7 +1138,7 @@
           "name": "Anton Kade",
           "lastName": "Kade",
           "position": 4,
-          "marketValue": 16301485,
+          "marketValue": 16356403,
           "points": 172,
           "imagePath": "content/file/023539a6ce2b4b2d971d98593d7ce584.png",
           "teamName": "Augsburg"
@@ -1146,7 +1146,7 @@
       ]
     },
     "3397700": {
-      "pointsMatchday": 146,
+      "pointsMatchday": 223,
       "source": "official_lp",
       "lineup": [
         {
@@ -1155,8 +1155,8 @@
           "name": "Karl Hein",
           "lastName": "Hein",
           "position": 1,
-          "marketValue": 15683640,
-          "points": 0,
+          "marketValue": 15744570,
+          "points": 32,
           "imagePath": "content/file/0342913c28ed45b18f310732f9b90b16.png",
           "teamName": "Bremen"
         },
@@ -1166,7 +1166,7 @@
           "name": "Jordy Makengo",
           "lastName": "Makengo",
           "position": 2,
-          "marketValue": 20835788,
+          "marketValue": 20959900,
           "points": 0,
           "imagePath": "content/file/fd0567aa1f2a49ac97f7b4bdc6aa87a7.png",
           "teamName": "Freiburg"
@@ -1177,7 +1177,7 @@
           "name": "Felix Keidel",
           "lastName": "Keidel",
           "position": 2,
-          "marketValue": 14291134,
+          "marketValue": 14363071,
           "points": 106,
           "imagePath": "content/file/d6f20538ad104c5cb3d4ba7d427f874d.png",
           "teamName": "Elversberg"
@@ -1188,7 +1188,7 @@
           "name": "Lukeba Castello Jr.",
           "lastName": "Castello Jr.",
           "position": 2,
-          "marketValue": 20509229,
+          "marketValue": 20591996,
           "points": 0,
           "imagePath": "content/file/52117c9891144d3998de1b87b91ca123.png",
           "teamName": "Leipzig"
@@ -1199,8 +1199,8 @@
           "name": "Anthony Caci",
           "lastName": "Caci",
           "position": 2,
-          "marketValue": 18746712,
-          "points": 0,
+          "marketValue": 18867843,
+          "points": 18,
           "imagePath": "content/file/5bb349b2622049a7aa73a59edcec1781.png",
           "teamName": "Mainz"
         },
@@ -1210,8 +1210,8 @@
           "name": "Sacha Boey",
           "lastName": "Boey",
           "position": 2,
-          "marketValue": 7218267,
-          "points": 0,
+          "marketValue": 7311063,
+          "points": 11,
           "imagePath": "content/file/584f04c2a15041fab742530413659bda.png",
           "teamName": "Bayern"
         },
@@ -1221,7 +1221,7 @@
           "name": "Adil Aouchiche",
           "lastName": "Aouchiche",
           "position": 3,
-          "marketValue": 11577242,
+          "marketValue": 11298236,
           "points": 0,
           "imagePath": "content/file/8ac09c4f6e974d80a4bc1aff9ad6768d.png",
           "teamName": "Schalke"
@@ -1232,7 +1232,7 @@
           "name": "Jens Castrop",
           "lastName": "Castrop",
           "position": 3,
-          "marketValue": 4531940,
+          "marketValue": 4482485,
           "points": 47,
           "imagePath": "content/file/7c1e6725133e4dc5abd4022a37be73f3.png",
           "teamName": "M'gladbach"
@@ -1254,8 +1254,8 @@
           "name": "Marco Grüll",
           "lastName": "Grüll",
           "position": 3,
-          "marketValue": 20210863,
-          "points": 0,
+          "marketValue": 20364434,
+          "points": 16,
           "imagePath": "content/file/73071b81354346399a14dd6431d4e823.png",
           "teamName": "Bremen"
         },
@@ -1265,7 +1265,7 @@
           "name": "Tidiam Gomis",
           "lastName": "Gomis",
           "position": 4,
-          "marketValue": 16274804,
+          "marketValue": 16358110,
           "points": -7,
           "imagePath": "content/file/6fdc632f20f64bac905749a9c2b23a86.png",
           "teamName": "Leipzig"
@@ -1273,7 +1273,7 @@
       ]
     },
     "3511512": {
-      "pointsMatchday": 872,
+      "pointsMatchday": 1043,
       "source": "official_lp",
       "lineup": [
         {
@@ -1282,7 +1282,7 @@
           "name": "Noah Atubolu",
           "lastName": "Atubolu",
           "position": 1,
-          "marketValue": 16142653,
+          "marketValue": 16214444,
           "points": 45,
           "imagePath": "content/file/1a428dbd61524b48bb209d1ebee4ac6d.png",
           "teamName": "Frankfurt"
@@ -1293,7 +1293,7 @@
           "name": "Jahmai Simpson-Pusey",
           "lastName": "Simpson-Pusey",
           "position": 2,
-          "marketValue": 12842015,
+          "marketValue": 12875836,
           "points": 145,
           "imagePath": "content/file/f83f61dc46de468bb38cb6a9d9f51205.png",
           "teamName": "Köln"
@@ -1304,8 +1304,8 @@
           "name": "Marco Friedl",
           "lastName": "Friedl",
           "position": 2,
-          "marketValue": 19690628,
-          "points": 0,
+          "marketValue": 19775855,
+          "points": -12,
           "imagePath": "content/file/7ab07056637e493d80590700542ee887.png",
           "teamName": "Bremen"
         },
@@ -1315,7 +1315,7 @@
           "name": "Nicolás Capaldo",
           "lastName": "Capaldo",
           "position": 2,
-          "marketValue": 7762859,
+          "marketValue": 7947961,
           "points": 46,
           "imagePath": "content/file/bb8ff3d0932d47bd9d7fa4a4f38068ef.png",
           "teamName": "Hamburg"
@@ -1326,7 +1326,7 @@
           "name": "Tjark Scheller",
           "lastName": "Scheller",
           "position": 2,
-          "marketValue": 11542901,
+          "marketValue": 11656205,
           "points": 76,
           "imagePath": "content/file/06f63d14a0f4493faf04f78ea6aa5f10.png",
           "teamName": "Paderborn"
@@ -1337,7 +1337,7 @@
           "name": "Raphael Onyedika",
           "lastName": "Onyedika",
           "position": 3,
-          "marketValue": 12196662,
+          "marketValue": 12322245,
           "points": 94,
           "imagePath": "content/file/4413ed18fac54a58a6e94d858ea72074.png",
           "teamName": "Frankfurt"
@@ -1348,8 +1348,8 @@
           "name": "Jae-Sung Lee",
           "lastName": "Lee",
           "position": 3,
-          "marketValue": 4730253,
-          "points": 0,
+          "marketValue": 4665322,
+          "points": -14,
           "imagePath": "content/file/b0241527f3d94a8c976c749e2004944d.png",
           "teamName": "Mainz"
         },
@@ -1359,7 +1359,7 @@
           "name": "Mikey Moore",
           "lastName": "Moore",
           "position": 3,
-          "marketValue": 10056800,
+          "marketValue": 9697115,
           "points": 294,
           "imagePath": "content/file/7f5524d22efb4465a313919dd3014114.png",
           "teamName": "Köln"
@@ -1370,8 +1370,8 @@
           "name": "Adam Daghim",
           "lastName": "Daghim",
           "position": 4,
-          "marketValue": 12746080,
-          "points": 0,
+          "marketValue": 12843141,
+          "points": 93,
           "imagePath": "content/file/1919dcbd4fb6447aad155fb3c72f3e38.png",
           "teamName": "Hoffenheim"
         },
@@ -1381,8 +1381,8 @@
           "name": "Ransford Königsdörffer",
           "lastName": "Königsdörffer",
           "position": 4,
-          "marketValue": 4286674,
-          "points": 0,
+          "marketValue": 4209194,
+          "points": 104,
           "imagePath": "content/file/4f3abfff728148fda062801c5af46204.png",
           "teamName": "Mainz"
         },
@@ -1392,7 +1392,7 @@
           "name": "Anton Kade",
           "lastName": "Kade",
           "position": 4,
-          "marketValue": 16301485,
+          "marketValue": 16356403,
           "points": 172,
           "imagePath": "content/file/023539a6ce2b4b2d971d98593d7ce584.png",
           "teamName": "Augsburg"
@@ -1400,7 +1400,7 @@
       ]
     },
     "3606931": {
-      "pointsMatchday": 865,
+      "pointsMatchday": 1383,
       "source": "official_lp",
       "lineup": [
         {
@@ -1409,7 +1409,7 @@
           "name": "Finn Dahmen",
           "lastName": "Dahmen",
           "position": 1,
-          "marketValue": 14414963,
+          "marketValue": 14501603,
           "points": 42,
           "imagePath": "content/file/78075846ec2d4f2eaeef6be38fdb6681.png",
           "teamName": "Augsburg"
@@ -1420,8 +1420,8 @@
           "name": "Amos Pieper",
           "lastName": "Pieper",
           "position": 2,
-          "marketValue": 19693798,
-          "points": 0,
+          "marketValue": 19757202,
+          "points": 37,
           "imagePath": "content/file/32262c6e17164fd1a62ee34e358e2540.png",
           "teamName": "Bremen"
         },
@@ -1431,7 +1431,7 @@
           "name": "Kim Minjae",
           "lastName": "Minjae",
           "position": 2,
-          "marketValue": 14724515,
+          "marketValue": 14868185,
           "points": 0,
           "imagePath": "content/file/4df81f5e57ca4e278fb6bc229ed6e05d.png",
           "teamName": "Bayern"
@@ -1442,8 +1442,8 @@
           "name": "Matthias Ginter",
           "lastName": "Ginter",
           "position": 2,
-          "marketValue": 30705413,
-          "points": 0,
+          "marketValue": 30769067,
+          "points": 88,
           "imagePath": "content/file/a8c1cfae192947a6b91e1c32238cf2d6.png",
           "teamName": "Freiburg"
         },
@@ -1453,8 +1453,8 @@
           "name": "Jarell Quansah",
           "lastName": "Quansah",
           "position": 2,
-          "marketValue": 23139390,
-          "points": 0,
+          "marketValue": 23281431,
+          "points": 119,
           "imagePath": "content/file/c1361cbb456a4b23a8e3d178290141cd.png",
           "teamName": "Leverkusen"
         },
@@ -1464,7 +1464,7 @@
           "name": "Chris Führich",
           "lastName": "Führich",
           "position": 3,
-          "marketValue": 22518700,
+          "marketValue": 22546510,
           "points": 305,
           "imagePath": "content/file/9a804bbfd5e14d84a33ca8e11ba3feb7.png",
           "teamName": "Stuttgart"
@@ -1475,8 +1475,8 @@
           "name": "Ludovit Reis",
           "lastName": "Reis",
           "position": 3,
-          "marketValue": 16301879,
-          "points": 0,
+          "marketValue": 16324066,
+          "points": 54,
           "imagePath": "content/file/4b8927aad68d467b96d281d272a77f35.png",
           "teamName": "Bremen"
         },
@@ -1486,7 +1486,7 @@
           "name": "Joey Veerman",
           "lastName": "Veerman",
           "position": 3,
-          "marketValue": 19675604,
+          "marketValue": 19831140,
           "points": 294,
           "imagePath": "content/file/529a765a8c184857a82fa881408360cf.png",
           "teamName": "Dortmund"
@@ -1497,8 +1497,8 @@
           "name": "Aleix García",
           "lastName": "García",
           "position": 3,
-          "marketValue": 41698459,
-          "points": 0,
+          "marketValue": 41775395,
+          "points": 220,
           "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png",
           "teamName": "Leverkusen"
         },
@@ -1508,7 +1508,7 @@
           "name": "Wael Mohya",
           "lastName": "Mohya",
           "position": 3,
-          "marketValue": 12096340,
+          "marketValue": 12277694,
           "points": 200,
           "imagePath": "content/file/4fc954ae0ffd4f5ab6d58a98b51cccd9.png",
           "teamName": "M'gladbach"
@@ -1519,7 +1519,7 @@
           "name": "Rômulo",
           "lastName": "Rômulo",
           "position": 4,
-          "marketValue": 21447922,
+          "marketValue": 21522737,
           "points": 24,
           "imagePath": "content/file/040691ff56a547f291aae153a0681fac.png",
           "teamName": "Leipzig"
@@ -1527,7 +1527,7 @@
       ]
     },
     "3607082": {
-      "pointsMatchday": 427,
+      "pointsMatchday": 795,
       "source": "official_lp",
       "lineup": [
         {
@@ -1536,8 +1536,8 @@
           "name": "Robin Zentner",
           "lastName": "Zentner",
           "position": 1,
-          "marketValue": 11089534,
-          "points": 0,
+          "marketValue": 11157438,
+          "points": 118,
           "imagePath": "content/file/dad81a3053174c60b16a47385173f2d5.png",
           "teamName": "Mainz"
         },
@@ -1547,8 +1547,8 @@
           "name": "Hiroki Ito",
           "lastName": "Ito",
           "position": 2,
-          "marketValue": 6223074,
-          "points": 0,
+          "marketValue": 6324768,
+          "points": 68,
           "imagePath": "content/file/7d48858483334caca6c4315882270919.png",
           "teamName": "Bayern"
         },
@@ -1558,7 +1558,7 @@
           "name": "Willi Orban",
           "lastName": "Orban",
           "position": 2,
-          "marketValue": 32262434,
+          "marketValue": 32309221,
           "points": 93,
           "imagePath": "content/file/1f7999ae3a674c74ac9b8d4f00ed1028.png",
           "teamName": "Leipzig"
@@ -1569,7 +1569,7 @@
           "name": "Joane Gadou",
           "lastName": "Gadou",
           "position": 2,
-          "marketValue": 25985138,
+          "marketValue": 26059501,
           "points": 96,
           "imagePath": "content/file/48c386df17604a3cbfeaffff6bdffae7.png",
           "teamName": "Dortmund"
@@ -1580,7 +1580,7 @@
           "name": "Elias Baum",
           "lastName": "Baum",
           "position": 2,
-          "marketValue": 8590213,
+          "marketValue": 8770921,
           "points": 84,
           "imagePath": "content/file/0f3d607126284679ac5bc7ee81f890ad.png",
           "teamName": "Frankfurt"
@@ -1591,7 +1591,7 @@
           "name": "Tom Baack",
           "lastName": "Baack",
           "position": 3,
-          "marketValue": 5354166,
+          "marketValue": 5258517,
           "points": 4,
           "imagePath": "content/file/e009e7eb6946411f8f86641cb56174fe.png",
           "teamName": "Paderborn"
@@ -1602,8 +1602,8 @@
           "name": "Maximilian Eggestein",
           "lastName": "Eggestein",
           "position": 3,
-          "marketValue": 25284732,
-          "points": 0,
+          "marketValue": 25342959,
+          "points": 68,
           "imagePath": "content/file/7b762754c912496287f84b3c38b24a82.png",
           "teamName": "Freiburg"
         },
@@ -1613,8 +1613,8 @@
           "name": "Lennart Karl",
           "lastName": "Karl",
           "position": 3,
-          "marketValue": 22076508,
-          "points": 0,
+          "marketValue": 22148156,
+          "points": 98,
           "imagePath": "content/file/64b2f60104dd4a96af2c8b9d4af6f07d.png",
           "teamName": "Bayern"
         },
@@ -1624,7 +1624,7 @@
           "name": "Marius Wolf",
           "lastName": "Wolf",
           "position": 3,
-          "marketValue": 10147086,
+          "marketValue": 10234801,
           "points": 22,
           "imagePath": "content/file/a1f80afaec424464a483185498e81a2e.png",
           "teamName": "Augsburg"
@@ -1635,8 +1635,8 @@
           "name": "Phillip Tietz",
           "lastName": "Tietz",
           "position": 4,
-          "marketValue": 25167129,
-          "points": 0,
+          "marketValue": 25217839,
+          "points": 16,
           "imagePath": "content/file/2acf94096d5443fcb6d70524c93fb74e.png",
           "teamName": "Mainz"
         },
@@ -1646,7 +1646,7 @@
           "name": "Serhou Guirassy",
           "lastName": "Guirassy",
           "position": 4,
-          "marketValue": 35200249,
+          "marketValue": 35274011,
           "points": 128,
           "imagePath": "content/file/f60de765e2e34fce8747b78399dca305.png",
           "teamName": "Dortmund"
@@ -1654,7 +1654,7 @@
       ]
     },
     "3607127": {
-      "pointsMatchday": 748,
+      "pointsMatchday": 923,
       "source": "official_lp",
       "lineup": [
         {
@@ -1663,7 +1663,7 @@
           "name": "Nahuel Noll",
           "lastName": "Noll",
           "position": 1,
-          "marketValue": 17284827,
+          "marketValue": 17391611,
           "points": 68,
           "imagePath": "content/file/48b2c904ac8c41fdaa5c9503ba6e81ca.png",
           "teamName": "Paderborn"
@@ -1674,7 +1674,7 @@
           "name": "Hennes Behrens",
           "lastName": "Behrens",
           "position": 2,
-          "marketValue": 14839792,
+          "marketValue": 14864739,
           "points": -25,
           "imagePath": "content/file/18dac711dedc44698522f7c499401190.png",
           "teamName": "Augsburg"
@@ -1685,7 +1685,7 @@
           "name": "Mattes Hansen",
           "lastName": "Hansen",
           "position": 2,
-          "marketValue": 11500416,
+          "marketValue": 11561200,
           "points": 16,
           "imagePath": "content/file/c747e1ad35ed44f4afbc5de1075d8bf1.png",
           "teamName": "Paderborn"
@@ -1696,8 +1696,8 @@
           "name": "Vladimír Coufal",
           "lastName": "Coufal",
           "position": 2,
-          "marketValue": 23510443,
-          "points": 0,
+          "marketValue": 23548364,
+          "points": 135,
           "imagePath": "content/file/3b2c057d49604e74af1ea35ac7411a4a.png",
           "teamName": "Hoffenheim"
         },
@@ -1707,8 +1707,8 @@
           "name": "Alexander Prass",
           "lastName": "Prass",
           "position": 3,
-          "marketValue": 14301657,
-          "points": 0,
+          "marketValue": 14487415,
+          "points": 28,
           "imagePath": "content/file/f9e6ef6646eb4d248d5ce3ee24abda2d.png",
           "teamName": "Hoffenheim"
         },
@@ -1718,7 +1718,7 @@
           "name": "Said El Mala",
           "lastName": "El Mala",
           "position": 3,
-          "marketValue": 23010508,
+          "marketValue": 23097056,
           "points": 290,
           "imagePath": "content/file/f56e6d60e40c49189c830fb4ff65d4bf.png",
           "teamName": "Köln"
@@ -1729,8 +1729,8 @@
           "name": "Chuki",
           "lastName": "Chuki",
           "position": 3,
-          "marketValue": 12241007,
-          "points": 0,
+          "marketValue": 12250365,
+          "points": 12,
           "imagePath": "content/file/480d2ef5bfd94f57a5db7545d63b0828.png",
           "teamName": "Bremen"
         },
@@ -1740,7 +1740,7 @@
           "name": "Franck Honorat",
           "lastName": "Honorat",
           "position": 3,
-          "marketValue": 8402466,
+          "marketValue": 8550981,
           "points": 24,
           "imagePath": "content/file/ba369ac3889a4ce98a51468fb3f7c14b.png",
           "teamName": "M'gladbach"
@@ -1751,7 +1751,7 @@
           "name": "Jonathan Burkardt",
           "lastName": "Burkardt",
           "position": 4,
-          "marketValue": 29621950,
+          "marketValue": 29688649,
           "points": 62,
           "imagePath": "content/file/f11b49646cad49699fd37664e712e9c9.png",
           "teamName": "Frankfurt"
@@ -1762,7 +1762,7 @@
           "name": "Maximilian Beier",
           "lastName": "Beier",
           "position": 4,
-          "marketValue": 25458417,
+          "marketValue": 25520921,
           "points": 120,
           "imagePath": "content/file/d9ef0f909c4c4610aef2af20def367ba.png",
           "teamName": "Dortmund"
@@ -1773,7 +1773,7 @@
           "name": "Kenan Karaman",
           "lastName": "Karaman",
           "position": 4,
-          "marketValue": 6818970,
+          "marketValue": 6976944,
           "points": 193,
           "imagePath": "content/file/3eb5c46b23e042a4b366137871517bbe.png",
           "teamName": "Schalke"
@@ -1781,7 +1781,7 @@
       ]
     },
     "3639851": {
-      "pointsMatchday": 1078,
+      "pointsMatchday": 1253,
       "source": "official_lp",
       "lineup": [
         {
@@ -1790,7 +1790,7 @@
           "name": "Frederik Rönnow",
           "lastName": "Rönnow",
           "position": 1,
-          "marketValue": 11597310,
+          "marketValue": 11658027,
           "points": 100,
           "imagePath": "content/file/a74539007fa347f28af0ce83caafef6f.png",
           "teamName": "Union Berlin"
@@ -1801,8 +1801,8 @@
           "name": "Nathaniel Brown",
           "lastName": "Brown",
           "position": 2,
-          "marketValue": 24685422,
-          "points": 0,
+          "marketValue": 24776330,
+          "points": 201,
           "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png",
           "teamName": "Bayern"
         },
@@ -1812,7 +1812,7 @@
           "name": "Jeremiaha Maluze",
           "lastName": "Maluze",
           "position": 2,
-          "marketValue": 6144521,
+          "marketValue": 6536455,
           "points": 185,
           "imagePath": "content/file/41180e5bf4d046fbb3c24268c49459cb.png",
           "teamName": "Frankfurt"
@@ -1823,7 +1823,7 @@
           "name": "Joseph Scally",
           "lastName": "Scally",
           "position": 2,
-          "marketValue": 10459084,
+          "marketValue": 10453789,
           "points": 53,
           "imagePath": "content/file/d6ec0ce09dc940e7ae1e339aba844c03.png",
           "teamName": "M'gladbach"
@@ -1834,7 +1834,7 @@
           "name": "Luca Jaquez",
           "lastName": "Jaquez",
           "position": 2,
-          "marketValue": 7089490,
+          "marketValue": 7435037,
           "points": 17,
           "imagePath": "content/file/723a3008f59f42d2bc35e506cca0cae0.png",
           "teamName": "Stuttgart"
@@ -1845,7 +1845,7 @@
           "name": "Nikola Katic",
           "lastName": "Katic",
           "position": 2,
-          "marketValue": 13571174,
+          "marketValue": 13625411,
           "points": 226,
           "imagePath": "content/file/74d1dd6590234bdb8e0d4bd266d6c531.png",
           "teamName": "Schalke"
@@ -1856,7 +1856,7 @@
           "name": "Antonio Nusa",
           "lastName": "Nusa",
           "position": 3,
-          "marketValue": 35482519,
+          "marketValue": 35572343,
           "points": 114,
           "imagePath": "content/file/9a7ea9c911e04f9e9cf0fa6c4b57ca54.png",
           "teamName": "Leipzig"
@@ -1867,7 +1867,7 @@
           "name": "Angelo Stiller",
           "lastName": "Stiller",
           "position": 3,
-          "marketValue": 23839875,
+          "marketValue": 23996898,
           "points": 218,
           "imagePath": "content/file/11b094668fbf453fa70c2bcce7ffa8e8.png",
           "teamName": "Stuttgart"
@@ -1878,7 +1878,7 @@
           "name": "Christoph Baumgartner",
           "lastName": "Baumgartner",
           "position": 3,
-          "marketValue": 16496165,
+          "marketValue": 16544309,
           "points": 162,
           "imagePath": "content/file/de86594ccecb4a7899a87cdd662e1a9c.png",
           "teamName": "Leipzig"
@@ -1889,8 +1889,8 @@
           "name": "Luis Díaz",
           "lastName": "Díaz",
           "position": 4,
-          "marketValue": 44309652,
-          "points": 0,
+          "marketValue": 44415359,
+          "points": -26,
           "imagePath": "content/file/43b93afe59614450a4de3fd8e08c486b.png",
           "teamName": "Bayern"
         },
@@ -1900,7 +1900,7 @@
           "name": "Alexander Røssing-Lelesiit",
           "lastName": "Røssing-Lelesiit",
           "position": 4,
-          "marketValue": 5398472,
+          "marketValue": 5612735,
           "points": 3,
           "imagePath": "content/file/1e0140e6053349279a689f6bac4fdc91.png",
           "teamName": "Hamburg"
@@ -1908,7 +1908,7 @@
       ]
     },
     "3646277": {
-      "pointsMatchday": 1035,
+      "pointsMatchday": 1264,
       "source": "official_lp",
       "lineup": [
         {
@@ -1917,7 +1917,7 @@
           "name": "Alexander Schwolow",
           "lastName": "Schwolow",
           "position": 1,
-          "marketValue": 637299,
+          "marketValue": 541679,
           "points": 0,
           "imagePath": "content/file/8c632c3299954c0f8703f77102907955.png",
           "teamName": "Mainz"
@@ -1928,8 +1928,8 @@
           "name": "Amos Pieper",
           "lastName": "Pieper",
           "position": 2,
-          "marketValue": 19693798,
-          "points": 0,
+          "marketValue": 19757202,
+          "points": 37,
           "imagePath": "content/file/32262c6e17164fd1a62ee34e358e2540.png",
           "teamName": "Bremen"
         },
@@ -1939,8 +1939,8 @@
           "name": "Dayot Upamecano",
           "lastName": "Upamecano",
           "position": 2,
-          "marketValue": 34575430,
-          "points": 0,
+          "marketValue": 34595545,
+          "points": 66,
           "imagePath": "content/file/13835e113e4f40d986f924b517690435.png",
           "teamName": "Bayern"
         },
@@ -1950,7 +1950,7 @@
           "name": "David Raum",
           "lastName": "Raum",
           "position": 2,
-          "marketValue": 33045515,
+          "marketValue": 33096112,
           "points": 144,
           "imagePath": "content/file/ff40a7c5554548ee8a8a51168c408d77.png",
           "teamName": "Leipzig"
@@ -1961,8 +1961,8 @@
           "name": "Lennart Karl",
           "lastName": "Karl",
           "position": 3,
-          "marketValue": 22076508,
-          "points": 0,
+          "marketValue": 22148156,
+          "points": 98,
           "imagePath": "content/file/64b2f60104dd4a96af2c8b9d4af6f07d.png",
           "teamName": "Bayern"
         },
@@ -1972,7 +1972,7 @@
           "name": "Albert Grønbæk",
           "lastName": "Grønbæk",
           "position": 3,
-          "marketValue": 13507178,
+          "marketValue": 13656088,
           "points": 93,
           "imagePath": "content/file/02b24cefd3da410ca1d4639a2fb7ccac.png",
           "teamName": "Hamburg"
@@ -1983,7 +1983,7 @@
           "name": "Said El Mala",
           "lastName": "El Mala",
           "position": 3,
-          "marketValue": 23010508,
+          "marketValue": 23097056,
           "points": 290,
           "imagePath": "content/file/f56e6d60e40c49189c830fb4ff65d4bf.png",
           "teamName": "Köln"
@@ -1994,7 +1994,7 @@
           "name": "Wael Mohya",
           "lastName": "Mohya",
           "position": 3,
-          "marketValue": 12096340,
+          "marketValue": 12277694,
           "points": 200,
           "imagePath": "content/file/4fc954ae0ffd4f5ab6d58a98b51cccd9.png",
           "teamName": "M'gladbach"
@@ -2005,7 +2005,7 @@
           "name": "Chris Führich",
           "lastName": "Führich",
           "position": 3,
-          "marketValue": 22518700,
+          "marketValue": 22546510,
           "points": 305,
           "imagePath": "content/file/9a804bbfd5e14d84a33ca8e11ba3feb7.png",
           "teamName": "Stuttgart"
@@ -2016,8 +2016,8 @@
           "name": "Alexander Prass",
           "lastName": "Prass",
           "position": 3,
-          "marketValue": 14301657,
-          "points": 0,
+          "marketValue": 14487415,
+          "points": 28,
           "imagePath": "content/file/f9e6ef6646eb4d248d5ce3ee24abda2d.png",
           "teamName": "Hoffenheim"
         },
@@ -2027,7 +2027,7 @@
           "name": "Alexander Røssing-Lelesiit",
           "lastName": "Røssing-Lelesiit",
           "position": 4,
-          "marketValue": 5398472,
+          "marketValue": 5612735,
           "points": 3,
           "imagePath": "content/file/1e0140e6053349279a689f6bac4fdc91.png",
           "teamName": "Hamburg"
@@ -2035,7 +2035,7 @@
       ]
     },
     "3650803": {
-      "pointsMatchday": 426,
+      "pointsMatchday": 969,
       "source": "official_lp",
       "lineup": [
         {
@@ -2044,7 +2044,7 @@
           "name": "Nahuel Noll",
           "lastName": "Noll",
           "position": 1,
-          "marketValue": 17284827,
+          "marketValue": 17391611,
           "points": 68,
           "imagePath": "content/file/48b2c904ac8c41fdaa5c9503ba6e81ca.png",
           "teamName": "Paderborn"
@@ -2055,8 +2055,8 @@
           "name": "Philipp Lienhart",
           "lastName": "Lienhart",
           "position": 2,
-          "marketValue": 23105574,
-          "points": 0,
+          "marketValue": 23160223,
+          "points": 143,
           "imagePath": "content/file/748f11f6c0294a41850137ab1c162436.png",
           "teamName": "Freiburg"
         },
@@ -2066,8 +2066,8 @@
           "name": "Anthony Caci",
           "lastName": "Caci",
           "position": 2,
-          "marketValue": 18746712,
-          "points": 0,
+          "marketValue": 18867843,
+          "points": 18,
           "imagePath": "content/file/5bb349b2622049a7aa73a59edcec1781.png",
           "teamName": "Mainz"
         },
@@ -2077,8 +2077,8 @@
           "name": "Miguel Gutiérrez",
           "lastName": "Gutiérrez",
           "position": 2,
-          "marketValue": 29799965,
-          "points": 0,
+          "marketValue": 29855814,
+          "points": 173,
           "imagePath": "content/file/e1b364b32dcc44539649cf1c88d0eba9.png",
           "teamName": "Leverkusen"
         },
@@ -2088,7 +2088,7 @@
           "name": "Jeremiaha Maluze",
           "lastName": "Maluze",
           "position": 2,
-          "marketValue": 6144521,
+          "marketValue": 6536455,
           "points": 185,
           "imagePath": "content/file/41180e5bf4d046fbb3c24268c49459cb.png",
           "teamName": "Frankfurt"
@@ -2099,8 +2099,8 @@
           "name": "Fabio Gruber",
           "lastName": "Gruber",
           "position": 2,
-          "marketValue": 11001380,
-          "points": 0,
+          "marketValue": 11195310,
+          "points": 41,
           "imagePath": "content/file/278ee138191a434c98f6a644a68e553c.png",
           "teamName": "Mainz"
         },
@@ -2110,7 +2110,7 @@
           "name": "Lukasz Poreba",
           "lastName": "Poreba",
           "position": 3,
-          "marketValue": 9359568,
+          "marketValue": 9424665,
           "points": 68,
           "imagePath": "content/file/e041a72fb7e245b5935420398b495e80.png",
           "teamName": "Elversberg"
@@ -2121,8 +2121,8 @@
           "name": "Yannik Engelhardt",
           "lastName": "Engelhardt",
           "position": 3,
-          "marketValue": 18771289,
-          "points": 0,
+          "marketValue": 18854794,
+          "points": 75,
           "imagePath": "content/file/026c80a428ef428ba28a09167853739e.png",
           "teamName": "Freiburg"
         },
@@ -2132,7 +2132,7 @@
           "name": "Jobe Bellingham",
           "lastName": "Bellingham",
           "position": 3,
-          "marketValue": 21615159,
+          "marketValue": 21701657,
           "points": 112,
           "imagePath": "content/file/5f42cc7cc7c5447aa341c17ba41ebcbe.png",
           "teamName": "Dortmund"
@@ -2143,8 +2143,8 @@
           "name": "Adam Daghim",
           "lastName": "Daghim",
           "position": 4,
-          "marketValue": 12746080,
-          "points": 0,
+          "marketValue": 12843141,
+          "points": 93,
           "imagePath": "content/file/1919dcbd4fb6447aad155fb3c72f3e38.png",
           "teamName": "Hoffenheim"
         },
@@ -2154,7 +2154,7 @@
           "name": "Tidiam Gomis",
           "lastName": "Gomis",
           "position": 4,
-          "marketValue": 16274804,
+          "marketValue": 16358110,
           "points": -7,
           "imagePath": "content/file/6fdc632f20f64bac905749a9c2b23a86.png",
           "teamName": "Leipzig"
@@ -2167,7 +2167,7 @@
       "lineup": []
     },
     "3779246": {
-      "pointsMatchday": 602,
+      "pointsMatchday": 735,
       "source": "official_lp",
       "lineup": [
         {
@@ -2176,7 +2176,7 @@
           "name": "Loris Karius",
           "lastName": "Karius",
           "position": 1,
-          "marketValue": 16231669,
+          "marketValue": 16268830,
           "points": 149,
           "imagePath": "content/file/9b53a17786bd45d8b843b3e188f2ceae.png",
           "teamName": "Schalke"
@@ -2187,7 +2187,7 @@
           "name": "Ramon Hendriks",
           "lastName": "Hendriks",
           "position": 2,
-          "marketValue": 14287387,
+          "marketValue": 12692411,
           "points": 0,
           "imagePath": "content/file/105193e4d2f8459290802db43899091e.png",
           "teamName": "Stuttgart"
@@ -2198,7 +2198,7 @@
           "name": "Leopold Querfeld",
           "lastName": "Querfeld",
           "position": 2,
-          "marketValue": 9368063,
+          "marketValue": 9513671,
           "points": 41,
           "imagePath": "content/file/b9dfbb26ed9347b9a1585f29718c9d76.png",
           "teamName": "Union Berlin"
@@ -2209,7 +2209,7 @@
           "name": "Olivier Deman",
           "lastName": "Deman",
           "position": 2,
-          "marketValue": 11251504,
+          "marketValue": 10452778,
           "points": 0,
           "imagePath": "content/file/581d084f390f47a38c3d2d35085fb1e4.png",
           "teamName": "Bremen"
@@ -2220,7 +2220,7 @@
           "name": "Julian Ryerson",
           "lastName": "Ryerson",
           "position": 2,
-          "marketValue": 13741626,
+          "marketValue": 13782424,
           "points": 95,
           "imagePath": "content/file/2998191f5e674fecb9ddf7762821ebc5.png",
           "teamName": "Dortmund"
@@ -2231,7 +2231,7 @@
           "name": "Ameen Al Dakhil",
           "lastName": "Al Dakhil",
           "position": 2,
-          "marketValue": 2051182,
+          "marketValue": 1969766,
           "points": 0,
           "imagePath": "content/file/4aee2e4168564f5e94d30aa4876c1170.png",
           "teamName": "Stuttgart"
@@ -2242,8 +2242,8 @@
           "name": "Ezequiél Fernández",
           "lastName": "Fernández",
           "position": 3,
-          "marketValue": 17846180,
-          "points": 0,
+          "marketValue": 18001626,
+          "points": 133,
           "imagePath": "content/file/2c37f7daf46f4c9693ffa9ef33ff980b.png",
           "teamName": "Leverkusen"
         },
@@ -2253,7 +2253,7 @@
           "name": "Tom Krauß",
           "lastName": "Krauß",
           "position": 3,
-          "marketValue": 6637932,
+          "marketValue": 6423722,
           "points": 103,
           "imagePath": "content/file/55c214adfaba4a839c1bb19ad5a5f8ed.png",
           "teamName": "Köln"
@@ -2264,7 +2264,7 @@
           "name": "Christoph Baumgartner",
           "lastName": "Baumgartner",
           "position": 3,
-          "marketValue": 16496165,
+          "marketValue": 16544309,
           "points": 162,
           "imagePath": "content/file/de86594ccecb4a7899a87cdd662e1a9c.png",
           "teamName": "Leipzig"
@@ -2275,7 +2275,7 @@
           "name": "Andrej Ilic",
           "lastName": "Ilic",
           "position": 4,
-          "marketValue": 4723282,
+          "marketValue": 4672567,
           "points": 1,
           "imagePath": "content/file/1a56a70bd0c1483894bc78d61bf30f46.png",
           "teamName": "Union Berlin"
@@ -2286,7 +2286,7 @@
           "name": "Michael Gregoritsch",
           "lastName": "Gregoritsch",
           "position": 4,
-          "marketValue": 19930547,
+          "marketValue": 19905743,
           "points": 51,
           "imagePath": "content/file/90d8bfeb702e4fc9a12b70e61d1cada3.png",
           "teamName": "Augsburg"
@@ -2294,7 +2294,7 @@
       ]
     },
     "3792325": {
-      "pointsMatchday": 1351,
+      "pointsMatchday": 1449,
       "source": "official_lp",
       "lineup": [
         {
@@ -2303,7 +2303,7 @@
           "name": "Daniel Batz",
           "lastName": "Batz",
           "position": 1,
-          "marketValue": 10143678,
+          "marketValue": 10297853,
           "points": 135,
           "imagePath": "content/file/61c6f55172674b6eb750e6263b23da0d.png",
           "teamName": "M'gladbach"
@@ -2314,7 +2314,7 @@
           "name": "Willi Orban",
           "lastName": "Orban",
           "position": 2,
-          "marketValue": 32262434,
+          "marketValue": 32309221,
           "points": 93,
           "imagePath": "content/file/1f7999ae3a674c74ac9b8d4f00ed1028.png",
           "teamName": "Leipzig"
@@ -2325,7 +2325,7 @@
           "name": "Vitalie Becker",
           "lastName": "Becker",
           "position": 2,
-          "marketValue": 4803057,
+          "marketValue": 4898118,
           "points": 66,
           "imagePath": "content/file/e467725d314c414688deb0c9754900e0.png",
           "teamName": "Schalke"
@@ -2336,7 +2336,7 @@
           "name": "Borna Sosa",
           "lastName": "Sosa",
           "position": 2,
-          "marketValue": 14340779,
+          "marketValue": 14419940,
           "points": 177,
           "imagePath": "content/file/f8cf530ad652442a9688c49f058e3a8a.png",
           "teamName": "Köln"
@@ -2347,7 +2347,7 @@
           "name": "Angelo Stiller",
           "lastName": "Stiller",
           "position": 3,
-          "marketValue": 23839875,
+          "marketValue": 23996898,
           "points": 218,
           "imagePath": "content/file/11b094668fbf453fa70c2bcce7ffa8e8.png",
           "teamName": "Stuttgart"
@@ -2358,7 +2358,7 @@
           "name": "Joey Veerman",
           "lastName": "Veerman",
           "position": 3,
-          "marketValue": 19675604,
+          "marketValue": 19831140,
           "points": 294,
           "imagePath": "content/file/529a765a8c184857a82fa881408360cf.png",
           "teamName": "Dortmund"
@@ -2369,8 +2369,8 @@
           "name": "Aleksandar Pavlović",
           "lastName": "Pavlović",
           "position": 3,
-          "marketValue": 39932503,
-          "points": 0,
+          "marketValue": 39996040,
+          "points": 66,
           "imagePath": "content/file/958c27ad7cf943a8b9e380f72fdc5b4f.png",
           "teamName": "Bayern"
         },
@@ -2380,8 +2380,8 @@
           "name": "Alexander Prass",
           "lastName": "Prass",
           "position": 3,
-          "marketValue": 14301657,
-          "points": 0,
+          "marketValue": 14487415,
+          "points": 28,
           "imagePath": "content/file/f9e6ef6646eb4d248d5ce3ee24abda2d.png",
           "teamName": "Hoffenheim"
         },
@@ -2391,7 +2391,7 @@
           "name": "Felix Nmecha",
           "lastName": "Nmecha",
           "position": 3,
-          "marketValue": 33077567,
+          "marketValue": 33173041,
           "points": 254,
           "imagePath": "content/file/f83b3a24df594aaf81be1d58da773656.png",
           "teamName": "Dortmund"
@@ -2402,7 +2402,7 @@
           "name": "Antonio Nusa",
           "lastName": "Nusa",
           "position": 3,
-          "marketValue": 35482519,
+          "marketValue": 35572343,
           "points": 114,
           "imagePath": "content/file/9a7ea9c911e04f9e9cf0fa6c4b57ca54.png",
           "teamName": "Leipzig"
@@ -2413,15 +2413,15 @@
           "name": "Noah Codjo-Evora",
           "lastName": "Codjo-Evora",
           "position": 4,
-          "marketValue": 6741710,
-          "points": 0,
+          "marketValue": 7090139,
+          "points": 4,
           "imagePath": "content/file/b4d84155dd3e4274a2a29ba7243afe4a.png",
           "teamName": "Bayern"
         }
       ]
     },
     "3850715": {
-      "pointsMatchday": 595,
+      "pointsMatchday": 1366,
       "source": "official_lp",
       "lineup": [
         {
@@ -2430,8 +2430,8 @@
           "name": "Robin Zentner",
           "lastName": "Zentner",
           "position": 1,
-          "marketValue": 11089534,
-          "points": 0,
+          "marketValue": 11157438,
+          "points": 118,
           "imagePath": "content/file/dad81a3053174c60b16a47385173f2d5.png",
           "teamName": "Mainz"
         },
@@ -2441,8 +2441,8 @@
           "name": "Sacha Boey",
           "lastName": "Boey",
           "position": 2,
-          "marketValue": 7218267,
-          "points": 0,
+          "marketValue": 7311063,
+          "points": 11,
           "imagePath": "content/file/584f04c2a15041fab742530413659bda.png",
           "teamName": "Bayern"
         },
@@ -2452,7 +2452,7 @@
           "name": "Juma Bah",
           "lastName": "Bah",
           "position": 2,
-          "marketValue": 11271651,
+          "marketValue": 11481479,
           "points": -22,
           "imagePath": "content/file/5627c3fa11834a97ae7c6963d68a09a6.png",
           "teamName": "Augsburg"
@@ -2463,7 +2463,7 @@
           "name": "Nico Schlotterbeck",
           "lastName": "Schlotterbeck",
           "position": 2,
-          "marketValue": 33246822,
+          "marketValue": 33304048,
           "points": 132,
           "imagePath": "content/file/bc913364cbca4d48b0393c36b9f01728.png",
           "teamName": "Dortmund"
@@ -2474,8 +2474,8 @@
           "name": "Jarell Quansah",
           "lastName": "Quansah",
           "position": 2,
-          "marketValue": 23139390,
-          "points": 0,
+          "marketValue": 23281431,
+          "points": 119,
           "imagePath": "content/file/c1361cbb456a4b23a8e3d178290141cd.png",
           "teamName": "Leverkusen"
         },
@@ -2485,7 +2485,7 @@
           "name": "Borna Sosa",
           "lastName": "Sosa",
           "position": 2,
-          "marketValue": 14340779,
+          "marketValue": 14419940,
           "points": 177,
           "imagePath": "content/file/f8cf530ad652442a9688c49f058e3a8a.png",
           "teamName": "Köln"
@@ -2496,7 +2496,7 @@
           "name": "Brajan Gruda",
           "lastName": "Gruda",
           "position": 3,
-          "marketValue": 25808270,
+          "marketValue": 25903618,
           "points": 90,
           "imagePath": "content/file/fc98ceda9d134bd09d5526a600465611.png",
           "teamName": "Leipzig"
@@ -2507,8 +2507,8 @@
           "name": "Aleix García",
           "lastName": "García",
           "position": 3,
-          "marketValue": 41698459,
-          "points": 0,
+          "marketValue": 41775395,
+          "points": 220,
           "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png",
           "teamName": "Leverkusen"
         },
@@ -2518,7 +2518,7 @@
           "name": "Angelo Stiller",
           "lastName": "Stiller",
           "position": 3,
-          "marketValue": 23839875,
+          "marketValue": 23996898,
           "points": 218,
           "imagePath": "content/file/11b094668fbf453fa70c2bcce7ffa8e8.png",
           "teamName": "Stuttgart"
@@ -2529,8 +2529,8 @@
           "name": "Nadiem Amiri",
           "lastName": "Amiri",
           "position": 3,
-          "marketValue": 28464133,
-          "points": 0,
+          "marketValue": 28494412,
+          "points": 45,
           "imagePath": "content/file/7d4c71e7f54e4886a93df87cf4f3987c.png",
           "teamName": "Mainz"
         },
@@ -2540,15 +2540,15 @@
           "name": "Igor Matanović",
           "lastName": "Matanović",
           "position": 4,
-          "marketValue": 29005115,
-          "points": 0,
+          "marketValue": 29081263,
+          "points": 258,
           "imagePath": "content/file/6bb42fe3c2da4e1e9f8ad8dc25f1cc85.png",
           "teamName": "Freiburg"
         }
       ]
     },
     "3901400": {
-      "pointsMatchday": 420,
+      "pointsMatchday": 1187,
       "source": "official_lp",
       "lineup": [
         {
@@ -2557,7 +2557,7 @@
           "name": "Daniel Batz",
           "lastName": "Batz",
           "position": 1,
-          "marketValue": 10143678,
+          "marketValue": 10297853,
           "points": 135,
           "imagePath": "content/file/61c6f55172674b6eb750e6263b23da0d.png",
           "teamName": "M'gladbach"
@@ -2568,8 +2568,8 @@
           "name": "Philipp Treu",
           "lastName": "Treu",
           "position": 2,
-          "marketValue": 14746020,
-          "points": 0,
+          "marketValue": 14809735,
+          "points": 76,
           "imagePath": "content/file/76b764f7f4a448e39454f846207e2071.png",
           "teamName": "Freiburg"
         },
@@ -2579,8 +2579,8 @@
           "name": "Philipp Lienhart",
           "lastName": "Lienhart",
           "position": 2,
-          "marketValue": 23105574,
-          "points": 0,
+          "marketValue": 23160223,
+          "points": 143,
           "imagePath": "content/file/748f11f6c0294a41850137ab1c162436.png",
           "teamName": "Freiburg"
         },
@@ -2590,8 +2590,8 @@
           "name": "Koki Machida",
           "lastName": "Machida",
           "position": 2,
-          "marketValue": 15556287,
-          "points": 0,
+          "marketValue": 15639403,
+          "points": 110,
           "imagePath": "content/file/80f0a50727b54ea5a90a99a754cc7a6c.png",
           "teamName": "Hoffenheim"
         },
@@ -2601,7 +2601,7 @@
           "name": "Borna Sosa",
           "lastName": "Sosa",
           "position": 2,
-          "marketValue": 14340779,
+          "marketValue": 14419940,
           "points": 177,
           "imagePath": "content/file/f8cf530ad652442a9688c49f058e3a8a.png",
           "teamName": "Köln"
@@ -2612,7 +2612,7 @@
           "name": "Yannik Keitel",
           "lastName": "Keitel",
           "position": 3,
-          "marketValue": 7382326,
+          "marketValue": 6909442,
           "points": 0,
           "imagePath": "content/file/4f4bc9f6569e49588aa7dd39288b614f.png",
           "teamName": "Augsburg"
@@ -2623,7 +2623,7 @@
           "name": "Santiago Castañeda",
           "lastName": "Castañeda",
           "position": 3,
-          "marketValue": 16121072,
+          "marketValue": 16178959,
           "points": 84,
           "imagePath": "content/file/37ddcd7042414ce59c844f52d87ee300.png",
           "teamName": "Paderborn"
@@ -2634,8 +2634,8 @@
           "name": "Ibrahim Maza",
           "lastName": "Maza",
           "position": 3,
-          "marketValue": 35612140,
-          "points": 0,
+          "marketValue": 35686687,
+          "points": 210,
           "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png",
           "teamName": "Leverkusen"
         },
@@ -2645,8 +2645,8 @@
           "name": "Leon Avdullahu",
           "lastName": "Avdullahu",
           "position": 3,
-          "marketValue": 12558810,
-          "points": 0,
+          "marketValue": 12588562,
+          "points": 95,
           "imagePath": "content/file/805fdf4f3bec4018a1ff6bc85cc95546.png",
           "teamName": "Hoffenheim"
         },
@@ -2656,8 +2656,8 @@
           "name": "Ezequiél Fernández",
           "lastName": "Fernández",
           "position": 3,
-          "marketValue": 17846180,
-          "points": 0,
+          "marketValue": 18001626,
+          "points": 133,
           "imagePath": "content/file/2c37f7daf46f4c9693ffa9ef33ff980b.png",
           "teamName": "Leverkusen"
         },
@@ -2667,7 +2667,7 @@
           "name": "Patson Daka",
           "lastName": "Daka",
           "position": 4,
-          "marketValue": 5224321,
+          "marketValue": 4743531,
           "points": 24,
           "imagePath": "content/file/218db4a2d0cb4f89be008597b2e2d9a7.png",
           "teamName": "Hamburg"
@@ -2675,7 +2675,7 @@
       ]
     },
     "3905417": {
-      "pointsMatchday": 521,
+      "pointsMatchday": 1011,
       "source": "official_lp",
       "lineup": [
         {
@@ -2684,7 +2684,7 @@
           "name": "Nahuel Noll",
           "lastName": "Noll",
           "position": 1,
-          "marketValue": 17284827,
+          "marketValue": 17391611,
           "points": 68,
           "imagePath": "content/file/48b2c904ac8c41fdaa5c9503ba6e81ca.png",
           "teamName": "Paderborn"
@@ -2695,8 +2695,8 @@
           "name": "Nathaniel Brown",
           "lastName": "Brown",
           "position": 2,
-          "marketValue": 24685422,
-          "points": 0,
+          "marketValue": 24776330,
+          "points": 201,
           "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png",
           "teamName": "Bayern"
         },
@@ -2706,7 +2706,7 @@
           "name": "Willi Orban",
           "lastName": "Orban",
           "position": 2,
-          "marketValue": 32262434,
+          "marketValue": 32309221,
           "points": 93,
           "imagePath": "content/file/1f7999ae3a674c74ac9b8d4f00ed1028.png",
           "teamName": "Leipzig"
@@ -2717,8 +2717,8 @@
           "name": "Matthias Ginter",
           "lastName": "Ginter",
           "position": 2,
-          "marketValue": 30705413,
-          "points": 0,
+          "marketValue": 30769067,
+          "points": 88,
           "imagePath": "content/file/a8c1cfae192947a6b91e1c32238cf2d6.png",
           "teamName": "Freiburg"
         },
@@ -2728,7 +2728,7 @@
           "name": "Mario Vušković",
           "lastName": "Vušković",
           "position": 2,
-          "marketValue": 10018352,
+          "marketValue": 10189825,
           "points": 42,
           "imagePath": "content/file/d8c413b37a3b427f9e94792ce4cdb263.png",
           "teamName": "Hamburg"
@@ -2739,8 +2739,8 @@
           "name": "Anthony Caci",
           "lastName": "Caci",
           "position": 2,
-          "marketValue": 18746712,
-          "points": 0,
+          "marketValue": 18867843,
+          "points": 18,
           "imagePath": "content/file/5bb349b2622049a7aa73a59edcec1781.png",
           "teamName": "Mainz"
         },
@@ -2750,7 +2750,7 @@
           "name": "Jobe Bellingham",
           "lastName": "Bellingham",
           "position": 3,
-          "marketValue": 21615159,
+          "marketValue": 21701657,
           "points": 112,
           "imagePath": "content/file/5f42cc7cc7c5447aa341c17ba41ebcbe.png",
           "teamName": "Dortmund"
@@ -2761,8 +2761,8 @@
           "name": "Yuito Suzuki",
           "lastName": "Suzuki",
           "position": 3,
-          "marketValue": 21745821,
-          "points": 0,
+          "marketValue": 21815505,
+          "points": 183,
           "imagePath": "content/file/b6f12e7f20704297b8205da224ce56f1.png",
           "teamName": "Freiburg"
         },
@@ -2772,7 +2772,7 @@
           "name": "Maximilian Beier",
           "lastName": "Beier",
           "position": 4,
-          "marketValue": 25458417,
+          "marketValue": 25520921,
           "points": 120,
           "imagePath": "content/file/d9ef0f909c4c4610aef2af20def367ba.png",
           "teamName": "Dortmund"
@@ -2783,7 +2783,7 @@
           "name": "Jonathan Burkardt",
           "lastName": "Burkardt",
           "position": 4,
-          "marketValue": 29621950,
+          "marketValue": 29688649,
           "points": 62,
           "imagePath": "content/file/f11b49646cad49699fd37664e712e9c9.png",
           "teamName": "Frankfurt"
@@ -2794,7 +2794,7 @@
           "name": "Rômulo",
           "lastName": "Rômulo",
           "position": 4,
-          "marketValue": 21447922,
+          "marketValue": 21522737,
           "points": 24,
           "imagePath": "content/file/040691ff56a547f291aae153a0681fac.png",
           "teamName": "Leipzig"
@@ -2802,7 +2802,7 @@
       ]
     },
     "3906287": {
-      "pointsMatchday": 619,
+      "pointsMatchday": 723,
       "source": "official_lp",
       "lineup": [
         {
@@ -2811,7 +2811,7 @@
           "name": "Nicolas Kristof",
           "lastName": "Kristof",
           "position": 1,
-          "marketValue": 9139368,
+          "marketValue": 9229916,
           "points": 147,
           "imagePath": "content/file/e88c0be37ac84419974461264ed59e68.png",
           "teamName": "Elversberg"
@@ -2822,8 +2822,8 @@
           "name": "Mats Rots",
           "lastName": "Rots",
           "position": 2,
-          "marketValue": 4920117,
-          "points": 0,
+          "marketValue": 5114045,
+          "points": 104,
           "imagePath": "content/file/d96dc40ca1674b38aef03dff83ae8ab0.png",
           "teamName": "Hoffenheim"
         },
@@ -2833,7 +2833,7 @@
           "name": "Zeno Van den Bosch",
           "lastName": "Van den Bosch",
           "position": 2,
-          "marketValue": 5189379,
+          "marketValue": 5345986,
           "points": 23,
           "imagePath": "content/file/f19174a181cb4b18a6fb28116d085029.png",
           "teamName": "Union Berlin"
@@ -2844,7 +2844,7 @@
           "name": "Ramy Bensebaini",
           "lastName": "Bensebaini",
           "position": 2,
-          "marketValue": 6772747,
+          "marketValue": 6880706,
           "points": 42,
           "imagePath": "content/file/f2e48e2f879643559eb9d2cdb6db0d7a.png",
           "teamName": "Dortmund"
@@ -2855,7 +2855,7 @@
           "name": "Tom Krauß",
           "lastName": "Krauß",
           "position": 3,
-          "marketValue": 6637932,
+          "marketValue": 6423722,
           "points": 103,
           "imagePath": "content/file/55c214adfaba4a839c1bb19ad5a5f8ed.png",
           "teamName": "Köln"
@@ -2866,7 +2866,7 @@
           "name": "Rani Khedira",
           "lastName": "Khedira",
           "position": 3,
-          "marketValue": 1906752,
+          "marketValue": 1774243,
           "points": 0,
           "imagePath": "content/file/9ecae4fccb2648b8b2bd92c4cac3f955.png",
           "teamName": "Union Berlin"
@@ -2877,7 +2877,7 @@
           "name": "Ansgar Knauff",
           "lastName": "Knauff",
           "position": 3,
-          "marketValue": 9759920,
+          "marketValue": 10070893,
           "points": 72,
           "imagePath": "content/file/df49f152f9bc4fd99f45742758ff5cfc.png",
           "teamName": "Frankfurt"
@@ -2888,7 +2888,7 @@
           "name": "Gabriel Vidović",
           "lastName": "Vidović",
           "position": 3,
-          "marketValue": 4350456,
+          "marketValue": 4261438,
           "points": 25,
           "imagePath": "content/file/cbf9ad550a164e0392e43ae723e2d83d.png",
           "teamName": "Paderborn"
@@ -2899,7 +2899,7 @@
           "name": "Tom Baack",
           "lastName": "Baack",
           "position": 3,
-          "marketValue": 5354166,
+          "marketValue": 5258517,
           "points": 4,
           "imagePath": "content/file/e009e7eb6946411f8f86641cb56174fe.png",
           "teamName": "Paderborn"
@@ -2910,7 +2910,7 @@
           "name": "Patson Daka",
           "lastName": "Daka",
           "position": 4,
-          "marketValue": 5224321,
+          "marketValue": 4743531,
           "points": 24,
           "imagePath": "content/file/218db4a2d0cb4f89be008597b2e2d9a7.png",
           "teamName": "Hamburg"
@@ -2921,7 +2921,7 @@
           "name": "Hee-Chan Hwang",
           "lastName": "Hwang",
           "position": 4,
-          "marketValue": 2255040,
+          "marketValue": 2304311,
           "points": 179,
           "imagePath": "content/file/f03e94d1a5cf48cb99e80d9be87e060c.png",
           "teamName": "Schalke"
@@ -2929,7 +2929,7 @@
       ]
     },
     "3906724": {
-      "pointsMatchday": 428,
+      "pointsMatchday": 928,
       "source": "official_lp",
       "lineup": [
         {
@@ -2938,8 +2938,8 @@
           "name": "Oliver Baumann",
           "lastName": "Baumann",
           "position": 1,
-          "marketValue": 11959053,
-          "points": 0,
+          "marketValue": 12016040,
+          "points": 73,
           "imagePath": "content/file/6e2c878756924da4a6fa4c11b8e4480c.png",
           "teamName": "Hoffenheim"
         },
@@ -2949,7 +2949,7 @@
           "name": "Jordy Makengo",
           "lastName": "Makengo",
           "position": 2,
-          "marketValue": 20835788,
+          "marketValue": 20959900,
           "points": 0,
           "imagePath": "content/file/fd0567aa1f2a49ac97f7b4bdc6aa87a7.png",
           "teamName": "Freiburg"
@@ -2960,7 +2960,7 @@
           "name": "Lilian Brassier",
           "lastName": "Brassier",
           "position": 2,
-          "marketValue": 18363509,
+          "marketValue": 18507488,
           "points": 143,
           "imagePath": "content/file/951b525cdfe04feaba0ac1724d5faf27.png",
           "teamName": "Frankfurt"
@@ -2971,8 +2971,8 @@
           "name": "Marco Friedl",
           "lastName": "Friedl",
           "position": 2,
-          "marketValue": 19690628,
-          "points": 0,
+          "marketValue": 19775855,
+          "points": -12,
           "imagePath": "content/file/7ab07056637e493d80590700542ee887.png",
           "teamName": "Bremen"
         },
@@ -2982,8 +2982,8 @@
           "name": "Jarell Quansah",
           "lastName": "Quansah",
           "position": 2,
-          "marketValue": 23139390,
-          "points": 0,
+          "marketValue": 23281431,
+          "points": 119,
           "imagePath": "content/file/c1361cbb456a4b23a8e3d178290141cd.png",
           "teamName": "Leverkusen"
         },
@@ -2993,7 +2993,7 @@
           "name": "Marius Wolf",
           "lastName": "Wolf",
           "position": 3,
-          "marketValue": 10147086,
+          "marketValue": 10234801,
           "points": 22,
           "imagePath": "content/file/a1f80afaec424464a483185498e81a2e.png",
           "teamName": "Augsburg"
@@ -3004,7 +3004,7 @@
           "name": "Neil El Aynaoui",
           "lastName": "El Aynaoui",
           "position": 3,
-          "marketValue": 19346799,
+          "marketValue": 19379540,
           "points": 81,
           "imagePath": "content/file/380772e2d5eb4e13834c2af58d468869.png",
           "teamName": "Leipzig"
@@ -3015,8 +3015,8 @@
           "name": "Tom Bischof",
           "lastName": "Bischof",
           "position": 3,
-          "marketValue": 24480501,
-          "points": 0,
+          "marketValue": 24709008,
+          "points": 63,
           "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png",
           "teamName": "Bayern"
         },
@@ -3026,8 +3026,8 @@
           "name": "Jan-Niklas Beste",
           "lastName": "Beste",
           "position": 3,
-          "marketValue": 15008411,
-          "points": 0,
+          "marketValue": 15043864,
+          "points": 257,
           "imagePath": "content/file/50008e312d584e419fc78f1d54151bc3.png",
           "teamName": "Freiburg"
         },
@@ -3037,7 +3037,7 @@
           "name": "Jonathan Burkardt",
           "lastName": "Burkardt",
           "position": 4,
-          "marketValue": 29621950,
+          "marketValue": 29688649,
           "points": 62,
           "imagePath": "content/file/f11b49646cad49699fd37664e712e9c9.png",
           "teamName": "Frankfurt"
@@ -3048,7 +3048,7 @@
           "name": "Maximilian Beier",
           "lastName": "Beier",
           "position": 4,
-          "marketValue": 25458417,
+          "marketValue": 25520921,
           "points": 120,
           "imagePath": "content/file/d9ef0f909c4c4610aef2af20def367ba.png",
           "teamName": "Dortmund"
@@ -3061,7 +3061,7 @@
       "lineup": []
     },
     "4097257": {
-      "pointsMatchday": 133,
+      "pointsMatchday": 603,
       "source": "official_lp",
       "lineup": [
         {
@@ -3081,7 +3081,7 @@
           "name": "Robin Koch",
           "lastName": "Koch",
           "position": 2,
-          "marketValue": 20497781,
+          "marketValue": 19891615,
           "points": 0,
           "imagePath": "content/file/9ec4a1262fb84d21b3b5458cc97f9cf3.png",
           "teamName": "Frankfurt"
@@ -3092,8 +3092,8 @@
           "name": "Mick Schmetgens",
           "lastName": "Schmetgens",
           "position": 2,
-          "marketValue": 4504226,
-          "points": 0,
+          "marketValue": 4570882,
+          "points": 8,
           "imagePath": "content/file/cbb89b4949af4997a53ca8ecc1ce7c78.png",
           "teamName": "Bremen"
         },
@@ -3103,7 +3103,7 @@
           "name": "Hennes Behrens",
           "lastName": "Behrens",
           "position": 2,
-          "marketValue": 14839792,
+          "marketValue": 14864739,
           "points": -25,
           "imagePath": "content/file/18dac711dedc44698522f7c499401190.png",
           "teamName": "Augsburg"
@@ -3114,8 +3114,8 @@
           "name": "Miguel Gutiérrez",
           "lastName": "Gutiérrez",
           "position": 2,
-          "marketValue": 29799965,
-          "points": 0,
+          "marketValue": 29855814,
+          "points": 173,
           "imagePath": "content/file/e1b364b32dcc44539649cf1c88d0eba9.png",
           "teamName": "Leverkusen"
         },
@@ -3125,8 +3125,8 @@
           "name": "Philipp Treu",
           "lastName": "Treu",
           "position": 2,
-          "marketValue": 14746020,
-          "points": 0,
+          "marketValue": 14809735,
+          "points": 76,
           "imagePath": "content/file/76b764f7f4a448e39454f846207e2071.png",
           "teamName": "Freiburg"
         },
@@ -3136,8 +3136,8 @@
           "name": "Ludovit Reis",
           "lastName": "Reis",
           "position": 3,
-          "marketValue": 16301879,
-          "points": 0,
+          "marketValue": 16324066,
+          "points": 54,
           "imagePath": "content/file/4b8927aad68d467b96d281d272a77f35.png",
           "teamName": "Bremen"
         },
@@ -3147,8 +3147,8 @@
           "name": "Tom Bischof",
           "lastName": "Bischof",
           "position": 3,
-          "marketValue": 24480501,
-          "points": 0,
+          "marketValue": 24709008,
+          "points": 63,
           "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png",
           "teamName": "Bayern"
         },
@@ -3158,8 +3158,8 @@
           "name": "Keisuke Goto",
           "lastName": "Goto",
           "position": 4,
-          "marketValue": 2716556,
-          "points": 0,
+          "marketValue": 2609726,
+          "points": 40,
           "imagePath": "content/file/51c1a52f7444432aab2f7b125fe5ac33.png",
           "teamName": "Freiburg"
         },
@@ -3169,8 +3169,8 @@
           "name": "Tim Lemperle",
           "lastName": "Lemperle",
           "position": 4,
-          "marketValue": 7558933,
-          "points": 0,
+          "marketValue": 7371550,
+          "points": 56,
           "imagePath": "content/file/531648f7c8e7446883243fb819e94d82.png",
           "teamName": "Hoffenheim"
         },
@@ -3180,7 +3180,7 @@
           "name": "Deniz Zeitler",
           "lastName": "Zeitler",
           "position": 4,
-          "marketValue": 2302140,
+          "marketValue": 2275828,
           "points": 158,
           "imagePath": "content/file/cde6a72f67e043e0b1b56ac70e3f9c19.png",
           "teamName": "Paderborn"
