@@ -1797,18 +1797,98 @@ function buildPersonalizedManagers(dataJson, startelfJson, transfersRaw, advisor
   return { managersList, byManagerId };
 }
 
+const DEFAULT_GEMINI_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-2.5-flash-lite',
+];
+
+async function discoverGeminiFlashModels(apiKey) {
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+    );
+    if (!res.ok) return [];
+    const json = await res.json();
+    const models = (json?.models || [])
+      .filter(
+        (m) =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes('generateContent') &&
+          /^models\/gemini-[^/]*flash/i.test(m.name || '') &&
+          !/(tts|image|audio|live|computer-use|robotics|embedding|vision)/i.test(m.name || '')
+      )
+      .map((m) => String(m.name).replace(/^models\//, ''));
+
+    const versionOf = (s) => {
+      const m = s.match(/gemini-(\d+(?:\.\d+)?)/i);
+      return m ? parseFloat(m[1]) : 0;
+    };
+    const rankScore = (s) => (/lite/i.test(s) ? -1 : 0) + (/(preview|exp)/i.test(s) ? -2 : 0);
+
+    return [...new Set(models)].sort((a, b) => {
+      const vDiff = versionOf(b) - versionOf(a);
+      if (vDiff !== 0) return vDiff;
+      return rankScore(b) - rankScore(a);
+    });
+  } catch {
+    return [];
+  }
+}
+
+async function callGeminiJsonModel(model, apiKey, prompt) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.45,
+        responseMimeType: 'application/json',
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    let detail = '';
+    try {
+      const errJson = await res.json();
+      detail = errJson?.error?.message ? ` (${String(errJson.error.message).slice(0, 180)})` : '';
+    } catch {
+      // Ignore non-JSON error bodies
+    }
+    const err = new Error(`HTTP ${res.status}${detail}`);
+    err.status = res.status;
+    throw err;
+  }
+
+  const payload = await res.json();
+  const parts = payload?.candidates?.[0]?.content?.parts || [];
+  const answerPart = parts.find((p) => p?.text && !p.thought) || parts.find((p) => p?.text);
+  const rawText = answerPart?.text;
+  if (!rawText) throw new Error('Leere Gemini-Antwort');
+  const cleaned = String(rawText)
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '');
+  return JSON.parse(cleaned);
+}
+
 /**
  * Optionaler Gemini-API-Hook: Generiert in EINEM kompakten Batch-Call
  * knackige, persoenliche 1-2-Satz-Takes je Manager (Spieltag + Ausblick) und
  * eine kurze Form-Einordnung auf Basis der echten Bundesliga-Tabelle.
  */
 async function maybeEnhanceWithGemini(byManagerId, formRadar, matchday) {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey || process.argv.includes('--no-ai')) {
     return { hasAiCommentary: false, formSummary: buildDeterministicFormSummary(formRadar) };
   }
 
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const configuredModel = (process.env.GEMINI_MODEL || '').trim();
+  const initialCandidates = [...new Set([configuredModel, ...DEFAULT_GEMINI_MODELS].filter(Boolean))];
   const compactManagers = Object.values(byManagerId).map((m) => ({
     id: m.managerId,
     name: m.managerName,
@@ -1854,24 +1934,43 @@ async function maybeEnhanceWithGemini(byManagerId, formRadar, matchday) {
   ].join('\n');
 
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.45,
-          responseMimeType: 'application/json',
-        },
-      }),
-    });
+    const tried = new Set();
+    const queue = [...initialCandidates];
+    let discovered = false;
+    let parsed = null;
+    let usedModel = null;
+    let lastErr = null;
 
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const payload = await res.json();
-    const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) throw new Error('Leere Gemini-Antwort');
-    const parsed = JSON.parse(rawText);
+    while (queue.length > 0) {
+      const model = queue.shift();
+      if (!model || tried.has(model)) continue;
+      tried.add(model);
+
+      try {
+        parsed = await callGeminiJsonModel(model, apiKey, prompt);
+        usedModel = model;
+        break;
+      } catch (err) {
+        lastErr = err;
+        console.warn(`Gemini-Modell "${model}" fehlgeschlagen: ${err.message}`);
+        // Bei 401/403 (ungueltiger Key / fehlende Berechtigung) bringen weitere Modelle nichts
+        if (err.status === 401 || err.status === 403) break;
+        if (queue.length === 0 && !discovered) {
+          discovered = true;
+          const liveModels = await discoverGeminiFlashModels(apiKey);
+          for (const m of liveModels) {
+            if (!tried.has(m)) queue.push(m);
+          }
+          if (queue.length > 0) {
+            console.log(`Dynamisch verfuegbare Gemini-Flash-Modelle gefunden: ${queue.slice(0, 5).join(', ')}`);
+          }
+        }
+      }
+    }
+
+    if (!parsed || !usedModel) {
+      throw lastErr || new Error('Kein verfuegbares Gemini-Modell gefunden');
+    }
 
     if (parsed.managers && typeof parsed.managers === 'object') {
       for (const [id, notes] of Object.entries(parsed.managers)) {
@@ -1882,7 +1981,7 @@ async function maybeEnhanceWithGemini(byManagerId, formRadar, matchday) {
       }
     }
 
-    console.log(`Personalisierte Gemini-Notizen erfolgreich generiert (${model}).`);
+    console.log(`Personalisierte Gemini-Notizen erfolgreich generiert (${usedModel}).`);
     return {
       hasAiCommentary: true,
       formSummary: parsed.formSummary ? String(parsed.formSummary) : buildDeterministicFormSummary(formRadar),

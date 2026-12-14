@@ -102,6 +102,7 @@ jobs:
         run: node scripts/generate-weekly.js
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           KICKBASE_EMAIL: ${{ secrets.KICKBASE_EMAIL }}
           KICKBASE_PASS: ${{ secrets.KICKBASE_PASS }}
           KICKBASE_EMAIL_2: ${{ secrets.KICKBASE_EMAIL_2 }}

@@ -98,6 +98,14 @@ const applyLiveRankingOverlay = (baseData, liveRanking, liveBaselineMap) => {
   };
 };
 
+const insertRelegationView = (numericDays) => {
+  const idx14 = numericDays.indexOf(14);
+  if (idx14 >= 0) {
+    return [...numericDays.slice(0, idx14 + 1), 'relegation', ...numericDays.slice(idx14 + 1)];
+  }
+  return [...numericDays, 'relegation'];
+};
+
 // SeasonView kapselt eine komplette "Saison-Ansicht" (Dashboard + User-Detail + Vergleich)
 // und kann sowohl auf die LIVE-Daten (dataBase="") als auch auf ARCHIVIERTE Daten
 // (dataBase="/archive/...") zeigen. routeBase sorgt dafür, dass interne Links
@@ -234,12 +242,10 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
         setLatestMatchday(mDay);
 
         const historyDays = (index.matchdays || []).map(Number);
-        const views = [
-          ...historyDays.filter(m => m !== mDay).sort((a, b) => a - b),
-          mDay,
-          'saison'
-        ];
-        const uniqueViews = [...new Set(views)];
+        const numericDays = [...new Set([...historyDays.filter(m => m !== mDay), mDay])].sort((a, b) => a - b);
+        const uniqueViews = mode === 'live'
+          ? [...insertRelegationView(numericDays), 'saison']
+          : [...numericDays, 'saison'];
         setAvailableViews(uniqueViews);
         // Zeitgesteuerte Default-Ansicht im Liga-Tab (Europe/Berlin):
         // - Dienstag 00:00 bis Freitag 17:59 -> Gesamtpunkte ('saison')
@@ -286,9 +292,10 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
 
     setAvailableViews((prev) => {
       if (prev.includes(liveMd)) return prev;
-      const numericDays = prev.filter((v) => typeof v === 'number');
-      const next = [...numericDays, liveMd].sort((a, b) => a - b);
-      next.push('saison');
+      const numericDays = [...prev.filter((v) => typeof v === 'number'), liveMd].sort((a, b) => a - b);
+      const next = mode === 'live'
+        ? [...insertRelegationView(numericDays), 'saison']
+        : [...numericDays, 'saison'];
       if (!userChangedViewRef.current) {
         const idx = isMatchdayWindowBerlin() ? next.indexOf(liveMd) : next.indexOf('saison');
         if (idx >= 0) setCurrentViewIndex(idx);
@@ -302,10 +309,10 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
 
     const view = availableViews[currentViewIndex];
 
-    // Sowohl "Gesamt" ('saison') als auch "Die wahre Tabelle" (view === undefined,
-    // liegt am Ende von extendedViews) benoetigen immer die aktuellen Gesamtdaten
-    // aus data.json - auch wenn man rueckwaerts von Spieltag 1 auf die Wahre Tabelle springt.
-    if (view === 'saison' || view === undefined) {
+    // "Gesamt" ('saison'), "Relegation" ('relegation') und "Die wahre Tabelle"
+    // (view === undefined, liegt am Ende von extendedViews) benoetigen immer
+    // die aktuellen Gesamtdaten aus data.json.
+    if (view === 'saison' || view === 'relegation' || view === undefined) {
       if (view === 'saison' && skipNextSaisonFetchRef.current) {
         skipNextSaisonFetchRef.current = false;
         return;
@@ -357,7 +364,7 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
   const effectiveData = useMemo(() => {
     if (!data || mode !== 'live' || !liveRanking?.byUserId) return data;
     const liveMd = liveRanking.matchday != null ? Number(liveRanking.matchday) : null;
-    const isAggregateView = activeView === 'saison' || activeView === 'wahre-tabelle';
+    const isAggregateView = activeView === 'saison' || activeView === 'wahre-tabelle' || activeView === 'relegation';
     const isCurrentLiveMatchday = liveMd != null && activeView === liveMd;
     if (!isAggregateView && !isCurrentLiveMatchday) return data;
     return applyLiveRankingOverlay(data, liveRanking, liveBaselineMap);
