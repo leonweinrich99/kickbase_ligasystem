@@ -387,6 +387,18 @@ const FeedArticlePage = () => {
                       </li>
                     ))}
                   </ul>
+                  {sec.callout.cta?.href && (
+                    <a
+                      href={sec.callout.cta.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="oct-pill mt-4 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold text-black transition-opacity hover:opacity-90"
+                      style={{ backgroundColor: meta.accent }}
+                    >
+                      <span>{sec.callout.cta.label || 'Jetzt öffnen'}</span>
+                      <ArrowUpRight size={15} />
+                    </a>
+                  )}
                 </div>
               )}
                 </section>
