@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { useAuth } from './AuthContext';
@@ -9,7 +9,7 @@ import {
   resolveEntryFeeDisplayName,
   resolveEntryFeeKickbaseName,
 } from './entryFeeConfig';
-import { Check, X, CheckCircle2, Clock, ExternalLink, Wallet, Pencil, RotateCcw } from './ui/icons';
+import { Check, X, CheckCircle2, Clock, ExternalLink, Wallet, MoreVertical, RotateCcw } from './ui/icons';
 import StatusPill from './ui/StatusPill';
 
 function formatShortDateTime(val) {
@@ -26,9 +26,9 @@ function formatShortDateTime(val) {
 
 const STATUS_META = {
   claimed: { label: 'Prüfen', variant: 'yellow', icon: Clock, order: 0 },
-  open: { label: 'Offen', variant: 'accent', icon: null, order: 1 },
+  open: { label: 'Offen', variant: 'red', icon: null, order: 1 },
   confirmed: { label: 'Bestätigt', variant: 'green', icon: CheckCircle2, order: 2 },
-  opted_out: { label: 'Ohne Einsatz', variant: 'neutral', icon: null, order: 3 },
+  opted_out: { label: 'Ohne Einsatz', variant: 'gray', icon: null, order: 3 },
 };
 
 const BASE_FILTERS = [
@@ -60,6 +60,19 @@ export default function AdminEntryFeeCard({ users, loading }) {
   const [editingId, setEditingId] = useState(null);
   const [editKickbaseName, setEditKickbaseName] = useState('');
   const [editClearKickbaseId, setEditClearKickbaseId] = useState(false);
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!openMenuId) return undefined;
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setOpenMenuId(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [openMenuId]);
 
   const { activeUsers, excludedUsers } = useMemo(() => {
     const { active, excluded } = partitionEntryFeeUsers(users, ENTRY_FEE_CONFIG.seasonKey);
@@ -116,6 +129,7 @@ export default function AdminEntryFeeCard({ users, loading }) {
 
   const setUserFeeStatus = async (u, nextStatus) => {
     if (busyId) return;
+    setOpenMenuId(null);
     setBusyId(u.id);
     const adminName = adminProfile?.kickbaseName || adminProfile?.displayName || adminUser?.email || 'Admin';
     const existingFee = u.entryFee?.season === ENTRY_FEE_CONFIG.seasonKey ? u.entryFee : {};
@@ -145,6 +159,7 @@ export default function AdminEntryFeeCard({ users, loading }) {
 
   const setUserExcluded = async (u, excluded) => {
     if (busyId) return;
+    setOpenMenuId(null);
     setBusyId(u.id);
     const adminName = adminProfile?.kickbaseName || adminProfile?.displayName || adminUser?.email || 'Admin';
     const existingFee = u.entryFee?.season === ENTRY_FEE_CONFIG.seasonKey ? u.entryFee : {};
@@ -171,6 +186,7 @@ export default function AdminEntryFeeCard({ users, loading }) {
   };
 
   const startEditingName = (u) => {
+    setOpenMenuId(null);
     if (editingId === u.id) {
       setEditingId(null);
       return;
@@ -213,17 +229,20 @@ export default function AdminEntryFeeCard({ users, loading }) {
     <div>
       {/* Zusammenfassung + PayPal-Pool-Link */}
       <div className="card-surface oct-md rounded-2xl p-4 mb-4">
-        <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
-          <div className="flex items-center gap-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="oct-sm oct-bd-none w-9 h-9 rounded-xl bg-emerald-500/12 text-emerald-400 flex items-center justify-center shrink-0">
               <Wallet size={17} strokeWidth={2.2} />
             </div>
-            <div>
-              <div className="text-[10px] font-black uppercase tracking-widest text-[#8b92a5]">
+            <div className="min-w-0">
+              <div className="text-[10px] font-black uppercase tracking-widest text-[#8b92a5] truncate">
                 Startgeld-Pool · {ENTRY_FEE_CONFIG.seasonLabel} ({ENTRY_FEE_CONFIG.amountEur} €)
               </div>
-              <div className="text-base font-black text-white tabular-nums">
-                {potEur} € im Pott <span className="text-xs font-bold text-[#8b92a5]">({counts.confirmed} / {counts.all} bestätigt)</span>
+              <div className="text-base font-black text-white tabular-nums leading-tight mt-0.5">
+                {potEur} € im Pott{' '}
+                <span className="text-xs font-bold text-[#8b92a5] whitespace-nowrap">
+                  ({counts.confirmed} / {counts.all} bestätigt)
+                </span>
               </div>
             </div>
           </div>
@@ -232,7 +251,7 @@ export default function AdminEntryFeeCard({ users, loading }) {
             href={ENTRY_FEE_CONFIG.paypalPoolUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="oct-sm oct-bd-none inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[10px] font-black uppercase tracking-widest transition-colors shrink-0"
+            className="oct-sm oct-bd-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[10px] font-black uppercase tracking-widest transition-colors shrink-0 w-full sm:w-auto"
           >
             <span>PayPal-Pool öffnen</span>
             <ExternalLink size={12} strokeWidth={2.5} />
@@ -268,13 +287,13 @@ export default function AdminEntryFeeCard({ users, loading }) {
       </div>
 
       {/* Filter-Leiste */}
-      <div className="flex gap-2 mb-4 overflow-x-auto">
+      <div className="flex gap-2 mb-4 overflow-x-auto pb-1 no-scrollbar">
         {filters.map((f) => (
           <button
             key={f.id}
             type="button"
             onClick={() => setFilter(f.id)}
-            className={`px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all cursor-pointer ${
+            className={`shrink-0 px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all cursor-pointer ${
               filter === f.id
                 ? 'bg-[#ff5c3e] text-white'
                 : 'bg-[#171717] border border-[#2e2e2e] text-[#8b92a5] hover:text-white'
@@ -285,7 +304,7 @@ export default function AdminEntryFeeCard({ users, loading }) {
         ))}
       </div>
 
-      {/* Manager-Liste */}
+      {/* Manager-Liste (kompakte 1-Zeilen-Ansicht wie Nutzer-Tab) */}
       {loading ? (
         <div className="text-center text-[#8b92a5] text-sm py-10">Lade Manager...</div>
       ) : shown.length === 0 ? (
@@ -311,111 +330,146 @@ export default function AdminEntryFeeCard({ users, loading }) {
               normalizeEntryFeeKey(u.kickbaseName) !== normalizeEntryFeeKey(appKbName)
             );
             const isEditing = editingId === u.id;
+            const isMenuOpen = openMenuId === u.id;
             const isBusy = busyId === u.id;
             return (
-              <div key={u.id} className="card-surface oct-md rounded-xl p-3 space-y-2">
-                <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
+              <div
+                key={u.id}
+                className={`card-surface oct-md rounded-xl px-3 py-2.5 ${isMenuOpen ? 'no-oct relative z-30' : ''}`}
+              >
+                <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-full hex-beacon bg-[#1f1f1f] flex items-center justify-center font-black text-[#ff5c3e] text-xs shrink-0">
                     {primaryName.charAt(0).toUpperCase()}
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 flex-wrap">
+                    <div className="flex items-center gap-1.5 min-w-0">
                       <span className="font-bold text-[13px] text-gray-100 truncate">
                         {primaryName}
                       </span>
                       {isPendingApplicant && (
                         <span className="text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-[#ff5c3e]/15 text-[#ff846d] shrink-0">
-                          Bewerbung
+                          Neu
                         </span>
                       )}
                       {isDoubleVerified && (
                         <span className="text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0">
-                          2× geprüft
-                        </span>
-                      )}
-                      {hasNameMismatch && (
-                        <span className="text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 shrink-0">
-                          Bewerbung: {appKbName}
+                          2×
                         </span>
                       )}
                     </div>
                     <div className="text-[10px] text-[#8b92a5] truncate">
-                      {subtitle}
-                      {isExcludedView && lastActiveStr ? `${subtitle ? ' · ' : ''}Aktiv: ${lastActiveStr}` : ''}
+                      {hasNameMismatch ? (
+                        <span className="text-amber-300 font-semibold">Bewerbung: {appKbName}</span>
+                      ) : (
+                        subtitle
+                      )}
+                      {hasNameMismatch && subtitle ? ` · ${subtitle}` : ''}
+                      {isExcludedView && lastActiveStr ? `${subtitle || hasNameMismatch ? ' · ' : ''}Aktiv: ${lastActiveStr}` : ''}
                     </div>
                   </div>
 
-                  {isExcludedView ? (
-                    <StatusPill variant="neutral">
-                      {u._excludeReason === 'duplicate' ? 'Duplikat' : 'Raus'}
-                    </StatusPill>
-                  ) : (
-                    <StatusPill icon={st.icon} variant={st.variant}>{st.label}</StatusPill>
-                  )}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {isExcludedView ? (
+                      <StatusPill variant="gray">
+                        {u._excludeReason === 'duplicate' ? 'Duplikat' : 'Raus'}
+                      </StatusPill>
+                    ) : (
+                      <StatusPill icon={st.icon} variant={st.variant}>{st.label}</StatusPill>
+                    )}
 
-                  <div className="flex items-center gap-1.5 shrink-0 ml-auto">
                     {isExcludedView ? (
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => setUserExcluded(u, false)}
-                        className="oct-sm flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#171717] text-gray-200 border border-[#2e2e2e] hover:border-[#ff5c3e]/50 hover:text-white transition-colors text-[10px] font-black uppercase tracking-widest cursor-pointer disabled:opacity-50"
+                        aria-label="Wieder aufnehmen"
+                        title="Wieder aufnehmen"
+                        className="oct-sm h-7 px-2 sm:px-2.5 inline-flex items-center justify-center gap-1 rounded-lg bg-[#171717] text-gray-200 border border-[#2e2e2e] hover:border-[#ff5c3e]/50 hover:text-white transition-colors text-[10px] font-black uppercase tracking-widest cursor-pointer disabled:opacity-50"
                       >
-                        <RotateCcw size={11} strokeWidth={2.5} /> Aufnehmen
+                        <RotateCcw size={12} strokeWidth={2.5} />
+                        <span className="hidden sm:inline">Aufnehmen</span>
+                      </button>
+                    ) : u._feeStatus !== 'confirmed' ? (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setUserFeeStatus(u, 'confirmed')}
+                        aria-label="Startgeld bestätigen"
+                        title="Startgeld bestätigen"
+                        className="oct-sm oct-bd-green h-7 w-7 sm:w-auto sm:px-2.5 inline-flex items-center justify-center gap-1 rounded-lg bg-green-500/10 text-green-400 border border-green-500/30 hover:bg-green-500/20 transition-colors text-[10px] font-black uppercase tracking-widest cursor-pointer disabled:opacity-50"
+                      >
+                        <Check size={13} strokeWidth={3} />
+                        <span className="hidden sm:inline">Bestätigen</span>
                       </button>
                     ) : (
-                      <>
-                        {u._feeStatus !== 'confirmed' ? (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => setUserFeeStatus(u, 'confirmed')}
-                            className="oct-sm oct-bd-green flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-green-500/10 text-green-400 border border-green-500/30 hover:bg-green-500/20 transition-colors text-[10px] font-black uppercase tracking-widest cursor-pointer disabled:opacity-50"
-                          >
-                            <Check size={12} strokeWidth={3} /> Bestätigen
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => setUserFeeStatus(u, 'open')}
-                            className="oct-sm flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#171717] text-[#8b92a5] border border-[#2e2e2e] hover:text-white transition-colors text-[10px] font-bold uppercase tracking-widest cursor-pointer disabled:opacity-50"
-                          >
-                            <X size={11} strokeWidth={2.5} /> Offen
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => setUserExcluded(u, true)}
-                          title="Aus Startgeld-Liste ausblenden (Manager ist raus)"
-                          className="oct-sm px-2 py-1.5 rounded-lg bg-[#171717] text-[#8b92a5] border border-[#2e2e2e] hover:text-red-300 hover:border-red-500/40 transition-colors text-[10px] font-bold uppercase tracking-widest cursor-pointer disabled:opacity-50"
-                        >
-                          Raus
-                        </button>
-                      </>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setUserFeeStatus(u, 'open')}
+                        aria-label="Auf Offen zurücksetzen"
+                        title="Auf Offen zurücksetzen"
+                        className="oct-sm h-7 w-7 sm:w-auto sm:px-2.5 inline-flex items-center justify-center gap-1 rounded-lg bg-[#171717] text-[#8b92a5] border border-[#2e2e2e] hover:text-white transition-colors text-[10px] font-bold uppercase tracking-widest cursor-pointer disabled:opacity-50"
+                      >
+                        <X size={12} strokeWidth={2.5} />
+                        <span className="hidden sm:inline">Offen</span>
+                      </button>
                     )}
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => startEditingName(u)}
-                      aria-label="Kickbase-Name bearbeiten"
-                      title="Kickbase-Name bearbeiten"
-                      className={`oct-sm w-7 h-7 flex items-center justify-center rounded-lg border transition-colors cursor-pointer disabled:opacity-50 ${
-                        isEditing
-                          ? 'bg-[#ff5c3e]/15 text-[#ff5c3e] border-[#ff5c3e]/40'
-                          : 'bg-[#171717] text-[#8b92a5] border-[#2e2e2e] hover:text-white'
-                      }`}
-                    >
-                      <Pencil size={12} />
-                    </button>
+
+                    <div className="relative" ref={isMenuOpen ? menuRef : null}>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setOpenMenuId((cur) => (cur === u.id ? null : u.id))}
+                        aria-label="Weitere Aktionen"
+                        className="w-7 h-7 flex items-center justify-center rounded-lg text-[#8b92a5] hover:text-white hover:bg-[#1f1f1f] transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <MoreVertical size={15} strokeWidth={2.5} />
+                      </button>
+                      {isMenuOpen && (
+                        <div className="absolute right-0 top-full mt-1 w-48 bg-[#1a1b20] border border-[#2e2e2e] rounded-xl shadow-2xl z-40 overflow-hidden py-1">
+                          <button
+                            type="button"
+                            onClick={() => startEditingName(u)}
+                            className="w-full text-left px-3.5 py-2 text-xs font-bold text-gray-200 hover:bg-[#2a2a2e] transition-colors cursor-pointer"
+                          >
+                            Kickbase-Name bearbeiten
+                          </button>
+                          {!isExcludedView && u._feeStatus !== 'opted_out' && (
+                            <button
+                              type="button"
+                              onClick={() => setUserFeeStatus(u, 'opted_out')}
+                              className="w-full text-left px-3.5 py-2 text-xs font-bold text-gray-200 hover:bg-[#2a2a2e] transition-colors cursor-pointer"
+                            >
+                              Ohne Einsatz setzen
+                            </button>
+                          )}
+                          {isExcludedView ? (
+                            <button
+                              type="button"
+                              onClick={() => setUserExcluded(u, false)}
+                              className="w-full text-left px-3.5 py-2 text-xs font-bold text-emerald-300 hover:bg-[#2a2a2e] transition-colors cursor-pointer"
+                            >
+                              Wieder aufnehmen
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setUserExcluded(u, true)}
+                              className="w-full text-left px-3.5 py-2 text-xs font-bold text-red-400 hover:bg-[#2a2a2e] transition-colors cursor-pointer"
+                            >
+                              Aus Liste entfernen (Raus)
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
 
                 {isEditing && (
-                  <div className="pt-2.5 border-t border-white/[0.06] space-y-2">
-                    <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                  <div className="mt-2.5 pt-2.5 border-t border-white/[0.06] space-y-2">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                       <input
                         type="text"
                         value={editKickbaseName}
@@ -425,60 +479,64 @@ export default function AdminEntryFeeCard({ users, loading }) {
                           if (e.key === 'Escape') setEditingId(null);
                         }}
                         placeholder="Kickbase-Name eingeben…"
-                        className="oct-sm flex-1 min-w-[160px] bg-[#0a0a0d] border border-[#2e2e2e] focus:border-[#ff5c3e] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                        className="oct-sm flex-1 min-w-0 bg-[#0a0a0d] border border-[#2e2e2e] focus:border-[#ff5c3e] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
                       />
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => saveEditedName(u)}
-                        className="oct-sm oct-bd-none px-3 py-1.5 rounded-lg bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[10px] font-black uppercase tracking-widest cursor-pointer disabled:opacity-50"
-                      >
-                        Speichern
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => setEditingId(null)}
-                        className="oct-sm px-2.5 py-1.5 rounded-lg bg-[#171717] border border-[#2e2e2e] text-[#8b92a5] hover:text-white text-[10px] font-bold uppercase tracking-widest cursor-pointer"
-                      >
-                        Abbrechen
-                      </button>
-                    </div>
-                    <div className="flex items-center justify-between gap-2 flex-wrap text-[10px] text-[#8b92a5]">
-                      {appKbName && normalizeEntryFeeKey(editKickbaseName) !== normalizeEntryFeeKey(appKbName) && (
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => handleEditNameChange(u, appKbName)}
-                          className="text-amber-300 hover:text-amber-200 font-bold cursor-pointer"
+                          disabled={isBusy}
+                          onClick={() => saveEditedName(u)}
+                          className="oct-sm oct-bd-none flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[10px] font-black uppercase tracking-widest cursor-pointer disabled:opacity-50"
                         >
-                          Aus Bewerbung übernehmen: „{appKbName}“
+                          Speichern
                         </button>
-                      )}
-                      {u.kickbaseId && (
-                        <label className="inline-flex items-center gap-1.5 cursor-pointer ml-auto">
-                          <input
-                            type="checkbox"
-                            checked={editClearKickbaseId}
-                            onChange={(e) => setEditClearKickbaseId(e.target.checked)}
-                            className="accent-[#ff5c3e]"
-                          />
-                          <span>Kickbase-Verknüpfung (ID {u.kickbaseId}) zurücksetzen</span>
-                        </label>
-                      )}
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => setEditingId(null)}
+                          className="oct-sm px-2.5 py-1.5 rounded-lg bg-[#171717] border border-[#2e2e2e] text-[#8b92a5] hover:text-white text-[10px] font-bold uppercase tracking-widest cursor-pointer"
+                        >
+                          Abbrechen
+                        </button>
+                      </div>
                     </div>
+                    {(appKbName && normalizeEntryFeeKey(editKickbaseName) !== normalizeEntryFeeKey(appKbName)) || u.kickbaseId ? (
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[10px] text-[#8b92a5]">
+                        {appKbName && normalizeEntryFeeKey(editKickbaseName) !== normalizeEntryFeeKey(appKbName) && (
+                          <button
+                            type="button"
+                            onClick={() => handleEditNameChange(u, appKbName)}
+                            className="text-left text-amber-300 hover:text-amber-200 font-bold cursor-pointer"
+                          >
+                            Aus Bewerbung übernehmen: „{appKbName}“
+                          </button>
+                        )}
+                        {u.kickbaseId && (
+                          <label className="inline-flex items-center gap-1.5 cursor-pointer sm:ml-auto">
+                            <input
+                              type="checkbox"
+                              checked={editClearKickbaseId}
+                              onChange={(e) => setEditClearKickbaseId(e.target.checked)}
+                              className="accent-[#ff5c3e] shrink-0"
+                            />
+                            <span>Kickbase-ID ({u.kickbaseId}) zurücksetzen</span>
+                          </label>
+                        )}
+                      </div>
+                    ) : null}
                   </div>
                 )}
 
                 {(clickedStr || claimedStr || confirmedStr) && (
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-white/[0.06] text-[10px] text-[#8b92a5] tabular-nums">
+                  <div className="mt-2 pt-1.5 border-t border-white/[0.05] flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] text-[#8b92a5] tabular-nums">
                     {clickedStr && (
                       <span>
-                        Pool-Link: <span className="text-gray-300 font-semibold">{clickedStr}</span>
+                        Pool: <span className="text-gray-300 font-semibold">{clickedStr}</span>
                       </span>
                     )}
                     {claimedStr && (
                       <span>
-                        Button geklickt: <span className="text-yellow-300 font-semibold">{claimedStr}</span>
+                        Gemeldet: <span className="text-yellow-300 font-semibold">{claimedStr}</span>
                       </span>
                     )}
                     {u._feeStatus === 'confirmed' && confirmedStr && (
