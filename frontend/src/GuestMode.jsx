@@ -7,6 +7,7 @@ import PageHeader from './ui/PageHeader';
 import StatusPill from './ui/StatusPill';
 import { BRAND_ICONS } from './onboarding/brandIcons';
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_GHOST } from './onboarding/ui';
+import { PreviewManagerCard } from './PreviewManagerControls';
 
 // ============================================================================
 // Gastmodus ("Schnuppern")
@@ -68,6 +69,10 @@ const GuestAccount = () => {
           )}
         </div>
 
+        <div className="mb-4">
+          <PreviewManagerCard compact />
+        </div>
+
         <button
           onClick={tour.start}
           className={`${BTN_PRIMARY} flex items-center justify-center gap-2 mb-3`}
@@ -121,10 +126,10 @@ export const GuestRouteGuard = ({ children }) => {
 // Dezentes Banner oben im Gastmodus.
 export const GuestBanner = () => {
   const isGuest = useIsGuest();
-  const { profile } = useAuth();
+  const { profile, isPreviewingManager } = useAuth();
   const tour = useTour();
   const { pathname } = useLocation();
-  if (!isGuest || pathname.startsWith('/account')) return null;
+  if (!isGuest || isPreviewingManager || pathname.startsWith('/account')) return null;
   const applied = Boolean(profile?.application);
 
   return (

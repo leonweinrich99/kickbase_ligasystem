@@ -138,7 +138,7 @@ const WeeklyArticlePage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const fromCategory = location.state?.fromCategory || null;
-  const { isAdmin, profile } = useAuth();
+  const { isAdmin, profile, effectiveKickbaseId } = useAuth();
 
   const [editions, setEditions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -176,11 +176,11 @@ const WeeklyArticlePage = () => {
   const effectiveManagerId = useMemo(() => {
     if (!edition) return '';
     if (isAdmin && selectedManagerId && edition.byManagerId?.[selectedManagerId]) return selectedManagerId;
-    const ownId = profile?.kickbaseId ? String(profile.kickbaseId) : null;
+    const ownId = effectiveKickbaseId ? String(effectiveKickbaseId) : null;
     if (ownId && edition.byManagerId?.[ownId]) return ownId;
     if (isAdmin) return edition.managers?.[0]?.id || '';
     return '';
-  }, [edition, isAdmin, selectedManagerId, profile]);
+  }, [edition, isAdmin, selectedManagerId, effectiveKickbaseId]);
 
   const handleBack = () => {
     if (fromCategory && fromCategory !== 'all') {

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { HelpCircle, Link2, ChevronRight, Pencil, Wallet } from './ui/icons';
+import { HelpCircle, ChevronRight, Pencil, Wallet } from './ui/icons';
 import { useAuth } from './AuthContext';
 import { useTour } from './Tour';
 import { useNextMatchday } from './useNextMatchday';
@@ -13,8 +13,9 @@ import remindersLogo from './assets/reminders_logo.png';
 import advisorLogo from './assets/advisor_logo.png';
 import adminLogo from './assets/admin_logo.png';
 import { SeasonSnapshot } from './AccountStats';
+import { PreviewManagerCard } from './PreviewManagerControls';
 import EntryFeeCard from './EntryFeeCard';
-import { ENTRY_FEE_CONFIG, getEntryFeeStatus } from './entryFeeConfig';
+import { ENTRY_FEE_CONFIG, getEntryFeeStatus, isEntryFeeExcluded } from './entryFeeConfig';
 import TabPageHeader from './ui/TabPageHeader';
 
 const BentoTile = ({ to, image, label, subtitle, accentBorder }) => (
@@ -44,11 +45,27 @@ const getGreeting = () => {
 };
 
 const Account = () => {
-  const { user, profile, isAdmin, isApproved, isFirebaseConfigured, signOut } = useAuth();
+  const {
+    user,
+    profile,
+    isAdmin,
+    isApproved,
+    isFirebaseConfigured,
+    isPreviewingManager,
+    effectiveKickbaseId,
+    effectiveKickbaseName,
+    signOut,
+  } = useAuth();
   const tour = useTour();
   const nextMatchday = useNextMatchday();
   const firstName = profile?.displayName?.split(' ')[0];
-  const entryFeeConfirmed = Boolean(isFirebaseConfigured && user && isApproved && getEntryFeeStatus(profile) === 'confirmed');
+  const entryFeeConfirmed = Boolean(
+    isFirebaseConfigured &&
+    user &&
+    isApproved &&
+    !isEntryFeeExcluded(profile) &&
+    getEntryFeeStatus(profile) === 'confirmed'
+  );
 
   useEffect(() => {
     markInitialDataReady();
@@ -82,33 +99,17 @@ const Account = () => {
           />
         </div>
 
-        {/* 1. Manager-Hero-Card + Pokal-Duell-Kachel */}
-        {profile?.kickbaseId ? (
+        {/* 1. Manager-Hero-Card + Pokal-Duell-Kachel (oder Spieler-Vorschau für neue Manager) */}
+        {effectiveKickbaseId ? (
           <div>
             <SeasonSnapshot
-              kickbaseId={profile.kickbaseId}
-              kickbaseName={profile.kickbaseName}
-              photoURL={user?.photoURL}
+              kickbaseId={effectiveKickbaseId}
+              kickbaseName={effectiveKickbaseName}
+              photoURL={isPreviewingManager ? null : user?.photoURL}
             />
           </div>
         ) : (
-          <div>
-            <Link
-              to="/account/profile"
-              className="oct-box oct-bd-accent flex items-center gap-4 border border-dashed border-[#ff5c3e]/40 rounded-2xl p-5 mb-5 bg-[#141418]/70 hover:border-[#ff5c3e] transition-all active:scale-[0.98]"
-            >
-              <div className="oct-sm oct-bd-none w-10 h-10 rounded-xl bg-[#ff5c3e]/10 text-[#ff5c3e] flex items-center justify-center shrink-0">
-                <Link2 size={20} strokeWidth={2.5} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-bold text-gray-100">Kickbase-Account verbinden</div>
-                <div className="text-xs text-[#8b92a5] mt-0.5">
-                  Zeigt dir deine Liga-Statistiken, dein Rating & deinen Pokal-Status direkt hier im Cockpit an.
-                </div>
-              </div>
-              <ChevronRight size={16} strokeWidth={2.5} className="text-[#ff5c3e] shrink-0" />
-            </Link>
-          </div>
+          <PreviewManagerCard showProfileLink />
         )}
 
         {/* 2. Startgeld-Pool (PayPal) */}

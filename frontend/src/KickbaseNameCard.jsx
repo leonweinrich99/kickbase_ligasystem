@@ -103,20 +103,25 @@ export default function KickbaseNameField() {
       </div>
 
       {!isLinked ? (
-        <select
-          value=""
-          onChange={handleInitialChange}
-          className="oct-md w-full bg-[#0a0a0d] border border-[#2a2a30] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#ff5c3e] transition-colors"
-        >
-          <option value="">Manager aus Liga auswählen…</option>
-          {Object.entries(groupedByLeague).map(([league, users]) => (
-            <optgroup key={league} label={league}>
-              {users.map((m) => (
-                <option key={m.id} value={m.id}>{m.name}</option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+        <div className="space-y-2.5">
+          <select
+            value=""
+            onChange={handleInitialChange}
+            className="oct-md w-full bg-[#0a0a0d] border border-[#2a2a30] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#ff5c3e] transition-colors"
+          >
+            <option value="">Manager aus Liga auswählen…</option>
+            {Object.entries(groupedByLeague).map(([league, users]) => (
+              <optgroup key={league} label={league}>
+                {users.map((m) => (
+                  <option key={m.id} value={m.id}>{m.name}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          <p className="text-[11px] text-[#8b92a5] leading-relaxed">
+            Erst ab der nächsten Runde dabei? Dann wähle hier bitte noch niemanden aus – dein Profil wird nach dem Saison-Reset automatisch verknüpft. Zum Umschauen kannst du im Account-Tab die <span className="text-gray-200 font-semibold">Spieler-Vorschau</span> nutzen.
+          </p>
+        </div>
       ) : (
         <>
           <div className="oct-md w-full bg-[#0a0a0d] border border-emerald-500/25 rounded-xl px-3.5 py-3 text-sm text-white flex items-center justify-between gap-2">

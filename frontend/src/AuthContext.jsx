@@ -60,11 +60,33 @@ const notifyNewSignup = async (firebaseUser, resolvedDisplayName) => {
   });
 };
 
+const PREVIEW_STORAGE_PREFIX = 'kb_preview_manager:';
+
+function readStoredPreviewManager(uid) {
+  if (!uid || typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(`${PREVIEW_STORAGE_PREFIX}${uid}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed.id === 'string' && parsed.id.trim()) {
+      return {
+        id: parsed.id.trim(),
+        name: String(parsed.name || '').trim(),
+        league: parsed.league ? String(parsed.league) : undefined,
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(isFirebaseConfigured);
   const [authError, setAuthError] = useState(null);
+  const [storedPreview, setStoredPreview] = useState(null);
   const pendingDisplayNameRef = useRef(null);
   const autoLinkAttemptRef = useRef(null);
 
@@ -89,6 +111,7 @@ export const AuthProvider = ({ children }) => {
       }
 
       setUser(firebaseUser);
+      setStoredPreview(firebaseUser ? readStoredPreviewManager(firebaseUser.uid) : null);
 
       if (!firebaseUser) {
         pendingDisplayNameRef.current = null;
@@ -237,20 +260,76 @@ export const AuthProvider = ({ children }) => {
 
   const signOut = useCallback(() => firebaseSignOut(auth), []);
 
+  const setPreviewManager = useCallback((nextManager) => {
+    const normalized =
+      nextManager && nextManager.id
+        ? {
+            id: String(nextManager.id).trim(),
+            name: String(nextManager.name || '').trim(),
+            ...(nextManager.league ? { league: String(nextManager.league) } : {}),
+          }
+        : null;
+    setStoredPreview(normalized);
+    if (user?.uid && typeof window !== 'undefined') {
+      try {
+        const key = `${PREVIEW_STORAGE_PREFIX}${user.uid}`;
+        if (normalized) window.localStorage.setItem(key, JSON.stringify(normalized));
+        else window.localStorage.removeItem(key);
+      } catch {
+        // ignore storage errors
+      }
+    }
+  }, [user?.uid]);
+
+  // Vorschau-Perspektive gilt ausschließlich für Nutzer OHNE eigenes Kickbase-Profil
+  // (und niemals abgelehnte Nutzer) – und verändert niemals profile.role / isAdmin.
+  const canUsePreviewManager = Boolean(
+    user && profile && profile.status !== 'rejected' && !profile.kickbaseId
+  );
+  const previewManager = canUsePreviewManager ? storedPreview : null;
+  const isPreviewingManager = Boolean(previewManager?.id);
+  const effectiveKickbaseId = profile?.kickbaseId
+    ? String(profile.kickbaseId)
+    : (previewManager?.id || null);
+  const effectiveKickbaseName = profile?.kickbaseId
+    ? (profile.kickbaseName || null)
+    : (previewManager?.name || profile?.kickbaseName || null);
+
   const value = useMemo(() => ({
     user,
     profile,
     loading,
     authError,
     isFirebaseConfigured,
+    // Admin-Rechte hängen strikt an profile.role === 'admin' – niemals an der Spieler-Vorschau.
     isAdmin: profile?.role === 'admin',
     isApproved: profile?.status === 'approved',
+    previewManager,
+    setPreviewManager,
+    isPreviewingManager,
+    effectiveKickbaseId,
+    effectiveKickbaseName,
     signInWithGoogle,
     signInWithEmail,
     signUpWithEmail,
     resetPassword,
     signOut
-  }), [user, profile, loading, authError, signInWithGoogle, signInWithEmail, signUpWithEmail, resetPassword, signOut]);
+  }), [
+    user,
+    profile,
+    loading,
+    authError,
+    previewManager,
+    setPreviewManager,
+    isPreviewingManager,
+    effectiveKickbaseId,
+    effectiveKickbaseName,
+    signInWithGoogle,
+    signInWithEmail,
+    signUpWithEmail,
+    resetPassword,
+    signOut,
+  ]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

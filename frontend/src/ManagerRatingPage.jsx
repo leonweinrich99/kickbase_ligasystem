@@ -47,9 +47,9 @@ const resolvePokalLabel = (pokal, managerName) => {
 
 const ManagerRatingPage = () => {
   const { kickbaseId: paramId } = useParams();
-  const { profile } = useAuth();
-  const kickbaseId = paramId || profile?.kickbaseId;
-  const isOwnRating = !paramId || paramId === profile?.kickbaseId;
+  const { profile, isPreviewingManager, effectiveKickbaseId } = useAuth();
+  const kickbaseId = paramId || effectiveKickbaseId;
+  const isOwnRating = !paramId || paramId === effectiveKickbaseId;
   const goBack = useBackNavigation(paramId ? `/user/${paramId}` : '/account');
   const allRatings = useManagerRatings();
   const loading = Boolean(kickbaseId) && allRatings === null;
@@ -172,7 +172,7 @@ const ManagerRatingPage = () => {
         {/* Interaktive 3D-FIFA-Karte: Drag / iPhone-Neigen + Tippen zum Wenden auf die Rückseite */}
         <InteractiveManagerCard
           rating={rating}
-          photoURL={isOwnRating ? profile?.photoURL : null}
+          photoURL={isOwnRating && !isPreviewingManager ? profile?.photoURL : null}
           backStats={backStats}
           eyebrow="SAISON 26/27"
           maxWidthClass="max-w-[320px]"

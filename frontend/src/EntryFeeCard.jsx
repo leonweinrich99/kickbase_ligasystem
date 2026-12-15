@@ -2,7 +2,12 @@ import React, { useState } from 'react';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { useAuth } from './AuthContext';
-import { ENTRY_FEE_CONFIG, getEntryFeeStatus } from './entryFeeConfig';
+import {
+  ENTRY_FEE_CONFIG,
+  getEntryFeeStatus,
+  isEntryFeeExcluded,
+  resolveEntryFeeDisplayName,
+} from './entryFeeConfig';
 import { Wallet, ExternalLink, CheckCircle2, Clock, Check } from './ui/icons';
 import StatusPill from './ui/StatusPill';
 
@@ -14,14 +19,14 @@ export default function EntryFeeCard() {
   const [saving, setSaving] = useState(false);
   const [copiedHint, setCopiedHint] = useState(false);
 
-  if (!isFirebaseConfigured || !user || !isApproved) return null;
+  if (!isFirebaseConfigured || !user || !isApproved || isEntryFeeExcluded(profile)) return null;
 
   const status = getEntryFeeStatus(profile);
   // Sobald das Startgeld bestätigt ist, wird es platzsparend als kleine
   // Bento-Kachel im Abschnitt "Liga & Mehr" in Account.jsx angezeigt.
   if (status === 'confirmed') return null;
 
-  const kickbaseHint = profile?.kickbaseName || profile?.displayName || '';
+  const kickbaseHint = resolveEntryFeeDisplayName(profile);
 
   const copyHintBeforePaypal = () => {
     if (kickbaseHint && navigator.clipboard?.writeText) {

@@ -4,9 +4,10 @@
 import crypto from 'node:crypto';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { getAdminApp, sendDeliveries } from './_pushHelper.js';
+import { ENTRY_FEE_CONFIG, partitionEntryFeeUsers } from '../src/entryFeeConfig.js';
 
-const SEASON_KEY = '2026-27';
-const MIN_AMOUNT_EUR = 5;
+const SEASON_KEY = ENTRY_FEE_CONFIG.seasonKey;
+const MIN_AMOUNT_EUR = ENTRY_FEE_CONFIG.amountEur;
 
 function normalizeText(value) {
   return String(value || '')
@@ -209,8 +210,9 @@ export default async function handlePaypalSync(req, res) {
 
   try {
     const db = getFirestore(app);
-    const snap = await db.collection('users').where('status', '==', 'approved').get();
-    const users = snap.docs.map((d) => ({ id: d.id, ref: d.ref, ...d.data() }));
+    const snap = await db.collection('users').where('status', 'in', ['approved', 'pending']).get();
+    const rawUsers = snap.docs.map((d) => ({ id: d.id, ref: d.ref, ...d.data() }));
+    const users = partitionEntryFeeUsers(rawUsers, SEASON_KEY).active;
 
     const results = [];
     const deliveries = [];

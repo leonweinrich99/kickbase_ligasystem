@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom';
 import { RefreshCw, Radio, Pin, X } from './ui/icons';
 import { useAuth } from './AuthContext';
+import { PreviewManagerCard } from './PreviewManagerControls';
 import ManagerAvatar from './ui/ManagerAvatar';
 import TabPageHeader from './ui/TabPageHeader';
 import kaderLogo from './assets/kader_logo.png';
@@ -256,8 +257,8 @@ const ModeSwitch = ({ mode, onChange }) => (
 );
 
 const LiveLineupPage = () => {
-  const { profile } = useAuth();
-  const kickbaseId = profile?.kickbaseId ? String(profile.kickbaseId) : null;
+  const { effectiveKickbaseId } = useAuth();
+  const kickbaseId = effectiveKickbaseId ? String(effectiveKickbaseId) : null;
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
@@ -657,6 +658,10 @@ const LiveLineupPage = () => {
   // aktuellen Kader + Live-Ranking + eigene Spieltagself abrufen.
   const loadAll = useCallback(async () => {
     setOwnLoading(Boolean(kickbaseId));
+    setSquadLoading(Boolean(kickbaseId));
+    setCurrentSquadRaw(null);
+    setOwnData(null);
+    setOwnPrevPoints(null);
     setSetupError(null);
     try {
       const [ratings, catalogBundle] = await Promise.all([
@@ -1631,9 +1636,7 @@ const LiveLineupPage = () => {
         {mode === 'own' && (
           <>
             {!kickbaseId ? (
-              <div className="card-surface rounded-2xl p-5 text-center text-sm text-[#8b92a5]">
-                Verbinde zuerst deinen Kickbase-Account in deinem Profil.
-              </div>
+              <PreviewManagerCard compact showProfileLink />
             ) : (
               <CurrentSquadView
                 players={displayedCurrentSquad}
@@ -1750,9 +1753,7 @@ const LiveLineupPage = () => {
 
             {liveSubView === 'own' ? (
               !kickbaseId ? (
-                <div className="card-surface rounded-2xl p-5 text-center text-sm text-[#8b92a5]">
-                  Verbinde zuerst deinen Kickbase-Account in deinem Profil.
-                </div>
+                <PreviewManagerCard compact showProfileLink />
               ) : ownData?.players?.length === 0 ? (
                 <div className="card-surface rounded-2xl p-5 text-center text-sm text-[#8b92a5]">
                   {ownData.note || 'Keine Startelf-Daten verfügbar.'}

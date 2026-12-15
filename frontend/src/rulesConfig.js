@@ -6,6 +6,7 @@ export const DEFAULT_RULES = {
   league: [
     { id: 'fairplay', section: 'Fairplay & Verantwortung', title: 'Fairplay & Mindset', text: 'Fairness und Spaß stehen an erster Stelle. Die Regeln sind einzuhalten und Strafen umzusetzen. Niederlagen sollen sportlich genommen werden.', color: 'blue' },
     { id: 'discussion', section: 'Fairplay & Verantwortung', title: 'Diskussion', text: 'Jeder ist für die Regeleinhaltung verantwortlich. Verstöße werden liga-intern diskutiert, Strafen im Zweifel per Mehrheitsentscheid festgelegt.', color: 'blue' },
+    { id: 'reset-rejoin', section: 'Fairplay & Verantwortung', title: 'Kein Neuauslosen nach Ligareset', text: 'Nach dem Ligareset wird ein mehrfaches Ein- und Austreten aus der Liga, um eine bessere Teamauslosung zu bekommen, mit -1.000 Punkten bestraft.', color: 'red' },
     { id: 'team-limits', section: 'Limits & Transfers', title: 'Team-Limits', text: 'Maximal 2 Spieler desselben Teams in der Startelf. Im gesamten Kader sind bis zu 3 Spieler eines Teams erlaubt.', color: 'green' },
     { id: 'loans', section: 'Limits & Transfers', title: 'Spielerleihen', text: 'Leihgebühren müssen mindestens 500k pro Spieltag betragen.', color: 'orange' },
     { id: 'underpay', section: 'Limits & Transfers', title: 'Underpay-Verbot', text: 'Kauf unter Marktwert ist verboten. 1. Verstoß = Gelb, 2. Verstoß = Rot (Strafe).', color: 'red' },

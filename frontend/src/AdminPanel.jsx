@@ -18,7 +18,7 @@ import adminLogo from './assets/admin_logo.png';
 import archiveLogo from './assets/archive_logo.png';
 import AdminApplicationsCard, { ApplicationCard } from './AdminApplicationsCard';
 import AdminEntryFeeCard from './AdminEntryFeeCard';
-import { getEntryFeeStatus } from './entryFeeConfig';
+import { partitionEntryFeeUsers } from './entryFeeConfig';
 
 const STATUS_VARIANTS = { approved: 'green', pending: 'yellow', rejected: 'red' };
 const STATUS_ICONS = { approved: CheckCircle2, pending: Clock, rejected: XCircle };
@@ -270,7 +270,7 @@ const AdminPanel = () => {
   const filteredUsers = users.filter(u => filter === 'all' || (filter === 'admin' ? u.role === 'admin' : filter === 'unlinked' ? !u.kickbaseId : filter === 'changeRequests' ? Boolean(u.kickbaseChangeRequest) : u.status === filter));
   const pendingCount = users.filter(u => u.status === 'pending').length;
   const openApplicationsCount = users.filter(u => u.application && u.status === 'pending').length;
-  const claimedEntryFeeCount = users.filter(u => u.status === 'approved' && getEntryFeeStatus(u) === 'claimed').length;
+  const claimedEntryFeeCount = partitionEntryFeeUsers(users).active.filter((u) => u._feeStatus === 'claimed').length;
   const adminCount = users.filter(u => u.role === 'admin').length;
   const unlinkedCount = users.filter(u => !u.kickbaseId).length;
   const changeRequestsCount = users.filter(u => u.kickbaseChangeRequest).length;

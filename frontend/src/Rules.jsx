@@ -32,6 +32,7 @@ const colors = {
 const RULE_ICONS = {
   fairplay: RuleFairplayIcon,
   discussion: MessageCircle,
+  'reset-rejoin': RuleDrawIcon,
   'team-limits': Users,
   loans: RuleLoansIcon,
   underpay: RuleBudgetIcon,
