@@ -1,8 +1,8 @@
 {
   "matchday": 13,
-  "totalPoints": 2952,
-  "totalBudget": 137484522,
-  "timestamp": "2026-12-14T09:29:25.597Z",
+  "totalPoints": 2867,
+  "totalBudget": 132355393,
+  "timestamp": "2026-12-15T15:23:17.392Z",
   "lineup": [
     {
       "id": "417",
@@ -10,8 +10,8 @@
       "name": "Zieler",
       "lastName": "Zieler",
       "position": 1,
-      "marketValue": 1169728,
-      "points": 217,
+      "marketValue": 1286388,
+      "points": 176,
       "imagePath": "content/file/87bb56a22db74cfd99e639824b703f30.png",
       "teamName": "Köln"
     },
@@ -21,8 +21,8 @@
       "name": "Brown",
       "lastName": "Brown",
       "position": 2,
-      "marketValue": 24886675,
-      "points": 206,
+      "marketValue": 25029238,
+      "points": 201,
       "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png",
       "teamName": "Bayern"
     },
@@ -32,8 +32,8 @@
       "name": "Maluze",
       "lastName": "Maluze",
       "position": 2,
-      "marketValue": 6920759,
-      "points": 182,
+      "marketValue": 7330094,
+      "points": 185,
       "imagePath": "content/file/41180e5bf4d046fbb3c24268c49459cb.png",
       "teamName": "Frankfurt"
     },
@@ -43,21 +43,10 @@
       "name": "Katic",
       "lastName": "Katic",
       "position": 2,
-      "marketValue": 13703622,
-      "points": 231,
+      "marketValue": 13808136,
+      "points": 226,
       "imagePath": "content/file/74d1dd6590234bdb8e0d4bd266d6c531.png",
       "teamName": "Schalke"
-    },
-    {
-      "id": "2172",
-      "teamId": 9,
-      "name": "Führich",
-      "lastName": "Führich",
-      "position": 3,
-      "marketValue": 22607138,
-      "points": 335,
-      "imagePath": "content/file/9a804bbfd5e14d84a33ca8e11ba3feb7.png",
-      "teamName": "Stuttgart"
     },
     {
       "id": "11955",
@@ -65,10 +54,21 @@
       "name": "El Khannouss",
       "lastName": "El Khannouss",
       "position": 3,
-      "marketValue": 19031943,
-      "points": 294,
+      "marketValue": 19205999,
+      "points": 307,
       "imagePath": "content/file/5647309665b04428a87e221756ac45de.png",
       "teamName": "Stuttgart"
+    },
+    {
+      "id": "2928",
+      "teamId": 77,
+      "name": "Petkov",
+      "lastName": "Petkov",
+      "position": 3,
+      "marketValue": 15215877,
+      "points": 306,
+      "imagePath": "content/file/128565baaabc492cb4552221f5309f70.png",
+      "teamName": "Elversberg"
     },
     {
       "id": "7463",
@@ -76,8 +76,8 @@
       "name": "Onyeka",
       "lastName": "Onyeka",
       "position": 3,
-      "marketValue": 7526776,
-      "points": 304,
+      "marketValue": 7826552,
+      "points": 308,
       "imagePath": "content/file/1a2f3b7f876a41d09094a01b0c8e60e6.png",
       "teamName": "Elversberg"
     },
@@ -87,8 +87,8 @@
       "name": "Moore",
       "lastName": "Moore",
       "position": 3,
-      "marketValue": 9757101,
-      "points": 299,
+      "marketValue": 9946708,
+      "points": 294,
       "imagePath": "content/file/7f5524d22efb4465a313919dd3014114.png",
       "teamName": "Köln"
     },
@@ -98,7 +98,7 @@
       "name": "Veerman",
       "lastName": "Veerman",
       "position": 3,
-      "marketValue": 20025378,
+      "marketValue": 20269117,
       "points": 294,
       "imagePath": "content/file/529a765a8c184857a82fa881408360cf.png",
       "teamName": "Dortmund"
@@ -109,8 +109,8 @@
       "name": "Futkeu",
       "lastName": "Futkeu",
       "position": 4,
-      "marketValue": 5394935,
-      "points": 303,
+      "marketValue": 5815395,
+      "points": 283,
       "imagePath": "content/file/dfbdf3f14b144658845ce17d14108e74.png",
       "teamName": "Elversberg"
     },
@@ -120,7 +120,7 @@
       "name": "Hložek",
       "lastName": "Hložek",
       "position": 4,
-      "marketValue": 6460467,
+      "marketValue": 6621889,
       "points": 287,
       "imagePath": "content/file/a70373665abe402993add63ac96b77de.png",
       "teamName": "Hoffenheim"
