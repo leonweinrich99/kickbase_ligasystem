@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T12:18:39.855Z",
+  "updatedAt": "2026-12-19T11:43:41.921Z",
   "matchdays": {
     "5": {
       "round": "Sechzehntelfinale",
@@ -3559,147 +3559,1941 @@
       "managers": {
         "1630703": {
           "name": "Ansgar Trinkmann",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 528,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "2148",
+              "name": "Meyer",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/5502ac110b6c42ddad9d1cdb351cbbcc.png"
+            },
+            {
+              "playerId": "2366",
+              "name": "Davies",
+              "points": 207,
+              "teamId": 2,
+              "imagePath": "content/file/1321be6fb58f47b592a91f17f6b2bf68.png"
+            },
+            {
+              "playerId": "15193",
+              "name": "Rots",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/d96dc40ca1674b38aef03dff83ae8ab0.png"
+            },
+            {
+              "playerId": "7750",
+              "name": "Hranác",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/a4d0274d2fb94518891c45b0dbddf0e2.png"
+            },
+            {
+              "playerId": "1961",
+              "name": "Gnabry",
+              "points": 131,
+              "teamId": 2,
+              "imagePath": "content/file/0a28d7fc999e415eb4aba7e837b0384c.png"
+            },
+            {
+              "playerId": "8274",
+              "name": "El Mala",
+              "points": 0,
+              "teamId": 28,
+              "imagePath": "content/file/f56e6d60e40c49189c830fb4ff65d4bf.png"
+            },
+            {
+              "playerId": "4199",
+              "name": "García",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png"
+            },
+            {
+              "playerId": "8329",
+              "name": "Olise",
+              "points": 190,
+              "teamId": 2,
+              "imagePath": "content/file/2d1bffc491014bb582c5d1c622b0ee37.png"
+            },
+            {
+              "playerId": "6061",
+              "name": "Maza",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png"
+            },
+            {
+              "playerId": "2746",
+              "name": "Schick",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png"
+            },
+            {
+              "playerId": "3471",
+              "name": "Hložek",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/0606d17707ec41e88e6b708a7c7d69e1.png"
+            }
+          ]
         },
         "2492332": {
           "name": "kushler",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 304,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "417",
+              "name": "Zieler",
+              "points": 0,
+              "teamId": 28,
+              "imagePath": "content/file/87bb56a22db74cfd99e639824b703f30.png"
+            },
+            {
+              "playerId": "11161",
+              "name": "Machida",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/80f0a50727b54ea5a90a99a754cc7a6c.png"
+            },
+            {
+              "playerId": "7745",
+              "name": "Coufal",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/83abc32cc8dd4513a67e67d16aa3b7e4.png"
+            },
+            {
+              "playerId": "3759",
+              "name": "Gutiérrez",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/39e34ddd074243349aec8c034dc9d587.png"
+            },
+            {
+              "playerId": "7737",
+              "name": "Veerman",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/529a765a8c184857a82fa881408360cf.png"
+            },
+            {
+              "playerId": "7463",
+              "name": "Onyeka",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/1a2f3b7f876a41d09094a01b0c8e60e6.png"
+            },
+            {
+              "playerId": "11748",
+              "name": "Mohya",
+              "points": 0,
+              "teamId": 15,
+              "imagePath": "content/file/4fc954ae0ffd4f5ab6d58a98b51cccd9.png"
+            },
+            {
+              "playerId": "6168",
+              "name": "Fellhauer",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/c458283e0fd243beb4cd2bd270cbfb54.png"
+            },
+            {
+              "playerId": "2746",
+              "name": "Schick",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png"
+            },
+            {
+              "playerId": "11675",
+              "name": "Díaz",
+              "points": 304,
+              "teamId": 2,
+              "imagePath": "content/file/43b93afe59614450a4de3fd8e08c486b.png"
+            },
+            {
+              "playerId": "1920",
+              "name": "Guirassy",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/f60de765e2e34fce8747b78399dca305.png"
+            }
+          ]
         },
         "2582689": {
           "name": "Wat Mamba",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 168,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "2279",
+              "name": "Rönnow",
+              "points": 0,
+              "teamId": 40,
+              "imagePath": "content/file/a74539007fa347f28af0ce83caafef6f.png"
+            },
+            {
+              "playerId": "3543",
+              "name": "Brown",
+              "points": 168,
+              "teamId": 2,
+              "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png"
+            },
+            {
+              "playerId": "11255",
+              "name": "Katic",
+              "points": 0,
+              "teamId": 8,
+              "imagePath": "content/file/74d1dd6590234bdb8e0d4bd266d6c531.png"
+            },
+            {
+              "playerId": "3284",
+              "name": "Rohr",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/42996bfe19eb43e8ab7a10cabb206982.png"
+            },
+            {
+              "playerId": "3759",
+              "name": "Gutiérrez",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/39e34ddd074243349aec8c034dc9d587.png"
+            },
+            {
+              "playerId": "4199",
+              "name": "García",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png"
+            },
+            {
+              "playerId": "7676",
+              "name": "Rieder",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/bdc22db52af641168bf48d012401bd6b.png"
+            },
+            {
+              "playerId": "8274",
+              "name": "El Mala",
+              "points": 0,
+              "teamId": 28,
+              "imagePath": "content/file/f56e6d60e40c49189c830fb4ff65d4bf.png"
+            },
+            {
+              "playerId": "6061",
+              "name": "Maza",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png"
+            },
+            {
+              "playerId": "3183",
+              "name": "Kade",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/023539a6ce2b4b2d971d98593d7ce584.png"
+            },
+            {
+              "playerId": "6183",
+              "name": "Futkeu",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/dfbdf3f14b144658845ce17d14108e74.png"
+            }
+          ]
         },
         "2651349": {
           "name": "JulianD47",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 667,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "417",
+              "name": "Zieler",
+              "points": 0,
+              "teamId": 28,
+              "imagePath": "content/file/87bb56a22db74cfd99e639824b703f30.png"
+            },
+            {
+              "playerId": "7750",
+              "name": "Hranác",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/a4d0274d2fb94518891c45b0dbddf0e2.png"
+            },
+            {
+              "playerId": "2068",
+              "name": "Zagadou",
+              "points": 0,
+              "teamId": 9,
+              "imagePath": "content/file/b356ec2b4bb34ae28c670dafbe1077c8.png"
+            },
+            {
+              "playerId": "3543",
+              "name": "Brown",
+              "points": 168,
+              "teamId": 2,
+              "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png"
+            },
+            {
+              "playerId": "2928",
+              "name": "Petkov",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/128565baaabc492cb4552221f5309f70.png"
+            },
+            {
+              "playerId": "7676",
+              "name": "Rieder",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/bdc22db52af641168bf48d012401bd6b.png"
+            },
+            {
+              "playerId": "3120",
+              "name": "Bischof",
+              "points": 309,
+              "teamId": 2,
+              "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png"
+            },
+            {
+              "playerId": "4199",
+              "name": "García",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png"
+            },
+            {
+              "playerId": "8329",
+              "name": "Olise",
+              "points": 190,
+              "teamId": 2,
+              "imagePath": "content/file/2d1bffc491014bb582c5d1c622b0ee37.png"
+            },
+            {
+              "playerId": "2746",
+              "name": "Schick",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png"
+            },
+            {
+              "playerId": "670",
+              "name": "Karaman",
+              "points": 0,
+              "teamId": 8,
+              "imagePath": "content/file/3eb5c46b23e042a4b366137871517bbe.png"
+            }
+          ]
         },
         "2926287": {
           "name": "Vinnie JR",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 684,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "417",
+              "name": "Zieler",
+              "points": 0,
+              "teamId": 28,
+              "imagePath": "content/file/87bb56a22db74cfd99e639824b703f30.png"
+            },
+            {
+              "playerId": "3543",
+              "name": "Brown",
+              "points": 168,
+              "teamId": 2,
+              "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png"
+            },
+            {
+              "playerId": "3350",
+              "name": "Keidel",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/d6f20538ad104c5cb3d4ba7d427f874d.png"
+            },
+            {
+              "playerId": "2366",
+              "name": "Davies",
+              "points": 207,
+              "teamId": 2,
+              "imagePath": "content/file/1321be6fb58f47b592a91f17f6b2bf68.png"
+            },
+            {
+              "playerId": "3120",
+              "name": "Bischof",
+              "points": 309,
+              "teamId": 2,
+              "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png"
+            },
+            {
+              "playerId": "4199",
+              "name": "García",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png"
+            },
+            {
+              "playerId": "7676",
+              "name": "Rieder",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/bdc22db52af641168bf48d012401bd6b.png"
+            },
+            {
+              "playerId": "2928",
+              "name": "Petkov",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/128565baaabc492cb4552221f5309f70.png"
+            },
+            {
+              "playerId": "6061",
+              "name": "Maza",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png"
+            },
+            {
+              "playerId": "6183",
+              "name": "Futkeu",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/dfbdf3f14b144658845ce17d14108e74.png"
+            },
+            {
+              "playerId": "3158",
+              "name": "Asllani",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/61214fe54f31411ea068f8fb8b3c1e49.png"
+            }
+          ]
         },
         "2934339": {
           "name": "leongarcon",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 706,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "417",
+              "name": "Zieler",
+              "points": 0,
+              "teamId": 28,
+              "imagePath": "content/file/87bb56a22db74cfd99e639824b703f30.png"
+            },
+            {
+              "playerId": "2247",
+              "name": "Sosa",
+              "points": 0,
+              "teamId": 28,
+              "imagePath": "content/file/fa1c3a66f0d744b78f3f479329dc3207.png"
+            },
+            {
+              "playerId": "7750",
+              "name": "Hranác",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/a4d0274d2fb94518891c45b0dbddf0e2.png"
+            },
+            {
+              "playerId": "2366",
+              "name": "Davies",
+              "points": 207,
+              "teamId": 2,
+              "imagePath": "content/file/1321be6fb58f47b592a91f17f6b2bf68.png"
+            },
+            {
+              "playerId": "7463",
+              "name": "Onyeka",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/1a2f3b7f876a41d09094a01b0c8e60e6.png"
+            },
+            {
+              "playerId": "8329",
+              "name": "Olise",
+              "points": 190,
+              "teamId": 2,
+              "imagePath": "content/file/2d1bffc491014bb582c5d1c622b0ee37.png"
+            },
+            {
+              "playerId": "7676",
+              "name": "Rieder",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/bdc22db52af641168bf48d012401bd6b.png"
+            },
+            {
+              "playerId": "3120",
+              "name": "Bischof",
+              "points": 309,
+              "teamId": 2,
+              "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png"
+            },
+            {
+              "playerId": "4199",
+              "name": "García",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png"
+            },
+            {
+              "playerId": "8274",
+              "name": "El Mala",
+              "points": 0,
+              "teamId": 28,
+              "imagePath": "content/file/f56e6d60e40c49189c830fb4ff65d4bf.png"
+            },
+            {
+              "playerId": "3158",
+              "name": "Asllani",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/61214fe54f31411ea068f8fb8b3c1e49.png"
+            }
+          ]
         },
         "2934402": {
           "name": "Sebastian",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 168,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "577",
+              "name": "Batz",
+              "points": 0,
+              "teamId": 15,
+              "imagePath": "content/file/61c6f55172674b6eb750e6263b23da0d.png"
+            },
+            {
+              "playerId": "3543",
+              "name": "Brown",
+              "points": 168,
+              "teamId": 2,
+              "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png"
+            },
+            {
+              "playerId": "2084",
+              "name": "Lienhart",
+              "points": 0,
+              "teamId": 5,
+              "imagePath": "content/file/748f11f6c0294a41850137ab1c162436.png"
+            },
+            {
+              "playerId": "3470",
+              "name": "Caci",
+              "points": 0,
+              "teamId": 18,
+              "imagePath": "content/file/5bb349b2622049a7aa73a59edcec1781.png"
+            },
+            {
+              "playerId": "17285",
+              "name": "Brassier",
+              "points": 0,
+              "teamId": 4,
+              "imagePath": "content/file/6af40af6c58a4cf8a601d337fd98ca98.png"
+            },
+            {
+              "playerId": "4199",
+              "name": "García",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png"
+            },
+            {
+              "playerId": "2928",
+              "name": "Petkov",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/128565baaabc492cb4552221f5309f70.png"
+            },
+            {
+              "playerId": "11956",
+              "name": "Fernández",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/2c37f7daf46f4c9693ffa9ef33ff980b.png"
+            },
+            {
+              "playerId": "7277",
+              "name": "Chaïbi",
+              "points": 0,
+              "teamId": 4,
+              "imagePath": "content/file/774d9ee4bd994b9dae8672fbf45215fe.png"
+            },
+            {
+              "playerId": "2746",
+              "name": "Schick",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png"
+            },
+            {
+              "playerId": "10004",
+              "name": "Ebnoutalib",
+              "points": 0,
+              "teamId": 4,
+              "imagePath": "content/file/0a607bef8a9448cabbf3308c90e0dc6f.png"
+            }
+          ]
         },
         "3283685": {
           "name": "Justin",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 613,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "577",
+              "name": "Batz",
+              "points": 0,
+              "teamId": 15,
+              "imagePath": "content/file/61c6f55172674b6eb750e6263b23da0d.png"
+            },
+            {
+              "playerId": "7750",
+              "name": "Hranác",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/a4d0274d2fb94518891c45b0dbddf0e2.png"
+            },
+            {
+              "playerId": "10122",
+              "name": "Gruber",
+              "points": 0,
+              "teamId": 18,
+              "imagePath": "content/file/278ee138191a434c98f6a644a68e553c.png"
+            },
+            {
+              "playerId": "7963",
+              "name": "Quansah",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/58e5df73a4c942a79913c42d06391dc7.png"
+            },
+            {
+              "playerId": "7676",
+              "name": "Rieder",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/bdc22db52af641168bf48d012401bd6b.png"
+            },
+            {
+              "playerId": "3120",
+              "name": "Bischof",
+              "points": 309,
+              "teamId": 2,
+              "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png"
+            },
+            {
+              "playerId": "6061",
+              "name": "Maza",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png"
+            },
+            {
+              "playerId": "1639",
+              "name": "Amiri",
+              "points": 0,
+              "teamId": 18,
+              "imagePath": "content/file/7d4c71e7f54e4886a93df87cf4f3987c.png"
+            },
+            {
+              "playerId": "11675",
+              "name": "Díaz",
+              "points": 304,
+              "teamId": 2,
+              "imagePath": "content/file/43b93afe59614450a4de3fd8e08c486b.png"
+            },
+            {
+              "playerId": "2746",
+              "name": "Schick",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png"
+            },
+            {
+              "playerId": "3471",
+              "name": "Hložek",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/0606d17707ec41e88e6b708a7c7d69e1.png"
+            }
+          ]
         },
         "3511512": {
           "name": "KönigMichi",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 261,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "237",
+              "name": "Neuer",
+              "points": 0,
+              "teamId": 2,
+              "imagePath": "content/file/bf993bb6d6914136b11177795c5f77a9.png"
+            },
+            {
+              "playerId": "11255",
+              "name": "Katic",
+              "points": 0,
+              "teamId": 8,
+              "imagePath": "content/file/74d1dd6590234bdb8e0d4bd266d6c531.png"
+            },
+            {
+              "playerId": "2294",
+              "name": "Pieper",
+              "points": 71,
+              "teamId": 10,
+              "imagePath": "content/file/32262c6e17164fd1a62ee34e358e2540.png"
+            },
+            {
+              "playerId": "3759",
+              "name": "Gutiérrez",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/39e34ddd074243349aec8c034dc9d587.png"
+            },
+            {
+              "playerId": "7215",
+              "name": "Makengo",
+              "points": 0,
+              "teamId": 5,
+              "imagePath": "content/file/fd0567aa1f2a49ac97f7b4bdc6aa87a7.png"
+            },
+            {
+              "playerId": "8252",
+              "name": "Krattenmacher",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/9ba6541c944d41ee80df738763e91701.png"
+            },
+            {
+              "playerId": "11006",
+              "name": "Suzuki",
+              "points": 0,
+              "teamId": 5,
+              "imagePath": "content/file/b6f12e7f20704297b8205da224ce56f1.png"
+            },
+            {
+              "playerId": "4335",
+              "name": "Scherhant",
+              "points": 0,
+              "teamId": 5,
+              "imagePath": "content/file/bef26d4942154c3483dbb80207a36d4d.png"
+            },
+            {
+              "playerId": "8329",
+              "name": "Olise",
+              "points": 190,
+              "teamId": 2,
+              "imagePath": "content/file/2d1bffc491014bb582c5d1c622b0ee37.png"
+            },
+            {
+              "playerId": "1920",
+              "name": "Guirassy",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/f60de765e2e34fce8747b78399dca305.png"
+            },
+            {
+              "playerId": "2746",
+              "name": "Schick",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png"
+            }
+          ]
         },
         "3606931": {
           "name": "Esel",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 190,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "577",
+              "name": "Batz",
+              "points": 0,
+              "teamId": 15,
+              "imagePath": "content/file/61c6f55172674b6eb750e6263b23da0d.png"
+            },
+            {
+              "playerId": "11752",
+              "name": "Omari",
+              "points": 0,
+              "teamId": 6,
+              "imagePath": "content/file/6565bd5f9c14426aad721f006cf6f971.png"
+            },
+            {
+              "playerId": "3190",
+              "name": "Chabot",
+              "points": 0,
+              "teamId": 9,
+              "imagePath": "content/file/ee6e1ec0b942485d99b3293e1c9d42f9.png"
+            },
+            {
+              "playerId": "1664",
+              "name": "Mittelstädt",
+              "points": 0,
+              "teamId": 9,
+              "imagePath": "content/file/eb576d01f97f40aa86c36b009d8502ec.png"
+            },
+            {
+              "playerId": "9754",
+              "name": "Bah",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/b9345a163dfe4e758c77711f65c37d46.png"
+            },
+            {
+              "playerId": "4199",
+              "name": "García",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png"
+            },
+            {
+              "playerId": "8329",
+              "name": "Olise",
+              "points": 190,
+              "teamId": 2,
+              "imagePath": "content/file/2d1bffc491014bb582c5d1c622b0ee37.png"
+            },
+            {
+              "playerId": "7463",
+              "name": "Onyeka",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/1a2f3b7f876a41d09094a01b0c8e60e6.png"
+            },
+            {
+              "playerId": "9507",
+              "name": "Nusa",
+              "points": 0,
+              "teamId": 43,
+              "imagePath": "content/file/9a7ea9c911e04f9e9cf0fa6c4b57ca54.png"
+            },
+            {
+              "playerId": "16378",
+              "name": "Karetsas",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/f4e89a3523cb47e09c5be6702baec885.png"
+            },
+            {
+              "playerId": "2854",
+              "name": "Demirović",
+              "points": 0,
+              "teamId": 9,
+              "imagePath": "content/file/80dff151ca80494294c4872fe9d6d725.png"
+            }
+          ]
         },
         "3607082": {
           "name": "Leon Weinrich",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 888,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "417",
+              "name": "Zieler",
+              "points": 0,
+              "teamId": 28,
+              "imagePath": "content/file/87bb56a22db74cfd99e639824b703f30.png"
+            },
+            {
+              "playerId": "7750",
+              "name": "Hranác",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/a4d0274d2fb94518891c45b0dbddf0e2.png"
+            },
+            {
+              "playerId": "1991",
+              "name": "Upamecano",
+              "points": 275,
+              "teamId": 2,
+              "imagePath": "content/file/13835e113e4f40d986f924b517690435.png"
+            },
+            {
+              "playerId": "3759",
+              "name": "Gutiérrez",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/39e34ddd074243349aec8c034dc9d587.png"
+            },
+            {
+              "playerId": "1664",
+              "name": "Mittelstädt",
+              "points": 0,
+              "teamId": 9,
+              "imagePath": "content/file/eb576d01f97f40aa86c36b009d8502ec.png"
+            },
+            {
+              "playerId": "4199",
+              "name": "García",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png"
+            },
+            {
+              "playerId": "3120",
+              "name": "Bischof",
+              "points": 309,
+              "teamId": 2,
+              "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png"
+            },
+            {
+              "playerId": "11956",
+              "name": "Fernández",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/2c37f7daf46f4c9693ffa9ef33ff980b.png"
+            },
+            {
+              "playerId": "3471",
+              "name": "Hložek",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/0606d17707ec41e88e6b708a7c7d69e1.png"
+            },
+            {
+              "playerId": "11675",
+              "name": "Díaz",
+              "points": 304,
+              "teamId": 2,
+              "imagePath": "content/file/43b93afe59614450a4de3fd8e08c486b.png"
+            },
+            {
+              "playerId": "11959",
+              "name": "Daghim",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/02e4560826f9430fa4273e60e3670aa0.png"
+            }
+          ]
         },
         "3607127": {
           "name": "Blake",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 477,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "2148",
+              "name": "Meyer",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/5502ac110b6c42ddad9d1cdb351cbbcc.png"
+            },
+            {
+              "playerId": "2383",
+              "name": "Schlotterbeck",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/bc913364cbca4d48b0393c36b9f01728.png"
+            },
+            {
+              "playerId": "9754",
+              "name": "Bah",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/b9345a163dfe4e758c77711f65c37d46.png"
+            },
+            {
+              "playerId": "3543",
+              "name": "Brown",
+              "points": 168,
+              "teamId": 2,
+              "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png"
+            },
+            {
+              "playerId": "4199",
+              "name": "García",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png"
+            },
+            {
+              "playerId": "9507",
+              "name": "Nusa",
+              "points": 0,
+              "teamId": 43,
+              "imagePath": "content/file/9a7ea9c911e04f9e9cf0fa6c4b57ca54.png"
+            },
+            {
+              "playerId": "7737",
+              "name": "Veerman",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/529a765a8c184857a82fa881408360cf.png"
+            },
+            {
+              "playerId": "8274",
+              "name": "El Mala",
+              "points": 0,
+              "teamId": 28,
+              "imagePath": "content/file/f56e6d60e40c49189c830fb4ff65d4bf.png"
+            },
+            {
+              "playerId": "3120",
+              "name": "Bischof",
+              "points": 309,
+              "teamId": 2,
+              "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png"
+            },
+            {
+              "playerId": "15199",
+              "name": "Moreira",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/91b4b5c394a1464f98589ffa59af5aec.png"
+            },
+            {
+              "playerId": "6183",
+              "name": "Futkeu",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/dfbdf3f14b144658845ce17d14108e74.png"
+            }
+          ]
         },
         "3639851": {
           "name": "DeinHomieEnobi",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 522,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "577",
+              "name": "Batz",
+              "points": 0,
+              "teamId": 15,
+              "imagePath": "content/file/61c6f55172674b6eb750e6263b23da0d.png"
+            },
+            {
+              "playerId": "2068",
+              "name": "Zagadou",
+              "points": 0,
+              "teamId": 9,
+              "imagePath": "content/file/b356ec2b4bb34ae28c670dafbe1077c8.png"
+            },
+            {
+              "playerId": "11255",
+              "name": "Katic",
+              "points": 0,
+              "teamId": 8,
+              "imagePath": "content/file/74d1dd6590234bdb8e0d4bd266d6c531.png"
+            },
+            {
+              "playerId": "3543",
+              "name": "Brown",
+              "points": 168,
+              "teamId": 2,
+              "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png"
+            },
+            {
+              "playerId": "15256",
+              "name": "Wójcik",
+              "points": 33,
+              "teamId": 10,
+              "imagePath": "content/file/97c455965a994f56b1d9c44f02427633.png"
+            },
+            {
+              "playerId": "4199",
+              "name": "García",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png"
+            },
+            {
+              "playerId": "8329",
+              "name": "Olise",
+              "points": 190,
+              "teamId": 2,
+              "imagePath": "content/file/2d1bffc491014bb582c5d1c622b0ee37.png"
+            },
+            {
+              "playerId": "6061",
+              "name": "Maza",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png"
+            },
+            {
+              "playerId": "1961",
+              "name": "Gnabry",
+              "points": 131,
+              "teamId": 2,
+              "imagePath": "content/file/0a28d7fc999e415eb4aba7e837b0384c.png"
+            },
+            {
+              "playerId": "493",
+              "name": "Gregoritsch",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/90d8bfeb702e4fc9a12b70e61d1cada3.png"
+            },
+            {
+              "playerId": "15199",
+              "name": "Moreira",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/91b4b5c394a1464f98589ffa59af5aec.png"
+            }
+          ]
         },
         "3646277": {
           "name": "Geißbock",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 374,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "3072",
+              "name": "Urbig",
+              "points": 163,
+              "teamId": 2,
+              "imagePath": "content/file/7305496deb014e31a4001d36894c457d.png"
+            },
+            {
+              "playerId": "2383",
+              "name": "Schlotterbeck",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/bc913364cbca4d48b0393c36b9f01728.png"
+            },
+            {
+              "playerId": "2522",
+              "name": "Raum",
+              "points": 0,
+              "teamId": 43,
+              "imagePath": "content/file/ff40a7c5554548ee8a8a51168c408d77.png"
+            },
+            {
+              "playerId": "12321",
+              "name": "Simpson-Pusey",
+              "points": 0,
+              "teamId": 28,
+              "imagePath": "content/file/f83f61dc46de468bb38cb6a9d9f51205.png"
+            },
+            {
+              "playerId": "3470",
+              "name": "Caci",
+              "points": 0,
+              "teamId": 18,
+              "imagePath": "content/file/5bb349b2622049a7aa73a59edcec1781.png"
+            },
+            {
+              "playerId": "2928",
+              "name": "Petkov",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/128565baaabc492cb4552221f5309f70.png"
+            },
+            {
+              "playerId": "8329",
+              "name": "Olise",
+              "points": 190,
+              "teamId": 2,
+              "imagePath": "content/file/2d1bffc491014bb582c5d1c622b0ee37.png"
+            },
+            {
+              "playerId": "2746",
+              "name": "Schick",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png"
+            },
+            {
+              "playerId": "608",
+              "name": "Füllkrug",
+              "points": 21,
+              "teamId": 10,
+              "imagePath": "content/file/d0c06490b4af45de8f232d3a95e8466d.png"
+            },
+            {
+              "playerId": "2646",
+              "name": "Becker",
+              "points": 0,
+              "teamId": 18,
+              "imagePath": "content/file/e279d94dff1f46ea8a7f16ea6656528c.png"
+            },
+            {
+              "playerId": "11886",
+              "name": "Rômulo",
+              "points": 0,
+              "teamId": 43,
+              "imagePath": "content/file/040691ff56a547f291aae153a0681fac.png"
+            }
+          ]
         },
         "3650803": {
           "name": "franzi__j",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 575,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "577",
+              "name": "Batz",
+              "points": 0,
+              "teamId": 15,
+              "imagePath": "content/file/61c6f55172674b6eb750e6263b23da0d.png"
+            },
+            {
+              "playerId": "11186",
+              "name": "Maluze",
+              "points": 0,
+              "teamId": 4,
+              "imagePath": "content/file/41180e5bf4d046fbb3c24268c49459cb.png"
+            },
+            {
+              "playerId": "2006",
+              "name": "Posch",
+              "points": 0,
+              "teamId": 18,
+              "imagePath": "content/file/890290d8b9bd491fb3c624f1c57d47bd.png"
+            },
+            {
+              "playerId": "3543",
+              "name": "Brown",
+              "points": 168,
+              "teamId": 2,
+              "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png"
+            },
+            {
+              "playerId": "10789",
+              "name": "Karl",
+              "points": 98,
+              "teamId": 2,
+              "imagePath": "content/file/64b2f60104dd4a96af2c8b9d4af6f07d.png"
+            },
+            {
+              "playerId": "3120",
+              "name": "Bischof",
+              "points": 309,
+              "teamId": 2,
+              "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png"
+            },
+            {
+              "playerId": "6061",
+              "name": "Maza",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png"
+            },
+            {
+              "playerId": "7737",
+              "name": "Veerman",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/529a765a8c184857a82fa881408360cf.png"
+            },
+            {
+              "playerId": "4199",
+              "name": "García",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png"
+            },
+            {
+              "playerId": "3158",
+              "name": "Asllani",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/61214fe54f31411ea068f8fb8b3c1e49.png"
+            },
+            {
+              "playerId": "2746",
+              "name": "Schick",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png"
+            }
+          ]
         },
         "3694149": {
           "name": "Flocke",
-          "pointsMatchday": null,
+          "pointsMatchday": 0,
           "emptySlots": 11,
           "players": []
         },
         "3779246": {
           "name": "AchtSieben",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 0,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "1590",
+              "name": "Zentner",
+              "points": 0,
+              "teamId": 18,
+              "imagePath": "content/file/dad81a3053174c60b16a47385173f2d5.png"
+            },
+            {
+              "playerId": "3759",
+              "name": "Gutiérrez",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/39e34ddd074243349aec8c034dc9d587.png"
+            },
+            {
+              "playerId": "2383",
+              "name": "Schlotterbeck",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/bc913364cbca4d48b0393c36b9f01728.png"
+            },
+            {
+              "playerId": "6148",
+              "name": "Pinckert",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/4f8f4bead9d74021b33b2641418a1631.png"
+            },
+            {
+              "playerId": "49",
+              "name": "Ginter",
+              "points": 0,
+              "teamId": 5,
+              "imagePath": "content/file/a8c1cfae192947a6b91e1c32238cf2d6.png"
+            },
+            {
+              "playerId": "6061",
+              "name": "Maza",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png"
+            },
+            {
+              "playerId": "1639",
+              "name": "Amiri",
+              "points": 0,
+              "teamId": 18,
+              "imagePath": "content/file/7d4c71e7f54e4886a93df87cf4f3987c.png"
+            },
+            {
+              "playerId": "7676",
+              "name": "Rieder",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/bdc22db52af641168bf48d012401bd6b.png"
+            },
+            {
+              "playerId": "2928",
+              "name": "Petkov",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/128565baaabc492cb4552221f5309f70.png"
+            },
+            {
+              "playerId": "3183",
+              "name": "Kade",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/023539a6ce2b4b2d971d98593d7ce584.png"
+            },
+            {
+              "playerId": "3471",
+              "name": "Hložek",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/0606d17707ec41e88e6b708a7c7d69e1.png"
+            }
+          ]
         },
         "3792325": {
           "name": "Stomping Tantrum",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 477,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "1590",
+              "name": "Zentner",
+              "points": 0,
+              "teamId": 18,
+              "imagePath": "content/file/dad81a3053174c60b16a47385173f2d5.png"
+            },
+            {
+              "playerId": "3543",
+              "name": "Brown",
+              "points": 168,
+              "teamId": 2,
+              "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png"
+            },
+            {
+              "playerId": "2383",
+              "name": "Schlotterbeck",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/bc913364cbca4d48b0393c36b9f01728.png"
+            },
+            {
+              "playerId": "7215",
+              "name": "Makengo",
+              "points": 0,
+              "teamId": 5,
+              "imagePath": "content/file/fd0567aa1f2a49ac97f7b4bdc6aa87a7.png"
+            },
+            {
+              "playerId": "9507",
+              "name": "Nusa",
+              "points": 0,
+              "teamId": 43,
+              "imagePath": "content/file/9a7ea9c911e04f9e9cf0fa6c4b57ca54.png"
+            },
+            {
+              "playerId": "6080",
+              "name": "Pavlović",
+              "points": 0,
+              "teamId": 2,
+              "imagePath": "content/file/958c27ad7cf943a8b9e380f72fdc5b4f.png"
+            },
+            {
+              "playerId": "3120",
+              "name": "Bischof",
+              "points": 309,
+              "teamId": 2,
+              "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png"
+            },
+            {
+              "playerId": "7737",
+              "name": "Veerman",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/529a765a8c184857a82fa881408360cf.png"
+            },
+            {
+              "playerId": "7463",
+              "name": "Onyeka",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/1a2f3b7f876a41d09094a01b0c8e60e6.png"
+            },
+            {
+              "playerId": "6183",
+              "name": "Futkeu",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/dfbdf3f14b144658845ce17d14108e74.png"
+            },
+            {
+              "playerId": "7158",
+              "name": "Undav",
+              "points": 0,
+              "teamId": 9,
+              "imagePath": "content/file/09b0fa82db54498db93794d443c5dd46.png"
+            }
+          ]
         },
         "3850715": {
           "name": "casper",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 667,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "417",
+              "name": "Zieler",
+              "points": 0,
+              "teamId": 28,
+              "imagePath": "content/file/87bb56a22db74cfd99e639824b703f30.png"
+            },
+            {
+              "playerId": "7750",
+              "name": "Hranác",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/a4d0274d2fb94518891c45b0dbddf0e2.png"
+            },
+            {
+              "playerId": "2068",
+              "name": "Zagadou",
+              "points": 0,
+              "teamId": 9,
+              "imagePath": "content/file/b356ec2b4bb34ae28c670dafbe1077c8.png"
+            },
+            {
+              "playerId": "3543",
+              "name": "Brown",
+              "points": 168,
+              "teamId": 2,
+              "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png"
+            },
+            {
+              "playerId": "6061",
+              "name": "Maza",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png"
+            },
+            {
+              "playerId": "4199",
+              "name": "García",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png"
+            },
+            {
+              "playerId": "3120",
+              "name": "Bischof",
+              "points": 309,
+              "teamId": 2,
+              "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png"
+            },
+            {
+              "playerId": "8329",
+              "name": "Olise",
+              "points": 190,
+              "teamId": 2,
+              "imagePath": "content/file/2d1bffc491014bb582c5d1c622b0ee37.png"
+            },
+            {
+              "playerId": "7676",
+              "name": "Rieder",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/bdc22db52af641168bf48d012401bd6b.png"
+            },
+            {
+              "playerId": "3471",
+              "name": "Hložek",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/0606d17707ec41e88e6b708a7c7d69e1.png"
+            },
+            {
+              "playerId": "3158",
+              "name": "Asllani",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/61214fe54f31411ea068f8fb8b3c1e49.png"
+            }
+          ]
         },
         "3901400": {
           "name": "Mo6",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 309,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "417",
+              "name": "Zieler",
+              "points": 0,
+              "teamId": 28,
+              "imagePath": "content/file/87bb56a22db74cfd99e639824b703f30.png"
+            },
+            {
+              "playerId": "1664",
+              "name": "Mittelstädt",
+              "points": 0,
+              "teamId": 9,
+              "imagePath": "content/file/eb576d01f97f40aa86c36b009d8502ec.png"
+            },
+            {
+              "playerId": "9754",
+              "name": "Bah",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/b9345a163dfe4e758c77711f65c37d46.png"
+            },
+            {
+              "playerId": "2383",
+              "name": "Schlotterbeck",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/bc913364cbca4d48b0393c36b9f01728.png"
+            },
+            {
+              "playerId": "6061",
+              "name": "Maza",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png"
+            },
+            {
+              "playerId": "11955",
+              "name": "El Khannouss",
+              "points": 0,
+              "teamId": 9,
+              "imagePath": "content/file/5647309665b04428a87e221756ac45de.png"
+            },
+            {
+              "playerId": "4199",
+              "name": "García",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png"
+            },
+            {
+              "playerId": "7676",
+              "name": "Rieder",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/bdc22db52af641168bf48d012401bd6b.png"
+            },
+            {
+              "playerId": "3120",
+              "name": "Bischof",
+              "points": 309,
+              "teamId": 2,
+              "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png"
+            },
+            {
+              "playerId": "7717",
+              "name": "Prass",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/04038585a64e462f96b5d93bc5d36405.png"
+            },
+            {
+              "playerId": "3471",
+              "name": "Hložek",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/0606d17707ec41e88e6b708a7c7d69e1.png"
+            }
+          ]
         },
         "3905417": {
           "name": "Puliester",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 375,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "577",
+              "name": "Batz",
+              "points": 0,
+              "teamId": 15,
+              "imagePath": "content/file/61c6f55172674b6eb750e6263b23da0d.png"
+            },
+            {
+              "playerId": "49",
+              "name": "Ginter",
+              "points": 0,
+              "teamId": 5,
+              "imagePath": "content/file/a8c1cfae192947a6b91e1c32238cf2d6.png"
+            },
+            {
+              "playerId": "2366",
+              "name": "Davies",
+              "points": 207,
+              "teamId": 2,
+              "imagePath": "content/file/1321be6fb58f47b592a91f17f6b2bf68.png"
+            },
+            {
+              "playerId": "3543",
+              "name": "Brown",
+              "points": 168,
+              "teamId": 2,
+              "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png"
+            },
+            {
+              "playerId": "6081",
+              "name": "Uzun",
+              "points": 0,
+              "teamId": 4,
+              "imagePath": "content/file/d508a06c367e48b4a6ad92a95ee8612d.png"
+            },
+            {
+              "playerId": "9507",
+              "name": "Nusa",
+              "points": 0,
+              "teamId": 43,
+              "imagePath": "content/file/9a7ea9c911e04f9e9cf0fa6c4b57ca54.png"
+            },
+            {
+              "playerId": "7277",
+              "name": "Chaïbi",
+              "points": 0,
+              "teamId": 4,
+              "imagePath": "content/file/774d9ee4bd994b9dae8672fbf45215fe.png"
+            },
+            {
+              "playerId": "2928",
+              "name": "Petkov",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/128565baaabc492cb4552221f5309f70.png"
+            },
+            {
+              "playerId": "2125",
+              "name": "Beste",
+              "points": 0,
+              "teamId": 5,
+              "imagePath": "content/file/50008e312d584e419fc78f1d54151bc3.png"
+            },
+            {
+              "playerId": "2746",
+              "name": "Schick",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png"
+            },
+            {
+              "playerId": "493",
+              "name": "Gregoritsch",
+              "points": 0,
+              "teamId": 13,
+              "imagePath": "content/file/90d8bfeb702e4fc9a12b70e61d1cada3.png"
+            }
+          ]
         },
         "3906287": {
           "name": "Marci",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 498,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "524",
+              "name": "Baumann",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/bff95d5e57c743138698cf1c035d8b0a.png"
+            },
+            {
+              "playerId": "3543",
+              "name": "Brown",
+              "points": 168,
+              "teamId": 2,
+              "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png"
+            },
+            {
+              "playerId": "11186",
+              "name": "Maluze",
+              "points": 0,
+              "teamId": 4,
+              "imagePath": "content/file/41180e5bf4d046fbb3c24268c49459cb.png"
+            },
+            {
+              "playerId": "2006",
+              "name": "Posch",
+              "points": 0,
+              "teamId": 18,
+              "imagePath": "content/file/890290d8b9bd491fb3c624f1c57d47bd.png"
+            },
+            {
+              "playerId": "11006",
+              "name": "Suzuki",
+              "points": 0,
+              "teamId": 5,
+              "imagePath": "content/file/b6f12e7f20704297b8205da224ce56f1.png"
+            },
+            {
+              "playerId": "2694",
+              "name": "Stiller",
+              "points": 0,
+              "teamId": 9,
+              "imagePath": "content/file/11b094668fbf453fa70c2bcce7ffa8e8.png"
+            },
+            {
+              "playerId": "3120",
+              "name": "Bischof",
+              "points": 309,
+              "teamId": 2,
+              "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png"
+            },
+            {
+              "playerId": "11099",
+              "name": "Bellingham",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/5f42cc7cc7c5447aa341c17ba41ebcbe.png"
+            },
+            {
+              "playerId": "2746",
+              "name": "Schick",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png"
+            },
+            {
+              "playerId": "608",
+              "name": "Füllkrug",
+              "points": 21,
+              "teamId": 10,
+              "imagePath": "content/file/d0c06490b4af45de8f232d3a95e8466d.png"
+            },
+            {
+              "playerId": "1920",
+              "name": "Guirassy",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/f60de765e2e34fce8747b78399dca305.png"
+            }
+          ]
         },
         "3906724": {
           "name": "J0tt",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 168,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "577",
+              "name": "Batz",
+              "points": 0,
+              "teamId": 15,
+              "imagePath": "content/file/61c6f55172674b6eb750e6263b23da0d.png"
+            },
+            {
+              "playerId": "3284",
+              "name": "Rohr",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/42996bfe19eb43e8ab7a10cabb206982.png"
+            },
+            {
+              "playerId": "3543",
+              "name": "Brown",
+              "points": 168,
+              "teamId": 2,
+              "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png"
+            },
+            {
+              "playerId": "2383",
+              "name": "Schlotterbeck",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/bc913364cbca4d48b0393c36b9f01728.png"
+            },
+            {
+              "playerId": "9507",
+              "name": "Nusa",
+              "points": 0,
+              "teamId": 43,
+              "imagePath": "content/file/9a7ea9c911e04f9e9cf0fa6c4b57ca54.png"
+            },
+            {
+              "playerId": "7737",
+              "name": "Veerman",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/529a765a8c184857a82fa881408360cf.png"
+            },
+            {
+              "playerId": "6061",
+              "name": "Maza",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png"
+            },
+            {
+              "playerId": "7463",
+              "name": "Onyeka",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/1a2f3b7f876a41d09094a01b0c8e60e6.png"
+            },
+            {
+              "playerId": "2746",
+              "name": "Schick",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png"
+            },
+            {
+              "playerId": "3158",
+              "name": "Asllani",
+              "points": 0,
+              "teamId": 14,
+              "imagePath": "content/file/61214fe54f31411ea068f8fb8b3c1e49.png"
+            },
+            {
+              "playerId": "6183",
+              "name": "Futkeu",
+              "points": 0,
+              "teamId": 77,
+              "imagePath": "content/file/dfbdf3f14b144658845ce17d14108e74.png"
+            }
+          ]
         },
         "4097257": {
           "name": "Fynn",
-          "pointsMatchday": null,
-          "emptySlots": 11,
-          "players": []
+          "pointsMatchday": 0,
+          "emptySlots": 0,
+          "players": [
+            {
+              "playerId": "620",
+              "name": "Schwolow",
+              "points": 0,
+              "teamId": 18,
+              "imagePath": "content/file/8c632c3299954c0f8703f77102907955.png"
+            },
+            {
+              "playerId": "2199",
+              "name": "Vagnoman",
+              "points": 0,
+              "teamId": 9,
+              "imagePath": "content/file/c0ddab007ad34b48b3efcfa3cb66ef4d.png"
+            },
+            {
+              "playerId": "2864",
+              "name": "Collins",
+              "points": 0,
+              "teamId": 4,
+              "imagePath": "content/file/47efb7c32b294c238dcddcc3bd26ac21.png"
+            },
+            {
+              "playerId": "7616",
+              "name": "ter Horst",
+              "points": 0,
+              "teamId": 29,
+              "imagePath": "content/file/a931e1f10bb84a9bb35b795a7857b8ee.png"
+            },
+            {
+              "playerId": "7320",
+              "name": "Scheller",
+              "points": 0,
+              "teamId": 29,
+              "imagePath": "content/file/06f63d14a0f4493faf04f78ea6aa5f10.png"
+            },
+            {
+              "playerId": "2232",
+              "name": "Mwene",
+              "points": 0,
+              "teamId": 18,
+              "imagePath": "content/file/90c9ea6f2e3c49fd8dc4455a289facd0.png"
+            },
+            {
+              "playerId": "1645",
+              "name": "Eggestein",
+              "points": 0,
+              "teamId": 5,
+              "imagePath": "content/file/7b762754c912496287f84b3c38b24a82.png"
+            },
+            {
+              "playerId": "6080",
+              "name": "Pavlović",
+              "points": 0,
+              "teamId": 2,
+              "imagePath": "content/file/958c27ad7cf943a8b9e380f72fdc5b4f.png"
+            },
+            {
+              "playerId": "2746",
+              "name": "Schick",
+              "points": 0,
+              "teamId": 7,
+              "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png"
+            },
+            {
+              "playerId": "7226",
+              "name": "Kane",
+              "points": 0,
+              "teamId": 2,
+              "imagePath": "content/file/8558eff47626439593b2acd71e400ab3.png"
+            },
+            {
+              "playerId": "1920",
+              "name": "Guirassy",
+              "points": 0,
+              "teamId": 3,
+              "imagePath": "content/file/f60de765e2e34fce8747b78399dca305.png"
+            }
+          ]
         }
       }
     }
