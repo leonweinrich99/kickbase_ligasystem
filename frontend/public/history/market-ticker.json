@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-18T19:17:35.132Z",
+  "updatedAt": "2026-12-19T09:42:54.859Z",
   "matchday": 14,
   "items": [
     {
       "tag": "MAKRO",
       "label": "LIGA 1 REALISIERT",
-      "value": "+224,1M €",
+      "value": "+220,0M €",
       "positive": true
     },
     {
@@ -17,19 +17,25 @@
     {
       "tag": "MAKRO",
       "label": "LIGA 3 REALISIERT",
-      "value": "+58,1M €",
+      "value": "+56,5M €",
       "positive": true
     },
     {
       "tag": "DEALS",
       "label": "GESAMT-VOLUMEN",
-      "value": "4.857 Transfers",
+      "value": "4.875 Transfers",
+      "positive": true
+    },
+    {
+      "tag": "ST 14",
+      "label": "TAGESSIEGER · Vinnie JR (L1)",
+      "value": "605 Pkt",
       "positive": true
     },
     {
       "tag": "SPITZE",
       "label": "GESAMT #1 · Stomping Tantrum (L2)",
-      "value": "14.151 Pkt",
+      "value": "14.359 Pkt",
       "positive": true
     },
     {
@@ -41,7 +47,7 @@
     {
       "tag": "KADER",
       "label": "TOP KADER-COUP · Makengo (Stomping Tantrum)",
-      "value": "+15,97M €",
+      "value": "+16,13M €",
       "positive": true
     },
     {
@@ -59,7 +65,7 @@
     {
       "tag": "EFFIZIENZ",
       "label": "BESTE WIN-RATE · Puliester",
-      "value": "77 % (Ø +1,05M €)",
+      "value": "77 % (Ø +1,08M €)",
       "positive": true
     },
     {
@@ -83,7 +89,7 @@
     {
       "tag": "TRADER #2",
       "label": "casper (L3)",
-      "value": "+81,72M € · 63% Win",
+      "value": "+77,52M € · 62% Win",
       "positive": true
     },
     {
@@ -148,14 +154,14 @@
     },
     {
       "tag": "TRADER #13",
-      "label": "Justin (L1)",
-      "value": "+24,70M € · 62% Win",
+      "label": "kushler (L3)",
+      "value": "+23,34M € · 54% Win",
       "positive": true
     },
     {
       "tag": "TRADER #14",
-      "label": "kushler (L3)",
-      "value": "+23,34M € · 54% Win",
+      "label": "Justin (L1)",
+      "value": "+20,59M € · 58% Win",
       "positive": true
     },
     {
@@ -191,37 +197,37 @@
     {
       "tag": "TRADER #20",
       "label": "Mo6 (L1)",
-      "value": "-16,91M € · +17,1M € offen",
+      "value": "-16,91M € · +21,4M € offen",
       "positive": false
     },
     {
       "tag": "TRADER #21",
       "label": "Curl3z (L1)",
-      "value": "-18,47M € · +24,2M € offen",
+      "value": "-18,47M € · +23,0M € offen",
       "positive": false
     },
     {
       "tag": "TRADER #22",
       "label": "Sebastian (L3)",
-      "value": "-22,28M € · +28,3M € offen",
+      "value": "-22,28M € · +32,9M € offen",
       "positive": false
     },
     {
       "tag": "TRADER #23",
       "label": "KönigMichi (L3)",
-      "value": "-26,11M € · 29% Win",
+      "value": "-23,55M € · 33% Win",
       "positive": false
     },
     {
       "tag": "TRADER #24",
       "label": "AchtSieben (L2)",
-      "value": "-32,95M € · 17% Win",
+      "value": "-32,95M € · +11,6M € offen",
       "positive": false
     },
     {
       "tag": "TRADER #25",
       "label": "Fynn (L3)",
-      "value": "-41,01M € · +14,0M € offen",
+      "value": "-41,01M € · +9,4M € offen",
       "positive": false
     },
     {
