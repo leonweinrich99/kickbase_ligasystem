@@ -1,0 +1,3180 @@
+{
+  "matchday": 14,
+  "timestamp": "2026-12-19T00:12:17.316Z",
+  "managers": {
+    "1630703": {
+      "pointsMatchday": 472,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "3218",
+          "teamId": "5",
+          "name": "Mio Backhaus",
+          "lastName": "Backhaus",
+          "position": 1,
+          "marketValue": 11039199,
+          "points": 0,
+          "imagePath": "content/file/5b9a29bca41244bb8c7e691643d00e7d.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "3543",
+          "teamId": "2",
+          "name": "Nathaniel Brown",
+          "lastName": "Brown",
+          "position": 2,
+          "marketValue": 25029238,
+          "points": 168,
+          "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "2383",
+          "teamId": "3",
+          "name": "Nico Schlotterbeck",
+          "lastName": "Schlotterbeck",
+          "position": 2,
+          "marketValue": 33433068,
+          "points": 0,
+          "imagePath": "content/file/bc913364cbca4d48b0393c36b9f01728.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "7283",
+          "teamId": "13",
+          "name": "Calvin Brackelmann",
+          "lastName": "Brackelmann",
+          "position": 2,
+          "marketValue": 10762655,
+          "points": 0,
+          "imagePath": "content/file/e13f320cbaad4bad96143f969d2cf434.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "6148",
+          "teamId": "77",
+          "name": "Lukas Pinckert",
+          "lastName": "Pinckert",
+          "position": 2,
+          "marketValue": 11131453,
+          "points": 0,
+          "imagePath": "content/file/4f8f4bead9d74021b33b2641418a1631.png",
+          "teamName": "Elversberg"
+        },
+        {
+          "id": "7269",
+          "teamId": "7",
+          "name": "Nathan Tella",
+          "lastName": "Tella",
+          "position": 3,
+          "marketValue": 8560428,
+          "points": 0,
+          "imagePath": "content/file/e0df07546d38465080767efd17a0898e.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "2702",
+          "teamId": "18",
+          "name": "Eric Martel",
+          "lastName": "Martel",
+          "position": 3,
+          "marketValue": 4488262,
+          "points": 0,
+          "imagePath": "content/file/8744ec1d907e4042b8afa0f7d030628c.png",
+          "teamName": "Mainz"
+        },
+        {
+          "id": "11675",
+          "teamId": "2",
+          "name": "Luis Díaz",
+          "lastName": "Díaz",
+          "position": 4,
+          "marketValue": 44616887,
+          "points": 304,
+          "imagePath": "content/file/43b93afe59614450a4de3fd8e08c486b.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "11886",
+          "teamId": "43",
+          "name": "Rômulo",
+          "lastName": "Rômulo",
+          "position": 4,
+          "marketValue": 21632628,
+          "points": 0,
+          "imagePath": "content/file/040691ff56a547f291aae153a0681fac.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "1920",
+          "teamId": "3",
+          "name": "Serhou Guirassy",
+          "lastName": "Guirassy",
+          "position": 4,
+          "marketValue": 35433665,
+          "points": 0,
+          "imagePath": "content/file/f60de765e2e34fce8747b78399dca305.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "3193",
+          "teamId": "9",
+          "name": "Tiago Tomás",
+          "lastName": "Tiago Tomás",
+          "position": 4,
+          "marketValue": 2923539,
+          "points": 0,
+          "imagePath": "content/file/bc4ccccad9f44c0fa4e3f4e7a406cb75.png",
+          "teamName": "Stuttgart"
+        }
+      ]
+    },
+    "2479430": {
+      "pointsMatchday": -100,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "72",
+          "teamId": "7",
+          "name": "Mark Flekken",
+          "lastName": "Flekken",
+          "position": 1,
+          "marketValue": 10460649,
+          "points": 0,
+          "imagePath": "content/file/98ea8901b970421b88f6a41a3137142f.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "14256",
+          "teamId": "6",
+          "name": "Zakaria El Ouahdi",
+          "lastName": "El Ouahdi",
+          "position": 2,
+          "marketValue": 6726914,
+          "points": 0,
+          "imagePath": "content/file/aaa59ffd4dbb4a3ca8cbdc97f7a6f5d3.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "11255",
+          "teamId": "8",
+          "name": "Nikola Katic",
+          "lastName": "Katic",
+          "position": 2,
+          "marketValue": 13808136,
+          "points": 0,
+          "imagePath": "content/file/74d1dd6590234bdb8e0d4bd266d6c531.png",
+          "teamName": "Schalke"
+        },
+        {
+          "id": "1978",
+          "teamId": "6",
+          "name": "Jordan Torunarigha",
+          "lastName": "Torunarigha",
+          "position": 2,
+          "marketValue": 2076479,
+          "points": 0,
+          "imagePath": "content/file/58a51dcb3fef41de90e23a162e7fe44e.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "11556",
+          "teamId": "13",
+          "name": "Han-Noah Massengo",
+          "lastName": "Massengo",
+          "position": 3,
+          "marketValue": 3894727,
+          "points": 0,
+          "imagePath": "content/file/d5c086e505984d7ba4c7e0af23d1a901.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "12294",
+          "teamId": "4",
+          "name": "Ayoube Amaimouni",
+          "lastName": "Amaimouni",
+          "position": 3,
+          "marketValue": 1893152,
+          "points": 0,
+          "imagePath": "content/file/5f68ec42f258435a8233881431dc3c75.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "11748",
+          "teamId": "15",
+          "name": "Wael Mohya",
+          "lastName": "Mohya",
+          "position": 3,
+          "marketValue": 12749195,
+          "points": 0,
+          "imagePath": "content/file/4fc954ae0ffd4f5ab6d58a98b51cccd9.png",
+          "teamName": "M'gladbach"
+        },
+        {
+          "id": "7417",
+          "teamId": "4",
+          "name": "Noël Aséko",
+          "lastName": "Aséko",
+          "position": 3,
+          "marketValue": 4387339,
+          "points": 0,
+          "imagePath": "content/file/4c3b212857824d74bed5f3922ab26e64.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "10120",
+          "teamId": "6",
+          "name": "Alexander Røssing-Lelesiit",
+          "lastName": "Røssing-Lelesiit",
+          "position": 4,
+          "marketValue": 5920668,
+          "points": 0,
+          "imagePath": "content/file/1e0140e6053349279a689f6bac4fdc91.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "14048",
+          "teamId": "5",
+          "name": "Keisuke Goto",
+          "lastName": "Goto",
+          "position": 4,
+          "marketValue": 2351733,
+          "points": 0,
+          "imagePath": "content/file/51c1a52f7444432aab2f7b125fe5ac33.png",
+          "teamName": "Freiburg"
+        }
+      ]
+    },
+    "2492332": {
+      "pointsMatchday": 343,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "9513",
+          "teamId": "10",
+          "name": "Karl Hein",
+          "lastName": "Hein",
+          "position": 1,
+          "marketValue": 15852487,
+          "points": 95,
+          "imagePath": "content/file/0342913c28ed45b18f310732f9b90b16.png",
+          "teamName": "Bremen"
+        },
+        {
+          "id": "7215",
+          "teamId": "5",
+          "name": "Jordy Makengo",
+          "lastName": "Makengo",
+          "position": 2,
+          "marketValue": 21169685,
+          "points": 0,
+          "imagePath": "content/file/fd0567aa1f2a49ac97f7b4bdc6aa87a7.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "11161",
+          "teamId": "14",
+          "name": "Koki Machida",
+          "lastName": "Machida",
+          "position": 2,
+          "marketValue": 15845936,
+          "points": 0,
+          "imagePath": "content/file/80f0a50727b54ea5a90a99a754cc7a6c.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "10916",
+          "teamId": "8",
+          "name": "Mert Can Ayhan",
+          "lastName": "Ayhan",
+          "position": 2,
+          "marketValue": 4053261,
+          "points": 0,
+          "imagePath": "content/file/130406d171884bb486982e8fe381150c.png",
+          "teamName": "Schalke"
+        },
+        {
+          "id": "10122",
+          "teamId": "18",
+          "name": "Fabio Gruber",
+          "lastName": "Gruber",
+          "position": 2,
+          "marketValue": 11572972,
+          "points": 0,
+          "imagePath": "content/file/278ee138191a434c98f6a644a68e553c.png",
+          "teamName": "Mainz"
+        },
+        {
+          "id": "15391",
+          "teamId": "3",
+          "name": "Jan-Luca Riedl",
+          "lastName": "Riedl",
+          "position": 2,
+          "marketValue": 1178010,
+          "points": 0,
+          "imagePath": "content/file/39bb9ebd549d402282e3a935028fdcdb.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "3209",
+          "teamId": "5",
+          "name": "Yannik Engelhardt",
+          "lastName": "Engelhardt",
+          "position": 3,
+          "marketValue": 18992562,
+          "points": 0,
+          "imagePath": "content/file/026c80a428ef428ba28a09167853739e.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "7721",
+          "teamId": "10",
+          "name": "Marco Grüll",
+          "lastName": "Grüll",
+          "position": 3,
+          "marketValue": 20627498,
+          "points": 39,
+          "imagePath": "content/file/73071b81354346399a14dd6431d4e823.png",
+          "teamName": "Bremen"
+        },
+        {
+          "id": "8329",
+          "teamId": "2",
+          "name": "Michael Olise",
+          "lastName": "Olise",
+          "position": 3,
+          "marketValue": 66523002,
+          "points": 190,
+          "imagePath": "content/file/2d1bffc491014bb582c5d1c622b0ee37.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "18550",
+          "teamId": "2",
+          "name": "Noah Codjo-Evora",
+          "lastName": "Codjo-Evora",
+          "position": 4,
+          "marketValue": 7642507,
+          "points": 19,
+          "imagePath": "content/file/b4d84155dd3e4274a2a29ba7243afe4a.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "2746",
+          "teamId": "7",
+          "name": "Patrik Schick",
+          "lastName": "Schick",
+          "position": 4,
+          "marketValue": 35554822,
+          "points": 0,
+          "imagePath": "content/file/9f0daa3f23514ac7a72c46ba81396a95.png",
+          "teamName": "Leverkusen"
+        }
+      ]
+    },
+    "2582689": {
+      "pointsMatchday": 0,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "8227",
+          "teamId": "43",
+          "name": "Maarten Vandevoordt",
+          "lastName": "Vandevoordt",
+          "position": 1,
+          "marketValue": 22112413,
+          "points": 0,
+          "imagePath": "content/file/1aa808600ddb4c5b9883e7caedba5966.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "17285",
+          "teamId": "4",
+          "name": "Lilian Brassier",
+          "lastName": "Brassier",
+          "position": 2,
+          "marketValue": 18822962,
+          "points": 0,
+          "imagePath": "content/file/951b525cdfe04feaba0ac1724d5faf27.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "3284",
+          "teamId": "77",
+          "name": "Maximilian Rohr",
+          "lastName": "Rohr",
+          "position": 2,
+          "marketValue": 15688586,
+          "points": 0,
+          "imagePath": "content/file/42996bfe19eb43e8ab7a10cabb206982.png",
+          "teamName": "Elversberg"
+        },
+        {
+          "id": "2783",
+          "teamId": "7",
+          "name": "Edmond Tapsoba",
+          "lastName": "Tapsoba",
+          "position": 2,
+          "marketValue": 26355407,
+          "points": 0,
+          "imagePath": "content/file/21031db97a054165806a98d2f0c0d73b.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "2068",
+          "teamId": "9",
+          "name": "Dan-Axel Zagadou",
+          "lastName": "Zagadou",
+          "position": 2,
+          "marketValue": 1901674,
+          "points": 0,
+          "imagePath": "content/file/b356ec2b4bb34ae28c670dafbe1077c8.png",
+          "teamName": "Stuttgart"
+        },
+        {
+          "id": "9754",
+          "teamId": "13",
+          "name": "Juma Bah",
+          "lastName": "Bah",
+          "position": 2,
+          "marketValue": 11843367,
+          "points": 0,
+          "imagePath": "content/file/5627c3fa11834a97ae7c6963d68a09a6.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "11099",
+          "teamId": "3",
+          "name": "Jobe Bellingham",
+          "lastName": "Bellingham",
+          "position": 3,
+          "marketValue": 21919826,
+          "points": 0,
+          "imagePath": "content/file/5f42cc7cc7c5447aa341c17ba41ebcbe.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "2897",
+          "teamId": "43",
+          "name": "Rocco Reitz",
+          "lastName": "Reitz",
+          "position": 3,
+          "marketValue": 11344154,
+          "points": 0,
+          "imagePath": "content/file/4186115eb899498fbec64508ec48475c.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "15283",
+          "teamId": "6",
+          "name": "Martin Adeline",
+          "lastName": "Adeline",
+          "position": 3,
+          "marketValue": 6869907,
+          "points": 0,
+          "imagePath": "content/file/a88b98f2845e4a508b7e59e2bce5ff27.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "2214",
+          "teamId": "9",
+          "name": "Atakan Karazor",
+          "lastName": "Karazor",
+          "position": 3,
+          "marketValue": 4707632,
+          "points": 0,
+          "imagePath": "content/file/219e2119996649e0846de7d6cd41906d.png",
+          "teamName": "Stuttgart"
+        },
+        {
+          "id": "10004",
+          "teamId": "4",
+          "name": "Younes Ebnoutalib",
+          "lastName": "Ebnoutalib",
+          "position": 4,
+          "marketValue": 25840299,
+          "points": 0,
+          "imagePath": "content/file/0a607bef8a9448cabbf3308c90e0dc6f.png",
+          "teamName": "Frankfurt"
+        }
+      ]
+    },
+    "2651349": {
+      "pointsMatchday": 207,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "6160",
+          "teamId": "77",
+          "name": "Nicolas Kristof",
+          "lastName": "Kristof",
+          "position": 1,
+          "marketValue": 9525451,
+          "points": 0,
+          "imagePath": "content/file/e88c0be37ac84419974461264ed59e68.png",
+          "teamName": "Elversberg"
+        },
+        {
+          "id": "2366",
+          "teamId": "2",
+          "name": "Alphonso Davies",
+          "lastName": "Davies",
+          "position": 2,
+          "marketValue": 20380063,
+          "points": 207,
+          "imagePath": "content/file/1321be6fb58f47b592a91f17f6b2bf68.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "2068",
+          "teamId": "9",
+          "name": "Dan-Axel Zagadou",
+          "lastName": "Zagadou",
+          "position": 2,
+          "marketValue": 1901674,
+          "points": 0,
+          "imagePath": "content/file/b356ec2b4bb34ae28c670dafbe1077c8.png",
+          "teamName": "Stuttgart"
+        },
+        {
+          "id": "4563",
+          "teamId": "7",
+          "name": "Loïc Badé",
+          "lastName": "Badé",
+          "position": 2,
+          "marketValue": 6748938,
+          "points": 0,
+          "imagePath": "content/file/80f11505e8d445ae827aefe485b1c4c7.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "7676",
+          "teamId": "13",
+          "name": "Fabian Rieder",
+          "lastName": "Rieder",
+          "position": 3,
+          "marketValue": 26595394,
+          "points": 0,
+          "imagePath": "content/file/bdc22db52af641168bf48d012401bd6b.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "4199",
+          "teamId": "7",
+          "name": "Aleix García",
+          "lastName": "García",
+          "position": 3,
+          "marketValue": 41944731,
+          "points": 0,
+          "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "8292",
+          "teamId": "29",
+          "name": "Santiago Castañeda",
+          "lastName": "Castañeda",
+          "position": 3,
+          "marketValue": 16238541,
+          "points": 0,
+          "imagePath": "content/file/37ddcd7042414ce59c844f52d87ee300.png",
+          "teamName": "Paderborn"
+        },
+        {
+          "id": "118",
+          "teamId": "5",
+          "name": "Vincenzo Grifo",
+          "lastName": "Grifo",
+          "position": 3,
+          "marketValue": 5922127,
+          "points": 0,
+          "imagePath": "content/file/eabed4e9dee0416bbcc8ff5864f44ea5.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "3183",
+          "teamId": "13",
+          "name": "Anton Kade",
+          "lastName": "Kade",
+          "position": 4,
+          "marketValue": 16599085,
+          "points": 0,
+          "imagePath": "content/file/023539a6ce2b4b2d971d98593d7ce584.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "6183",
+          "teamId": "77",
+          "name": "Noel Futkeu",
+          "lastName": "Futkeu",
+          "position": 4,
+          "marketValue": 5815395,
+          "points": 0,
+          "imagePath": "content/file/dfbdf3f14b144658845ce17d14108e74.png",
+          "teamName": "Elversberg"
+        },
+        {
+          "id": "670",
+          "teamId": "8",
+          "name": "Kenan Karaman",
+          "lastName": "Karaman",
+          "position": 4,
+          "marketValue": 7405121,
+          "points": 0,
+          "imagePath": "content/file/3eb5c46b23e042a4b366137871517bbe.png",
+          "teamName": "Schalke"
+        }
+      ]
+    },
+    "2926287": {
+      "pointsMatchday": 605,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "32",
+          "teamId": "8",
+          "name": "Loris Karius",
+          "lastName": "Karius",
+          "position": 1,
+          "marketValue": 16379878,
+          "points": 0,
+          "imagePath": "content/file/9b53a17786bd45d8b843b3e188f2ceae.png",
+          "teamName": "Schalke"
+        },
+        {
+          "id": "3759",
+          "teamId": "7",
+          "name": "Miguel Gutiérrez",
+          "lastName": "Gutiérrez",
+          "position": 2,
+          "marketValue": 29991647,
+          "points": 0,
+          "imagePath": "content/file/e1b364b32dcc44539649cf1c88d0eba9.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "2300",
+          "teamId": "2",
+          "name": "Josip Stanišić",
+          "lastName": "Stanišić",
+          "position": 2,
+          "marketValue": 19259809,
+          "points": 296,
+          "imagePath": "content/file/e5f36d7812254f3cb4534802eb6cd7e9.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "11010",
+          "teamId": "15",
+          "name": "Kevin Diks",
+          "lastName": "Diks",
+          "position": 2,
+          "marketValue": 10163239,
+          "points": 0,
+          "imagePath": "content/file/2963465030854dafa3b90fbfd15f4a89.png",
+          "teamName": "M'gladbach"
+        },
+        {
+          "id": "2141",
+          "teamId": "43",
+          "name": "Ridle  Baku",
+          "lastName": "Baku",
+          "position": 2,
+          "marketValue": 19900912,
+          "points": 0,
+          "imagePath": "content/file/938a124759354a928af165b155e6925a.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "7616",
+          "teamId": "29",
+          "name": "Jano ter Horst",
+          "lastName": "ter Horst",
+          "position": 2,
+          "marketValue": 6532767,
+          "points": 0,
+          "imagePath": "content/file/a931e1f10bb84a9bb35b795a7857b8ee.png",
+          "teamName": "Paderborn"
+        },
+        {
+          "id": "14249",
+          "teamId": "43",
+          "name": "Neil El Aynaoui",
+          "lastName": "El Aynaoui",
+          "position": 3,
+          "marketValue": 19402747,
+          "points": 0,
+          "imagePath": "content/file/380772e2d5eb4e13834c2af58d468869.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "3120",
+          "teamId": "2",
+          "name": "Tom Bischof",
+          "lastName": "Bischof",
+          "position": 3,
+          "marketValue": 25148040,
+          "points": 309,
+          "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "2863",
+          "teamId": "4",
+          "name": "Ansgar Knauff",
+          "lastName": "Knauff",
+          "position": 3,
+          "marketValue": 10422214,
+          "points": 0,
+          "imagePath": "content/file/df49f152f9bc4fd99f45742758ff5cfc.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "2661",
+          "teamId": "7",
+          "name": "Moussa Diaby",
+          "lastName": "Diaby",
+          "position": 4,
+          "marketValue": 19326415,
+          "points": 0,
+          "imagePath": "content/file/62cedf2a843f49b496969fb2c21fc150.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "6183",
+          "teamId": "77",
+          "name": "Noel Futkeu",
+          "lastName": "Futkeu",
+          "position": 4,
+          "marketValue": 5815395,
+          "points": 0,
+          "imagePath": "content/file/dfbdf3f14b144658845ce17d14108e74.png",
+          "teamName": "Elversberg"
+        }
+      ]
+    },
+    "2934339": {
+      "pointsMatchday": 169,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "2148",
+          "teamId": "3",
+          "name": "Alexander Meyer",
+          "lastName": "Meyer",
+          "position": 1,
+          "marketValue": 1908083,
+          "points": 0,
+          "imagePath": "content/file/5502ac110b6c42ddad9d1cdb351cbbcc.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "2294",
+          "teamId": "10",
+          "name": "Amos Pieper",
+          "lastName": "Pieper",
+          "position": 2,
+          "marketValue": 19871400,
+          "points": 71,
+          "imagePath": "content/file/32262c6e17164fd1a62ee34e358e2540.png",
+          "teamName": "Bremen"
+        },
+        {
+          "id": "9754",
+          "teamId": "13",
+          "name": "Juma Bah",
+          "lastName": "Bah",
+          "position": 2,
+          "marketValue": 11843367,
+          "points": 0,
+          "imagePath": "content/file/5627c3fa11834a97ae7c6963d68a09a6.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "49",
+          "teamId": "5",
+          "name": "Matthias Ginter",
+          "lastName": "Ginter",
+          "position": 2,
+          "marketValue": 30892040,
+          "points": 0,
+          "imagePath": "content/file/a8c1cfae192947a6b91e1c32238cf2d6.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "7750",
+          "teamId": "14",
+          "name": "Robin Hranác",
+          "lastName": "Hranác",
+          "position": 2,
+          "marketValue": 1329919,
+          "points": 0,
+          "imagePath": "content/file/378ad76b9745472cb56cc5de220ea9f9.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "10789",
+          "teamId": "2",
+          "name": "Lennart Karl",
+          "lastName": "Karl",
+          "position": 3,
+          "marketValue": 22301780,
+          "points": 98,
+          "imagePath": "content/file/64b2f60104dd4a96af2c8b9d4af6f07d.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "6081",
+          "teamId": "4",
+          "name": "Can Uzun",
+          "lastName": "Uzun",
+          "position": 3,
+          "marketValue": 23785375,
+          "points": 0,
+          "imagePath": "content/file/d508a06c367e48b4a6ad92a95ee8612d.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "1645",
+          "teamId": "5",
+          "name": "Maximilian Eggestein",
+          "lastName": "Eggestein",
+          "position": 3,
+          "marketValue": 25452281,
+          "points": 0,
+          "imagePath": "content/file/7b762754c912496287f84b3c38b24a82.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "6061",
+          "teamId": "7",
+          "name": "Ibrahim Maza",
+          "lastName": "Maza",
+          "position": 3,
+          "marketValue": 35853903,
+          "points": 0,
+          "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "10004",
+          "teamId": "4",
+          "name": "Younes Ebnoutalib",
+          "lastName": "Ebnoutalib",
+          "position": 4,
+          "marketValue": 25840299,
+          "points": 0,
+          "imagePath": "content/file/0a607bef8a9448cabbf3308c90e0dc6f.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "3158",
+          "teamId": "14",
+          "name": "Fisnik Asllani",
+          "lastName": "Asllani",
+          "position": 4,
+          "marketValue": 16931575,
+          "points": 0,
+          "imagePath": "content/file/61214fe54f31411ea068f8fb8b3c1e49.png",
+          "teamName": "Hoffenheim"
+        }
+      ]
+    },
+    "2934402": {
+      "pointsMatchday": 293,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "32",
+          "teamId": "8",
+          "name": "Loris Karius",
+          "lastName": "Karius",
+          "position": 1,
+          "marketValue": 16379878,
+          "points": 0,
+          "imagePath": "content/file/9b53a17786bd45d8b843b3e188f2ceae.png",
+          "teamName": "Schalke"
+        },
+        {
+          "id": "3350",
+          "teamId": "77",
+          "name": "Felix Keidel",
+          "lastName": "Keidel",
+          "position": 2,
+          "marketValue": 14547337,
+          "points": 0,
+          "imagePath": "content/file/d6f20538ad104c5cb3d4ba7d427f874d.png",
+          "teamName": "Elversberg"
+        },
+        {
+          "id": "2300",
+          "teamId": "2",
+          "name": "Josip Stanišić",
+          "lastName": "Stanišić",
+          "position": 2,
+          "marketValue": 19259809,
+          "points": 296,
+          "imagePath": "content/file/e5f36d7812254f3cb4534802eb6cd7e9.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "11186",
+          "teamId": "4",
+          "name": "Jeremiaha Maluze",
+          "lastName": "Maluze",
+          "position": 2,
+          "marketValue": 7330094,
+          "points": 0,
+          "imagePath": "content/file/41180e5bf4d046fbb3c24268c49459cb.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "2006",
+          "teamId": "18",
+          "name": "Stefan Posch",
+          "lastName": "Posch",
+          "position": 2,
+          "marketValue": 9488739,
+          "points": 0,
+          "imagePath": "content/file/890290d8b9bd491fb3c624f1c57d47bd.png",
+          "teamName": "Mainz"
+        },
+        {
+          "id": "1645",
+          "teamId": "5",
+          "name": "Maximilian Eggestein",
+          "lastName": "Eggestein",
+          "position": 3,
+          "marketValue": 25452281,
+          "points": 0,
+          "imagePath": "content/file/7b762754c912496287f84b3c38b24a82.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "11967",
+          "teamId": "6",
+          "name": "Fábio Vieira",
+          "lastName": "Vieira",
+          "position": 3,
+          "marketValue": 11504547,
+          "points": 0,
+          "imagePath": "content/file/c93ccb5240654ea0832be06471767031.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "2939",
+          "teamId": "10",
+          "name": "Eren Sami Dinkçi",
+          "lastName": "Dinkçi",
+          "position": 3,
+          "marketValue": 11548929,
+          "points": -3,
+          "imagePath": "content/file/174ad85385c44b14afdb5c2c71ce799f.png",
+          "teamName": "Bremen"
+        },
+        {
+          "id": "11956",
+          "teamId": "7",
+          "name": "Ezequiél Fernández",
+          "lastName": "Fernández",
+          "position": 3,
+          "marketValue": 18311532,
+          "points": 0,
+          "imagePath": "content/file/2c37f7daf46f4c9693ffa9ef33ff980b.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "11513",
+          "teamId": "7",
+          "name": "Christian Kofane",
+          "lastName": "Kofane",
+          "position": 4,
+          "marketValue": 6916008,
+          "points": 0,
+          "imagePath": "content/file/ce8356c51b154a87a40a56f723f2e3e3.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "10113",
+          "teamId": "43",
+          "name": "Tidiam Gomis",
+          "lastName": "Gomis",
+          "position": 4,
+          "marketValue": 16414855,
+          "points": 0,
+          "imagePath": "content/file/6fdc632f20f64bac905749a9c2b23a86.png",
+          "teamName": "Leipzig"
+        }
+      ]
+    },
+    "3283685": {
+      "pointsMatchday": 19,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "3218",
+          "teamId": "5",
+          "name": "Mio Backhaus",
+          "lastName": "Backhaus",
+          "position": 1,
+          "marketValue": 11039199,
+          "points": 0,
+          "imagePath": "content/file/5b9a29bca41244bb8c7e691643d00e7d.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "2522",
+          "teamId": "43",
+          "name": "David Raum",
+          "lastName": "Raum",
+          "position": 2,
+          "marketValue": 33202722,
+          "points": 0,
+          "imagePath": "content/file/ff40a7c5554548ee8a8a51168c408d77.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "1664",
+          "teamId": "9",
+          "name": "Maximilian Mittelstädt",
+          "lastName": "Mittelstädt",
+          "position": 2,
+          "marketValue": 33348801,
+          "points": 0,
+          "imagePath": "content/file/eb576d01f97f40aa86c36b009d8502ec.png",
+          "teamName": "Stuttgart"
+        },
+        {
+          "id": "2383",
+          "teamId": "3",
+          "name": "Nico Schlotterbeck",
+          "lastName": "Schlotterbeck",
+          "position": 2,
+          "marketValue": 33433068,
+          "points": 0,
+          "imagePath": "content/file/bc913364cbca4d48b0393c36b9f01728.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "10122",
+          "teamId": "18",
+          "name": "Fabio Gruber",
+          "lastName": "Gruber",
+          "position": 2,
+          "marketValue": 11572972,
+          "points": 0,
+          "imagePath": "content/file/278ee138191a434c98f6a644a68e553c.png",
+          "teamName": "Mainz"
+        },
+        {
+          "id": "2725",
+          "teamId": "6",
+          "name": "Sebastiaan Bornauw",
+          "lastName": "Bornauw",
+          "position": 2,
+          "marketValue": 11125190,
+          "points": 0,
+          "imagePath": "content/file/06472f6d8eb24eccaeae4898fa81b045.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "118",
+          "teamId": "5",
+          "name": "Vincenzo Grifo",
+          "lastName": "Grifo",
+          "position": 3,
+          "marketValue": 5922127,
+          "points": 0,
+          "imagePath": "content/file/eabed4e9dee0416bbcc8ff5864f44ea5.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "2967",
+          "teamId": "8",
+          "name": "Soufiane El-Faouzi",
+          "lastName": "El-Faouzi",
+          "position": 3,
+          "marketValue": 5633049,
+          "points": 0,
+          "imagePath": "content/file/08eca83815c745e1b44ccab6f89b6778.png",
+          "teamName": "Schalke"
+        },
+        {
+          "id": "9605",
+          "teamId": "6",
+          "name": "Albert Grønbæk",
+          "lastName": "Grønbæk",
+          "position": 3,
+          "marketValue": 13959840,
+          "points": 0,
+          "imagePath": "content/file/02b24cefd3da410ca1d4639a2fb7ccac.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "18550",
+          "teamId": "2",
+          "name": "Noah Codjo-Evora",
+          "lastName": "Codjo-Evora",
+          "position": 4,
+          "marketValue": 7642507,
+          "points": 19,
+          "imagePath": "content/file/b4d84155dd3e4274a2a29ba7243afe4a.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "3183",
+          "teamId": "13",
+          "name": "Anton Kade",
+          "lastName": "Kade",
+          "position": 4,
+          "marketValue": 16599085,
+          "points": 0,
+          "imagePath": "content/file/023539a6ce2b4b2d971d98593d7ce584.png",
+          "teamName": "Augsburg"
+        }
+      ]
+    },
+    "3397700": {
+      "pointsMatchday": 134,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "9513",
+          "teamId": "10",
+          "name": "Karl Hein",
+          "lastName": "Hein",
+          "position": 1,
+          "marketValue": 15852487,
+          "points": 95,
+          "imagePath": "content/file/0342913c28ed45b18f310732f9b90b16.png",
+          "teamName": "Bremen"
+        },
+        {
+          "id": "7215",
+          "teamId": "5",
+          "name": "Jordy Makengo",
+          "lastName": "Makengo",
+          "position": 2,
+          "marketValue": 21169685,
+          "points": 0,
+          "imagePath": "content/file/fd0567aa1f2a49ac97f7b4bdc6aa87a7.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "3350",
+          "teamId": "77",
+          "name": "Felix Keidel",
+          "lastName": "Keidel",
+          "position": 2,
+          "marketValue": 14547337,
+          "points": 0,
+          "imagePath": "content/file/d6f20538ad104c5cb3d4ba7d427f874d.png",
+          "teamName": "Elversberg"
+        },
+        {
+          "id": "7224",
+          "teamId": "43",
+          "name": "Lukeba Castello Jr.",
+          "lastName": "Castello Jr.",
+          "position": 2,
+          "marketValue": 20692081,
+          "points": 0,
+          "imagePath": "content/file/52117c9891144d3998de1b87b91ca123.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "3470",
+          "teamId": "18",
+          "name": "Anthony Caci",
+          "lastName": "Caci",
+          "position": 2,
+          "marketValue": 19157534,
+          "points": 0,
+          "imagePath": "content/file/5bb349b2622049a7aa73a59edcec1781.png",
+          "teamName": "Mainz"
+        },
+        {
+          "id": "7498",
+          "teamId": "2",
+          "name": "Sacha Boey",
+          "lastName": "Boey",
+          "position": 2,
+          "marketValue": 7446392,
+          "points": 0,
+          "imagePath": "content/file/584f04c2a15041fab742530413659bda.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "13448",
+          "teamId": "8",
+          "name": "Adil Aouchiche",
+          "lastName": "Aouchiche",
+          "position": 3,
+          "marketValue": 9978680,
+          "points": 0,
+          "imagePath": "content/file/8ac09c4f6e974d80a4bc1aff9ad6768d.png",
+          "teamName": "Schalke"
+        },
+        {
+          "id": "2862",
+          "teamId": "15",
+          "name": "Jens Castrop",
+          "lastName": "Castrop",
+          "position": 3,
+          "marketValue": 4352003,
+          "points": 0,
+          "imagePath": "content/file/7c1e6725133e4dc5abd4022a37be73f3.png",
+          "teamName": "M'gladbach"
+        },
+        {
+          "id": "10131",
+          "teamId": "10",
+          "name": "Dariusz Stalmach",
+          "lastName": "Stalmach",
+          "position": 3,
+          "marketValue": 500000,
+          "points": 0,
+          "imagePath": "content/file/24197523c05b4e17ac6e922264265d37.png",
+          "teamName": "Bremen"
+        },
+        {
+          "id": "7721",
+          "teamId": "10",
+          "name": "Marco Grüll",
+          "lastName": "Grüll",
+          "position": 3,
+          "marketValue": 20627498,
+          "points": 39,
+          "imagePath": "content/file/73071b81354346399a14dd6431d4e823.png",
+          "teamName": "Bremen"
+        },
+        {
+          "id": "10113",
+          "teamId": "43",
+          "name": "Tidiam Gomis",
+          "lastName": "Gomis",
+          "position": 4,
+          "marketValue": 16414855,
+          "points": 0,
+          "imagePath": "content/file/6fdc632f20f64bac905749a9c2b23a86.png",
+          "teamName": "Leipzig"
+        }
+      ]
+    },
+    "3511512": {
+      "pointsMatchday": 0,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "3019",
+          "teamId": "4",
+          "name": "Noah Atubolu",
+          "lastName": "Atubolu",
+          "position": 1,
+          "marketValue": 16336894,
+          "points": 0,
+          "imagePath": "content/file/1a428dbd61524b48bb209d1ebee4ac6d.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "12321",
+          "teamId": "28",
+          "name": "Jahmai Simpson-Pusey",
+          "lastName": "Simpson-Pusey",
+          "position": 2,
+          "marketValue": 13007442,
+          "points": 0,
+          "imagePath": "content/file/f83f61dc46de468bb38cb6a9d9f51205.png",
+          "teamName": "Köln"
+        },
+        {
+          "id": "11512",
+          "teamId": "6",
+          "name": "Nicolás Capaldo",
+          "lastName": "Capaldo",
+          "position": 2,
+          "marketValue": 8300801,
+          "points": 0,
+          "imagePath": "content/file/bb8ff3d0932d47bd9d7fa4a4f38068ef.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "7745",
+          "teamId": "14",
+          "name": "Vladimír Coufal",
+          "lastName": "Coufal",
+          "position": 2,
+          "marketValue": 23691246,
+          "points": 0,
+          "imagePath": "content/file/3b2c057d49604e74af1ea35ac7411a4a.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "7963",
+          "teamId": "7",
+          "name": "Jarell Quansah",
+          "lastName": "Quansah",
+          "position": 2,
+          "marketValue": 23585004,
+          "points": 0,
+          "imagePath": "content/file/c1361cbb456a4b23a8e3d178290141cd.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "7320",
+          "teamId": "29",
+          "name": "Tjark Scheller",
+          "lastName": "Scheller",
+          "position": 2,
+          "marketValue": 11840002,
+          "points": 0,
+          "imagePath": "content/file/06f63d14a0f4493faf04f78ea6aa5f10.png",
+          "teamName": "Paderborn"
+        },
+        {
+          "id": "16369",
+          "teamId": "4",
+          "name": "Raphael Onyedika",
+          "lastName": "Onyedika",
+          "position": 3,
+          "marketValue": 12530714,
+          "points": 0,
+          "imagePath": "content/file/4413ed18fac54a58a6e94d858ea72074.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "2476",
+          "teamId": "18",
+          "name": "Jae-Sung Lee",
+          "lastName": "Lee",
+          "position": 3,
+          "marketValue": 4497192,
+          "points": 0,
+          "imagePath": "content/file/b0241527f3d94a8c976c749e2004944d.png",
+          "teamName": "Mainz"
+        },
+        {
+          "id": "2214",
+          "teamId": "9",
+          "name": "Atakan Karazor",
+          "lastName": "Karazor",
+          "position": 3,
+          "marketValue": 4707632,
+          "points": 0,
+          "imagePath": "content/file/219e2119996649e0846de7d6cd41906d.png",
+          "teamName": "Stuttgart"
+        },
+        {
+          "id": "11959",
+          "teamId": "14",
+          "name": "Adam Daghim",
+          "lastName": "Daghim",
+          "position": 4,
+          "marketValue": 13079943,
+          "points": 0,
+          "imagePath": "content/file/1919dcbd4fb6447aad155fb3c72f3e38.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "3318",
+          "teamId": "18",
+          "name": "Ransford Königsdörffer",
+          "lastName": "Königsdörffer",
+          "position": 4,
+          "marketValue": 4088881,
+          "points": 0,
+          "imagePath": "content/file/4f3abfff728148fda062801c5af46204.png",
+          "teamName": "Mainz"
+        }
+      ]
+    },
+    "3606931": {
+      "pointsMatchday": 317,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "2195",
+          "teamId": "13",
+          "name": "Finn Dahmen",
+          "lastName": "Dahmen",
+          "position": 1,
+          "marketValue": 14693010,
+          "points": 0,
+          "imagePath": "content/file/78075846ec2d4f2eaeef6be38fdb6681.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "49",
+          "teamId": "5",
+          "name": "Matthias Ginter",
+          "lastName": "Ginter",
+          "position": 2,
+          "marketValue": 30892040,
+          "points": 0,
+          "imagePath": "content/file/a8c1cfae192947a6b91e1c32238cf2d6.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "7750",
+          "teamId": "14",
+          "name": "Robin Hranác",
+          "lastName": "Hranác",
+          "position": 2,
+          "marketValue": 1329919,
+          "points": 0,
+          "imagePath": "content/file/378ad76b9745472cb56cc5de220ea9f9.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "7963",
+          "teamId": "7",
+          "name": "Jarell Quansah",
+          "lastName": "Quansah",
+          "position": 2,
+          "marketValue": 23585004,
+          "points": 0,
+          "imagePath": "content/file/c1361cbb456a4b23a8e3d178290141cd.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "2294",
+          "teamId": "10",
+          "name": "Amos Pieper",
+          "lastName": "Pieper",
+          "position": 2,
+          "marketValue": 19871400,
+          "points": 71,
+          "imagePath": "content/file/32262c6e17164fd1a62ee34e358e2540.png",
+          "teamName": "Bremen"
+        },
+        {
+          "id": "6668",
+          "teamId": "2",
+          "name": "Kim Minjae",
+          "lastName": "Minjae",
+          "position": 2,
+          "marketValue": 15143217,
+          "points": 189,
+          "imagePath": "content/file/4df81f5e57ca4e278fb6bc229ed6e05d.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "4199",
+          "teamId": "7",
+          "name": "Aleix García",
+          "lastName": "García",
+          "position": 3,
+          "marketValue": 41944731,
+          "points": 0,
+          "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "4596",
+          "teamId": "43",
+          "name": "Brajan Gruda",
+          "lastName": "Gruda",
+          "position": 3,
+          "marketValue": 26127496,
+          "points": 0,
+          "imagePath": "content/file/fc98ceda9d134bd09d5526a600465611.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "11748",
+          "teamId": "15",
+          "name": "Wael Mohya",
+          "lastName": "Mohya",
+          "position": 3,
+          "marketValue": 12749195,
+          "points": 0,
+          "imagePath": "content/file/4fc954ae0ffd4f5ab6d58a98b51cccd9.png",
+          "teamName": "M'gladbach"
+        },
+        {
+          "id": "3281",
+          "teamId": "10",
+          "name": "Ludovit Reis",
+          "lastName": "Reis",
+          "position": 3,
+          "marketValue": 16340571,
+          "points": 57,
+          "imagePath": "content/file/4b8927aad68d467b96d281d272a77f35.png",
+          "teamName": "Bremen"
+        },
+        {
+          "id": "11886",
+          "teamId": "43",
+          "name": "Rômulo",
+          "lastName": "Rômulo",
+          "position": 4,
+          "marketValue": 21632628,
+          "points": 0,
+          "imagePath": "content/file/040691ff56a547f291aae153a0681fac.png",
+          "teamName": "Leipzig"
+        }
+      ]
+    },
+    "3607082": {
+      "pointsMatchday": 288,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "1590",
+          "teamId": "18",
+          "name": "Robin Zentner",
+          "lastName": "Zentner",
+          "position": 1,
+          "marketValue": 11298947,
+          "points": 0,
+          "imagePath": "content/file/dad81a3053174c60b16a47385173f2d5.png",
+          "teamName": "Mainz"
+        },
+        {
+          "id": "3102",
+          "teamId": "40",
+          "name": "Tom Rothe",
+          "lastName": "Rothe",
+          "position": 2,
+          "marketValue": 4586140,
+          "points": 0,
+          "imagePath": "content/file/82917858d1a74a7f90a2d9dfca456b71.png",
+          "teamName": "Union Berlin"
+        },
+        {
+          "id": "1246",
+          "teamId": "43",
+          "name": "Willi Orban",
+          "lastName": "Orban",
+          "position": 2,
+          "marketValue": 32402274,
+          "points": 0,
+          "imagePath": "content/file/1f7999ae3a674c74ac9b8d4f00ed1028.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "7325",
+          "teamId": "4",
+          "name": "Elias Baum",
+          "lastName": "Baum",
+          "position": 2,
+          "marketValue": 9135648,
+          "points": 0,
+          "imagePath": "content/file/0f3d607126284679ac5bc7ee81f890ad.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "11043",
+          "teamId": "9",
+          "name": "Lorenz Assignon",
+          "lastName": "Assignon",
+          "position": 2,
+          "marketValue": 666400,
+          "points": 0,
+          "imagePath": "content/file/9a09f4c605aa4708839026cfa823e807.png",
+          "teamName": "Stuttgart"
+        },
+        {
+          "id": "8001",
+          "teamId": "28",
+          "name": "Luka Lochoshvili",
+          "lastName": "Lochoshvili",
+          "position": 2,
+          "marketValue": 3912638,
+          "points": 0,
+          "imagePath": "content/file/f6faf6be6d674e898fbfa189b9c2ad5c.png",
+          "teamName": "Köln"
+        },
+        {
+          "id": "1645",
+          "teamId": "5",
+          "name": "Maximilian Eggestein",
+          "lastName": "Eggestein",
+          "position": 3,
+          "marketValue": 25452281,
+          "points": 0,
+          "imagePath": "content/file/7b762754c912496287f84b3c38b24a82.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "8329",
+          "teamId": "2",
+          "name": "Michael Olise",
+          "lastName": "Olise",
+          "position": 3,
+          "marketValue": 66523002,
+          "points": 190,
+          "imagePath": "content/file/2d1bffc491014bb582c5d1c622b0ee37.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "1809",
+          "teamId": "13",
+          "name": "Marius Wolf",
+          "lastName": "Wolf",
+          "position": 3,
+          "marketValue": 10400708,
+          "points": 0,
+          "imagePath": "content/file/a1f80afaec424464a483185498e81a2e.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "10789",
+          "teamId": "2",
+          "name": "Lennart Karl",
+          "lastName": "Karl",
+          "position": 3,
+          "marketValue": 22301780,
+          "points": 98,
+          "imagePath": "content/file/64b2f60104dd4a96af2c8b9d4af6f07d.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "1920",
+          "teamId": "3",
+          "name": "Serhou Guirassy",
+          "lastName": "Guirassy",
+          "position": 4,
+          "marketValue": 35433665,
+          "points": 0,
+          "imagePath": "content/file/f60de765e2e34fce8747b78399dca305.png",
+          "teamName": "Dortmund"
+        }
+      ]
+    },
+    "3607127": {
+      "pointsMatchday": 0,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "2977",
+          "teamId": "29",
+          "name": "Nahuel Noll",
+          "lastName": "Noll",
+          "position": 1,
+          "marketValue": 17595494,
+          "points": 0,
+          "imagePath": "content/file/48b2c904ac8c41fdaa5c9503ba6e81ca.png",
+          "teamName": "Paderborn"
+        },
+        {
+          "id": "10049",
+          "teamId": "13",
+          "name": "Hennes Behrens",
+          "lastName": "Behrens",
+          "position": 2,
+          "marketValue": 14902609,
+          "points": 0,
+          "imagePath": "content/file/18dac711dedc44698522f7c499401190.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "3279",
+          "teamId": "6",
+          "name": "Mario Vušković",
+          "lastName": "Vušković",
+          "position": 2,
+          "marketValue": 10474524,
+          "points": 0,
+          "imagePath": "content/file/d8c413b37a3b427f9e94792ce4cdb263.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "7745",
+          "teamId": "14",
+          "name": "Vladimír Coufal",
+          "lastName": "Coufal",
+          "position": 2,
+          "marketValue": 23691246,
+          "points": 0,
+          "imagePath": "content/file/3b2c057d49604e74af1ea35ac7411a4a.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "7717",
+          "teamId": "14",
+          "name": "Alexander Prass",
+          "lastName": "Prass",
+          "position": 3,
+          "marketValue": 14880585,
+          "points": 0,
+          "imagePath": "content/file/f9e6ef6646eb4d248d5ce3ee24abda2d.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "6319",
+          "teamId": "15",
+          "name": "Franck Honorat",
+          "lastName": "Honorat",
+          "position": 3,
+          "marketValue": 8876390,
+          "points": 0,
+          "imagePath": "content/file/ba369ac3889a4ce98a51468fb3f7c14b.png",
+          "teamName": "M'gladbach"
+        },
+        {
+          "id": "2846",
+          "teamId": "7",
+          "name": "Malik Tillman",
+          "lastName": "Tillman",
+          "position": 3,
+          "marketValue": 8764434,
+          "points": 0,
+          "imagePath": "content/file/04966a0af0e2477db734c91fdd98d4e1.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "11955",
+          "teamId": "9",
+          "name": "Bilal El Khannouss",
+          "lastName": "El Khannouss",
+          "position": 3,
+          "marketValue": 19205999,
+          "points": 0,
+          "imagePath": "content/file/5647309665b04428a87e221756ac45de.png",
+          "teamName": "Stuttgart"
+        },
+        {
+          "id": "2255",
+          "teamId": "4",
+          "name": "Jonathan Burkardt",
+          "lastName": "Burkardt",
+          "position": 4,
+          "marketValue": 29797860,
+          "points": 0,
+          "imagePath": "content/file/f11b49646cad49699fd37664e712e9c9.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "2714",
+          "teamId": "3",
+          "name": "Maximilian Beier",
+          "lastName": "Beier",
+          "position": 4,
+          "marketValue": 25645514,
+          "points": 0,
+          "imagePath": "content/file/d9ef0f909c4c4610aef2af20def367ba.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "670",
+          "teamId": "8",
+          "name": "Kenan Karaman",
+          "lastName": "Karaman",
+          "position": 4,
+          "marketValue": 7405121,
+          "points": 0,
+          "imagePath": "content/file/3eb5c46b23e042a4b366137871517bbe.png",
+          "teamName": "Schalke"
+        }
+      ]
+    },
+    "3639851": {
+      "pointsMatchday": 472,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "6160",
+          "teamId": "77",
+          "name": "Nicolas Kristof",
+          "lastName": "Kristof",
+          "position": 1,
+          "marketValue": 9525451,
+          "points": 0,
+          "imagePath": "content/file/e88c0be37ac84419974461264ed59e68.png",
+          "teamName": "Elversberg"
+        },
+        {
+          "id": "3543",
+          "teamId": "2",
+          "name": "Nathaniel Brown",
+          "lastName": "Brown",
+          "position": 2,
+          "marketValue": 25029238,
+          "points": 168,
+          "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "11186",
+          "teamId": "4",
+          "name": "Jeremiaha Maluze",
+          "lastName": "Maluze",
+          "position": 2,
+          "marketValue": 7330094,
+          "points": 0,
+          "imagePath": "content/file/41180e5bf4d046fbb3c24268c49459cb.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "11255",
+          "teamId": "8",
+          "name": "Nikola Katic",
+          "lastName": "Katic",
+          "position": 2,
+          "marketValue": 13808136,
+          "points": 0,
+          "imagePath": "content/file/74d1dd6590234bdb8e0d4bd266d6c531.png",
+          "teamName": "Schalke"
+        },
+        {
+          "id": "9507",
+          "teamId": "43",
+          "name": "Antonio Nusa",
+          "lastName": "Nusa",
+          "position": 3,
+          "marketValue": 35767506,
+          "points": 0,
+          "imagePath": "content/file/9a7ea9c911e04f9e9cf0fa6c4b57ca54.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "2694",
+          "teamId": "9",
+          "name": "Angelo Stiller",
+          "lastName": "Stiller",
+          "position": 3,
+          "marketValue": 24333216,
+          "points": 0,
+          "imagePath": "content/file/11b094668fbf453fa70c2bcce7ffa8e8.png",
+          "teamName": "Stuttgart"
+        },
+        {
+          "id": "2275",
+          "teamId": "43",
+          "name": "Christoph Baumgartner",
+          "lastName": "Baumgartner",
+          "position": 3,
+          "marketValue": 16720558,
+          "points": 0,
+          "imagePath": "content/file/de86594ccecb4a7899a87cdd662e1a9c.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "9224",
+          "teamId": "77",
+          "name": "Tom Zimmerschied",
+          "lastName": "Zimmerschied",
+          "position": 3,
+          "marketValue": 1865590,
+          "points": 0,
+          "imagePath": "content/file/9f0800bc0d18427ebfd3b4a9089dd165.png",
+          "teamName": "Elversberg"
+        },
+        {
+          "id": "11675",
+          "teamId": "2",
+          "name": "Luis Díaz",
+          "lastName": "Díaz",
+          "position": 4,
+          "marketValue": 44616887,
+          "points": 304,
+          "imagePath": "content/file/43b93afe59614450a4de3fd8e08c486b.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "15199",
+          "teamId": "7",
+          "name": "Afonso Moreira",
+          "lastName": "Moreira",
+          "position": 4,
+          "marketValue": 20603765,
+          "points": 0,
+          "imagePath": "content/file/91b4b5c394a1464f98589ffa59af5aec.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "3471",
+          "teamId": "14",
+          "name": "Adam Hložek",
+          "lastName": "Hložek",
+          "position": 4,
+          "marketValue": 6621889,
+          "points": 0,
+          "imagePath": "content/file/a70373665abe402993add63ac96b77de.png",
+          "teamName": "Hoffenheim"
+        }
+      ]
+    },
+    "3646277": {
+      "pointsMatchday": 394,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "8227",
+          "teamId": "43",
+          "name": "Maarten Vandevoordt",
+          "lastName": "Vandevoordt",
+          "position": 1,
+          "marketValue": 22112413,
+          "points": 0,
+          "imagePath": "content/file/1aa808600ddb4c5b9883e7caedba5966.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "7283",
+          "teamId": "13",
+          "name": "Calvin Brackelmann",
+          "lastName": "Brackelmann",
+          "position": 2,
+          "marketValue": 10762655,
+          "points": 0,
+          "imagePath": "content/file/e13f320cbaad4bad96143f969d2cf434.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "1991",
+          "teamId": "2",
+          "name": "Dayot Upamecano",
+          "lastName": "Upamecano",
+          "position": 2,
+          "marketValue": 34670630,
+          "points": 275,
+          "imagePath": "content/file/13835e113e4f40d986f924b517690435.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "2522",
+          "teamId": "43",
+          "name": "David Raum",
+          "lastName": "Raum",
+          "position": 2,
+          "marketValue": 33202722,
+          "points": 0,
+          "imagePath": "content/file/ff40a7c5554548ee8a8a51168c408d77.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "10789",
+          "teamId": "2",
+          "name": "Lennart Karl",
+          "lastName": "Karl",
+          "position": 3,
+          "marketValue": 22301780,
+          "points": 98,
+          "imagePath": "content/file/64b2f60104dd4a96af2c8b9d4af6f07d.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "4654",
+          "teamId": "13",
+          "name": "Mert Kömür",
+          "lastName": "Kömür",
+          "position": 3,
+          "marketValue": 1924749,
+          "points": 0,
+          "imagePath": "content/file/f2c46eb7f8d3482c8bb69240abd7762d.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "9605",
+          "teamId": "6",
+          "name": "Albert Grønbæk",
+          "lastName": "Grønbæk",
+          "position": 3,
+          "marketValue": 13959840,
+          "points": 0,
+          "imagePath": "content/file/02b24cefd3da410ca1d4639a2fb7ccac.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "11748",
+          "teamId": "15",
+          "name": "Wael Mohya",
+          "lastName": "Mohya",
+          "position": 3,
+          "marketValue": 12749195,
+          "points": 0,
+          "imagePath": "content/file/4fc954ae0ffd4f5ab6d58a98b51cccd9.png",
+          "teamName": "M'gladbach"
+        },
+        {
+          "id": "2928",
+          "teamId": "77",
+          "name": "Lukas Emanuel Petkov",
+          "lastName": "Petkov",
+          "position": 3,
+          "marketValue": 15215877,
+          "points": 0,
+          "imagePath": "content/file/128565baaabc492cb4552221f5309f70.png",
+          "teamName": "Elversberg"
+        },
+        {
+          "id": "7717",
+          "teamId": "14",
+          "name": "Alexander Prass",
+          "lastName": "Prass",
+          "position": 3,
+          "marketValue": 14880585,
+          "points": 0,
+          "imagePath": "content/file/f9e6ef6646eb4d248d5ce3ee24abda2d.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "608",
+          "teamId": "10",
+          "name": "Niclas Füllkrug",
+          "lastName": "Füllkrug",
+          "position": 4,
+          "marketValue": 27490414,
+          "points": 21,
+          "imagePath": "content/file/b83a0c4ef29b40d99020bb11e9e1bc7f.png",
+          "teamName": "Bremen"
+        }
+      ]
+    },
+    "3650803": {
+      "pointsMatchday": 0,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "2977",
+          "teamId": "29",
+          "name": "Nahuel Noll",
+          "lastName": "Noll",
+          "position": 1,
+          "marketValue": 17595494,
+          "points": 0,
+          "imagePath": "content/file/48b2c904ac8c41fdaa5c9503ba6e81ca.png",
+          "teamName": "Paderborn"
+        },
+        {
+          "id": "2084",
+          "teamId": "5",
+          "name": "Philipp Lienhart",
+          "lastName": "Lienhart",
+          "position": 2,
+          "marketValue": 23275047,
+          "points": 0,
+          "imagePath": "content/file/748f11f6c0294a41850137ab1c162436.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "3470",
+          "teamId": "18",
+          "name": "Anthony Caci",
+          "lastName": "Caci",
+          "position": 2,
+          "marketValue": 19157534,
+          "points": 0,
+          "imagePath": "content/file/5bb349b2622049a7aa73a59edcec1781.png",
+          "teamName": "Mainz"
+        },
+        {
+          "id": "3759",
+          "teamId": "7",
+          "name": "Miguel Gutiérrez",
+          "lastName": "Gutiérrez",
+          "position": 2,
+          "marketValue": 29991647,
+          "points": 0,
+          "imagePath": "content/file/e1b364b32dcc44539649cf1c88d0eba9.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "11186",
+          "teamId": "4",
+          "name": "Jeremiaha Maluze",
+          "lastName": "Maluze",
+          "position": 2,
+          "marketValue": 7330094,
+          "points": 0,
+          "imagePath": "content/file/41180e5bf4d046fbb3c24268c49459cb.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "10122",
+          "teamId": "18",
+          "name": "Fabio Gruber",
+          "lastName": "Gruber",
+          "position": 2,
+          "marketValue": 11572972,
+          "points": 0,
+          "imagePath": "content/file/278ee138191a434c98f6a644a68e553c.png",
+          "teamName": "Mainz"
+        },
+        {
+          "id": "16369",
+          "teamId": "4",
+          "name": "Raphael Onyedika",
+          "lastName": "Onyedika",
+          "position": 3,
+          "marketValue": 12530714,
+          "points": 0,
+          "imagePath": "content/file/4413ed18fac54a58a6e94d858ea72074.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "7278",
+          "teamId": "77",
+          "name": "Lukasz Poreba",
+          "lastName": "Poreba",
+          "position": 3,
+          "marketValue": 9580418,
+          "points": 0,
+          "imagePath": "content/file/e041a72fb7e245b5935420398b495e80.png",
+          "teamName": "Elversberg"
+        },
+        {
+          "id": "3209",
+          "teamId": "5",
+          "name": "Yannik Engelhardt",
+          "lastName": "Engelhardt",
+          "position": 3,
+          "marketValue": 18992562,
+          "points": 0,
+          "imagePath": "content/file/026c80a428ef428ba28a09167853739e.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "11099",
+          "teamId": "3",
+          "name": "Jobe Bellingham",
+          "lastName": "Bellingham",
+          "position": 3,
+          "marketValue": 21919826,
+          "points": 0,
+          "imagePath": "content/file/5f42cc7cc7c5447aa341c17ba41ebcbe.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "11959",
+          "teamId": "14",
+          "name": "Adam Daghim",
+          "lastName": "Daghim",
+          "position": 4,
+          "marketValue": 13079943,
+          "points": 0,
+          "imagePath": "content/file/1919dcbd4fb6447aad155fb3c72f3e38.png",
+          "teamName": "Hoffenheim"
+        }
+      ]
+    },
+    "3694149": {
+      "pointsMatchday": -1100,
+      "source": "subset_sum",
+      "lineup": []
+    },
+    "3779246": {
+      "pointsMatchday": 0,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "32",
+          "teamId": "8",
+          "name": "Loris Karius",
+          "lastName": "Karius",
+          "position": 1,
+          "marketValue": 16379878,
+          "points": 0,
+          "imagePath": "content/file/9b53a17786bd45d8b843b3e188f2ceae.png",
+          "teamName": "Schalke"
+        },
+        {
+          "id": "7723",
+          "teamId": "40",
+          "name": "Leopold Querfeld",
+          "lastName": "Querfeld",
+          "position": 2,
+          "marketValue": 9760361,
+          "points": 0,
+          "imagePath": "content/file/b9dfbb26ed9347b9a1585f29718c9d76.png",
+          "teamName": "Union Berlin"
+        },
+        {
+          "id": "11512",
+          "teamId": "6",
+          "name": "Nicolás Capaldo",
+          "lastName": "Capaldo",
+          "position": 2,
+          "marketValue": 8300801,
+          "points": 0,
+          "imagePath": "content/file/bb8ff3d0932d47bd9d7fa4a4f38068ef.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "2725",
+          "teamId": "6",
+          "name": "Sebastiaan Bornauw",
+          "lastName": "Bornauw",
+          "position": 2,
+          "marketValue": 11125190,
+          "points": 0,
+          "imagePath": "content/file/06472f6d8eb24eccaeae4898fa81b045.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "2395",
+          "teamId": "3",
+          "name": "Julian Ryerson",
+          "lastName": "Ryerson",
+          "position": 2,
+          "marketValue": 13873068,
+          "points": 0,
+          "imagePath": "content/file/2998191f5e674fecb9ddf7762821ebc5.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "11956",
+          "teamId": "7",
+          "name": "Ezequiél Fernández",
+          "lastName": "Fernández",
+          "position": 3,
+          "marketValue": 18311532,
+          "points": 0,
+          "imagePath": "content/file/2c37f7daf46f4c9693ffa9ef33ff980b.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "2358",
+          "teamId": "28",
+          "name": "Tom Krauß",
+          "lastName": "Krauß",
+          "position": 3,
+          "marketValue": 5991233,
+          "points": 0,
+          "imagePath": "content/file/55c214adfaba4a839c1bb19ad5a5f8ed.png",
+          "teamName": "Köln"
+        },
+        {
+          "id": "2275",
+          "teamId": "43",
+          "name": "Christoph Baumgartner",
+          "lastName": "Baumgartner",
+          "position": 3,
+          "marketValue": 16720558,
+          "points": 0,
+          "imagePath": "content/file/de86594ccecb4a7899a87cdd662e1a9c.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "1815",
+          "teamId": "14",
+          "name": "Andrej Kramarić",
+          "lastName": "Kramarić",
+          "position": 3,
+          "marketValue": 3935921,
+          "points": 0,
+          "imagePath": "content/file/26cffab4e6be4195a3d2817f15c60ee2.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "9683",
+          "teamId": "40",
+          "name": "Andrej Ilic",
+          "lastName": "Ilic",
+          "position": 4,
+          "marketValue": 4480182,
+          "points": 0,
+          "imagePath": "content/file/1a56a70bd0c1483894bc78d61bf30f46.png",
+          "teamName": "Union Berlin"
+        },
+        {
+          "id": "493",
+          "teamId": "13",
+          "name": "Michael Gregoritsch",
+          "lastName": "Gregoritsch",
+          "position": 4,
+          "marketValue": 19985256,
+          "points": 0,
+          "imagePath": "content/file/90d8bfeb702e4fc9a12b70e61d1cada3.png",
+          "teamName": "Augsburg"
+        }
+      ]
+    },
+    "3792325": {
+      "pointsMatchday": 208,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "577",
+          "teamId": "15",
+          "name": "Daniel Batz",
+          "lastName": "Batz",
+          "position": 1,
+          "marketValue": 10593012,
+          "points": 0,
+          "imagePath": "content/file/61c6f55172674b6eb750e6263b23da0d.png",
+          "teamName": "M'gladbach"
+        },
+        {
+          "id": "3279",
+          "teamId": "6",
+          "name": "Mario Vušković",
+          "lastName": "Vušković",
+          "position": 2,
+          "marketValue": 10474524,
+          "points": 0,
+          "imagePath": "content/file/d8c413b37a3b427f9e94792ce4cdb263.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "2247",
+          "teamId": "28",
+          "name": "Borna Sosa",
+          "lastName": "Sosa",
+          "position": 2,
+          "marketValue": 14629984,
+          "points": 0,
+          "imagePath": "content/file/f8cf530ad652442a9688c49f058e3a8a.png",
+          "teamName": "Köln"
+        },
+        {
+          "id": "11043",
+          "teamId": "9",
+          "name": "Lorenz Assignon",
+          "lastName": "Assignon",
+          "position": 2,
+          "marketValue": 666400,
+          "points": 0,
+          "imagePath": "content/file/9a09f4c605aa4708839026cfa823e807.png",
+          "teamName": "Stuttgart"
+        },
+        {
+          "id": "6668",
+          "teamId": "2",
+          "name": "Kim Minjae",
+          "lastName": "Minjae",
+          "position": 2,
+          "marketValue": 15143217,
+          "points": 189,
+          "imagePath": "content/file/4df81f5e57ca4e278fb6bc229ed6e05d.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "4596",
+          "teamId": "43",
+          "name": "Brajan Gruda",
+          "lastName": "Gruda",
+          "position": 3,
+          "marketValue": 26127496,
+          "points": 0,
+          "imagePath": "content/file/fc98ceda9d134bd09d5526a600465611.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "7717",
+          "teamId": "14",
+          "name": "Alexander Prass",
+          "lastName": "Prass",
+          "position": 3,
+          "marketValue": 14880585,
+          "points": 0,
+          "imagePath": "content/file/f9e6ef6646eb4d248d5ce3ee24abda2d.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "9507",
+          "teamId": "43",
+          "name": "Antonio Nusa",
+          "lastName": "Nusa",
+          "position": 3,
+          "marketValue": 35767506,
+          "points": 0,
+          "imagePath": "content/file/9a7ea9c911e04f9e9cf0fa6c4b57ca54.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "2694",
+          "teamId": "9",
+          "name": "Angelo Stiller",
+          "lastName": "Stiller",
+          "position": 3,
+          "marketValue": 24333216,
+          "points": 0,
+          "imagePath": "content/file/11b094668fbf453fa70c2bcce7ffa8e8.png",
+          "teamName": "Stuttgart"
+        },
+        {
+          "id": "18550",
+          "teamId": "2",
+          "name": "Noah Codjo-Evora",
+          "lastName": "Codjo-Evora",
+          "position": 4,
+          "marketValue": 7642507,
+          "points": 19,
+          "imagePath": "content/file/b4d84155dd3e4274a2a29ba7243afe4a.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "2661",
+          "teamId": "7",
+          "name": "Moussa Diaby",
+          "lastName": "Diaby",
+          "position": 4,
+          "marketValue": 19326415,
+          "points": 0,
+          "imagePath": "content/file/62cedf2a843f49b496969fb2c21fc150.png",
+          "teamName": "Leverkusen"
+        }
+      ]
+    },
+    "3850715": {
+      "pointsMatchday": 0,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "417",
+          "teamId": "28",
+          "name": "Ron-Robert Zieler",
+          "lastName": "Zieler",
+          "position": 1,
+          "marketValue": 1286388,
+          "points": 0,
+          "imagePath": "content/file/87bb56a22db74cfd99e639824b703f30.png",
+          "teamName": "Köln"
+        },
+        {
+          "id": "2383",
+          "teamId": "3",
+          "name": "Nico Schlotterbeck",
+          "lastName": "Schlotterbeck",
+          "position": 2,
+          "marketValue": 33433068,
+          "points": 0,
+          "imagePath": "content/file/bc913364cbca4d48b0393c36b9f01728.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "1540",
+          "teamId": "18",
+          "name": "Danny Da Costa",
+          "lastName": "Da Costa",
+          "position": 2,
+          "marketValue": 6540526,
+          "points": 0,
+          "imagePath": "content/file/d7479cd684eb4636932e2e5651e92411.png",
+          "teamName": "Mainz"
+        },
+        {
+          "id": "2247",
+          "teamId": "28",
+          "name": "Borna Sosa",
+          "lastName": "Sosa",
+          "position": 2,
+          "marketValue": 14629984,
+          "points": 0,
+          "imagePath": "content/file/f8cf530ad652442a9688c49f058e3a8a.png",
+          "teamName": "Köln"
+        },
+        {
+          "id": "9754",
+          "teamId": "13",
+          "name": "Juma Bah",
+          "lastName": "Bah",
+          "position": 2,
+          "marketValue": 11843367,
+          "points": 0,
+          "imagePath": "content/file/5627c3fa11834a97ae7c6963d68a09a6.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "4596",
+          "teamId": "43",
+          "name": "Brajan Gruda",
+          "lastName": "Gruda",
+          "position": 3,
+          "marketValue": 26127496,
+          "points": 0,
+          "imagePath": "content/file/fc98ceda9d134bd09d5526a600465611.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "4199",
+          "teamId": "7",
+          "name": "Aleix García",
+          "lastName": "García",
+          "position": 3,
+          "marketValue": 41944731,
+          "points": 0,
+          "imagePath": "content/file/3de0ab19c54f4523a5bf21f686259db0.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "2694",
+          "teamId": "9",
+          "name": "Angelo Stiller",
+          "lastName": "Stiller",
+          "position": 3,
+          "marketValue": 24333216,
+          "points": 0,
+          "imagePath": "content/file/11b094668fbf453fa70c2bcce7ffa8e8.png",
+          "teamName": "Stuttgart"
+        },
+        {
+          "id": "1639",
+          "teamId": "18",
+          "name": "Nadiem Amiri",
+          "lastName": "Amiri",
+          "position": 3,
+          "marketValue": 28550821,
+          "points": 0,
+          "imagePath": "content/file/7d4c71e7f54e4886a93df87cf4f3987c.png",
+          "teamName": "Mainz"
+        },
+        {
+          "id": "9507",
+          "teamId": "43",
+          "name": "Antonio Nusa",
+          "lastName": "Nusa",
+          "position": 3,
+          "marketValue": 35767506,
+          "points": 0,
+          "imagePath": "content/file/9a7ea9c911e04f9e9cf0fa6c4b57ca54.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "3183",
+          "teamId": "13",
+          "name": "Anton Kade",
+          "lastName": "Kade",
+          "position": 4,
+          "marketValue": 16599085,
+          "points": 0,
+          "imagePath": "content/file/023539a6ce2b4b2d971d98593d7ce584.png",
+          "teamName": "Augsburg"
+        }
+      ]
+    },
+    "3901400": {
+      "pointsMatchday": 21,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "577",
+          "teamId": "15",
+          "name": "Daniel Batz",
+          "lastName": "Batz",
+          "position": 1,
+          "marketValue": 10593012,
+          "points": 0,
+          "imagePath": "content/file/61c6f55172674b6eb750e6263b23da0d.png",
+          "teamName": "M'gladbach"
+        },
+        {
+          "id": "11161",
+          "teamId": "14",
+          "name": "Koki Machida",
+          "lastName": "Machida",
+          "position": 2,
+          "marketValue": 15845936,
+          "points": 0,
+          "imagePath": "content/file/80f0a50727b54ea5a90a99a754cc7a6c.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "2084",
+          "teamId": "5",
+          "name": "Philipp Lienhart",
+          "lastName": "Lienhart",
+          "position": 2,
+          "marketValue": 23275047,
+          "points": 0,
+          "imagePath": "content/file/748f11f6c0294a41850137ab1c162436.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "14256",
+          "teamId": "6",
+          "name": "Zakaria El Ouahdi",
+          "lastName": "El Ouahdi",
+          "position": 2,
+          "marketValue": 6726914,
+          "points": 0,
+          "imagePath": "content/file/aaa59ffd4dbb4a3ca8cbdc97f7a6f5d3.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "2941",
+          "teamId": "15",
+          "name": "Joseph Scally",
+          "lastName": "Scally",
+          "position": 2,
+          "marketValue": 10191939,
+          "points": 0,
+          "imagePath": "content/file/d6ec0ce09dc940e7ae1e339aba844c03.png",
+          "teamName": "M'gladbach"
+        },
+        {
+          "id": "2247",
+          "teamId": "28",
+          "name": "Borna Sosa",
+          "lastName": "Sosa",
+          "position": 2,
+          "marketValue": 14629984,
+          "points": 0,
+          "imagePath": "content/file/f8cf530ad652442a9688c49f058e3a8a.png",
+          "teamName": "Köln"
+        },
+        {
+          "id": "6061",
+          "teamId": "7",
+          "name": "Ibrahim Maza",
+          "lastName": "Maza",
+          "position": 3,
+          "marketValue": 35853903,
+          "points": 0,
+          "imagePath": "content/file/7ff9728d20544b96a1fe698af86f9f2f.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "11162",
+          "teamId": "14",
+          "name": "Leon Avdullahu",
+          "lastName": "Avdullahu",
+          "position": 3,
+          "marketValue": 12676939,
+          "points": 0,
+          "imagePath": "content/file/805fdf4f3bec4018a1ff6bc85cc95546.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "2120",
+          "teamId": "9",
+          "name": "Nikolas Nartey",
+          "lastName": "Nartey",
+          "position": 3,
+          "marketValue": 4369408,
+          "points": 0,
+          "imagePath": "content/file/2133891e0645414dbdd7c340023656af.png",
+          "teamName": "Stuttgart"
+        },
+        {
+          "id": "11956",
+          "teamId": "7",
+          "name": "Ezequiél Fernández",
+          "lastName": "Fernández",
+          "position": 3,
+          "marketValue": 18311532,
+          "points": 0,
+          "imagePath": "content/file/2c37f7daf46f4c9693ffa9ef33ff980b.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "608",
+          "teamId": "10",
+          "name": "Niclas Füllkrug",
+          "lastName": "Füllkrug",
+          "position": 4,
+          "marketValue": 27490414,
+          "points": 21,
+          "imagePath": "content/file/b83a0c4ef29b40d99020bb11e9e1bc7f.png",
+          "teamName": "Bremen"
+        }
+      ]
+    },
+    "3905417": {
+      "pointsMatchday": 168,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "2977",
+          "teamId": "29",
+          "name": "Nahuel Noll",
+          "lastName": "Noll",
+          "position": 1,
+          "marketValue": 17595494,
+          "points": 0,
+          "imagePath": "content/file/48b2c904ac8c41fdaa5c9503ba6e81ca.png",
+          "teamName": "Paderborn"
+        },
+        {
+          "id": "3543",
+          "teamId": "2",
+          "name": "Nathaniel Brown",
+          "lastName": "Brown",
+          "position": 2,
+          "marketValue": 25029238,
+          "points": 168,
+          "imagePath": "content/file/4dd49322843644839bb43182b3a8b68b.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "1246",
+          "teamId": "43",
+          "name": "Willi Orban",
+          "lastName": "Orban",
+          "position": 2,
+          "marketValue": 32402274,
+          "points": 0,
+          "imagePath": "content/file/1f7999ae3a674c74ac9b8d4f00ed1028.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "49",
+          "teamId": "5",
+          "name": "Matthias Ginter",
+          "lastName": "Ginter",
+          "position": 2,
+          "marketValue": 30892040,
+          "points": 0,
+          "imagePath": "content/file/a8c1cfae192947a6b91e1c32238cf2d6.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "3279",
+          "teamId": "6",
+          "name": "Mario Vušković",
+          "lastName": "Vušković",
+          "position": 2,
+          "marketValue": 10474524,
+          "points": 0,
+          "imagePath": "content/file/d8c413b37a3b427f9e94792ce4cdb263.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "3470",
+          "teamId": "18",
+          "name": "Anthony Caci",
+          "lastName": "Caci",
+          "position": 2,
+          "marketValue": 19157534,
+          "points": 0,
+          "imagePath": "content/file/5bb349b2622049a7aa73a59edcec1781.png",
+          "teamName": "Mainz"
+        },
+        {
+          "id": "11099",
+          "teamId": "3",
+          "name": "Jobe Bellingham",
+          "lastName": "Bellingham",
+          "position": 3,
+          "marketValue": 21919826,
+          "points": 0,
+          "imagePath": "content/file/5f42cc7cc7c5447aa341c17ba41ebcbe.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "11006",
+          "teamId": "5",
+          "name": "Yuito Suzuki",
+          "lastName": "Suzuki",
+          "position": 3,
+          "marketValue": 22025488,
+          "points": 0,
+          "imagePath": "content/file/b6f12e7f20704297b8205da224ce56f1.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "2714",
+          "teamId": "3",
+          "name": "Maximilian Beier",
+          "lastName": "Beier",
+          "position": 4,
+          "marketValue": 25645514,
+          "points": 0,
+          "imagePath": "content/file/d9ef0f909c4c4610aef2af20def367ba.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "2255",
+          "teamId": "4",
+          "name": "Jonathan Burkardt",
+          "lastName": "Burkardt",
+          "position": 4,
+          "marketValue": 29797860,
+          "points": 0,
+          "imagePath": "content/file/f11b49646cad49699fd37664e712e9c9.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "11886",
+          "teamId": "43",
+          "name": "Rômulo",
+          "lastName": "Rômulo",
+          "position": 4,
+          "marketValue": 21632628,
+          "points": 0,
+          "imagePath": "content/file/040691ff56a547f291aae153a0681fac.png",
+          "teamName": "Leipzig"
+        }
+      ]
+    },
+    "3906287": {
+      "pointsMatchday": 0,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "6160",
+          "teamId": "77",
+          "name": "Nicolas Kristof",
+          "lastName": "Kristof",
+          "position": 1,
+          "marketValue": 9525451,
+          "points": 0,
+          "imagePath": "content/file/e88c0be37ac84419974461264ed59e68.png",
+          "teamName": "Elversberg"
+        },
+        {
+          "id": "15193",
+          "teamId": "14",
+          "name": "Mats Rots",
+          "lastName": "Rots",
+          "position": 2,
+          "marketValue": 5572024,
+          "points": 0,
+          "imagePath": "content/file/d96dc40ca1674b38aef03dff83ae8ab0.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "14917",
+          "teamId": "40",
+          "name": "Zeno Van den Bosch",
+          "lastName": "Van den Bosch",
+          "position": 2,
+          "marketValue": 5604895,
+          "points": 0,
+          "imagePath": "content/file/f19174a181cb4b18a6fb28116d085029.png",
+          "teamName": "Union Berlin"
+        },
+        {
+          "id": "2736",
+          "teamId": "3",
+          "name": "Ramy Bensebaini",
+          "lastName": "Bensebaini",
+          "position": 2,
+          "marketValue": 7039501,
+          "points": 0,
+          "imagePath": "content/file/f2e48e2f879643559eb9d2cdb6db0d7a.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "2358",
+          "teamId": "28",
+          "name": "Tom Krauß",
+          "lastName": "Krauß",
+          "position": 3,
+          "marketValue": 5991233,
+          "points": 0,
+          "imagePath": "content/file/55c214adfaba4a839c1bb19ad5a5f8ed.png",
+          "teamName": "Köln"
+        },
+        {
+          "id": "2863",
+          "teamId": "4",
+          "name": "Ansgar Knauff",
+          "lastName": "Knauff",
+          "position": 3,
+          "marketValue": 10422214,
+          "points": 0,
+          "imagePath": "content/file/df49f152f9bc4fd99f45742758ff5cfc.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "3081",
+          "teamId": "29",
+          "name": "Gabriel Vidović",
+          "lastName": "Vidović",
+          "position": 3,
+          "marketValue": 4026624,
+          "points": 0,
+          "imagePath": "content/file/cbf9ad550a164e0392e43ae723e2d83d.png",
+          "teamName": "Paderborn"
+        },
+        {
+          "id": "2498",
+          "teamId": "29",
+          "name": "Tom Baack",
+          "lastName": "Baack",
+          "position": 3,
+          "marketValue": 4661796,
+          "points": 0,
+          "imagePath": "content/file/e009e7eb6946411f8f86641cb56174fe.png",
+          "teamName": "Paderborn"
+        },
+        {
+          "id": "8367",
+          "teamId": "6",
+          "name": "Albert Sambi Lokonga",
+          "lastName": "Sambi Lokonga",
+          "position": 3,
+          "marketValue": 2887817,
+          "points": 0,
+          "imagePath": "content/file/c9c716c7e03d47078ca74b707b1577a9.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "15472",
+          "teamId": "6",
+          "name": "Patson Daka",
+          "lastName": "Daka",
+          "position": 4,
+          "marketValue": 4340874,
+          "points": 0,
+          "imagePath": "content/file/218db4a2d0cb4f89be008597b2e2d9a7.png",
+          "teamName": "Hamburg"
+        },
+        {
+          "id": "2449",
+          "teamId": "8",
+          "name": "Hee-Chan Hwang",
+          "lastName": "Hwang",
+          "position": 4,
+          "marketValue": 2631105,
+          "points": 0,
+          "imagePath": "content/file/f03e94d1a5cf48cb99e80d9be87e060c.png",
+          "teamName": "Schalke"
+        }
+      ]
+    },
+    "3906724": {
+      "pointsMatchday": 309,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "524",
+          "teamId": "14",
+          "name": "Oliver Baumann",
+          "lastName": "Baumann",
+          "position": 1,
+          "marketValue": 12134922,
+          "points": 0,
+          "imagePath": "content/file/6e2c878756924da4a6fa4c11b8e4480c.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "7215",
+          "teamId": "5",
+          "name": "Jordy Makengo",
+          "lastName": "Makengo",
+          "position": 2,
+          "marketValue": 21169685,
+          "points": 0,
+          "imagePath": "content/file/fd0567aa1f2a49ac97f7b4bdc6aa87a7.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "17285",
+          "teamId": "4",
+          "name": "Lilian Brassier",
+          "lastName": "Brassier",
+          "position": 2,
+          "marketValue": 18822962,
+          "points": 0,
+          "imagePath": "content/file/951b525cdfe04feaba0ac1724d5faf27.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "7963",
+          "teamId": "7",
+          "name": "Jarell Quansah",
+          "lastName": "Quansah",
+          "position": 2,
+          "marketValue": 23585004,
+          "points": 0,
+          "imagePath": "content/file/c1361cbb456a4b23a8e3d178290141cd.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "1809",
+          "teamId": "13",
+          "name": "Marius Wolf",
+          "lastName": "Wolf",
+          "position": 3,
+          "marketValue": 10400708,
+          "points": 0,
+          "imagePath": "content/file/a1f80afaec424464a483185498e81a2e.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "14249",
+          "teamId": "43",
+          "name": "Neil El Aynaoui",
+          "lastName": "El Aynaoui",
+          "position": 3,
+          "marketValue": 19402747,
+          "points": 0,
+          "imagePath": "content/file/380772e2d5eb4e13834c2af58d468869.png",
+          "teamName": "Leipzig"
+        },
+        {
+          "id": "3120",
+          "teamId": "2",
+          "name": "Tom Bischof",
+          "lastName": "Bischof",
+          "position": 3,
+          "marketValue": 25148040,
+          "points": 309,
+          "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "15202",
+          "teamId": "15",
+          "name": "Zento Uno",
+          "lastName": "Uno",
+          "position": 3,
+          "marketValue": 3926373,
+          "points": 0,
+          "imagePath": "content/file/9c1b0bb28e67413dad79f8a99c4eda88.png",
+          "teamName": "M'gladbach"
+        },
+        {
+          "id": "2255",
+          "teamId": "4",
+          "name": "Jonathan Burkardt",
+          "lastName": "Burkardt",
+          "position": 4,
+          "marketValue": 29797860,
+          "points": 0,
+          "imagePath": "content/file/f11b49646cad49699fd37664e712e9c9.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "2714",
+          "teamId": "3",
+          "name": "Maximilian Beier",
+          "lastName": "Beier",
+          "position": 4,
+          "marketValue": 25645514,
+          "points": 0,
+          "imagePath": "content/file/d9ef0f909c4c4610aef2af20def367ba.png",
+          "teamName": "Dortmund"
+        },
+        {
+          "id": "15199",
+          "teamId": "7",
+          "name": "Afonso Moreira",
+          "lastName": "Moreira",
+          "position": 4,
+          "marketValue": 20603765,
+          "points": 0,
+          "imagePath": "content/file/91b4b5c394a1464f98589ffa59af5aec.png",
+          "teamName": "Leverkusen"
+        }
+      ]
+    },
+    "3973165": {
+      "pointsMatchday": 0,
+      "source": "official_lp",
+      "lineup": []
+    },
+    "4097257": {
+      "pointsMatchday": 437,
+      "source": "official_lp",
+      "lineup": [
+        {
+          "id": "2471",
+          "teamId": "29",
+          "name": "Markus Schubert",
+          "lastName": "Schubert",
+          "position": 1,
+          "marketValue": 500000,
+          "points": 0,
+          "imagePath": "content/file/1602a8ef777540f4ac5390f258ed237c.png",
+          "teamName": "Paderborn"
+        },
+        {
+          "id": "2144",
+          "teamId": "4",
+          "name": "Robin Koch",
+          "lastName": "Koch",
+          "position": 2,
+          "marketValue": 18698826,
+          "points": 0,
+          "imagePath": "content/file/9ec4a1262fb84d21b3b5458cc97f9cf3.png",
+          "teamName": "Frankfurt"
+        },
+        {
+          "id": "10134",
+          "teamId": "10",
+          "name": "Mick Schmetgens",
+          "lastName": "Schmetgens",
+          "position": 2,
+          "marketValue": 4703582,
+          "points": 71,
+          "imagePath": "content/file/cbb89b4949af4997a53ca8ecc1ce7c78.png",
+          "teamName": "Bremen"
+        },
+        {
+          "id": "10049",
+          "teamId": "13",
+          "name": "Hennes Behrens",
+          "lastName": "Behrens",
+          "position": 2,
+          "marketValue": 14902609,
+          "points": 0,
+          "imagePath": "content/file/18dac711dedc44698522f7c499401190.png",
+          "teamName": "Augsburg"
+        },
+        {
+          "id": "3759",
+          "teamId": "7",
+          "name": "Miguel Gutiérrez",
+          "lastName": "Gutiérrez",
+          "position": 2,
+          "marketValue": 29991647,
+          "points": 0,
+          "imagePath": "content/file/e1b364b32dcc44539649cf1c88d0eba9.png",
+          "teamName": "Leverkusen"
+        },
+        {
+          "id": "6209",
+          "teamId": "5",
+          "name": "Philipp Treu",
+          "lastName": "Treu",
+          "position": 2,
+          "marketValue": 14911300,
+          "points": 0,
+          "imagePath": "content/file/76b764f7f4a448e39454f846207e2071.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "3281",
+          "teamId": "10",
+          "name": "Ludovit Reis",
+          "lastName": "Reis",
+          "position": 3,
+          "marketValue": 16340571,
+          "points": 57,
+          "imagePath": "content/file/4b8927aad68d467b96d281d272a77f35.png",
+          "teamName": "Bremen"
+        },
+        {
+          "id": "3120",
+          "teamId": "2",
+          "name": "Tom Bischof",
+          "lastName": "Bischof",
+          "position": 3,
+          "marketValue": 25148040,
+          "points": 309,
+          "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png",
+          "teamName": "Bayern"
+        },
+        {
+          "id": "14048",
+          "teamId": "5",
+          "name": "Keisuke Goto",
+          "lastName": "Goto",
+          "position": 4,
+          "marketValue": 2351733,
+          "points": 0,
+          "imagePath": "content/file/51c1a52f7444432aab2f7b125fe5ac33.png",
+          "teamName": "Freiburg"
+        },
+        {
+          "id": "2803",
+          "teamId": "14",
+          "name": "Tim Lemperle",
+          "lastName": "Lemperle",
+          "position": 4,
+          "marketValue": 6934838,
+          "points": 0,
+          "imagePath": "content/file/531648f7c8e7446883243fb819e94d82.png",
+          "teamName": "Hoffenheim"
+        },
+        {
+          "id": "9283",
+          "teamId": "29",
+          "name": "Deniz Zeitler",
+          "lastName": "Zeitler",
+          "position": 4,
+          "marketValue": 2141670,
+          "points": 0,
+          "imagePath": "content/file/cde6a72f67e043e0b1b56ac70e3f9c19.png",
+          "teamName": "Paderborn"
+        }
+      ]
+    }
+  }
+}
