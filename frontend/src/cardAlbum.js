@@ -17,6 +17,53 @@ export function buildPotyCardId(managerId, campaignId = WRAPPED_CONFIG.campaignI
   return `poty-${campaignId}-${String(managerId || 'unknown')}`;
 }
 
+export function buildStandardCardId(managerId, seasonKey = '26-27') {
+  return `standard-${seasonKey}-${String(managerId || 'unknown')}`;
+}
+
+export function buildSavedStandardCard({ kickbaseId, rating, backStats }) {
+  if (!rating) return null;
+  const tierLabelMap = { gold: 'Gold', silver: 'Silber', bronze: 'Bronze' };
+  const tierLabel = tierLabelMap[rating.cardTier] || 'Standard';
+
+  return {
+    id: buildStandardCardId(kickbaseId),
+    campaignId: 'saison-26-27-standard',
+    edition: `Saison 26/27 · ${tierLabel}`,
+    editionLabel: 'SAISON 26/27',
+    variant: 'default',
+    savedAt: new Date().toISOString(),
+    rating: {
+      name: rating.name,
+      score: rating.score,
+      level: rating.level,
+      cardTier: rating.cardTier || 'gold',
+      league: rating.league || '',
+      kad: rating.kad,
+      pkt: rating.pkt,
+      kon: rating.kon,
+      pro: rating.pro,
+      eff: rating.eff,
+      dis: rating.dis,
+    },
+    backStats: {
+      name: rating.name,
+      leagueName: rating.league || '',
+      rank: backStats?.rank ?? null,
+      points: backStats?.points ?? 0,
+      pokalLabel: backStats?.pokalLabel || '—',
+      squadValue: backStats?.squadValue ?? null,
+      tradingProfitRaw: backStats?.tradingProfit ?? null,
+      wert: backStats?.squadValue != null ? formatMoneyShort(backStats.squadValue).replace(' €', '') : '—',
+      tradingProfit:
+        backStats?.tradingProfit != null
+          ? formatMoneyShort(backStats.tradingProfit, { signed: true }).replace(' €', '')
+          : '—',
+      personaTitle: rating.level || null,
+    },
+  };
+}
+
 export function buildSavedPotyCard(wrapped) {
   if (!wrapped?.rating) return null;
 

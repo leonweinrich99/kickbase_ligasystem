@@ -49,7 +49,8 @@ export const formatMoneyShort = (val, { signed = false } = {}) => {
   const abs = Math.abs(n);
   const sign = n < 0 ? '-' : signed && n > 0 ? '+' : '';
   if (abs >= 1_000_000) {
-    return `${sign}${(abs / 1_000_000).toFixed(1).replace('.', ',')} Mio. €`;
+    const mio = abs / 1_000_000;
+    return `${sign}${mio.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Mio. €`;
   }
   if (abs >= 1_000) {
     return `${sign}${Math.round(abs / 1_000).toLocaleString('de-DE')}k €`;
@@ -790,6 +791,7 @@ export function buildManagerWrapped(bundle, managerId) {
 
   const totalSpent = myBuys.reduce((s, t) => s + (Number(t.price) || 0), 0);
   const totalReceived = mySells.reduce((s, t) => s + (Number(t.price) || 0), 0);
+  const totalMoved = totalSpent + totalReceived;
 
   const aktCalc = rating?.calculation?.akt;
   const proCalc = rating?.calculation?.pro;
@@ -803,6 +805,7 @@ export function buildManagerWrapped(bundle, managerId) {
     totalCount: aktCalc?.totalTransactions ?? (myBuys.length + mySells.length),
     totalSpent,
     totalReceived,
+    totalMoved,
     weightedProfit: proCalc?.weightedTotalProfit ?? null,
     profitLeagueRank: proCalc?.leagueRank ?? null,
     completedTrades: proCalc?.completedTrades ?? effCalc?.completedTrades ?? 0,

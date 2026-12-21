@@ -14,6 +14,7 @@ import { markInitialDataReady } from './appLoadState';
 import PageHeader from './ui/PageHeader';
 import CloseButton from './ui/CloseButton';
 import FifaManagerCard from './ui/FifaManagerCard';
+import { ManagerCardBackFace } from './ui/InteractiveManagerCard';
 import PotyCardBackFace from './wrapped/PotyCardBackFace';
 import { WRAPPED_CONFIG, canSeeWrapped } from './wrapped/wrappedConfig';
 import { resolveUserAlbumCards } from './cardAlbum';
@@ -321,15 +322,28 @@ export default function CardAlbumPage() {
                               transform: 'rotateY(180deg) translateZ(1px)',
                             }}
                           >
-                            <PotyCardBackFace
-                              name={activeCard.backStats?.name || activeCard.rating?.name}
-                              editionLabel={activeCard.editionLabel || 'PLAYER OF THE YEAR'}
-                              rank={activeCard.backStats?.rank}
-                              points={activeCard.backStats?.points}
-                              pokalLabel={activeCard.backStats?.pokalLabel}
-                              wert={activeCard.backStats?.wert}
-                              tradingProfit={activeCard.backStats?.tradingProfit}
-                            />
+                            {(activeCard.variant || 'poty') === 'poty' ? (
+                              <PotyCardBackFace
+                                name={activeCard.backStats?.name || activeCard.rating?.name}
+                                editionLabel={activeCard.editionLabel || 'PLAYER OF THE YEAR'}
+                                rank={activeCard.backStats?.rank}
+                                points={activeCard.backStats?.points}
+                                pokalLabel={activeCard.backStats?.pokalLabel}
+                                wert={activeCard.backStats?.wert}
+                                tradingProfit={activeCard.backStats?.tradingProfit}
+                              />
+                            ) : (
+                              <ManagerCardBackFace
+                                name={activeCard.backStats?.name || activeCard.rating?.name}
+                                tierKey={activeCard.rating?.cardTier || 'gold'}
+                                eyebrow={activeCard.editionLabel || 'SAISON 26/27'}
+                                rank={activeCard.backStats?.rank}
+                                points={activeCard.backStats?.points}
+                                pokalLabel={activeCard.backStats?.pokalLabel}
+                                squadValue={activeCard.backStats?.squadValue}
+                                tradingProfit={activeCard.backStats?.tradingProfitRaw}
+                              />
+                            )}
                           </div>
                         </Motion.div>
                       </div>

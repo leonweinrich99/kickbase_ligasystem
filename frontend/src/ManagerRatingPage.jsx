@@ -1,11 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { useBackNavigation } from './useBackNavigation';
 import { useManagerRatings } from './useManagerRatings';
 import { IconBackButton } from './ui/CloseButton';
+import { Check, Layers } from './ui/icons';
 import InteractiveManagerCard from './ui/InteractiveManagerCard';
 import RatingCalculationSection from './ui/RatingCalculationSection';
+import { canSeeWrapped } from './wrapped/wrappedConfig';
+import {
+  buildSavedStandardCard,
+  buildStandardCardId,
+  resolveUserAlbumCards,
+  saveCardToAlbum,
+} from './cardAlbum';
 
 const parseGermanInt = (val) => {
   if (typeof val === 'number') return Number.isFinite(val) ? val : null;
@@ -47,7 +55,16 @@ const resolvePokalLabel = (pokal, managerName) => {
 
 const ManagerRatingPage = () => {
   const { kickbaseId: paramId } = useParams();
-  const { profile, isPreviewingManager, effectiveKickbaseId } = useAuth();
+  const navigate = useNavigate();
+  const {
+    user,
+    profile,
+    isAdmin,
+    isApproved,
+    isFirebaseConfigured,
+    isPreviewingManager,
+    effectiveKickbaseId,
+  } = useAuth();
   const kickbaseId = paramId || effectiveKickbaseId;
   const isOwnRating = !paramId || paramId === effectiveKickbaseId;
   const goBack = useBackNavigation(paramId ? `/user/${paramId}` : '/account');
@@ -56,6 +73,28 @@ const ManagerRatingPage = () => {
   const rating = kickbaseId && allRatings ? (allRatings[kickbaseId] || null) : null;
   const [seasonData, setSeasonData] = useState(null);
   const [pokalData, setPokalData] = useState(null);
+  const [savingCard, setSavingCard] = useState(false);
+  const [justSavedScore, setJustSavedScore] = useState(null);
+
+  const canSaveToAlbum = Boolean(
+    isOwnRating &&
+      kickbaseId &&
+      rating &&
+      (canSeeWrapped({ isAdmin, isApproved, isFirebaseConfigured }) ||
+        resolveUserAlbumCards(profile, user?.uid).length > 0)
+  );
+  const savedStandardCard = useMemo(() => {
+    if (!kickbaseId) return null;
+    const id = buildStandardCardId(kickbaseId);
+    return resolveUserAlbumCards(profile, user?.uid).find((c) => c.id === id) || null;
+  }, [kickbaseId, profile, user?.uid]);
+  const isCurrentScoreSaved = Boolean(
+    rating &&
+      ((justSavedScore != null && justSavedScore === rating.score) ||
+        (savedStandardCard &&
+          savedStandardCard.rating?.score === rating.score &&
+          savedStandardCard.rating?.cardTier === rating.cardTier))
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -177,6 +216,59 @@ const ManagerRatingPage = () => {
           eyebrow="SAISON 26/27"
           maxWidthClass="max-w-[320px]"
         />
+
+        {/* Eigene Standard-Karte (Gold/Silber/Bronze) im Sammelalbum sichern */}
+        {canSaveToAlbum && (
+          <div className="flex justify-center -mt-2">
+            <button
+              type="button"
+              disabled={savingCard}
+              onClick={async () => {
+                if (isCurrentScoreSaved) {
+                  navigate('/account/album');
+                  return;
+                }
+                const card = buildSavedStandardCard({ kickbaseId, rating, backStats });
+                if (!card) return;
+                setSavingCard(true);
+                try {
+                  const res = await saveCardToAlbum({
+                    uid: user?.uid,
+                    profile,
+                    card,
+                    isFirebaseConfigured,
+                  });
+                  if (res.ok) setJustSavedScore(rating.score);
+                } finally {
+                  setSavingCard(false);
+                }
+              }}
+              className={`oct-md px-4 py-2.5 text-[11px] font-black uppercase tracking-widest inline-flex items-center gap-2 transition-all cursor-pointer disabled:opacity-60 ${
+                isCurrentScoreSaved
+                  ? 'bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/25'
+                  : 'bg-[#171822] border border-[#f0c24b]/45 text-[#f0c24b] hover:bg-[#f0c24b]/15'
+              }`}
+            >
+              {isCurrentScoreSaved ? (
+                <>
+                  <Check size={14} strokeWidth={3} />
+                  <span>Im Sammelalbum · Album öffnen</span>
+                </>
+              ) : (
+                <>
+                  <Layers size={14} />
+                  <span>
+                    {savingCard
+                      ? 'Speichere…'
+                      : savedStandardCard
+                        ? 'Karte im Sammelalbum aktualisieren'
+                        : 'Im Sammelalbum speichern'}
+                  </span>
+                </>
+              )}
+            </button>
+          </div>
+        )}
 
         {/* Transparenz: woraus setzen sich die 6 Kartenwerte zusammen? Nutzt
             die vom Backend mitgelieferten Rohdaten/Formeln 1:1. */}

@@ -535,7 +535,7 @@ const TransferReceiptSlide = ({ wrapped }) => {
             <img src={advisorLogo} alt="" className="w-9 h-9 object-contain" />
           </div>
 
-          <div className="py-3.5 space-y-2.5 text-xs border-b border-dashed border-black/25">
+          <div className="py-3 space-y-2 text-xs border-b border-dashed border-black/25">
             <div className="flex items-center justify-between">
               <span className="text-black/65">EINKÄUFE</span>
               <span className="font-black tabular-nums">{tr.buysCount} SPIELER</span>
@@ -545,7 +545,7 @@ const TransferReceiptSlide = ({ wrapped }) => {
               <span className="font-black tabular-nums">{tr.sellsCount} SPIELER</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-black/65">GESAMT-VOLUMEN</span>
+              <span className="text-black/65">GESAMT-DEALS</span>
               <span className="font-black tabular-nums">{tr.totalCount} DEALS</span>
             </div>
             {tr.winRatePct != null && (
@@ -564,7 +564,25 @@ const TransferReceiptSlide = ({ wrapped }) => {
             )}
           </div>
 
-          <div className="py-4 border-b border-dashed border-black/25">
+          {/* Geldfluss: Ausgegeben, Eingenommen & Gesamt bewegt */}
+          <div className="py-3 space-y-1.5 text-xs border-b border-dashed border-black/25">
+            <div className="flex items-center justify-between">
+              <span className="text-black/65">AUSGEGEBEN</span>
+              <span className="font-black tabular-nums">{formatMoneyShort(tr.totalSpent)}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-black/65">EINGENOMMEN</span>
+              <span className="font-black tabular-nums">{formatMoneyShort(tr.totalReceived)}</span>
+            </div>
+            <div className="flex items-center justify-between pt-1 border-t border-dotted border-black/20">
+              <span className="font-black text-black">GESAMT BEWEGT</span>
+              <span className="font-black tabular-nums text-black">
+                {formatMoneyShort(tr.totalMoved ?? ((tr.totalSpent || 0) + (tr.totalReceived || 0)))}
+              </span>
+            </div>
+          </div>
+
+          <div className="py-3.5 border-b border-dashed border-black/25">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-[10px] font-black uppercase tracking-widest text-black/65 font-sans">
                 TRADING-PROFIT
