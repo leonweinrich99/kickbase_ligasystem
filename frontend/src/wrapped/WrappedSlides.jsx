@@ -797,10 +797,10 @@ const XpOptaSlide = ({ wrapped }) => {
 // SLIDE 12: POKAL-PYRAMIDE / TREPPCHEN-PODEST (wie unser Logo- & Icon-Design!)
 // ============================================================================
 const PYRAMID_STAGES = [
-  { key: 'f', label: 'FINALE', widthPct: 54 },
-  { key: 'sf', label: 'HALBFINALE', widthPct: 66 },
-  { key: 'qf', label: 'VIERTELFINALE', widthPct: 78 },
-  { key: 'r16', label: 'ACHTELFINALE', widthPct: 90 },
+  { key: 'f', label: 'FINALE', widthPct: 76 },
+  { key: 'sf', label: 'HALBFINALE', widthPct: 82 },
+  { key: 'qf', label: 'VIERTELFINALE', widthPct: 88 },
+  { key: 'r16', label: 'ACHTELFINALE', widthPct: 94 },
   { key: 'r32', label: 'RUNDE 32', widthPct: 100 },
 ];
 
@@ -855,18 +855,18 @@ const PokalPyramidSlide = ({ wrapped }) => {
             const border = isActive
               ? '#f4c542'
               : isWon
-                ? '#22c55e'
+                ? '#34d399'
                 : isLost
-                  ? '#ff5c3e'
-                  : 'rgba(168,85,247,0.22)';
+                  ? '#ff6b52'
+                  : 'rgba(168,85,247,0.28)';
 
             const bg = isActive
-              ? 'linear-gradient(90deg, rgba(244,197,66,0.24), rgba(168,85,247,0.2))'
+              ? 'linear-gradient(90deg, rgba(28, 22, 12, 0.94), rgba(18, 12, 34, 0.94))'
               : isWon
-                ? 'linear-gradient(90deg, rgba(34,197,94,0.18), rgba(168,85,247,0.18))'
+                ? 'linear-gradient(90deg, rgba(10, 26, 22, 0.94), rgba(16, 12, 30, 0.94))'
                 : isLost
-                  ? 'linear-gradient(90deg, rgba(255,92,62,0.2), rgba(20,10,30,0.9))'
-                  : 'rgba(20, 12, 34, 0.55)';
+                  ? 'linear-gradient(90deg, rgba(32, 13, 18, 0.94), rgba(18, 10, 28, 0.94))'
+                  : 'rgba(14, 10, 26, 0.72)';
 
             // Stufen von unten nach oben animieren (idx 4 zuerst -> idx 0 zuletzt)
             const animDelay = 0.12 + (4 - idx) * 0.08;
@@ -874,23 +874,23 @@ const PokalPyramidSlide = ({ wrapped }) => {
             return (
               <Motion.div
                 key={stage.key}
-                initial={{ opacity: 0, scaleX: 0.85 }}
+                initial={{ opacity: 0, scaleX: 0.88 }}
                 animate={{ opacity: 1, scaleX: 1 }}
                 transition={{ delay: animDelay, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                 style={{ width: `${stage.widthPct}%` }}
               >
                 <ChamferCard cut={7} border={border} bg={bg} className="px-3 py-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
+                  <div className="flex items-center justify-between gap-2.5">
+                    <div className="min-w-0 flex-1">
                       <div
                         className={`text-[9px] font-black uppercase tracking-[0.18em] leading-none ${
-                          isActive ? 'text-amber-300' : reached ? 'text-purple-200' : 'text-white/30'
+                          isActive ? 'text-amber-300' : reached ? 'text-purple-200/90' : 'text-white/35'
                         }`}
                       >
                         {stage.label}
                       </div>
                       {reached && (
-                        <div className="text-[11px] font-bold text-white truncate mt-0.5 leading-tight">
+                        <div className="text-[12px] font-bold text-white truncate mt-1 leading-tight">
                           {r.isBye ? 'Freilos' : `vs. ${r.opponent}`}
                         </div>
                       )}
@@ -898,18 +898,30 @@ const PokalPyramidSlide = ({ wrapped }) => {
 
                     <div className="text-right shrink-0">
                       {!reached ? (
-                        <span className="text-[9px] font-black uppercase tracking-widest text-white/20">—</span>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-white/25">—</span>
                       ) : isActive ? (
-                        <span className="text-[9px] font-black uppercase tracking-widest text-amber-300">LIVE</span>
+                        <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-400/15 border border-amber-400/40">
+                          {r.myScore != null && r.oppScore != null ? (
+                            <span className="text-[12px] font-black tabular-nums text-amber-200 tracking-tight">
+                              {formatPoints(r.myScore)} : {formatPoints(r.oppScore)}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-black uppercase tracking-widest text-amber-300">LIVE</span>
+                          )}
+                        </div>
                       ) : r.isBye ? (
-                        <span className="text-[9px] font-black uppercase tracking-widest text-emerald-400">BYE</span>
+                        <span className="inline-block px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-black uppercase tracking-widest text-emerald-300">
+                          BYE
+                        </span>
                       ) : (
                         <span
-                          className={`text-[11px] font-black tabular-nums ${
-                            isWon ? 'text-emerald-400' : 'text-[#ff5c3e]'
+                          className={`inline-block px-2 py-0.5 rounded tabular-nums text-[12.5px] font-black tracking-tight border ${
+                            isWon
+                              ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
+                              : 'bg-[#ff5c3e]/18 border-[#ff5c3e]/45 text-rose-200'
                           }`}
                         >
-                          {formatPoints(r.myScore)}:{formatPoints(r.oppScore)}
+                          {formatPoints(r.myScore)} : {formatPoints(r.oppScore)}
                         </span>
                       )}
                     </div>

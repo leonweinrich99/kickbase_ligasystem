@@ -1,0 +1,120 @@
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from './firebase';
+import { WRAPPED_CONFIG } from './wrapped/wrappedConfig';
+import { formatMoneyShort } from './wrapped/wrappedData';
+
+const ALBUM_STORAGE_PREFIX = 'kb_card_album_v1:';
+
+export function formatShortPokalLabel(pokal) {
+  if (!pokal?.participated) return '—';
+  if (pokal.isChampion) return 'SIEGER';
+  const r = pokal.furthestRound || '—';
+  if (r === 'Sechzehntelfinale') return 'Runde 32';
+  return r;
+}
+
+export function buildPotyCardId(managerId, campaignId = WRAPPED_CONFIG.campaignId) {
+  return `poty-${campaignId}-${String(managerId || 'unknown')}`;
+}
+
+export function buildSavedPotyCard(wrapped) {
+  if (!wrapped?.rating) return null;
+
+  const tradingStr =
+    wrapped.transfers?.weightedProfit != null
+      ? formatMoneyShort(wrapped.transfers.weightedProfit, { signed: true }).replace(' €', '')
+      : `${wrapped.transfers?.totalCount ?? 0} Deals`;
+  const wertStr = wrapped.estimatedBudgetNum
+    ? formatMoneyShort(wrapped.estimatedBudgetNum).replace(' €', '')
+    : '—';
+
+  return {
+    id: buildPotyCardId(wrapped.id),
+    campaignId: WRAPPED_CONFIG.campaignId,
+    edition: 'Hinrunde 26/27',
+    editionLabel: 'PLAYER OF THE YEAR · 26/27',
+    variant: 'poty',
+    savedAt: new Date().toISOString(),
+    rating: {
+      name: wrapped.rating.name || wrapped.name,
+      score: wrapped.rating.score,
+      level: wrapped.rating.level,
+      cardTier: wrapped.rating.cardTier || 'gold',
+      league: wrapped.leagueName || wrapped.rating.league || '',
+      kad: wrapped.rating.kad,
+      pkt: wrapped.rating.pkt,
+      kon: wrapped.rating.kon,
+      pro: wrapped.rating.pro,
+      eff: wrapped.rating.eff,
+      dis: wrapped.rating.dis,
+    },
+    backStats: {
+      name: wrapped.name,
+      leagueName: wrapped.leagueName || '',
+      rank: wrapped.rank ?? null,
+      points: wrapped.points ?? 0,
+      pokalLabel: formatShortPokalLabel(wrapped.pokal),
+      wert: wertStr,
+      tradingProfit: tradingStr,
+      personaTitle: wrapped.persona?.title || null,
+    },
+  };
+}
+
+export function readLocalAlbumCards(uid) {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(`${ALBUM_STORAGE_PREFIX}${uid || 'anon'}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((c) => c && c.id && c.rating) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeLocalAlbumCards(uid, cards) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(`${ALBUM_STORAGE_PREFIX}${uid || 'anon'}`, JSON.stringify(cards));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function resolveUserAlbumCards(profile, uid) {
+  const remote = Array.isArray(profile?.savedCards)
+    ? profile.savedCards.filter((c) => c && c.id && c.rating)
+    : [];
+  const local = readLocalAlbumCards(uid);
+  if (remote.length === 0) return local;
+  if (local.length === 0) return remote;
+
+  const byId = new Map();
+  remote.forEach((c) => byId.set(c.id, c));
+  local.forEach((c) => {
+    if (!byId.has(c.id)) byId.set(c.id, c);
+  });
+  return [...byId.values()].sort(
+    (a, b) => new Date(b.savedAt || 0).getTime() - new Date(a.savedAt || 0).getTime()
+  );
+}
+
+export async function saveCardToAlbum({ uid, profile, card, isFirebaseConfigured }) {
+  if (!card?.id) return { ok: false, cards: [] };
+  const current = resolveUserAlbumCards(profile, uid);
+  const next = [card, ...current.filter((c) => c.id !== card.id)];
+  writeLocalAlbumCards(uid, next);
+
+  if (isFirebaseConfigured && db && uid) {
+    try {
+      await updateDoc(doc(db, 'users', uid), {
+        savedCards: next,
+      });
+    } catch (err) {
+      console.error('Konnte Karte nicht in Firestore speichern:', err);
+      return { ok: true, syncedRemote: false, cards: next };
+    }
+  }
+  return { ok: true, syncedRemote: true, cards: next };
+}

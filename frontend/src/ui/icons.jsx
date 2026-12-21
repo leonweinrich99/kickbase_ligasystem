@@ -701,6 +701,8 @@ export const RuleArenaIcon = createKickbaseIcon('RuleArenaIcon', () => (
   </>
 ), LucideLayers);
 
+export const Layers = RuleArenaIcon;
+
 export const RuleEditIcon = createKickbaseIcon('RuleEditIcon', () => (
   <>
     <polygon points="15.8,3.2 20.8,8.2 9.4,19.6 4.4,14.6" fill="currentColor" />

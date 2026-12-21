@@ -124,6 +124,7 @@ const FeedPage = lazyWithRetry(() => import('./FeedPage'));
 const FeedArticlePage = lazyWithRetry(() => import('./FeedArticlePage'));
 const WeeklyArticlePage = lazyWithRetry(() => import('./WeeklyArticlePage'));
 const Reminders = lazyWithRetry(() => import('./Reminders'));
+const CardAlbumPage = lazyWithRetry(() => import('./CardAlbumPage'));
 
 const RouteFallback = () => <div className="min-h-screen bg-[#000000]" />;
 
@@ -198,6 +199,7 @@ function App() {
                     <Route path="/feed/weekly/:slug" element={<WeeklyArticlePage />} />
                     <Route path="/feed/:slug" element={<FeedArticlePage />} />
                     <Route path="/account/reminders" element={<Reminders />} />
+                    <Route path="/account/album" element={<CardAlbumPage />} />
 
                     {/* Archiv: eingefrorener Stand der Qualifikationsrunde 25/26 (nur Lesezugriff) */}
                     <Route

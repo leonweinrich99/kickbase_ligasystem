@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { HelpCircle, ChevronRight, Pencil, Wallet, Sparkles } from './ui/icons';
+import { HelpCircle, ChevronRight, Pencil, Wallet, Sparkles, Layers } from './ui/icons';
 import { useAuth } from './AuthContext';
 import { useTour } from './Tour';
 import { useNextMatchday } from './useNextMatchday';
@@ -18,6 +18,7 @@ import EntryFeeCard from './EntryFeeCard';
 import { ENTRY_FEE_CONFIG, getEntryFeeStatus, isEntryFeeExcluded } from './entryFeeConfig';
 import TabPageHeader from './ui/TabPageHeader';
 import { WRAPPED_CONFIG, canSeeWrapped } from './wrapped/wrappedConfig';
+import { resolveUserAlbumCards } from './cardAlbum';
 
 const BentoTile = ({ to, image, label, subtitle, accentBorder }) => (
   <Link
@@ -68,6 +69,8 @@ const Account = () => {
     getEntryFeeStatus(profile) === 'confirmed'
   );
   const showWrappedTile = canSeeWrapped({ isAdmin, isApproved, isFirebaseConfigured });
+  const savedAlbumCards = resolveUserAlbumCards(profile, user?.uid);
+  const showAlbumTile = showWrappedTile || savedAlbumCards.length > 0;
 
   useEffect(() => {
     markInitialDataReady();
@@ -173,6 +176,30 @@ const Account = () => {
             <BentoTile to="/pokal-rules" image={pokalLogo} label="Pokal-Regeln" subtitle="Modus & Ablauf" />
             <BentoTile to="/archiv" image={archiveLogo} label="Quali-Archiv" subtitle="Saison 25/26" />
             <BentoTile to="/account/reminders" image={remindersLogo} label="Push-Alarme" subtitle="Erinnerungen" />
+            {showAlbumTile && (
+              <Link
+                to="/account/album"
+                className="card-surface oct-md rounded-2xl p-3.5 flex items-center gap-3 hover:bg-[#1d1e24] active:scale-[0.98] transition-all group min-w-0"
+                style={{
+                  background:
+                    'linear-gradient(135deg, rgba(16,37,99,0.42) 0%, rgba(20,21,28,0.88) 65%, rgba(240,194,75,0.14) 100%)',
+                  borderColor: 'rgba(240, 194, 75, 0.36)',
+                  '--oct-bd': 'rgba(240, 194, 75, 0.36)',
+                }}
+              >
+                <div className="oct-sm oct-bd-none w-8 h-8 rounded-xl bg-[#f0c24b]/15 text-[#f0c24b] flex items-center justify-center shrink-0">
+                  <Layers size={16} strokeWidth={2.2} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13px] font-bold text-gray-100 leading-tight truncate">Sammelalbum</div>
+                  <div className="text-[10px] font-bold text-[#e9c462] mt-0.5 truncate">
+                    {savedAlbumCards.length > 0
+                      ? `${savedAlbumCards.length} ${savedAlbumCards.length === 1 ? 'Karte' : 'Karten'}`
+                      : 'Deine Karten'}
+                  </div>
+                </div>
+              </Link>
+            )}
             {entryFeeConfirmed && (
               <a
                 href={ENTRY_FEE_CONFIG.paypalPoolUrl}
