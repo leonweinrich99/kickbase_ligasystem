@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T14:42:20.442Z",
+  "updatedAt": "2026-12-21T19:17:12.277Z",
   "matchdays": {
     "5": {
       "round": "Sechzehntelfinale",
@@ -3555,17 +3555,17 @@
     "14": {
       "round": "Finale",
       "date": "19.12.2026",
-      "final": false,
+      "final": true,
       "managers": {
         "1630703": {
           "name": "Ansgar Trinkmann",
-          "pointsMatchday": 1722,
+          "pointsMatchday": 1737,
           "emptySlots": 0,
           "players": [
             {
               "playerId": "2148",
               "name": "Meyer",
-              "points": 142,
+              "points": 157,
               "teamId": 3,
               "imagePath": "content/file/5502ac110b6c42ddad9d1cdb351cbbcc.png"
             },
@@ -3727,7 +3727,7 @@
         },
         "2582689": {
           "name": "Wat Mamba",
-          "pointsMatchday": 1223,
+          "pointsMatchday": 1238,
           "emptySlots": 0,
           "players": [
             {
@@ -3796,7 +3796,7 @@
             {
               "playerId": "3183",
               "name": "Kade",
-              "points": 73,
+              "points": 88,
               "teamId": 13,
               "imagePath": "content/file/023539a6ce2b4b2d971d98593d7ce584.png"
             },
@@ -4231,7 +4231,7 @@
         },
         "3511512": {
           "name": "KönigMichi",
-          "pointsMatchday": 926,
+          "pointsMatchday": 0,
           "emptySlots": 0,
           "players": [
             {
@@ -4315,7 +4315,7 @@
         },
         "3606931": {
           "name": "Esel",
-          "pointsMatchday": 1240,
+          "pointsMatchday": 0,
           "emptySlots": 0,
           "players": [
             {
@@ -4483,13 +4483,13 @@
         },
         "3607127": {
           "name": "Blake",
-          "pointsMatchday": 1717,
+          "pointsMatchday": 1732,
           "emptySlots": 0,
           "players": [
             {
               "playerId": "2148",
               "name": "Meyer",
-              "points": 142,
+              "points": 157,
               "teamId": 3,
               "imagePath": "content/file/5502ac110b6c42ddad9d1cdb351cbbcc.png"
             },
@@ -4651,7 +4651,7 @@
         },
         "3646277": {
           "name": "Geißbock",
-          "pointsMatchday": 1231,
+          "pointsMatchday": 0,
           "emptySlots": 0,
           "players": [
             {
@@ -4819,13 +4819,13 @@
         },
         "3694149": {
           "name": "Flocke",
-          "pointsMatchday": 0,
+          "pointsMatchday": null,
           "emptySlots": 11,
           "players": []
         },
         "3779246": {
           "name": "AchtSieben",
-          "pointsMatchday": 1116,
+          "pointsMatchday": 1131,
           "emptySlots": 0,
           "players": [
             {
@@ -4894,7 +4894,7 @@
             {
               "playerId": "3183",
               "name": "Kade",
-              "points": 73,
+              "points": 88,
               "teamId": 13,
               "imagePath": "content/file/023539a6ce2b4b2d971d98593d7ce584.png"
             },
@@ -4909,7 +4909,7 @@
         },
         "3792325": {
           "name": "Stomping Tantrum",
-          "pointsMatchday": 1113,
+          "pointsMatchday": 0,
           "emptySlots": 0,
           "players": [
             {
