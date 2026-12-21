@@ -12,7 +12,7 @@
 // ============================================================================
 
 export const WRAPPED_CONFIG = {
-  isPublic: false,
+  isPublic: true,
   campaignId: 'hinrunde-26-27',
   route: '/wrapped',
   adminRoute: '/admin/wrapped',
