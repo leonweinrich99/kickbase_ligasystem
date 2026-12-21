@@ -690,6 +690,87 @@ export function buildManagerWrapped(bundle, managerId) {
   const biggestBuy = enrichTransfer([...myBuys].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0))[0]);
   const biggestSale = enrichTransfer([...mySells].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0))[0]);
 
+  // Top-Profit-Trades (chronologisches FIFO wie in calculate-ratings.js:
+  // realisierte Verkäufe + offene Kader-Positionen gegen aktuellen Marktwert)
+  const chronoEvents = [];
+  myBuys.forEach((t) => chronoEvents.push({ kind: 'buy', ts: new Date(t.date || 0).getTime(), t }));
+  mySells.forEach((t) => chronoEvents.push({ kind: 'sell', ts: new Date(t.date || 0).getTime(), t }));
+  chronoEvents.sort((a, b) => a.ts - b.ts || (a.kind === 'buy' ? -1 : 1));
+
+  const tradeInventory = new Map();
+  const profitTradesRaw = [];
+
+  for (const ev of chronoEvents) {
+    const pid = String(ev.t.playerId || '');
+    if (!pid) continue;
+    const price = Number(ev.t.price) || 0;
+    if (ev.kind === 'buy') {
+      if (!tradeInventory.has(pid)) tradeInventory.set(pid, []);
+      tradeInventory.get(pid).push(ev.t);
+    } else {
+      const queue = tradeInventory.get(pid);
+      if (queue && queue.length > 0) {
+        const buyTx = queue.shift();
+        const buyPrice = Number(buyTx.price) || 0;
+        const profit = price - buyPrice;
+        if (profit > 0) {
+          profitTradesRaw.push({
+            playerId: pid,
+            rawName: ev.t.playerName || buyTx.playerName,
+            buyPrice,
+            sellPrice: price,
+            profit,
+            type: 'realized',
+            dateLabel: getBerlinDayKey(ev.t.date) || '',
+          });
+        }
+      }
+    }
+  }
+
+  for (const [pid, queue] of tradeInventory.entries()) {
+    const meta = bundle.playersById[pid];
+    const currentMv = Number(meta?.mv) || 0;
+    if (currentMv <= 0) continue;
+    for (const buyTx of queue) {
+      const buyPrice = Number(buyTx.price) || 0;
+      const profit = currentMv - buyPrice;
+      if (profit > 0) {
+        profitTradesRaw.push({
+          playerId: pid,
+          rawName: buyTx.playerName,
+          buyPrice,
+          sellPrice: currentMv,
+          profit,
+          type: 'open',
+          dateLabel: getBerlinDayKey(buyTx.date) || '',
+        });
+      }
+    }
+  }
+
+  const topProfitTrades = profitTradesRaw
+    .sort((a, b) => b.profit - a.profit)
+    .slice(0, 3)
+    .map((item) => {
+      const meta = bundle.playersById[item.playerId];
+      const fullName = meta
+        ? `${meta.fn || ''} ${meta.ln || meta.n || ''}`.trim()
+        : (item.rawName || 'Unbekannt');
+      return {
+        playerId: item.playerId,
+        playerName: fullName || item.rawName || 'Unbekannt',
+        lastName: meta?.ln || fullName || item.rawName || 'Unbekannt',
+        teamName: meta?.tn || '',
+        imagePath: meta?.pim || '',
+        buyPrice: item.buyPrice,
+        sellPrice: item.sellPrice,
+        profit: item.profit,
+        type: item.type,
+        dateLabel: item.dateLabel,
+      };
+    });
+
   let peakHourIdx = null;
   let peakHourCount = 0;
   hourHistogram.forEach((cnt, hr) => {
@@ -732,6 +813,7 @@ export function buildManagerWrapped(bundle, managerId) {
     goodExitRatePct: timCalc?.goodExitRate != null ? Math.round(timCalc.goodExitRate * 100) : null,
     biggestBuy,
     biggestSale,
+    topProfitTrades,
     favoriteTradePartner,
     peakHour: peakHourIdx != null ? { hour: peakHourIdx, count: peakHourCount, ...describeTradingHour(peakHourIdx) } : null,
     busiestDay,

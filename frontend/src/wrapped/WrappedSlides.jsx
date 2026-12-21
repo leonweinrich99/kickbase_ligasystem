@@ -605,86 +605,149 @@ const TransferReceiptSlide = ({ wrapped }) => {
 };
 
 // ============================================================================
-// SLIDE 9: REKORD-TRANSFER (Farbverlauf jetzt randlos über die ganze Seite!)
+// SLIDE 9: REKORD-TRANSFER & TOP-PROFIT-TRADES
 // ============================================================================
 const SigningAnnouncementSlide = ({ wrapped }) => {
   const tr = wrapped.transfers;
   const buy = tr.biggestBuy;
+  const topTrades = Array.isArray(tr.topProfitTrades) ? tr.topProfitTrades : [];
 
   return (
-    <div className="h-full relative flex flex-col justify-between py-2">
-      <div className="relative z-10 flex items-center justify-between">
+    <div className="h-full relative flex flex-col justify-between py-1.5">
+      <div className="relative z-10 flex items-center justify-between gap-2">
         <div>
           <div className="text-[10px] font-black uppercase tracking-[0.26em] text-purple-300">
-            OFFICIAL SIGNING · SEASON 1
+            TRANSFER-HIGHLIGHTS · SEASON 1
           </div>
-          <h2 className="text-[26px] sm:text-[30px] font-black uppercase text-white leading-tight tracking-tight mt-0.5">
-            Dein Rekord-Transfer
+          <h2 className="text-[23px] sm:text-[26px] font-black uppercase text-white leading-tight tracking-tight mt-0.5">
+            Rekord &amp; Top-Trades
           </h2>
         </div>
         {buy?.teamImagePath && (
-          <img src={`https://kickbase.b-cdn.net/${buy.teamImagePath}`} alt="" className="w-10 h-10 object-contain shrink-0" />
+          <img src={`https://kickbase.b-cdn.net/${buy.teamImagePath}`} alt="" className="w-9 h-9 object-contain shrink-0" />
         )}
       </div>
 
-      {buy ? (
-        <div className="relative z-10 my-auto">
-          <div className="flex flex-col items-center">
-            <Motion.div
-              initial={{ opacity: 0, y: 24, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="mb-4"
-            >
-              <PlayerPortrait imagePath={buy.imagePath} name={buy.playerName} size={140} borderColor="#a855f7" />
-            </Motion.div>
-
-            <Motion.div
-              initial={{ opacity: 0, x: -24 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.22, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full"
-            >
-              <div className="flex items-stretch">
-                <div className="w-2 bg-purple-500 shrink-0" />
-                <div className="flex-1 bg-[#141222]/90 border-y border-r border-purple-400/35 px-4 py-3.5">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-2xl font-black uppercase text-white truncate leading-none">
-                      {buy.playerName}
-                    </span>
-                    <span className="text-[10px] font-black uppercase tracking-widest text-purple-300 shrink-0">
-                      {buy.dateLabel || '26/27'}
-                    </span>
+      <div className="relative z-10 my-auto space-y-3 py-1">
+        {/* 1. Kompakter Rekord-Transfer */}
+        {buy ? (
+          <Motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full"
+          >
+            <div className="text-[9px] font-black uppercase tracking-[0.2em] text-purple-300 mb-1.5">
+              TEUERSTER EINKAUF
+            </div>
+            <div className="flex items-stretch">
+              <div className="w-1.5 bg-purple-500 shrink-0" />
+              <div className="flex-1 bg-[#141222]/92 border-y border-r border-purple-400/35 px-3 py-2.5 flex items-center gap-3 min-w-0">
+                <PlayerPortrait imagePath={buy.imagePath} name={buy.playerName} size={58} borderColor="#a855f7" />
+                <div className="min-w-0 flex-1">
+                  <div className="text-[16px] sm:text-[17px] font-black uppercase text-white truncate leading-tight">
+                    {buy.playerName}
                   </div>
-                  <div className="text-xs font-bold text-[#a1a8b8] mt-1">
+                  <div className="text-[11px] font-bold text-[#a1a8b8] truncate mt-0.5">
                     {buy.teamName || 'Bundesliga'}
-                    {buy.partner ? ` · Transfer von ${buy.partner}` : ' · Vom Transfermarkt'}
+                    {buy.partner ? ` · von ${buy.partner}` : ' · Markt'}
                   </div>
                 </div>
+                <div className="text-right shrink-0">
+                  <div className="px-2 py-1 bg-purple-500 text-black text-[12px] font-black tabular-nums leading-none">
+                    {formatMoneyShort(buy.price)}
+                  </div>
+                  {buy.dateLabel && (
+                    <div className="text-[9px] font-bold text-purple-300/80 mt-1 tabular-nums">
+                      {buy.dateLabel}
+                    </div>
+                  )}
+                </div>
               </div>
+            </div>
+          </Motion.div>
+        ) : (
+          <div className="text-center text-xs text-[#8b92a5]">Keine Kaufdaten vorhanden.</div>
+        )}
 
-              <div className="flex items-center justify-between bg-purple-500 text-black px-4 py-2">
-                <span className="text-[10px] font-black uppercase tracking-[0.22em]">ABLÖSESUMME</span>
-                <span className="text-lg font-black tabular-nums">{formatMoneyShort(buy.price)}</span>
-              </div>
-            </Motion.div>
+        {/* 2. Top 3 Profit-Trades (womit am meisten verdient wurde) */}
+        {topTrades.length > 0 && (
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <span className="text-[9px] font-black uppercase tracking-[0.2em] text-emerald-300">
+                TOP-TRADES · AM MEISTEN VERDIENT
+              </span>
+              <span className="text-[9px] font-bold uppercase tracking-wider text-white/45">
+                Kauf → Verkauf/MW
+              </span>
+            </div>
+
+            <div className="space-y-1.5">
+              {topTrades.map((trade, idx) => (
+                <Motion.div
+                  key={`${trade.playerId}-${idx}`}
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.16 + idx * 0.09, duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <ChamferCard
+                    cut={6}
+                    border={idx === 0 ? 'rgba(52,211,153,0.55)' : 'rgba(255,255,255,0.12)'}
+                    bg={idx === 0 ? 'rgba(12, 26, 24, 0.92)' : 'rgba(17, 15, 29, 0.9)'}
+                    className="px-2.5 py-2"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`text-[11px] font-black tabular-nums w-4 text-center shrink-0 ${
+                          idx === 0 ? 'text-emerald-300' : 'text-white/50'
+                        }`}
+                      >
+                        #{idx + 1}
+                      </span>
+                      <PlayerPortrait
+                        imagePath={trade.imagePath}
+                        name={trade.playerName}
+                        size={34}
+                        borderColor={idx === 0 ? '#34d399' : 'rgba(255,255,255,0.22)'}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-[12.5px] font-black text-white truncate leading-tight">
+                            {trade.playerName}
+                          </span>
+                          {trade.type === 'open' && (
+                            <span className="text-[8px] font-black uppercase tracking-wider px-1 py-0.5 rounded bg-white/10 text-blue-200 shrink-0">
+                              Kader
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[10px] font-bold text-[#9aa1b3] tabular-nums truncate mt-0.5">
+                          {formatMoneyShort(trade.buyPrice).replace(' €', '')} → {formatMoneyShort(trade.sellPrice).replace(' €', '')}
+                        </div>
+                      </div>
+                      <span className="px-2 py-1 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-[12px] font-black tabular-nums shrink-0 leading-none">
+                        {formatMoneyShort(trade.profit, { signed: true })}
+                      </span>
+                    </div>
+                  </ChamferCard>
+                </Motion.div>
+              ))}
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className="my-auto text-center text-sm text-[#8b92a5]">Keine Kaufdaten vorhanden.</div>
-      )}
+        )}
+      </div>
 
-      <div className="relative z-10 grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center">
+      <div className="relative z-10 grid grid-cols-3 gap-2 pt-2.5 border-t border-white/10 text-center">
         <div>
-          <div className="text-base font-black text-white tabular-nums">{tr.goodExitRatePct != null ? `${tr.goodExitRatePct}%` : '—'}</div>
+          <div className="text-sm sm:text-base font-black text-white tabular-nums">{tr.goodExitRatePct != null ? `${tr.goodExitRatePct}%` : '—'}</div>
           <div className="text-[9px] font-black uppercase tracking-wider text-[#8b92a5]">Gute Exits</div>
         </div>
         <div>
-          <div className="text-base font-black text-white tabular-nums">{tr.completedTrades}</div>
+          <div className="text-sm sm:text-base font-black text-white tabular-nums">{tr.completedTrades}</div>
           <div className="text-[9px] font-black uppercase tracking-wider text-[#8b92a5]">Trades</div>
         </div>
         <div>
-          <div className="text-base font-black text-purple-300 truncate">
+          <div className="text-sm sm:text-base font-black text-purple-300 truncate">
             {tr.favoriteTradePartner ? tr.favoriteTradePartner.name : 'Markt'}
           </div>
           <div className="text-[9px] font-black uppercase tracking-wider text-[#8b92a5]">Top-Partner</div>
