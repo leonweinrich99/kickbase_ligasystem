@@ -2,43 +2,48 @@ import { useEffect, useState } from 'react';
 
 // Manager-Ratings fuer alle Teilnehmer (kickbaseId -> Rating-Objekt),
 // generiert von backend/scripts/calculate-ratings.js in
-// frontend/public/history/manager-ratings.json. Modul-weiter Cache wie bei
-// useManagerImages.js, damit Dashboard, UserDetail und ManagerRatingPage
-// dieselben Daten ohne doppelte Requests teilen.
-let cache = null;
-let pending = null;
+// <dataBase>/history/manager-ratings.json. Cache pro dataBase, damit Live-Saison
+// und Season-1-Archiv sauber getrennt geladen und geteilt werden.
+const cacheByBase = new Map();
+const pendingByBase = new Map();
 
-const loadRatings = () => {
-  if (cache) return Promise.resolve(cache);
-  if (!pending) {
-    pending = fetch('/history/manager-ratings.json')
+const loadRatings = (dataBase = '') => {
+  const key = dataBase || '';
+  if (cacheByBase.has(key)) return Promise.resolve(cacheByBase.get(key));
+  if (!pendingByBase.has(key)) {
+    const req = fetch(`${key}/history/manager-ratings.json`)
       .then((res) => (res.ok ? res.json() : {}))
       .then((json) => {
-        cache = json && typeof json === 'object' ? json : {};
-        return cache;
+        const val = json && typeof json === 'object' ? json : {};
+        cacheByBase.set(key, val);
+        return val;
       })
       .catch(() => {
-        cache = {};
-        return cache;
+        const val = {};
+        cacheByBase.set(key, val);
+        return val;
       });
+    pendingByBase.set(key, req);
   }
-  return pending;
+  return pendingByBase.get(key);
 };
 
-export const preloadManagerRatings = () => loadRatings();
+export const preloadManagerRatings = (dataBase = '') => loadRatings(dataBase);
 
-export const useManagerRatings = () => {
-  const [ratings, setRatings] = useState(cache || null);
+export const useManagerRatings = (dataBase = '') => {
+  const key = dataBase || '';
+  const [ratings, setRatings] = useState(() => (cacheByBase.has(key) ? cacheByBase.get(key) : null));
 
   useEffect(() => {
     let cancelled = false;
-    loadRatings().then((data) => {
+    setRatings(cacheByBase.has(key) ? cacheByBase.get(key) : null);
+    loadRatings(key).then((data) => {
       if (!cancelled) setRatings(data);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [key]);
 
   return ratings;
 };

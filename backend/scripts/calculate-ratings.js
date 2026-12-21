@@ -1092,6 +1092,21 @@ function run() {
     try { if (fs.existsSync(allPlayersPath)) players = JSON.parse(fs.readFileSync(allPlayersPath, 'utf8')); } catch (e) { console.error("No players found"); }
     try { if (fs.existsSync(dataPath)) data = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch (e) { console.error("No data found"); }
 
+    // Saison-Übergang: Solange in der neuen Saison noch kein einziger Manager Punkte
+    // gesammelt hat (alle 0 Punkte vor dem ersten neuen Spieltag), bleiben die
+    // Manager-Ratings sauber zurückgesetzt ({}), statt alte Season-1-Daten einzurechnen.
+    const allLeagueUsers = (data.leagues || []).flatMap(l => l.users || []);
+    const hasAnySeasonPoints = allLeagueUsers.some(u => {
+        const pts = parseInt(String(u.points || '0').replace(/\./g, '').replace(/[^\d-]/g, ''), 10) || 0;
+        const mdPts = parseInt(String(u.pointsMatchday || '0').replace(/\./g, '').replace(/[^\d-]/g, ''), 10) || 0;
+        return pts !== 0 || mdPts !== 0;
+    });
+    if (allLeagueUsers.length > 0 && !hasAnySeasonPoints) {
+        console.log('Neue Saison noch bei 0 Punkten – Manager-Ratings bleiben zurückgesetzt ({}).');
+        fs.writeFileSync(outputPath, '{}\n');
+        return;
+    }
+
     const playerMap = new Map();
     players.forEach(p => playerMap.set(p.i || p.id, p));
 

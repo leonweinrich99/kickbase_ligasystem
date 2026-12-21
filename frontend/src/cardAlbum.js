@@ -1,9 +1,67 @@
+import { useEffect, useMemo, useState } from 'react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { WRAPPED_CONFIG } from './wrapped/wrappedConfig';
 import { formatMoneyShort } from './wrapped/wrappedData';
 
 const ALBUM_STORAGE_PREFIX = 'kb_card_album_v1:';
+const ARCHIVED_ALBUM_CARDS_URL = '/archive/season-1-26-27/album-cards.json';
+
+let archivedAlbumCache = null;
+let archivedAlbumPending = null;
+
+export function loadArchivedAlbumCards() {
+  if (archivedAlbumCache) return Promise.resolve(archivedAlbumCache);
+  if (!archivedAlbumPending) {
+    archivedAlbumPending = fetch(ARCHIVED_ALBUM_CARDS_URL)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        archivedAlbumCache = json?.byKickbaseId && typeof json.byKickbaseId === 'object'
+          ? json.byKickbaseId
+          : {};
+        return archivedAlbumCache;
+      })
+      .catch(() => {
+        archivedAlbumCache = {};
+        return archivedAlbumCache;
+      });
+  }
+  return archivedAlbumPending;
+}
+
+export function mergeWithArchivedCards(userCards, archivedCards) {
+  const byId = new Map();
+  (Array.isArray(userCards) ? userCards : []).forEach((c) => {
+    if (c && c.id && c.rating) byId.set(c.id, c);
+  });
+  (Array.isArray(archivedCards) ? archivedCards : []).forEach((c) => {
+    if (c && c.id && c.rating && !byId.has(c.id)) byId.set(c.id, c);
+  });
+  return [...byId.values()].sort(
+    (a, b) => new Date(b.savedAt || 0).getTime() - new Date(a.savedAt || 0).getTime()
+  );
+}
+
+export function useUserAlbumCards(profile, uid, kickbaseId) {
+  const [archivedById, setArchivedById] = useState(archivedAlbumCache);
+
+  useEffect(() => {
+    if (!kickbaseId) return undefined;
+    let cancelled = false;
+    loadArchivedAlbumCards().then((map) => {
+      if (!cancelled) setArchivedById(map);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [kickbaseId]);
+
+  return useMemo(() => {
+    const base = resolveUserAlbumCards(profile, uid);
+    const archived = kickbaseId && archivedById ? (archivedById[String(kickbaseId)] || []) : [];
+    return mergeWithArchivedCards(base, archived);
+  }, [profile, uid, kickbaseId, archivedById]);
+}
 
 export function formatShortPokalLabel(pokal) {
   if (!pokal?.participated) return '—';

@@ -182,19 +182,20 @@ const RelegationColumn = ({ title, accentColor, entries, phase, routeBase = '', 
   );
 };
 
-const RelegationSection = ({ data, routeBase = '', managerRatings = null }) => {
+const RelegationSection = ({ data, dataBase = '', routeBase = '', managerRatings = null }) => {
+  const isArchive = Boolean(dataBase);
   const [pokalData, setPokalData] = useState(null);
   const [pokalLineups, setPokalLineups] = useState(null);
   const [liveScores, setLiveScores] = useState(
-    () => readCachedSnapshot('pokal_live_scores')?.[RELEGATION_MATCHDAY] || {}
+    () => (isArchive ? {} : (readCachedSnapshot('pokal_live_scores')?.[RELEGATION_MATCHDAY] || {}))
   );
   const liveFetchedRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      fetchJsonCached('/pokal-data.json').catch(() => null),
-      fetch(`/history/pokal-lineups.json?t=${Date.now()}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetchJsonCached(`${dataBase}/pokal-data.json`).catch(() => null),
+      fetch(`${dataBase}/history/pokal-lineups.json?t=${Date.now()}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]).then(([pokalJson, lineupsJson]) => {
       if (cancelled) return;
       setPokalData(pokalJson);
@@ -203,7 +204,7 @@ const RelegationSection = ({ data, routeBase = '', managerRatings = null }) => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [dataBase]);
 
   const { l1, l2, l3 } = useMemo(() => normalizeLeagueOrder(data?.leagues || []), [data]);
 

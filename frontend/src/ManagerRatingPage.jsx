@@ -181,14 +181,37 @@ const ManagerRatingPage = () => {
 
   if (!rating) {
     return (
-      <div className="min-h-screen bg-[#000000] flex flex-col justify-center items-center gap-6 p-4 text-center">
-        <div className="text-gray-400 text-lg font-bold">Noch kein Manager Rating verfügbar</div>
-        <button
-          onClick={goBack}
-          className="oct-md bg-[#171717] border border-[#2e2e2e] px-6 py-3 rounded-xl text-gray-300 hover:text-white hover:border-[#ff5c3e] transition-all"
-        >
-          {isOwnRating ? 'Zurück zum Account' : 'Zurück zum Manager'}
-        </button>
+      <div className="min-h-screen bg-[#000000] flex flex-col justify-center items-center gap-5 p-6 text-center">
+        <div className="max-w-sm space-y-2">
+          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#f0c24b]">
+            Saison 2 · Rückrunde 26/27
+          </div>
+          <div className="text-white text-xl font-black uppercase tracking-tight">
+            Ratings starten ab Spieltag 15 neu
+          </div>
+          <p className="text-xs text-[#8b92a5] leading-relaxed">
+            Die Manager-Ratings wurden für die neue Saison zurückgesetzt. Deine finale Season-1-Karte wurde automatisch in deinem Sammelalbum gesichert.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          {isOwnRating && (
+            <button
+              type="button"
+              onClick={() => navigate('/account/album')}
+              className="oct-md bg-[#f0c24b]/15 border border-[#f0c24b]/45 px-5 py-3 rounded-xl text-[#f0c24b] hover:bg-[#f0c24b]/25 text-xs font-black uppercase tracking-widest inline-flex items-center gap-2 transition-all cursor-pointer"
+            >
+              <Layers size={14} />
+              <span>Zum Sammelalbum</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={goBack}
+            className="oct-md bg-[#171717] border border-[#2e2e2e] px-5 py-3 rounded-xl text-gray-300 hover:text-white hover:border-[#ff5c3e] text-xs font-bold transition-all cursor-pointer"
+          >
+            {isOwnRating ? 'Zurück zum Account' : 'Zurück zum Manager'}
+          </button>
+        </div>
       </div>
     );
   }

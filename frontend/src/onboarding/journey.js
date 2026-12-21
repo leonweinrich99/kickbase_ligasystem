@@ -316,7 +316,7 @@ export function buildJourney(answers = {}) {
       { icon: 'account', label: 'Manager-Karte', text: 'Dein Rating, deine Saison und dein nächstes Pokal-Duell.' },
       { icon: 'reminders', label: 'Push-Alarme', text: 'Tore deiner Spieler, Kader-Alarm vor Anpfiff, neue Artikel.' },
       { icon: 'rules', label: 'Regelkataloge', text: 'Liga- und Pokal-Regeln zum Nachlesen.' },
-      { icon: 'archive', label: 'Quali-Archiv', text: 'Die Qualifikationsrunde 25/26 zum Nachstöbern.' },
+      { icon: 'archive', label: 'Archiv', text: 'Season 1 (Liga & Pokal) und Qualirunde 25/26 zum Nachstöbern.' },
     ],
   }));
   if (goal === 'member') {

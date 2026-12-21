@@ -59,7 +59,7 @@ function findPokalMatch(pokalData, matchId, name1, name2) {
   return null;
 }
 
-const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
+const PokalMatchupSection = ({ pokalMatchId, user1, user2, dataBase = '' }) => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [pokalData, setPokalData] = useState(null);
@@ -90,8 +90,8 @@ const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      fetch(`/pokal-data.json?t=${Date.now()}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      fetch(`/history/pokal-lineups.json?t=${Date.now()}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(`${dataBase}/pokal-data.json?t=${Date.now()}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(`${dataBase}/history/pokal-lineups.json?t=${Date.now()}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       loadPlayerCatalogBundle().catch(() => null),
     ]).then(([pokalJson, lineupsJson, bundle]) => {
       if (cancelled) return;
@@ -103,7 +103,7 @@ const PokalMatchupSection = ({ pokalMatchId, user1, user2 }) => {
     return () => {
       cancelled = true;
     };
-  }, [currentKey]);
+  }, [currentKey, dataBase]);
 
   const matchInfo = useMemo(
     () => findPokalMatch(pokalData, pokalMatchId, user1?.name, user2?.name),

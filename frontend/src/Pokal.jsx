@@ -1,10 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Minus, Plus, RefreshCw, RotateCcw, Trophy } from './ui/icons';
+import { collection, onSnapshot } from 'firebase/firestore';
+import { Check, Minus, Plus, RefreshCw, RotateCcw, Trophy, Sparkles } from './ui/icons';
 import logo from './assets/pokal_logo.png';
 import { markInitialDataReady } from './appLoadState';
 import { fetchJsonCached } from './appPrefetch';
+import { db } from './firebase';
+import { useAuth } from './AuthContext';
+import { buildLiveFilteredPokalPreview } from './pokalPreview';
 import ManagerAvatar from './ui/ManagerAvatar';
 import TabPageHeader from './ui/TabPageHeader';
 import { isMatchdayWindowBerlin, isPokalRoundLiveWindow } from './matchdaySchedule';
@@ -57,6 +61,12 @@ const MatchBox = ({ match, isFinal, tourTarget, leagueColors = {}, nameToId = {}
             <span className={`text-[10px] sm:text-xs font-bold truncate ${isWinner1 ? 'text-white' : 'text-gray-300'}`}>{match.p1 || '-'}</span>
             {isMember1 && <Check size={10} strokeWidth={3.5} className="text-green-500 shrink-0" />}
           </div>
+          {match.championBye && (
+            <div className="inline-flex items-center gap-0.5 text-[8px] font-black uppercase tracking-wider text-amber-300 leading-none mt-0.5">
+              <Trophy size={9} />
+              <span>Pokalsieger</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -251,16 +261,26 @@ const variants = {
   })
 };
 
-const Pokal = () => {
+const Pokal = ({
+  dataBase = '',
+  routeBase = '',
+  archiveMode = false,
+  seasonEyebrow = null,
+}) => {
+  const { isAdmin, isFirebaseConfigured } = useAuth();
   const [data, setData] = useState(null);
+  const [seasonLeagueData, setSeasonLeagueData] = useState(null);
   const [currentMatchday, setCurrentMatchday] = useState(null);
   const [leagueColors, setLeagueColors] = useState({});
   const [nameToId, setNameToId] = useState({});
   const [pokalMembers, setPokalMembers] = useState(null);
   const [liveScoresByDay, setLiveScoresByDay] = useState(
-    () => readCachedSnapshot('pokal_live_scores') || {}
+    () => (archiveMode ? {} : (readCachedSnapshot('pokal_live_scores') || {}))
   );
   const [liveLoading, setLiveLoading] = useState(false);
+  const [firestoreUsers, setFirestoreUsers] = useState(null);
+  const [useLiveAdminFilter, setUseLiveAdminFilter] = useState(true);
+  const [copiedPreview, setCopiedPreview] = useState(false);
   const liveFetchedRef = useRef(false);
   const navigate = useNavigate();
 
@@ -303,16 +323,46 @@ const Pokal = () => {
     }
   };
 
-  const roundSchedule = data?.meta?.roundSchedule || {};
+  const isPreview = !archiveMode && Boolean(data?.meta?.isPreview);
+
+  // Admin-Live-Sync für die Pokal-Vorab-Ansicht: liest die aktuellen
+  // Rückmeldungen / PayPal-Pool-Zahlungen + Neuanmeldungen direkt aus Firestore.
+  useEffect(() => {
+    if (!isPreview || !isAdmin || !isFirebaseConfigured || !db) return undefined;
+    const unsub = onSnapshot(
+      collection(db, 'users'),
+      (snap) => {
+        setFirestoreUsers(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      },
+      () => {
+        setFirestoreUsers(null);
+      }
+    );
+    return () => unsub();
+  }, [isPreview, isAdmin, isFirebaseConfigured]);
+
+  const adminLivePreview = useMemo(() => {
+    if (!isPreview || !isAdmin || !firestoreUsers || !seasonLeagueData) return null;
+    return buildLiveFilteredPokalPreview(firestoreUsers, seasonLeagueData);
+  }, [isPreview, isAdmin, firestoreUsers, seasonLeagueData]);
+
+  const baseBracketData = useMemo(() => {
+    if (isPreview && isAdmin && useLiveAdminFilter && adminLivePreview?.bracket) {
+      return adminLivePreview.bracket;
+    }
+    return data;
+  }, [isPreview, isAdmin, useLiveAdminFilter, adminLivePreview, data]);
+
+  const roundSchedule = baseBracketData?.meta?.roundSchedule || {};
 
   // Ermittelt, ob gerade eine unentschiedene Pokalrunde im Live-Fenster laeuft
   // (oder bereits vorlaeufige Punkte hat) und holt dafuer aktuelle Punkte.
   const liveRoundInfo = useMemo(() => {
-    if (!data) return null;
+    if (!baseBracketData || archiveMode || baseBracketData?.meta?.isPreview) return null;
     for (const roundName of rounds) {
-      const schedule = data?.meta?.roundSchedule?.[roundName];
+      const schedule = baseBracketData?.meta?.roundSchedule?.[roundName];
       if (!schedule?.matchday) continue;
-      const matches = getRoundMatches(data, roundName);
+      const matches = getRoundMatches(baseBracketData, roundName);
       const unresolved = matches.filter(
         (m) => !m.winner && !m.isBye && !isPlaceholderName(m.p1) && !isPlaceholderName(m.p2)
       );
@@ -323,7 +373,7 @@ const Pokal = () => {
       }
     }
     return null;
-  }, [data, currentMatchday]);
+  }, [baseBracketData, archiveMode, currentMatchday]);
 
   const fetchLivePokalScores = useCallback(async () => {
     if (!liveRoundInfo || Object.keys(nameToId).length === 0) return;
@@ -422,15 +472,15 @@ const Pokal = () => {
   }, [liveRoundInfo, nameToId, fetchLivePokalScores]);
 
   const displayData = useMemo(() => {
-    if (!data) return null;
-    if (!liveRoundInfo || !liveScoresByDay[liveRoundInfo.matchday]) return data;
+    if (!baseBracketData) return null;
+    if (!liveRoundInfo || !liveScoresByDay[liveRoundInfo.matchday]) return baseBracketData;
     const scores = liveScoresByDay[liveRoundInfo.matchday];
     const targetKeys = ROUND_MATCHES_KEYS[liveRoundInfo.roundName] || [];
-    if (targetKeys.length === 0) return data;
+    if (targetKeys.length === 0) return baseBracketData;
 
-    const next = { ...data };
+    const next = { ...baseBracketData };
     for (const key of targetKeys) {
-      next[key] = (data[key] || []).map((m) => {
+      next[key] = (baseBracketData[key] || []).map((m) => {
         if (m.winner || m.isBye || isPlaceholderName(m.p1) || isPlaceholderName(m.p2)) return m;
         const id1 = nameToId[m.p1] != null ? String(nameToId[m.p1]) : null;
         const id2 = nameToId[m.p2] != null ? String(nameToId[m.p2]) : null;
@@ -451,9 +501,9 @@ const Pokal = () => {
       });
     }
     return next;
-  }, [data, liveRoundInfo, liveScoresByDay, nameToId]);
+  }, [baseBracketData, liveRoundInfo, liveScoresByDay, nameToId]);
 
-  const currentRound = getCurrentRound(displayData || data, currentMatchday);
+  const currentRound = getCurrentRound(displayData || baseBracketData, currentMatchday);
 
   // Schiebt den horizontalen Runden-Umschalter oben zuverlässig auf die aktive
   // Runde (exaktes scrollTo statt scrollIntoView, damit auch nach dem Splash-Screen
@@ -488,53 +538,51 @@ const Pokal = () => {
   }, [activeRound, data]);
 
   useEffect(() => {
+    let cancelled = false;
     Promise.all([
-      fetchJsonCached('/pokal-data.json'),
-      fetchJsonCached('/data.json').catch(() => null),
+      fetchJsonCached(`${dataBase}/pokal-data.json`),
+      fetchJsonCached(`${dataBase}/data.json`).catch(() => null),
     ])
       .then(([pokalJson, liveJson]) => {
+        if (cancelled) return;
+        setSeasonLeagueData(liveJson);
         const mDay = liveJson?.matchday ? Number(liveJson.matchday) : null;
         if (mDay) setCurrentMatchday(mDay);
         if (liveJson?.leagues) {
           const idMap = {};
+          const colorMap = {};
           liveJson.leagues.forEach((l) => {
             l.users.forEach((u) => {
               idMap[u.name] = u.id;
+              colorMap[u.name] = l.color;
             });
           });
           setNameToId(idMap);
+          setLeagueColors(colorMap);
         }
         setData(pokalJson);
-        setActiveRound(getCurrentRound(pokalJson, mDay));
+        setActiveRound(archiveMode ? 'Finale' : getCurrentRound(pokalJson, mDay));
       })
       .catch((err) => console.error("Error loading pokal data:", err));
 
-    // Für die Farbmarkierung: Zuordnung Name -> Liga-Farbe aus dem
-    // Qualiphasen-Endstand (die Basis der Pokal-Auslosung) aufbauen.
-    fetch('/archive/quali-2025-26/data.json')
-      .then((res) => res.json())
-      .then((json) => {
-        const map = {};
-        (json.leagues || []).forEach((l) => {
-          l.users.forEach((u) => {
-            map[u.name] = l.color;
-          });
-        });
-        setLeagueColors(map);
-      })
-      .catch((err) => console.error("Error loading league color map:", err));
-
     // Für den grünen Haken: wer ist schon TATSÄCHLICH Mitglied der echten
     // Kickbase-Pokal-Liga? (siehe backend/scripts/fetch-pokal-arena.js)
-    fetch('/history/pokal-league-members.json')
-      .then((res) => res.json())
-      .then((json) => setPokalMembers(new Set(json.members || [])))
-      .catch((err) => console.error("Error loading pokal league members:", err));
-  }, []);
+    fetch(`${dataBase}/history/pokal-league-members.json`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!cancelled && json) setPokalMembers(new Set(json.members || []));
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [dataBase, archiveMode]);
 
   const handleOpenCompare = (id1, id2, matchId) => {
+    if (isPreview) return;
     const query = matchId ? `?pokalMatch=${encodeURIComponent(matchId)}` : '';
-    navigate(`/compare/${id1}/${id2}${query}`);
+    navigate(`${routeBase}/compare/${id1}/${id2}${query}`);
   };
 
   // Der Desktop-Baum ist breiter als der Bildschirm - standardmäßig aufs Finale
@@ -552,7 +600,7 @@ const Pokal = () => {
     return () => cancelAnimationFrame(raf);
   }, [data, zoomLevel]);
 
-  if (!data) {
+  if (!displayData) {
     return <div className="min-h-screen bg-[#000000]"></div>;
   }
 
@@ -563,7 +611,16 @@ const Pokal = () => {
       <TabPageHeader
         className="mb-4 sm:mb-6"
         logo={<img src={logo} alt="Kickbase Liga Logo" className="w-full h-full object-contain" />}
-        eyebrow="SAISON 26/27"
+        eyebrow={seasonEyebrow || (isPreview ? 'SAISON 2 · RÜCKRUNDE 26/27' : 'SAISON 26/27')}
+        eyebrowBadge={archiveMode ? (
+          <div className="oct-pill text-[8px] sm:text-[9px] font-semibold tracking-widest text-[#8b92a5] bg-[#1f1f1f] border border-[#2e2e2e] rounded-full px-2 py-0.5 uppercase">
+            Archiv
+          </div>
+        ) : isPreview ? (
+          <div className="oct-pill text-[8px] sm:text-[9px] font-black tracking-widest text-amber-300 bg-amber-500/15 border border-amber-400/35 rounded-full px-2 py-0.5 uppercase">
+            Vorab-Ansicht
+          </div>
+        ) : null}
         accentColor="#8b5cf6"
         title="Pokal"
         right={(
@@ -627,6 +684,100 @@ const Pokal = () => {
           </div>
         </div>
       </TabPageHeader>
+
+      {/* Vorab-Ansicht Hinweisbanner für Saison 2 (noch nicht final ausgelost) */}
+      {isPreview && (
+        <div
+          className="card-surface oct-box rounded-2xl p-4 sm:p-5 mb-5 border border-amber-400/30"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(245,158,11,0.12) 0%, rgba(18,18,24,0.94) 55%, rgba(139,92,246,0.14) 100%)',
+            '--oct-bd': 'rgba(245, 158, 11, 0.38)',
+          }}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1 min-w-0">
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-amber-300">
+                <Sparkles size={11} />
+                <span>Vorab-Ansicht · Noch nicht final ausgelost</span>
+              </div>
+              <p className="text-xs sm:text-[13px] text-gray-200 leading-relaxed">
+                Start ab <span className="font-bold text-white">BL-Spieltag 18 (23.01.2027)</span> · Runden: ST 18, 21, 25, 29 &amp; 33.
+                Setzung <span className="font-bold text-white">1. Liga 1 vs. Letzter Liga 3</span> – Titelverteidiger{' '}
+                <span className="font-bold text-amber-300">{displayData.meta?.defendingChampion || 'Ansgar Trinkmann'}</span> erhält ein Pokalsieger-Freilos.
+              </p>
+              <div className="text-[11px] text-[#9aa1b3]">
+                {displayData.meta?.participants} Teilnehmer · {displayData.meta?.byes} Freilose · {displayData.meta?.seedSource}
+              </div>
+            </div>
+            <Link
+              to="/archiv/season-1/pokal"
+              className="oct-pill shrink-0 self-start sm:self-center px-3.5 py-2 bg-[#8b5cf6]/20 hover:bg-[#8b5cf6]/30 border border-[#8b5cf6]/45 text-[10px] font-black uppercase tracking-wider text-purple-200 transition-colors"
+            >
+              Season-1-Pokal im Archiv →
+            </Link>
+          </div>
+
+          {isAdmin && adminLivePreview && (
+            <div className="mt-3.5 pt-3.5 border-t border-white/10 flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-[11px] text-gray-200">
+                  <span className="font-black uppercase tracking-wider text-purple-300 mr-1.5">Admin Live-Sync:</span>
+                  <span className="font-bold text-emerald-400">{adminLivePreview.returningCount}</span> rückgemeldet / PayPal-Pool
+                  {' · '}
+                  <span className="font-bold text-sky-400">{adminLivePreview.newApplicants.length}</span> Neuanmeldung(en)
+                  {adminLivePreview.openExistingNames.length > 0 && (
+                    <span className="text-[#8b92a5]">
+                      {' · '}noch offen: {adminLivePreview.openExistingNames.length}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => setUseLiveAdminFilter((v) => !v)}
+                    className={`oct-sm px-3 py-1.5 text-[10px] font-black uppercase tracking-wider border transition-colors cursor-pointer ${
+                      useLiveAdminFilter
+                        ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-200'
+                        : 'bg-white/5 border-white/15 text-gray-300 hover:text-white'
+                    }`}
+                  >
+                    {useLiveAdminFilter
+                      ? `Aktiv: Nur Rückgemeldete + Neu (${adminLivePreview.totalCount})`
+                      : `Auf Rückgemeldete + Neu filtern (${adminLivePreview.totalCount})`}
+                  </button>
+                  {adminLivePreview.bracket && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(JSON.stringify(adminLivePreview.bracket, null, 2))
+                          .then(() => {
+                            setCopiedPreview(true);
+                            window.setTimeout(() => setCopiedPreview(false), 2000);
+                          })
+                          .catch(() => {});
+                      }}
+                      className="oct-sm px-3 py-1.5 text-[10px] font-black uppercase tracking-wider bg-white/5 hover:bg-white/10 border border-white/15 text-gray-200 transition-colors cursor-pointer"
+                    >
+                      {copiedPreview ? 'JSON kopiert ✓' : 'JSON kopieren'}
+                    </button>
+                  )}
+                </div>
+              </div>
+              {adminLivePreview.newApplicants.length > 0 && (
+                <div className="text-[11px] text-sky-300/90">
+                  Neuanmeldungen im Baum: <span className="font-semibold text-white">{adminLivePreview.newApplicants.join(', ')}</span>
+                </div>
+              )}
+              {adminLivePreview.openExistingNames.length > 0 && (
+                <div className="text-[10px] text-[#8b92a5]">
+                  Noch nicht im PayPal-Pool/rückgemeldet: {adminLivePreview.openExistingNames.join(', ')}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Kompakte Spieltags- & Termin-Info zur aktiven Runde (mobil) */}
       {roundSchedule[activeRound] && (

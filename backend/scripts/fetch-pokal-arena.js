@@ -335,6 +335,11 @@ async function run() {
         members: Object.keys(pointsByName).sort()
     }, null, 2));
 
+    if (pokalData.meta?.isPreview) {
+        console.log('Pokal befindet sich im Vorab-Ansichts-Modus (meta.isPreview=true) – Bracket-Ergebnisse werden nicht automatisch überschrieben.');
+        return;
+    }
+
     const now = new Date();
 
     const winnerPlaceholders = buildWinnerPlaceholders(pokalData);

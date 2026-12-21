@@ -106,7 +106,7 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
   const [showAverage, setShowAverage] = useState(false);
   const [showOptimal, setShowOptimal] = useState(false);
   const [currentMatchday, setCurrentMatchday] = useState(null);
-  const managerRatings = useManagerRatings();
+  const managerRatings = useManagerRatings(mode === 'archive-season' ? dataBase : '');
   const managerRating = mode !== 'archive' ? managerRatings?.[userData?.id] : null;
 
   useEffect(() => {
@@ -255,7 +255,7 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
   // gebracht hat (Owner-Feedback 23.11.2026: "zeigt immer den alten Stand
   // von vorher mit dem Kader").
   useEffect(() => {
-    if (mode === 'archive') return;
+    if (mode !== 'live') return;
     fetch(`${dataBase}/advisor-data.json?t=${Date.now()}`)
       .then((res) => res.json())
       .then((json) => setAdvisorData(json))
@@ -321,12 +321,15 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
   const [liveLineupLoading, setLiveLineupLoading] = useState(true);
   const profileUserId = userData?.id;
   const cachedLiveProfile = useMemo(
-    () => (mode !== 'archive' && profileUserId ? readCachedSnapshot(`profile:${profileUserId}`) : null),
+    () => (mode === 'live' && profileUserId ? readCachedSnapshot(`profile:${profileUserId}`) : null),
     [mode, profileUserId]
   );
   useEffect(() => {
     let cancelled = false;
-    if (mode === 'archive') return () => { cancelled = true; };
+    if (mode !== 'live') {
+      setLiveLineupLoading(false);
+      return () => { cancelled = true; };
+    }
     if (!userData?.id) return () => { cancelled = true; };
     // Muss hier (statt in der Startelf-Anzeige abgeleitet) zurueckgesetzt
     // werden, damit beim Managerwechsel (userData.id aendert sich) wieder
@@ -336,9 +339,11 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
     setLivePrevPoints(null);
     setLiveLineupLoading(true);
     fetch('/history/manager-ratings.json')
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json() : {}))
       .then((ratings) => {
-        const leagueKey = ratings[userData.id]?.league;
+        const leagueNum = String(userData.leagueName || '').match(/\d/)?.[0];
+        const fallbackKey = leagueNum ? `L${leagueNum}` : null;
+        const leagueKey = ratings?.[userData.id]?.league || fallbackKey;
         if (!leagueKey) return null;
         return fetch(`/api/live-lineup?userId=${userData.id}&leagueKey=${leagueKey}`).then((res) => res.ok ? res.json() : null);
       })

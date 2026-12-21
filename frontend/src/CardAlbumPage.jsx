@@ -17,7 +17,7 @@ import FifaManagerCard from './ui/FifaManagerCard';
 import { ManagerCardBackFace } from './ui/InteractiveManagerCard';
 import PotyCardBackFace from './wrapped/PotyCardBackFace';
 import { WRAPPED_CONFIG, canSeeWrapped } from './wrapped/wrappedConfig';
-import { resolveUserAlbumCards } from './cardAlbum';
+import { useUserAlbumCards } from './cardAlbum';
 import archiveLogo from './assets/archive_logo.png';
 
 const swipeVariants = {
@@ -56,13 +56,10 @@ const formatSavedDate = (iso) => {
 };
 
 export default function CardAlbumPage() {
-  const { user, profile, isAdmin, isApproved, isFirebaseConfigured } = useAuth();
+  const { user, profile, isAdmin, isApproved, isFirebaseConfigured, effectiveKickbaseId } = useAuth();
   const goBack = useBackNavigation('/account');
 
-  const cards = useMemo(
-    () => resolveUserAlbumCards(profile, user?.uid),
-    [profile, user?.uid]
-  );
+  const cards = useUserAlbumCards(profile, user?.uid, effectiveKickbaseId);
 
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);

@@ -10,6 +10,7 @@
 // ============================================================================
 
 const HINRUNDE_TARGET_MATCHDAYS = 14;
+const WRAPPED_DATA_BASE = '/archive/season-1-26-27';
 
 const LEAGUE_META = {
   'LIGA 1': { short: 'L1', color: '#4ba6ff', gradient: 'from-[#4ba6ff] to-[#2563eb]' },
@@ -73,12 +74,12 @@ export function loadWrappedBundle({ forceRefresh = false } = {}) {
 
   cachedBundlePromise = (async () => {
     const [data, historyIndex, ratings, transfers, playersLite, pokal] = await Promise.all([
-      safeFetchJson('/data.json', null),
-      safeFetchJson('/history/index.json', { matchdays: [] }),
-      safeFetchJson('/history/manager-ratings.json', {}),
-      safeFetchJson('/history/transfers.json', []),
-      safeFetchJson('/history/players-lite.json', { players: {} }),
-      safeFetchJson('/pokal-data.json', null),
+      safeFetchJson(`${WRAPPED_DATA_BASE}/data.json`, null),
+      safeFetchJson(`${WRAPPED_DATA_BASE}/history/index.json`, { matchdays: [] }),
+      safeFetchJson(`${WRAPPED_DATA_BASE}/history/manager-ratings.json`, {}),
+      safeFetchJson(`${WRAPPED_DATA_BASE}/history/transfers.json`, []),
+      safeFetchJson(`${WRAPPED_DATA_BASE}/history/players-lite.json`, { players: {} }),
+      safeFetchJson(`${WRAPPED_DATA_BASE}/pokal-data.json`, null),
     ]);
 
     const rawDays = Array.isArray(historyIndex?.matchdays) ? historyIndex.matchdays : [];
@@ -88,8 +89,8 @@ export function loadWrappedBundle({ forceRefresh = false } = {}) {
       .sort((a, b) => a - b);
 
     const [spieltageList, startelfList] = await Promise.all([
-      Promise.all(matchdays.map((md) => safeFetchJson(`/history/spieltag-${md}.json`, null))),
-      Promise.all(matchdays.map((md) => safeFetchJson(`/history/startelf-md${md}.json`, null))),
+      Promise.all(matchdays.map((md) => safeFetchJson(`${WRAPPED_DATA_BASE}/history/spieltag-${md}.json`, null))),
+      Promise.all(matchdays.map((md) => safeFetchJson(`${WRAPPED_DATA_BASE}/history/startelf-md${md}.json`, null))),
     ]);
 
     const spieltageByMd = {};

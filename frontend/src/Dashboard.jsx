@@ -27,10 +27,13 @@ export const Header = ({
   onPrev,
   mode = 'live',
   routeBase = '',
+  seasonTitle = null,
+  seasonEyebrow = null,
   onOpenTrueTableInfo
 }) => {
   const isTrueTable = currentView === 'wahre-tabelle';
   const isRelegation = currentView === 'relegation';
+  const isArchiveMode = mode === 'archive' || mode === 'archive-season';
   const displayLabel = isTrueTable
     ? 'Wahre Tabelle'
     : isRelegation
@@ -40,15 +43,15 @@ export const Header = ({
   return (
     <TabPageHeader
       className="mb-4 sm:mb-6"
-      logo={<img src={mode === 'archive' ? archiveLogo : logo} alt={mode === 'archive' ? 'Quali-Archiv Logo' : 'Kickbase Liga Logo'} className="w-full h-full object-contain" />}
-      eyebrow="SAISON 26/27"
-      eyebrowBadge={mode === 'archive' ? (
+      logo={<img src={isArchiveMode ? archiveLogo : logo} alt={isArchiveMode ? 'Archiv Logo' : 'Kickbase Liga Logo'} className="w-full h-full object-contain" />}
+      eyebrow={seasonEyebrow || (mode === 'live' ? 'SAISON 2 · 26/27' : 'SAISON 25/26')}
+      eyebrowBadge={isArchiveMode ? (
         <div className="oct-pill text-[8px] sm:text-[9px] font-semibold tracking-widest text-[#8b92a5] bg-[#1f1f1f] border border-[#2e2e2e] rounded-full px-2 py-0.5 uppercase">
           Archiv
         </div>
       ) : null}
       accentColor="#ff5c3e"
-      title={mode === 'archive' ? <>Qualifikations<br />gruppe</> : 'Ligasystem'}
+      title={seasonTitle || (mode === 'archive' ? <>Qualifikations<br />gruppe</> : 'Ligasystem')}
       right={(
         <Link
           to={`${routeBase}/optimale-elf`}
@@ -235,17 +238,30 @@ const TrueTableInfoModal = ({ onClose }) => (
   </div>
 );
 
-// mode 'archive' = altes Qualigruppen-Verhalten: alle Ligen zusammen global sortieren
-//                  und dann wieder in 3 Blöcke á 9 aufteilen (so wie es zur Quali lief).
-// mode 'live'     = neues Ligasystem: jede Liga läuft komplett unabhängig, eigenes Ranking.
-const Dashboard = ({ data, relegationData = null, currentView, onNext, onPrev, prevRanks, mode = 'live', routeBase = '' }) => {
+// mode 'archive'        = altes Qualigruppen-Verhalten: alle Ligen zusammen global sortieren
+//                         und dann wieder in 3 Blöcke á 9 aufteilen (so wie es zur Quali lief).
+// mode 'archive-season' = archivierte Saison im unabhängigen Ligasystem (z.B. Season 1).
+// mode 'live'           = aktives unabhängiges Ligasystem (Season 2).
+const Dashboard = ({
+  data,
+  relegationData = null,
+  currentView,
+  onNext,
+  onPrev,
+  prevRanks,
+  mode = 'live',
+  dataBase = '',
+  routeBase = '',
+  seasonTitle = null,
+  seasonEyebrow = null,
+}) => {
   const isTrueTable = currentView === 'wahre-tabelle';
-  const isRelegation = mode === 'live' && currentView === 'relegation';
+  const isRelegation = currentView === 'relegation';
   // "Die wahre Tabelle" zeigt immer die zuletzt geladenen Gesamt-Daten - für
   // Punkte-/Sortierzwecke verhält sie sich wie die Saisonansicht.
   const isSaisonView = currentView === 'saison' || isTrueTable;
   const [isInfoOpen, setIsInfoOpen] = useState(false);
-  const allRatings = useManagerRatings();
+  const allRatings = useManagerRatings(mode === 'archive-season' ? dataBase : '');
   const managerRatings = mode !== 'archive' ? allRatings : null;
 
   const sortByView = (a, b) => {
@@ -295,12 +311,15 @@ const Dashboard = ({ data, relegationData = null, currentView, onNext, onPrev, p
         onPrev={onPrev}
         mode={mode}
         routeBase={routeBase}
+        seasonTitle={seasonTitle}
+        seasonEyebrow={seasonEyebrow}
         onOpenTrueTableInfo={() => setIsInfoOpen(true)}
       />
 
       {isRelegation ? (
         <RelegationSection
           data={relegationData || data}
+          dataBase={dataBase}
           routeBase={routeBase}
           managerRatings={managerRatings}
         />

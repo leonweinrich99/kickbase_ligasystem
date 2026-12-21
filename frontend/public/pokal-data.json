@@ -2,311 +2,327 @@
   "roundOf32Left": [
     {
       "id": "m1",
+      "p1": "Ansgar Trinkmann",
+      "p2": "Freilos",
+      "score1": null,
+      "score2": null,
+      "winner": 1,
+      "isBye": true,
+      "championBye": true
+    },
+    {
+      "id": "m2",
+      "p1": "Stomping Tantrum",
+      "p2": "thep",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
+    },
+    {
+      "id": "m3",
+      "p1": "Esel",
+      "p2": "Freilos",
+      "score1": null,
+      "score2": null,
+      "winner": 1,
+      "isBye": true,
+      "championBye": false
+    },
+    {
+      "id": "m4",
+      "p1": "leongarcon",
+      "p2": "mikiyas",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
+    },
+    {
+      "id": "m5",
       "p1": "Justin",
       "p2": "Freilos",
       "score1": null,
       "score2": null,
       "winner": 1,
-      "isBye": true
-    },
-    {
-      "id": "m2",
-      "p1": "Curl3z",
-      "p2": "Sebastian",
-      "score1": 0,
-      "score2": -627,
-      "winner": 2,
-      "walkover": true
-    },
-    {
-      "id": "m3",
-      "p1": "DeinHomieEnobi",
-      "p2": "Geißbock",
-      "score1": 1495,
-      "score2": 1289,
-      "winner": 1
-    },
-    {
-      "id": "m4",
-      "p1": "Vinnie JR",
-      "p2": "Freilos",
-      "score1": null,
-      "score2": null,
-      "winner": 1,
-      "isBye": true
-    },
-    {
-      "id": "m5",
-      "p1": "Leon Weinrich",
-      "p2": "Fynn",
-      "score1": 1238,
-      "score2": 1230,
-      "winner": 1
+      "isBye": true,
+      "championBye": false
     },
     {
       "id": "m6",
-      "p1": "Wat Mamba",
-      "p2": "casper",
+      "p1": "Mo6",
+      "p2": "Marci",
       "score1": 0,
-      "score2": 1365,
-      "winner": 2,
-      "walkover": true
+      "score2": 0,
+      "winner": null
     },
     {
       "id": "m7",
-      "p1": "Blake",
+      "p1": "DeinHomieEnobi",
       "p2": "Freilos",
       "score1": null,
       "score2": null,
       "winner": 1,
-      "isBye": true
+      "isBye": true,
+      "championBye": false
     },
     {
       "id": "m8",
-      "p1": "leongarcon",
-      "p2": "Marci",
-      "score1": 1198,
-      "score2": 1078,
-      "winner": 1
+      "p1": "Wat Mamba",
+      "p2": "kushler",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     }
   ],
   "roundOf32Right": [
     {
       "id": "m9",
-      "p1": "JulianD47",
-      "p2": "kushler",
-      "score1": 1318,
+      "p1": "Curl3z",
+      "p2": "KönigMichi",
+      "score1": 0,
       "score2": 0,
-      "winner": 1
+      "winner": null
     },
     {
       "id": "m10",
-      "p1": "Esel",
+      "p1": "Vinnie JR",
       "p2": "Freilos",
       "score1": null,
       "score2": null,
       "winner": 1,
-      "isBye": true
+      "isBye": true,
+      "championBye": false
     },
     {
       "id": "m11",
-      "p1": "Ansgar Trinkmann",
-      "p2": "KönigMichi",
-      "score1": 1479,
-      "score2": 951,
-      "winner": 1
+      "p1": "J0tt",
+      "p2": "Sebastian",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     },
     {
       "id": "m12",
-      "p1": "J0tt",
-      "p2": "Flocke",
-      "score1": 1418,
-      "score2": 0,
-      "winner": 1
+      "p1": "Blake",
+      "p2": "Freilos",
+      "score1": null,
+      "score2": null,
+      "winner": 1,
+      "isBye": true,
+      "championBye": false
     },
     {
       "id": "m13",
-      "p1": "Mo6",
-      "p2": "tjalf",
-      "score1": 1368,
-      "score2": 1292,
-      "winner": 1
+      "p1": "franzi__j",
+      "p2": "AchtSieben",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     },
     {
       "id": "m14",
-      "p1": "thep",
-      "p2": "Puliester",
-      "score1": 0,
-      "score2": 1398,
-      "winner": 2,
-      "walkover": true
+      "p1": "Leon Weinrich",
+      "p2": "Freilos",
+      "score1": null,
+      "score2": null,
+      "winner": 1,
+      "isBye": true,
+      "championBye": false
     },
     {
       "id": "m15",
-      "p1": "AchtSieben",
-      "p2": "franzi__j",
-      "score1": 1173,
-      "score2": 894,
-      "winner": 1
+      "p1": "JulianD47",
+      "p2": "Puliester",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     },
     {
       "id": "m16",
-      "p1": "Stomping Tantrum",
-      "p2": "CarlCarlsenCarlsen",
-      "score1": 1027,
+      "p1": "Geißbock",
+      "p2": "casper",
+      "score1": 0,
       "score2": 0,
-      "winner": 1,
-      "walkover": true
+      "winner": null
     }
   ],
   "roundOf16Left": [
     {
       "id": "m17",
-      "p1": "Justin",
-      "p2": "Sebastian",
-      "score1": 1265,
-      "score2": 1028,
-      "winner": 1
+      "p1": "Ansgar Trinkmann",
+      "p2": "Sieger SF2",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     },
     {
       "id": "m18",
-      "p1": "DeinHomieEnobi",
-      "p2": "Vinnie JR",
-      "score1": 1347,
-      "score2": -236,
-      "winner": 1
+      "p1": "Esel",
+      "p2": "Sieger SF4",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     },
     {
       "id": "m19",
-      "p1": "Leon Weinrich",
-      "p2": "casper",
-      "score1": 1028,
-      "score2": 1329,
-      "winner": 2
+      "p1": "Justin",
+      "p2": "Sieger SF6",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     },
     {
       "id": "m20",
-      "p1": "Blake",
-      "p2": "leongarcon",
-      "score1": 1443,
-      "score2": 1400,
-      "winner": 1
+      "p1": "DeinHomieEnobi",
+      "p2": "Sieger SF8",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     }
   ],
   "roundOf16Right": [
     {
       "id": "m21",
-      "p1": "JulianD47",
-      "p2": "Esel",
-      "score1": 1246,
-      "score2": 1497,
-      "winner": 2
+      "p1": "Sieger SF9",
+      "p2": "Vinnie JR",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     },
     {
       "id": "m22",
-      "p1": "Ansgar Trinkmann",
-      "p2": "J0tt",
-      "score1": 1192,
-      "score2": 909,
-      "winner": 1
+      "p1": "Sieger SF11",
+      "p2": "Blake",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     },
     {
       "id": "m23",
-      "p1": "Mo6",
-      "p2": "Puliester",
+      "p1": "Sieger SF13",
+      "p2": "Leon Weinrich",
       "score1": 0,
-      "score2": 1344,
-      "winner": 2,
-      "walkover": true
+      "score2": 0,
+      "winner": null
     },
     {
       "id": "m24",
-      "p1": "AchtSieben",
-      "p2": "Stomping Tantrum",
-      "score1": 982,
-      "score2": 828,
-      "winner": 1
+      "p1": "Sieger SF15",
+      "p2": "Sieger SF16",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     }
   ],
   "quarterFinalsLeft": [
     {
       "id": "m25",
-      "p1": "Justin",
-      "p2": "DeinHomieEnobi",
-      "score1": 1796,
-      "score2": 1310,
-      "winner": 1
+      "p1": "Sieger AF1",
+      "p2": "Sieger AF2",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     },
     {
       "id": "m26",
-      "p1": "casper",
-      "p2": "Blake",
-      "score1": 1570,
-      "score2": 1458,
-      "winner": 1
+      "p1": "Sieger AF3",
+      "p2": "Sieger AF4",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     }
   ],
   "quarterFinalsRight": [
     {
       "id": "m27",
-      "p1": "Esel",
-      "p2": "Ansgar Trinkmann",
-      "score1": 1410,
-      "score2": 1666,
-      "winner": 2
+      "p1": "Sieger AF5",
+      "p2": "Sieger AF6",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     },
     {
       "id": "m28",
-      "p1": "Puliester",
-      "p2": "AchtSieben",
-      "score1": 1451,
+      "p1": "Sieger AF7",
+      "p2": "Sieger AF8",
+      "score1": 0,
       "score2": 0,
-      "winner": 1
+      "winner": null
     }
   ],
   "semiFinalsLeft": [
     {
       "id": "m29",
-      "p1": "Justin",
-      "p2": "casper",
-      "score1": 1401,
-      "score2": 1449,
-      "winner": 2
+      "p1": "Sieger VF1",
+      "p2": "Sieger VF2",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     }
   ],
   "semiFinalsRight": [
     {
       "id": "m30",
-      "p1": "Ansgar Trinkmann",
-      "p2": "Puliester",
-      "score1": 1518,
-      "score2": 708,
-      "winner": 1
+      "p1": "Sieger VF3",
+      "p2": "Sieger VF4",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     }
   ],
   "final": [
     {
       "id": "m31",
-      "p1": "casper",
-      "p2": "Ansgar Trinkmann",
-      "score1": 1679,
-      "score2": 1737,
-      "winner": 2
+      "p1": "Sieger HF1",
+      "p2": "Sieger HF2",
+      "score1": 0,
+      "score2": 0,
+      "winner": null
     }
   ],
   "meta": {
-    "generatedAt": "2026-07-23T12:32:06.174Z",
-    "participants": 28,
-    "byes": 4,
-    "seedSource": "Qualifikationsrunde 25/26 (Gesamtwertung)",
-    "manualEdits": [
-      "tjalf (Liga 3, kein Teil der Quali 25/26) nachträglich gegen das Freilos des schwächsten seinerzeitigen Freilos-Rangs (Mo6, Rang 5) gesetzt - m13 dadurch von Freilos zu echter Partie, m23 (Achtelfinale) entsprechend auf 'Sieger SF13' statt 'Mo6' korrigiert."
+    "generatedAt": "2026-12-21T23:59:39.917Z",
+    "seasonId": "season-2-26-27",
+    "seasonLabel": "Saison 2 · Rückrunde 26/27",
+    "isPreview": true,
+    "previewNote": "Vorab-Ansicht – noch nicht final ausgelost (Stand: Rückkehrer aus Season 1; Rückmeldungen, PayPal-Pool & Neuanmeldungen werden vor finaler Auslosung ergänzt).",
+    "participants": 25,
+    "byes": 7,
+    "defendingChampion": "Ansgar Trinkmann",
+    "byePlayers": [
+      "Ansgar Trinkmann",
+      "Esel",
+      "Justin",
+      "DeinHomieEnobi",
+      "Vinnie JR",
+      "Blake",
+      "Leon Weinrich"
     ],
+    "seedSource": "Saison-2-Ligenzuordnung (L1 #1 → L3 Letzter · Pokalsieger mit Freilos)",
     "roundSchedule": {
       "Sechzehntelfinale": {
-        "matchday": 5,
-        "date": "10.10.2026",
-        "highlight": "Köln - Gladbach"
+        "matchday": 18,
+        "date": "23.01.2027",
+        "highlight": "Stuttgart – Bayern"
       },
       "Achtelfinale": {
-        "matchday": 8,
-        "date": "31.10.2026",
-        "highlight": "Bayern - Dortmund"
+        "matchday": 21,
+        "date": "13.02.2027",
+        "highlight": "Dortmund – Stuttgart"
       },
       "Viertelfinale": {
-        "matchday": 10,
-        "date": "21.11.2026",
-        "highlight": "Bremen - Hamburg"
+        "matchday": 25,
+        "date": "06.03.2027",
+        "highlight": "Dortmund – Bayern"
       },
       "Halbfinale": {
-        "matchday": 12,
-        "date": "05.12.2026",
-        "highlight": "Schalke - Dortmund"
+        "matchday": 29,
+        "date": "10.04.2027",
+        "highlight": "Dortmund – Schalke"
       },
       "Finale": {
-        "matchday": 14,
-        "date": "19.12.2026",
-        "highlight": "Hinrunden-Finale"
+        "matchday": 33,
+        "date": "15.05.2027",
+        "highlight": "Leverkusen – Bayern"
       }
     }
   }

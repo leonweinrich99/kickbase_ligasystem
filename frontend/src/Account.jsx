@@ -18,7 +18,7 @@ import EntryFeeCard from './EntryFeeCard';
 import { ENTRY_FEE_CONFIG, getEntryFeeStatus, isEntryFeeExcluded } from './entryFeeConfig';
 import TabPageHeader from './ui/TabPageHeader';
 import { WRAPPED_CONFIG, canSeeWrapped } from './wrapped/wrappedConfig';
-import { resolveUserAlbumCards } from './cardAlbum';
+import { useUserAlbumCards } from './cardAlbum';
 
 const BentoTile = ({ to, image, label, subtitle, accentBorder }) => (
   <Link
@@ -69,7 +69,7 @@ const Account = () => {
     getEntryFeeStatus(profile) === 'confirmed'
   );
   const showWrappedTile = canSeeWrapped({ isAdmin, isApproved, isFirebaseConfigured });
-  const savedAlbumCards = resolveUserAlbumCards(profile, user?.uid);
+  const savedAlbumCards = useUserAlbumCards(profile, user?.uid, effectiveKickbaseId);
   const showAlbumTile = showWrappedTile || savedAlbumCards.length > 0;
 
   useEffect(() => {
@@ -174,7 +174,7 @@ const Account = () => {
           <div className="grid grid-cols-2 gap-2.5">
             <BentoTile to="/rules" image={rulesLogo} label="Regelkatalog" subtitle="Liga-Regeln" />
             <BentoTile to="/pokal-rules" image={pokalLogo} label="Pokal-Regeln" subtitle="Modus & Ablauf" />
-            <BentoTile to="/archiv" image={archiveLogo} label="Quali-Archiv" subtitle="Saison 25/26" />
+            <BentoTile to="/archiv" image={archiveLogo} label="Archiv" subtitle="Season 1 & Quali" />
             <BentoTile to="/account/reminders" image={remindersLogo} label="Push-Alarme" subtitle="Erinnerungen" />
             {showAlbumTile && (
               <Link

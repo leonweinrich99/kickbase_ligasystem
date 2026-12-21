@@ -110,7 +110,14 @@ const insertRelegationView = (numericDays) => {
 // und kann sowohl auf die LIVE-Daten (dataBase="") als auch auf ARCHIVIERTE Daten
 // (dataBase="/archive/...") zeigen. routeBase sorgt dafür, dass interne Links
 // (z.B. /user/:id) im richtigen Teilbaum bleiben ("" für live, "/archiv" fürs Archiv).
-const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
+const SeasonView = ({
+  dataBase = '',
+  routeBase = '',
+  mode = 'live',
+  showRelegation = false,
+  seasonTitle = null,
+  seasonEyebrow = null,
+}) => {
   const [data, setData] = useState(null);
   const [latestSeasonData, setLatestSeasonData] = useState(null);
   const [latestMatchday, setLatestMatchday] = useState(null);
@@ -243,7 +250,7 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
 
         const historyDays = (index.matchdays || []).map(Number);
         const numericDays = [...new Set([...historyDays.filter(m => m !== mDay), mDay])].sort((a, b) => a - b);
-        const uniqueViews = mode === 'live'
+        const uniqueViews = showRelegation
           ? [...insertRelegationView(numericDays), 'saison']
           : [...numericDays, 'saison'];
         setAvailableViews(uniqueViews);
@@ -293,7 +300,7 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
     setAvailableViews((prev) => {
       if (prev.includes(liveMd)) return prev;
       const numericDays = [...prev.filter((v) => typeof v === 'number'), liveMd].sort((a, b) => a - b);
-      const next = mode === 'live'
+      const next = showRelegation
         ? [...insertRelegationView(numericDays), 'saison']
         : [...numericDays, 'saison'];
       if (!userChangedViewRef.current) {
@@ -345,7 +352,9 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
   // Klick-Stopp direkt im bestehenden Spieltag-Umschalter (nach "Gesamt"),
   // kein eigenes UI-Element. Sie zeigt immer die aktuell geladenen
   // Gesamt-Daten als eine gemeinsame Tabelle über alle Ligen.
-  const extendedViews = mode === 'live' ? [...availableViews, 'wahre-tabelle'] : availableViews;
+  const extendedViews = (mode === 'live' || mode === 'archive-season')
+    ? [...availableViews, 'wahre-tabelle']
+    : availableViews;
   const activeView = extendedViews[currentViewIndex];
 
   const navigate = (dir) => {
@@ -394,7 +403,10 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
         onPrev={() => navigate(-1)}
         prevRanks={prevRanks}
         mode={mode}
+        dataBase={dataBase}
         routeBase={routeBase}
+        seasonTitle={seasonTitle}
+        seasonEyebrow={seasonEyebrow}
       />
     )
     : <div className="min-h-screen bg-[#000000]"></div>;
@@ -411,7 +423,7 @@ const SeasonView = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
         </Routes>
       </div>
 
-      {mode === 'archive' && (
+      {(mode === 'archive' || mode === 'archive-season') && (
         <div className="pt-10 pb-6 flex justify-center">
           <Link to="/" className="text-[10px] uppercase tracking-widest font-bold text-[#555] hover:text-[#ff5c3e] transition-colors">
             Zurück zum Ligasystem

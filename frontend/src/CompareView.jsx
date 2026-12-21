@@ -33,8 +33,10 @@ const parsePoints = (val) => {
 const CompareView = ({ dataBase = '', routeBase = '' }) => {
   const { id1, id2 } = useParams();
   const [searchParams] = useSearchParams();
-  const pokalMatchId = !dataBase ? searchParams.get('pokalMatch') : null;
-  const goBack = useBackNavigation(pokalMatchId ? '/pokal' : (routeBase || '/'));
+  const pokalMatchId = searchParams.get('pokalMatch');
+  const goBack = useBackNavigation(
+    pokalMatchId ? (routeBase ? `${routeBase}/pokal` : '/pokal') : (routeBase || '/')
+  );
 
   const [user1, setUser1] = useState(null);
   const [user2, setUser2] = useState(null);
@@ -236,6 +238,7 @@ const CompareView = ({ dataBase = '', routeBase = '' }) => {
           pokalMatchId={pokalMatchId}
           user1={user1}
           user2={user2}
+          dataBase={dataBase}
         />
       ) : (
         <div className="flex items-center justify-between mb-8 sm:mb-10 gap-2 sm:gap-6">

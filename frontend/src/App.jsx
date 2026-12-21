@@ -125,6 +125,7 @@ const FeedArticlePage = lazyWithRetry(() => import('./FeedArticlePage'));
 const WeeklyArticlePage = lazyWithRetry(() => import('./WeeklyArticlePage'));
 const Reminders = lazyWithRetry(() => import('./Reminders'));
 const CardAlbumPage = lazyWithRetry(() => import('./CardAlbumPage'));
+const ArchiveHub = lazyWithRetry(() => import('./ArchiveHub'));
 
 const RouteFallback = () => <div className="min-h-screen bg-[#000000]" />;
 
@@ -201,11 +202,8 @@ function App() {
                     <Route path="/account/reminders" element={<Reminders />} />
                     <Route path="/account/album" element={<CardAlbumPage />} />
 
-                    {/* Archiv: eingefrorener Stand der Qualifikationsrunde 25/26 (nur Lesezugriff) */}
-                    <Route
-                      path="/archiv/*"
-                      element={<SeasonView dataBase="/archive/quali-2025-26" routeBase="/archiv" mode="archive" />}
-                    />
+                    {/* Archiv: Season 1 (Liga, Relegation & Pokal) sowie Qualifikationsrunde 25/26 */}
+                    <Route path="/archiv/*" element={<ArchiveHub />} />
 
                     {/* Live: neues, unabhängiges Ligasystem 26/27 */}
                     <Route

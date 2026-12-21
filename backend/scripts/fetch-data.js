@@ -8,6 +8,17 @@ async function run() {
     const dataPath = path.join(__dirname, '../../frontend/public/data.json');
     const historyDir = path.join(__dirname, '../../frontend/public/history');
     const indexPropsPath = path.join(historyDir, 'index.json');
+    const seasonConfigPath = path.join(__dirname, '../season-config.json');
+
+    let minMatchday = 1;
+    if (fs.existsSync(seasonConfigPath)) {
+        try {
+            const cfg = JSON.parse(fs.readFileSync(seasonConfigPath, 'utf8'));
+            if (Number(cfg?.minMatchday) > 1) minMatchday = Number(cfg.minMatchday);
+        } catch (e) {
+            console.warn('Konnte season-config.json nicht lesen:', e.message);
+        }
+    }
     
     // 1. Rohdaten abrufen (3 unabhängige Ligen, EIN Account)
     const rawResults = await fetchRawIndependentLeagues();
@@ -18,6 +29,11 @@ async function run() {
         if (res && res.matchday > currentMatchday) currentMatchday = res.matchday;
     }
     console.log(`Current Matchday identified: ${currentMatchday}`);
+
+    if (currentMatchday < minMatchday) {
+        console.log(`Kickbase meldet noch Spieltag ${currentMatchday} (< Saison-Start ST ${minMatchday}) – aktuelle Saison-Daten bleiben unverändert.`);
+        process.exit(0);
+    }
 
     // 3. Vorherigen Spieltag-Snapshot suchen für Differenz-Berechnung
     let previousData = null;

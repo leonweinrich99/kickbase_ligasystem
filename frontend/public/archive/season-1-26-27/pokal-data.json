@@ -1,0 +1,314 @@
+{
+  "roundOf32Left": [
+    {
+      "id": "m1",
+      "p1": "Justin",
+      "p2": "Freilos",
+      "score1": null,
+      "score2": null,
+      "winner": 1,
+      "isBye": true
+    },
+    {
+      "id": "m2",
+      "p1": "Curl3z",
+      "p2": "Sebastian",
+      "score1": 0,
+      "score2": -627,
+      "winner": 2,
+      "walkover": true
+    },
+    {
+      "id": "m3",
+      "p1": "DeinHomieEnobi",
+      "p2": "Geißbock",
+      "score1": 1495,
+      "score2": 1289,
+      "winner": 1
+    },
+    {
+      "id": "m4",
+      "p1": "Vinnie JR",
+      "p2": "Freilos",
+      "score1": null,
+      "score2": null,
+      "winner": 1,
+      "isBye": true
+    },
+    {
+      "id": "m5",
+      "p1": "Leon Weinrich",
+      "p2": "Fynn",
+      "score1": 1238,
+      "score2": 1230,
+      "winner": 1
+    },
+    {
+      "id": "m6",
+      "p1": "Wat Mamba",
+      "p2": "casper",
+      "score1": 0,
+      "score2": 1365,
+      "winner": 2,
+      "walkover": true
+    },
+    {
+      "id": "m7",
+      "p1": "Blake",
+      "p2": "Freilos",
+      "score1": null,
+      "score2": null,
+      "winner": 1,
+      "isBye": true
+    },
+    {
+      "id": "m8",
+      "p1": "leongarcon",
+      "p2": "Marci",
+      "score1": 1198,
+      "score2": 1078,
+      "winner": 1
+    }
+  ],
+  "roundOf32Right": [
+    {
+      "id": "m9",
+      "p1": "JulianD47",
+      "p2": "kushler",
+      "score1": 1318,
+      "score2": 0,
+      "winner": 1
+    },
+    {
+      "id": "m10",
+      "p1": "Esel",
+      "p2": "Freilos",
+      "score1": null,
+      "score2": null,
+      "winner": 1,
+      "isBye": true
+    },
+    {
+      "id": "m11",
+      "p1": "Ansgar Trinkmann",
+      "p2": "KönigMichi",
+      "score1": 1479,
+      "score2": 951,
+      "winner": 1
+    },
+    {
+      "id": "m12",
+      "p1": "J0tt",
+      "p2": "Flocke",
+      "score1": 1418,
+      "score2": 0,
+      "winner": 1
+    },
+    {
+      "id": "m13",
+      "p1": "Mo6",
+      "p2": "tjalf",
+      "score1": 1368,
+      "score2": 1292,
+      "winner": 1
+    },
+    {
+      "id": "m14",
+      "p1": "thep",
+      "p2": "Puliester",
+      "score1": 0,
+      "score2": 1398,
+      "winner": 2,
+      "walkover": true
+    },
+    {
+      "id": "m15",
+      "p1": "AchtSieben",
+      "p2": "franzi__j",
+      "score1": 1173,
+      "score2": 894,
+      "winner": 1
+    },
+    {
+      "id": "m16",
+      "p1": "Stomping Tantrum",
+      "p2": "CarlCarlsenCarlsen",
+      "score1": 1027,
+      "score2": 0,
+      "winner": 1,
+      "walkover": true
+    }
+  ],
+  "roundOf16Left": [
+    {
+      "id": "m17",
+      "p1": "Justin",
+      "p2": "Sebastian",
+      "score1": 1265,
+      "score2": 1028,
+      "winner": 1
+    },
+    {
+      "id": "m18",
+      "p1": "DeinHomieEnobi",
+      "p2": "Vinnie JR",
+      "score1": 1347,
+      "score2": -236,
+      "winner": 1
+    },
+    {
+      "id": "m19",
+      "p1": "Leon Weinrich",
+      "p2": "casper",
+      "score1": 1028,
+      "score2": 1329,
+      "winner": 2
+    },
+    {
+      "id": "m20",
+      "p1": "Blake",
+      "p2": "leongarcon",
+      "score1": 1443,
+      "score2": 1400,
+      "winner": 1
+    }
+  ],
+  "roundOf16Right": [
+    {
+      "id": "m21",
+      "p1": "JulianD47",
+      "p2": "Esel",
+      "score1": 1246,
+      "score2": 1497,
+      "winner": 2
+    },
+    {
+      "id": "m22",
+      "p1": "Ansgar Trinkmann",
+      "p2": "J0tt",
+      "score1": 1192,
+      "score2": 909,
+      "winner": 1
+    },
+    {
+      "id": "m23",
+      "p1": "Mo6",
+      "p2": "Puliester",
+      "score1": 0,
+      "score2": 1344,
+      "winner": 2,
+      "walkover": true
+    },
+    {
+      "id": "m24",
+      "p1": "AchtSieben",
+      "p2": "Stomping Tantrum",
+      "score1": 982,
+      "score2": 828,
+      "winner": 1
+    }
+  ],
+  "quarterFinalsLeft": [
+    {
+      "id": "m25",
+      "p1": "Justin",
+      "p2": "DeinHomieEnobi",
+      "score1": 1796,
+      "score2": 1310,
+      "winner": 1
+    },
+    {
+      "id": "m26",
+      "p1": "casper",
+      "p2": "Blake",
+      "score1": 1570,
+      "score2": 1458,
+      "winner": 1
+    }
+  ],
+  "quarterFinalsRight": [
+    {
+      "id": "m27",
+      "p1": "Esel",
+      "p2": "Ansgar Trinkmann",
+      "score1": 1410,
+      "score2": 1666,
+      "winner": 2
+    },
+    {
+      "id": "m28",
+      "p1": "Puliester",
+      "p2": "AchtSieben",
+      "score1": 1451,
+      "score2": 0,
+      "winner": 1
+    }
+  ],
+  "semiFinalsLeft": [
+    {
+      "id": "m29",
+      "p1": "Justin",
+      "p2": "casper",
+      "score1": 1401,
+      "score2": 1449,
+      "winner": 2
+    }
+  ],
+  "semiFinalsRight": [
+    {
+      "id": "m30",
+      "p1": "Ansgar Trinkmann",
+      "p2": "Puliester",
+      "score1": 1518,
+      "score2": 708,
+      "winner": 1
+    }
+  ],
+  "final": [
+    {
+      "id": "m31",
+      "p1": "casper",
+      "p2": "Ansgar Trinkmann",
+      "score1": 1679,
+      "score2": 1737,
+      "winner": 2,
+      "provisional": false
+    }
+  ],
+  "meta": {
+    "generatedAt": "2026-07-23T12:32:06.174Z",
+    "participants": 28,
+    "byes": 4,
+    "seedSource": "Qualifikationsrunde 25/26 (Gesamtwertung)",
+    "manualEdits": [
+      "tjalf (Liga 3, kein Teil der Quali 25/26) nachträglich gegen das Freilos des schwächsten seinerzeitigen Freilos-Rangs (Mo6, Rang 5) gesetzt - m13 dadurch von Freilos zu echter Partie, m23 (Achtelfinale) entsprechend auf 'Sieger SF13' statt 'Mo6' korrigiert."
+    ],
+    "roundSchedule": {
+      "Sechzehntelfinale": {
+        "matchday": 5,
+        "date": "10.10.2026",
+        "highlight": "Köln - Gladbach"
+      },
+      "Achtelfinale": {
+        "matchday": 8,
+        "date": "31.10.2026",
+        "highlight": "Bayern - Dortmund"
+      },
+      "Viertelfinale": {
+        "matchday": 10,
+        "date": "21.11.2026",
+        "highlight": "Bremen - Hamburg"
+      },
+      "Halbfinale": {
+        "matchday": 12,
+        "date": "05.12.2026",
+        "highlight": "Schalke - Dortmund"
+      },
+      "Finale": {
+        "matchday": 14,
+        "date": "19.12.2026",
+        "highlight": "Hinrunden-Finale"
+      }
+    }
+  }
+}
