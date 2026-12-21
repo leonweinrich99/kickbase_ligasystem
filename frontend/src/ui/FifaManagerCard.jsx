@@ -130,7 +130,8 @@ const PrismHexBallGlyph = ({ cx, cy, color }) => (
   </g>
 );
 
-export default function FifaManagerCard({ rating, photoURL }) {
+export default function FifaManagerCard({ rating, photoURL, variant = 'default' }) {
+  const isPoty = variant === 'poty';
   const theme = TIER_THEME[rating.cardTier] || TIER_THEME.bronze;
   const uid = useId().replace(/[:]/g, '');
   const images = useManagerImages();
@@ -151,6 +152,336 @@ export default function FifaManagerCard({ rating, photoURL }) {
   const nameLength = rating.name?.length || 0;
   const nameFontSize = nameLength > 18 ? 22 : nameLength > 14 ? 29 : 34;
   const prismNameFontSize = nameLength > 18 ? 16 : nameLength > 14 ? 20 : 24;
+
+  // Exklusive "Player of the Year"-Sonderkarte (Royal Sapphire Blue + 24K Molten Gold)
+  // fuer das Hinrunde Wrapped Finale.
+  if (isPoty) {
+    return (
+      <div className="w-full flex justify-center py-2">
+        <div
+          className="relative"
+          style={{
+            width: 'min(340px, calc(100vw - 2rem))',
+            aspectRatio: `${PRISM_W} / ${PRISM_H}`,
+            filter:
+              'drop-shadow(0 0 18px rgba(245, 200, 76, 0.5)) drop-shadow(0 12px 32px rgba(29, 78, 216, 0.48))',
+          }}
+        >
+          <svg
+            viewBox={`0 0 ${PRISM_W} ${PRISM_H}`}
+            className="w-full h-full block"
+            style={{ fontFamily: "'Inter', system-ui, -apple-system, sans-serif" }}
+          >
+            <defs>
+              {/* Tiefer Royal-Sapphire-Kartenkoerper */}
+              <linearGradient id={`poty-bg-${uid}`} x1="8%" y1="0%" x2="92%" y2="100%">
+                <stop offset="0%" stopColor="#071236" />
+                <stop offset="28%" stopColor="#122d7a" />
+                <stop offset="52%" stopColor="#0a1b52" />
+                <stop offset="78%" stopColor="#173896" />
+                <stop offset="100%" stopColor="#050b24" />
+              </linearGradient>
+
+              {/* Elektrisch-blauer Spotlight hinter Portrait & Wappen */}
+              <radialGradient id={`poty-glow-${uid}`} cx="62%" cy="32%" r="54%">
+                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.62" />
+                <stop offset="45%" stopColor="#1d4ed8" stopOpacity="0.26" />
+                <stop offset="100%" stopColor="#050b24" stopOpacity="0" />
+              </radialGradient>
+
+              {/* Goldener Sonnenstrahl-Schimmer im oberen Zentrum */}
+              <radialGradient id={`poty-gold-aura-${uid}`} cx="50%" cy="22%" r="48%">
+                <stop offset="0%" stopColor="#ffe58f" stopOpacity="0.32" />
+                <stop offset="55%" stopColor="#f4c542" stopOpacity="0.09" />
+                <stop offset="100%" stopColor="#f4c542" stopOpacity="0" />
+              </radialGradient>
+
+              {/* 24K Molten-Gold-Verlauf fuer Rahmen, Score & Ornamente */}
+              <linearGradient id={`poty-gold-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#fff6c8" />
+                <stop offset="22%" stopColor="#f7cc54" />
+                <stop offset="46%" stopColor="#b97d10" />
+                <stop offset="68%" stopColor="#ffe794" />
+                <stop offset="86%" stopColor="#c88a14" />
+                <stop offset="100%" stopColor="#fff3b8" />
+              </linearGradient>
+
+              {/* Vertikaler Gold-Verlauf fuer Score-Ziffer */}
+              <linearGradient id={`poty-score-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#fff9db" />
+                <stop offset="45%" stopColor="#f8cf58" />
+                <stop offset="100%" stopColor="#c98b14" />
+              </linearGradient>
+
+              {/* Dunkles Royal-Gold-Namensband */}
+              <linearGradient id={`poty-band-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#07102e" />
+                <stop offset="22%" stopColor="#102561" />
+                <stop offset="50%" stopColor="#173380" />
+                <stop offset="78%" stopColor="#102561" />
+                <stop offset="100%" stopColor="#07102e" />
+              </linearGradient>
+
+              {/* Goldener horizontaler Rahmen-Glanz */}
+              <linearGradient id={`poty-gold-h-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#9e6b0c" />
+                <stop offset="22%" stopColor="#ffe89e" />
+                <stop offset="50%" stopColor="#f5c443" />
+                <stop offset="78%" stopColor="#ffe89e" />
+                <stop offset="100%" stopColor="#9e6b0c" />
+              </linearGradient>
+
+              {/* Diagonaler holografischer Glanzstreifen */}
+              <linearGradient id={`poty-glint-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="26%" stopColor="#ffffff" stopOpacity="0" />
+                <stop offset="44%" stopColor="#93c5fd" stopOpacity="0.14" />
+                <stop offset="50%" stopColor="#fff6cc" stopOpacity="0.24" />
+                <stop offset="56%" stopColor="#60a5fa" stopOpacity="0.12" />
+                <stop offset="72%" stopColor="#ffffff" stopOpacity="0" />
+              </linearGradient>
+
+              {/* Weicher unterer Portrait-Fade ins Namensband */}
+              <linearGradient id={`poty-portrait-fade-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="68%" stopColor="#0a1847" stopOpacity="0" />
+                <stop offset="100%" stopColor="#081236" stopOpacity="0.92" />
+              </linearGradient>
+
+              {/* Subtiles Diamant-Gitter im Hintergrund */}
+              <pattern id={`poty-grid-${uid}`} width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 12 0 L 24 12 L 12 24 L 0 12 Z" fill="none" stroke="#93c5fd" strokeOpacity="0.09" strokeWidth="0.7" />
+              </pattern>
+
+              <clipPath id={`clip-poty-${uid}`}>
+                <path d={PRISM_CARD_PATH} />
+              </clipPath>
+              <clipPath id={`clip-poty-portrait-${uid}`}>
+                <path d={PRISM_PORTRAIT_PATH} />
+              </clipPath>
+            </defs>
+
+            <g clipPath={`url(#clip-poty-${uid})`}>
+              {/* 1. Grundflaeche Royal Sapphire + Spotlights */}
+              <path d={PRISM_CARD_PATH} fill={`url(#poty-bg-${uid})`} />
+              <rect x="0" y="0" width={PRISM_W} height={PRISM_H} fill={`url(#poty-glow-${uid})`} />
+              <rect x="0" y="0" width={PRISM_W} height={PRISM_H} fill={`url(#poty-gold-aura-${uid})`} />
+              <rect x="0" y="0" width={PRISM_W} height={PRISM_H} fill={`url(#poty-grid-${uid})`} />
+
+              {/* 2. Ikonische POTY/TOTY-Kristallfacetten & goldene Lichtstrahlen */}
+              <polygon points="24,24 198,24 124,248 24,174" fill="#3b82f6" opacity="0.16" />
+              <polygon points="198,24 316,24 316,204 140,248" fill="#60a5fa" opacity="0.09" />
+              <polygon points="24,296 170,248 316,296 316,466 24,466" fill="#04091e" opacity="0.44" />
+              <polygon points="24,352 170,308 316,352 316,466 24,466" fill="#1d4ed8" opacity="0.14" />
+
+              {/* Goldene Sunburst-Strahlen vom oberen Zentrum */}
+              <g opacity="0.22">
+                <polygon points="170,148 72,24 110,24" fill={`url(#poty-gold-${uid})`} />
+                <polygon points="170,148 230,24 268,24" fill={`url(#poty-gold-${uid})`} />
+                <polygon points="170,148 316,74 316,112" fill={`url(#poty-gold-${uid})`} />
+                <polygon points="170,148 24,84 24,116" fill={`url(#poty-gold-${uid})`} />
+              </g>
+
+              {/* Symmetrische goldene Seiten-Filigran-Fluegel (POTY-Signatur) */}
+              <g fill="none" stroke={`url(#poty-gold-${uid})`} strokeOpacity="0.6">
+                <polyline points="35,96 47,108 47,232 35,244" strokeWidth="1.3" />
+                <polyline points="305,96 293,108 293,232 305,244" strokeWidth="1.3" />
+                <polyline points="37,310 47,320 47,398 76,427" strokeWidth="1.2" />
+                <polyline points="303,310 293,320 293,398 264,427" strokeWidth="1.2" />
+              </g>
+
+              {/* Dezente goldene Funken/Sterne im oberen Saphir-Feld */}
+              <g fill="#fff2b2">
+                <polygon points="52,66 53.5,70 57.5,71.5 53.5,73 52,77 50.5,73 46.5,71.5 50.5,70" opacity="0.85" />
+                <polygon points="288,74 289.2,77.2 292.4,78.4 289.2,79.6 288,82.8 286.8,79.6 283.6,78.4 286.8,77.2" opacity="0.75" />
+                <polygon points="132,126 133,128.5 135.5,129.5 133,130.5 132,133 131,130.5 128.5,129.5 131,128.5" opacity="0.7" />
+                <circle cx="118" cy="68" r="1.3" opacity="0.7" />
+                <circle cx="298" cy="146" r="1.2" opacity="0.6" />
+                <circle cx="44" cy="198" r="1.4" opacity="0.6" />
+                <circle cx="136" cy="216" r="1.1" opacity="0.55" />
+                <circle cx="276" cy="414" r="1.3" opacity="0.5" />
+                <circle cx="64" cy="414" r="1.3" opacity="0.5" />
+              </g>
+
+              {/* 3. Obere POTY-Kronen-Leiste */}
+              <g>
+                <line x1="66" y1="45" x2="104" y2="45" stroke={`url(#poty-gold-h-${uid})`} strokeOpacity="0.75" strokeWidth="1" />
+                <line x1="236" y1="45" x2="274" y2="45" stroke={`url(#poty-gold-h-${uid})`} strokeOpacity="0.75" strokeWidth="1" />
+                <polygon points="109,45 112,42 115,45 112,48" fill="#ffe694" />
+                <polygon points="225,45 228,42 231,45 228,48" fill="#ffe694" />
+                <text
+                  x="170"
+                  y="45.5"
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize="8.3"
+                  fontWeight="900"
+                  letterSpacing="2.3"
+                  fill="#ffe89c"
+                >
+                  PLAYER OF THE YEAR
+                </text>
+              </g>
+
+              {/* 4. Links oben: Gesamtscore in 24K Gold + Ligasystem-Wappen */}
+              <text
+                x="88"
+                y="107"
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize="54"
+                fontWeight="900"
+                letterSpacing="-2"
+                fill="#04091e"
+                opacity="0.65"
+                transform="translate(0, 2.5)"
+              >
+                {rating.score}
+              </text>
+              <text
+                x="88"
+                y="107"
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize="54"
+                fontWeight="900"
+                letterSpacing="-2"
+                fill={`url(#poty-score-${uid})`}
+              >
+                {rating.score}
+              </text>
+              <text
+                x="88"
+                y="138"
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize="9"
+                fontWeight="900"
+                letterSpacing="2.6"
+                fill="#f4c542"
+              >
+                POTY
+              </text>
+              <line x1="60" y1="150" x2="116" y2="150" stroke={`url(#poty-gold-h-${uid})`} strokeOpacity="0.85" strokeWidth="1.2" />
+              <circle cx="88" cy="189" r="30" fill="#1d4ed8" opacity="0.22" />
+              <image href={ligaLogo} x="60" y="161" width="56" height="56" preserveAspectRatio="xMidYMid meet" />
+
+              {/* 5. Rechts oben: Manager-Portrait mit goldenem Rahmen-Akzent & weichem Verlauf */}
+              {photoUrl ? (
+                <g clipPath={`url(#clip-poty-portrait-${uid})`}>
+                  <path d={PRISM_PORTRAIT_PATH} fill="#0c1d52" opacity="0.55" />
+                  <image
+                    href={photoUrl}
+                    x="144"
+                    y="62"
+                    width="148"
+                    height="186"
+                    preserveAspectRatio="xMidYMin slice"
+                    onError={() => setPhotoFailed(true)}
+                  />
+                  <rect x="144" y="62" width="148" height="186" fill={`url(#poty-portrait-fade-${uid})`} />
+                </g>
+              ) : (
+                <>
+                  <path d={PRISM_PORTRAIT_PATH} fill="#0a194a" opacity="0.68" />
+                  <text
+                    x="218"
+                    y="156"
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fontSize="66"
+                    fontWeight="800"
+                    fill={`url(#poty-score-${uid})`}
+                    opacity="0.72"
+                  >
+                    {rating.name?.charAt(0)?.toUpperCase() || '?'}
+                  </text>
+                </>
+              )}
+              <path
+                d={PRISM_PORTRAIT_PATH}
+                fill="none"
+                stroke={`url(#poty-gold-${uid})`}
+                strokeOpacity="0.48"
+                strokeWidth="1.15"
+              />
+
+              {/* 6. Namensleiste in Royal-Navy + doppeltem 24K-Gold-Rahmen */}
+              <rect x="24" y="248" width="292" height="48" fill={`url(#poty-band-${uid})`} />
+              <line x1="24" y1="248.5" x2="316" y2="248.5" stroke={`url(#poty-gold-h-${uid})`} strokeWidth="2" />
+              <line x1="24" y1="295.5" x2="316" y2="295.5" stroke={`url(#poty-gold-h-${uid})`} strokeWidth="2" />
+              <polygon points="40,272 44,268 48,272 44,276" fill="#f4c542" opacity="0.85" />
+              <polygon points="292,272 296,268 300,272 296,276" fill="#f4c542" opacity="0.85" />
+              <text
+                x="170"
+                y="273"
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize={prismNameFontSize}
+                fontWeight="900"
+                letterSpacing="1.6"
+                fill="#fff9e6"
+              >
+                {rating.name?.toUpperCase()}
+              </text>
+
+              {/* 7. Goldene Trennlinien & Diamant-Knoten ueber den Statistiken */}
+              <line x1="60" y1="303" x2="280" y2="303" stroke={`url(#poty-gold-h-${uid})`} strokeOpacity="0.55" strokeWidth="1" />
+              <polygon points="170,299.5 173.5,303 170,306.5 166.5,303" fill="#ffe694" />
+              <line x1="170" y1="312" x2="170" y2="404" stroke={`url(#poty-gold-${uid})`} strokeOpacity="0.55" strokeWidth="1.2" />
+
+              {/* Statistiken links (Spieltag): KAD / PKT / KON */}
+              {[['KAD', rating.kad], ['PKT', rating.pkt], ['KON', rating.kon]].map(([label, value], i) => (
+                <text key={label} x="72" y={PRISM_STAT_ROW_Y[i]} textAnchor="start" dominantBaseline="central" fill="#ffffff">
+                  <tspan fontSize="23.5" fontWeight="900" letterSpacing="-0.4">{value}</tspan>
+                  <tspan dx="8" fontSize="13" fontWeight="800" letterSpacing="1.4" fill="#f4c542">{label}</tspan>
+                </text>
+              ))}
+
+              {/* Statistiken rechts (Management): PRO / EFF / DIS */}
+              {[['PRO', rating.pro], ['EFF', rating.eff], ['DIS', rating.dis]].map(([label, value], i) => (
+                <text key={label} x="198" y={PRISM_STAT_ROW_Y[i]} textAnchor="start" dominantBaseline="central" fill="#ffffff">
+                  <tspan fontSize="23.5" fontWeight="900" letterSpacing="-0.4">{value}</tspan>
+                  <tspan dx="8" fontSize="13" fontWeight="800" letterSpacing="1.4" fill="#f4c542">{label}</tspan>
+                </text>
+              ))}
+
+              {/* 8. Goldene Lorbeer-/Flanken-Akzente + Hexagon-Ball-Emblem unten */}
+              <line x1="118" y1="434" x2="148" y2="434" stroke={`url(#poty-gold-h-${uid})`} strokeOpacity="0.6" strokeWidth="1" />
+              <line x1="192" y1="434" x2="222" y2="434" stroke={`url(#poty-gold-h-${uid})`} strokeOpacity="0.6" strokeWidth="1" />
+              <PrismHexBallGlyph cx={170} cy={434} color="#f6cc55" />
+
+              {/* Holografischer Glanzstreifen ueber die gesamte Karte */}
+              <rect x="0" y="0" width={PRISM_W} height={PRISM_H} fill={`url(#poty-glint-${uid})`} />
+            </g>
+
+            {/* Doppelter 24K-Gold-Rahmen (innerer feiner Lichtrahmen + massiver Aussenrahmen) */}
+            <path
+              d={PRISM_INNER_PATH}
+              fill="none"
+              stroke={`url(#poty-gold-${uid})`}
+              strokeOpacity="0.62"
+              strokeWidth="1.25"
+              strokeLinejoin="miter"
+            />
+            <path
+              d={PRISM_CARD_PATH}
+              fill="none"
+              stroke={`url(#poty-gold-${uid})`}
+              strokeWidth="3.8"
+              strokeLinejoin="miter"
+            />
+            <path
+              d={PRISM_CARD_PATH}
+              fill="none"
+              stroke="#fff8d6"
+              strokeOpacity="0.45"
+              strokeWidth="0.9"
+              strokeLinejoin="miter"
+            />
+          </svg>
+        </div>
+      </div>
+    );
+  }
 
   if (isOctagonUI) {
     return (
