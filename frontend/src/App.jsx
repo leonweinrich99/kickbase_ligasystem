@@ -7,6 +7,7 @@ import { AuthProvider } from './AuthContext';
 import AuthGate from './AuthGate';
 import { TourProvider } from './Tour';
 import PushPromptModal from './PushPromptModal';
+import WrappedLaunchModal from './wrapped/WrappedLaunchModal';
 import { GuestBanner, GuestRouteGuard } from './GuestMode';
 import { PreviewManagerBanner } from './PreviewManagerControls';
 import { useAppAnalytics } from './appAnalytics';
@@ -112,6 +113,7 @@ const PokalRules = lazyWithRetry(() => import('./PokalRules'));
 const AdminPanel = lazyWithRetry(() => import('./AdminPanel'));
 const Advisor = lazyWithRetry(() => import('./Advisor'));
 const WrappedPage = lazyWithRetry(() => import('./wrapped/WrappedPage'));
+const WrappedPlayerPage = lazyWithRetry(() => import('./wrapped/WrappedPlayerPage'));
 const Account = lazyWithRetry(() => import('./Account'));
 const Profile = lazyWithRetry(() => import('./Profile'));
 const ManagerRatingPage = lazyWithRetry(() => import('./ManagerRatingPage'));
@@ -184,6 +186,7 @@ function App() {
                     <Route path="/admin" element={<AdminPanel />} />
                     <Route path="/admin/advisor" element={<Advisor />} />
                     <Route path="/admin/wrapped" element={<WrappedPage />} />
+                    <Route path="/wrapped" element={<WrappedPlayerPage />} />
                     <Route path="/account" element={<Account />} />
                     <Route path="/account/profile" element={<Profile />} />
                     <Route path="/account/manager-rating" element={<ManagerRatingPage />} />
@@ -219,6 +222,7 @@ function App() {
               </div>
               <TabBar />
               <PushPromptModal />
+              <WrappedLaunchModal />
             </AuthGate>
           </TourProvider>
         </div>

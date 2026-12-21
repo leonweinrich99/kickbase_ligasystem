@@ -3,7 +3,31 @@
 let hasShownSplash = false;
 let hasHandledInitialRoute = false;
 let initialDataReady = false;
+let splashVisible = false;
 const readyListeners = new Set();
+const splashVisibleListeners = new Set();
+
+export const isSplashVisible = () => splashVisible;
+
+export const setSplashVisible = (next) => {
+  const val = Boolean(next);
+  if (splashVisible === val) return;
+  splashVisible = val;
+  splashVisibleListeners.forEach((cb) => {
+    try {
+      cb(splashVisible);
+    } catch {
+      // ignore listener errors
+    }
+  });
+};
+
+export const subscribeSplashVisible = (cb) => {
+  splashVisibleListeners.add(cb);
+  return () => {
+    splashVisibleListeners.delete(cb);
+  };
+};
 
 // Phasen für den synchronisierten Aufbau der App Bar am Splash-Ende:
 // 'normal'  -> Standardzustand (sofort sichtbar & interaktiv)

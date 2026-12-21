@@ -14,6 +14,7 @@ export const APP_SECTIONS = [
   { id: 'rating', label: 'Manager-Rating', color: '#eab308' },
   { id: 'player', label: 'Spieler-Details', color: '#14b8a6' },
   { id: 'rules', label: 'Regelwerk', color: '#94a3b8' },
+  { id: 'wrapped', label: 'Hinrunde Wrapped', color: '#f43f5e' },
   { id: 'archiv', label: 'Saison-Archiv', color: '#64748b' },
   { id: 'admin', label: 'Admin Panel', color: '#c084fc' },
 ];
@@ -58,6 +59,7 @@ export function mapRouteToSection(pathname = '/') {
   if (p.startsWith('/account')) return 'account';
   if (p.startsWith('/player')) return 'player';
   if (p.startsWith('/rules')) return 'rules';
+  if (p.startsWith('/wrapped')) return 'wrapped';
   if (p.startsWith('/archiv')) return 'archiv';
   return 'tabelle';
 }

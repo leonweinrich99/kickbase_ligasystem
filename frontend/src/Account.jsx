@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { HelpCircle, ChevronRight, Pencil, Wallet } from './ui/icons';
+import { HelpCircle, ChevronRight, Pencil, Wallet, Sparkles } from './ui/icons';
 import { useAuth } from './AuthContext';
 import { useTour } from './Tour';
 import { useNextMatchday } from './useNextMatchday';
@@ -17,6 +17,7 @@ import { PreviewManagerCard } from './PreviewManagerControls';
 import EntryFeeCard from './EntryFeeCard';
 import { ENTRY_FEE_CONFIG, getEntryFeeStatus, isEntryFeeExcluded } from './entryFeeConfig';
 import TabPageHeader from './ui/TabPageHeader';
+import { WRAPPED_CONFIG, canSeeWrapped } from './wrapped/wrappedConfig';
 
 const BentoTile = ({ to, image, label, subtitle, accentBorder }) => (
   <Link
@@ -66,6 +67,7 @@ const Account = () => {
     !isEntryFeeExcluded(profile) &&
     getEntryFeeStatus(profile) === 'confirmed'
   );
+  const showWrappedTile = canSeeWrapped({ isAdmin, isApproved, isFirebaseConfigured });
 
   useEffect(() => {
     markInitialDataReady();
@@ -114,6 +116,52 @@ const Account = () => {
 
         {/* 2. Startgeld-Pool (PayPal) */}
         <EntryFeeCard />
+
+        {/* 2b. Hinrunde Wrapped Kachel (sichtbar für Admins im Preview-Modus, nach Freigabe für alle Manager) */}
+        {showWrappedTile && (
+          <div className="mb-5">
+            <Link
+              to={WRAPPED_CONFIG.route}
+              className="card-surface oct-box rounded-2xl p-4 flex items-center gap-3.5 hover:bg-[#1d1e24] active:scale-[0.98] transition-all group min-w-0 relative overflow-hidden"
+              style={{
+                background:
+                  'linear-gradient(125deg, rgba(255,92,62,0.22) 0%, rgba(20,21,28,0.92) 52%, rgba(168,85,247,0.22) 100%)',
+                borderColor: 'rgba(255, 92, 62, 0.5)',
+                '--oct-bd': 'rgba(255, 92, 62, 0.5)',
+              }}
+            >
+              <div className="w-10 h-10 flex items-center justify-center shrink-0 relative">
+                <div className="absolute inset-0 rounded-full bg-[#ff5c3e]/25 blur-md" />
+                <img
+                  src={archiveLogo}
+                  alt=""
+                  className="relative w-8 h-8 object-contain group-hover:scale-105 transition-transform"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[14px] font-black text-white leading-tight truncate">
+                    Hinrunde Wrapped
+                  </span>
+                  {WRAPPED_CONFIG.isPublic ? (
+                    <span className="inline-flex items-center gap-1 text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-[#ff5c3e]/25 text-[#ff8a73] shrink-0">
+                      <Sparkles size={9} />
+                      Neu
+                    </span>
+                  ) : (
+                    <span className="text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-200 shrink-0">
+                      Admin-Preview
+                    </span>
+                  )}
+                </div>
+                <div className="text-[11px] font-medium text-[#b4bac9] mt-0.5 truncate">
+                  Dein persönlicher Hinrunden-Rückblick (ST 1–14)
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-[#ff5c3e] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+            </Link>
+          </div>
+        )}
 
         {/* 3. 2x2 Bento-Grid: Liga & Mehr */}
         <div className="mb-5" data-tour="account-menu">
@@ -186,13 +234,13 @@ const Account = () => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[13px] font-bold text-gray-100 leading-tight truncate">Hinrunde Wrapped</span>
+                    <span className="text-[13px] font-bold text-gray-100 leading-tight truncate">Wrapped Manager-Vorschau</span>
                     <span className="text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 shrink-0">
-                      Preview
+                      Admin
                     </span>
                   </div>
                   <div className="text-[10px] font-medium text-[#9aa1b3] mt-0.5 truncate">
-                    Hinrunden-Rückblick im Story-Format testen (alle 26 Manager)
+                    Alle 26 Manager im Story-Format prüfen &amp; Start-Popup testen
                   </div>
                 </div>
                 <ChevronRight size={15} className="text-[#ff5c3e] shrink-0" />

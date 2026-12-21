@@ -9,6 +9,7 @@ import {
   setTabBarIntroMode,
   getTabBarIntroState,
   triggerTabBarDockShimmer,
+  setSplashVisible,
 } from './appLoadState';
 import { prefetchAppData, isPrefetchReady } from './appPrefetch';
 import SplashFeaturePreview from './SplashFeaturePreviews';
@@ -745,9 +746,13 @@ export const AppSplashOverlay = () => {
   // Sicherheitsnetz: Falls das Overlay aus irgendeinem Grund schließt, ohne
   // den TabBar-Rahmen freigegeben zu haben, TabBar sofort normal einblenden.
   useEffect(() => {
+    setSplashVisible(visible);
     if (!visible && getTabBarIntroState().mode === 'armed') {
       setTabBarIntroMode('normal');
     }
+    return () => {
+      setSplashVisible(false);
+    };
   }, [visible]);
 
   const handleDockStart = useCallback(() => {

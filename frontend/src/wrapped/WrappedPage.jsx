@@ -6,6 +6,8 @@ import {
   Search,
   Zap,
   Users,
+  Sparkles,
+  Eye,
 } from '../ui/icons';
 import { useAuth } from '../AuthContext';
 import { useBackNavigation } from '../useBackNavigation';
@@ -27,11 +29,16 @@ import {
   formatMoneyShort,
 } from './wrappedData';
 import WrappedStory from './WrappedStory';
+import {
+  WRAPPED_CONFIG,
+  WRAPPED_MODAL_TEST_EVENT,
+  resetWrappedModalState,
+} from './wrappedConfig';
 
 const LEAGUE_FILTERS = ['ALL', 'LIGA 1', 'LIGA 2', 'LIGA 3'];
 
 export default function WrappedPage() {
-  const { isAdmin, profile } = useAuth();
+  const { user, isAdmin, profile } = useAuth();
   const goBack = useBackNavigation('/account');
 
   const [bundle, setBundle] = useState(null);
@@ -172,11 +179,11 @@ export default function WrappedPage() {
         >
           <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
             <span className="oct-pill px-2.5 py-1 bg-purple-500/20 text-purple-300 text-[9px] font-black uppercase tracking-[0.2em]">
-              Nur für Admins sichtbar
+              {WRAPPED_CONFIG.isPublic ? 'Für alle Manager live' : 'Nur für Admins sichtbar'}
             </span>
             <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#b4bac9]">
               <img src={ligaLogo} alt="" className="w-3.5 h-3.5 object-contain" />
-              Datenstand: ST 1–{latestMd || '…'} (Auto-Sync bis ST 14)
+              Datenstand: ST 1–{latestMd || '…'}{latestMd >= 14 ? ' · Hinrunde komplett' : ' (Auto-Sync bis ST 14)'}
             </span>
           </div>
 
@@ -218,6 +225,24 @@ export default function WrappedPage() {
               <span>
                 {ownManager ? `Mein Wrapped starten (${ownManager.name})` : 'Wrapped-Vorschau starten'}
               </span>
+            </button>
+            <Link
+              to={WRAPPED_CONFIG.route}
+              className="oct-md px-3.5 py-2.5 bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-gray-100 text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Eye size={13} className="text-[#ff5c3e]" />
+              <span>Spieler-Route (/wrapped)</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                resetWrappedModalState(user?.uid);
+                window.dispatchEvent(new Event(WRAPPED_MODAL_TEST_EVENT));
+              }}
+              className="oct-md px-3.5 py-2.5 bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/35 text-purple-200 text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Sparkles size={13} />
+              <span>Start-Popup testen</span>
             </button>
             {ownManager && (
               <span className="text-[11px] text-[#a1a8b8] font-bold">

@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { CheckCircle2, XCircle, Megaphone, Send, Bell } from './ui/icons';
+import { CheckCircle2, XCircle, Megaphone, Send, Bell, Sparkles, AlertTriangle } from './ui/icons';
 import { useAuth } from './AuthContext';
+import { WRAPPED_CONFIG } from './wrapped/wrappedConfig';
 
 const QUICK_LINKS = [
   { label: 'Liga', value: '/' },
+  { label: 'Wrapped', value: WRAPPED_CONFIG.route },
   { label: 'News', value: '/feed' },
   { label: 'Live', value: '/live' },
   { label: 'Pokal', value: '/pokal' },
@@ -100,6 +102,28 @@ export default function AdminMessengerCard() {
       </div>
 
       <div className="space-y-3.5">
+        {/* 1-Klick-Vorlage für den Hinrunde-Wrapped-Launch-Push */}
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => {
+              setTitle(WRAPPED_CONFIG.pushTitle);
+              setBody(WRAPPED_CONFIG.pushBody);
+              setLink(WRAPPED_CONFIG.route);
+            }}
+            className="oct-pill inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-[#ff5c3e]/20 to-purple-500/20 hover:from-[#ff5c3e]/30 hover:to-purple-500/30 border border-[#ff5c3e]/40 text-[10px] font-black uppercase tracking-wider text-white transition-colors cursor-pointer"
+          >
+            <Sparkles size={11} className="text-[#ff846d]" />
+            <span>Vorlage: Hinrunde Wrapped</span>
+          </button>
+          {!WRAPPED_CONFIG.isPublic && link === WRAPPED_CONFIG.route && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-300">
+              <AlertTriangle size={12} className="shrink-0" />
+              <span>Wrapped ist noch im Admin-Preview – erst freischalten, bevor du an alle pushst!</span>
+            </span>
+          )}
+        </div>
+
         <div>
           <label className="block text-[10px] font-black text-[#788092] uppercase tracking-[0.14em] mb-1.5">
             Titel
