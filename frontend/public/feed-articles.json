@@ -1,236 +1,743 @@
 {
-  "updatedAt": "2026-12-15T13:06:00.000Z",
+  "updatedAt": "2026-12-21T17:19:23.459Z",
   "ticker": [
     {
       "tag": "MAKRO",
       "label": "LIGA 1 REALISIERT",
-      "value": "+221,4M €",
+      "value": "+240,2M €",
       "positive": true
     },
     {
       "tag": "MAKRO",
       "label": "LIGA 2 REALISIERT",
-      "value": "+216,9M €",
+      "value": "+186,1M €",
       "positive": true
     },
     {
       "tag": "MAKRO",
       "label": "LIGA 3 REALISIERT",
-      "value": "+118,9M €",
+      "value": "+108,6M €",
       "positive": true
     },
     {
       "tag": "DEALS",
       "label": "GESAMT-VOLUMEN",
-      "value": "4.124 Transfers",
+      "value": "4.930 Transfers",
+      "positive": true
+    },
+    {
+      "tag": "ST 14",
+      "label": "TAGESSIEGER · DeinHomieEnobi (L1)",
+      "value": "1.728 Pkt",
+      "positive": true
+    },
+    {
+      "tag": "SPITZE",
+      "label": "GESAMT #1 · Stomping Tantrum (L2)",
+      "value": "15.207 Pkt",
       "positive": true
     },
     {
       "tag": "COUP",
-      "label": "TOP REALISIERT · Daghim (AchtSieben)",
-      "value": "+9,65M €",
-      "positive": true
-    },
-    {
-      "tag": "COUP",
-      "label": "TOP TRADE · Muheim (Leon Weinrich)",
-      "value": "+6,50M €",
+      "label": "TOP REALISIERT · Scherhant (franzi__j)",
+      "value": "+18,78M €",
       "positive": true
     },
     {
       "tag": "KADER",
-      "label": "TOP KADER-COUP · Scherhant (franzi__j)",
-      "value": "+17,46M €",
+      "label": "TOP KADER-COUP · Makengo (Stomping Tantrum)",
+      "value": "+16,16M €",
       "positive": true
     },
     {
       "tag": "ROI",
-      "label": "TOP PENNY-STOCK · Batz (Enobi)",
+      "label": "TOP PENNY-STOCK · Batz (DeinHomieEnobi)",
       "value": "+988 %",
       "positive": true
     },
     {
       "tag": "FLIP",
-      "label": "SCHNELLSTER FLIP · Wolf (Leon)",
+      "label": "SCHNELLSTER FLIP · Wolf (Leon Weinrich)",
       "value": "+795k €/Tag",
       "positive": true
     },
     {
       "tag": "EFFIZIENZ",
       "label": "BESTE WIN-RATE · Puliester",
-      "value": "75 % (Ø +789k €)",
+      "value": "77 % (Ø +1,09M €)",
       "positive": true
     },
     {
       "tag": "VALUE",
-      "label": "NIEDRIGSTES OVERPAY · Blake",
-      "value": "+8,1 %",
+      "label": "NIEDRIGSTES OVERPAY · Puliester",
+      "value": "+3,3 %",
       "positive": true
     },
     {
       "tag": "RISK",
-      "label": "GRÖSSTER VERLUST · Moreira (Vinnie JR)",
-      "value": "-13,74M €",
+      "label": "GRÖSSTER VERLUST · Diaby (Stomping Tantrum)",
+      "value": "-30,84M €",
       "positive": false
     },
     {
       "tag": "TRADER #1",
-      "label": "casper (L3)",
-      "value": "+103,97M € · 62% Win",
+      "label": "Leon Weinrich (L1)",
+      "value": "+95,62M € · 68% Win",
       "positive": true
     },
     {
       "tag": "TRADER #2",
-      "label": "Leon Weinrich (L1)",
-      "value": "+67,65M € · 60% Win",
+      "label": "casper (L3)",
+      "value": "+77,52M € · 62% Win",
       "positive": true
     },
     {
       "tag": "TRADER #3",
-      "label": "Stomping Tantrum (L2)",
-      "value": "+64,19M € · 62% Win",
+      "label": "Puliester (L3)",
+      "value": "+63,25M € · 77% Win",
       "positive": true
     },
     {
       "tag": "TRADER #4",
-      "label": "Puliester (L3)",
-      "value": "+58,22M € · 75% Win",
+      "label": "DeinHomieEnobi (L1)",
+      "value": "+51,45M € · 59% Win",
       "positive": true
     },
     {
       "tag": "TRADER #5",
-      "label": "DeinHomieEnobi (L1)",
-      "value": "+57,65M € · 61% Win",
+      "label": "Esel (L1)",
+      "value": "+49,71M € · 58% Win",
       "positive": true
     },
     {
       "tag": "TRADER #6",
       "label": "Ansgar Trinkmann (L2)",
-      "value": "+54,70M € · 58% Win",
+      "value": "+46,60M € · 57% Win",
       "positive": true
     },
     {
       "tag": "TRADER #7",
       "label": "leongarcon (L2)",
-      "value": "+46,81M € · 60% Win",
+      "value": "+46,31M € · 59% Win",
       "positive": true
     },
     {
       "tag": "TRADER #8",
-      "label": "JulianD47 (L2)",
-      "value": "+43,75M € · 54% Win",
+      "label": "Vinnie JR (L1)",
+      "value": "+42,91M € · 67% Win",
       "positive": true
     },
     {
       "tag": "TRADER #9",
-      "label": "Esel (L1)",
-      "value": "+38,57M € · 55% Win",
+      "label": "Geißbock (L3)",
+      "value": "+41,30M € · 60% Win",
       "positive": true
     },
     {
       "tag": "TRADER #10",
-      "label": "Vinnie JR (L1)",
-      "value": "+36,12M € · 67% Win",
+      "label": "J0tt (L2)",
+      "value": "+38,68M € · 61% Win",
       "positive": true
     },
     {
       "tag": "TRADER #11",
-      "label": "Geißbock (L3)",
-      "value": "+36,04M € · 64% Win",
+      "label": "Stomping Tantrum (L2)",
+      "value": "+36,35M € · 61% Win",
       "positive": true
     },
     {
       "tag": "TRADER #12",
       "label": "kushler (L3)",
-      "value": "+34,93M € · 56% Win",
+      "value": "+34,49M € · 56% Win",
       "positive": true
     },
     {
       "tag": "TRADER #13",
-      "label": "Justin (L1)",
-      "value": "+34,16M € · 63% Win",
+      "label": "franzi__j (L2)",
+      "value": "+34,11M € · 47% Win",
       "positive": true
     },
     {
       "tag": "TRADER #14",
-      "label": "franzi__j (L2)",
-      "value": "+21,86M € · +32,5M offen",
+      "label": "JulianD47 (L2)",
+      "value": "+27,93M € · 53% Win",
       "positive": true
     },
     {
       "tag": "TRADER #15",
-      "label": "J0tt (L2)",
-      "value": "+21,68M € · 61% Win",
+      "label": "Justin (L1)",
+      "value": "+20,59M € · 58% Win",
       "positive": true
     },
     {
       "tag": "TRADER #16",
-      "label": "Wat Mamba (L1)",
-      "value": "+11,58M € · 47% Win",
+      "label": "Blake (L1)",
+      "value": "+5,52M € · 64% Win",
       "positive": true
     },
     {
       "tag": "TRADER #17",
-      "label": "Blake (L1)",
-      "value": "+10,94M € · 8,1% OVP",
+      "label": "Wat Mamba (L1)",
+      "value": "+0,75M € · 47% Win",
       "positive": true
     },
     {
       "tag": "TRADER #18",
-      "label": "Sebastian (L3)",
-      "value": "-8,94M € · +18,6M offen",
+      "label": "Mo6 (L1)",
+      "value": "-7,85M € · +12,4M € offen",
       "positive": false
     },
     {
       "tag": "TRADER #19",
-      "label": "Mo6 (L1)",
-      "value": "-16,15M € · +15,1M offen",
+      "label": "CarlCarlsenCarlsen (L2)",
+      "value": "-10,97M € · 50% Win",
       "positive": false
     },
     {
       "tag": "TRADER #20",
-      "label": "AchtSieben (L2)",
-      "value": "-17,20M € · MD10-Sieger",
+      "label": "Marci (L3)",
+      "value": "-16,25M € · 17% Win",
       "positive": false
     },
     {
       "tag": "TRADER #21",
-      "label": "Marci (L3)",
-      "value": "-18,49M € · 20% Win",
+      "label": "Curl3z (L1)",
+      "value": "-18,47M € · +21,2M € offen",
       "positive": false
     },
     {
       "tag": "TRADER #22",
-      "label": "CarlCarlsenCarlsen (L2)",
-      "value": "-18,87M € · 52% Win",
+      "label": "Sebastian (L3)",
+      "value": "-22,28M € · +31,6M € offen",
       "positive": false
     },
     {
       "tag": "TRADER #23",
-      "label": "Curl3z (L1)",
-      "value": "-19,15M € · 34% Win",
+      "label": "KönigMichi (L3)",
+      "value": "-23,55M € · 33% Win",
       "positive": false
     },
     {
       "tag": "TRADER #24",
-      "label": "KönigMichi (L3)",
-      "value": "-25,04M € · 42,1% OVP",
+      "label": "AchtSieben (L2)",
+      "value": "-32,95M € · +12,2M € offen",
       "positive": false
     },
     {
       "tag": "TRADER #25",
       "label": "Flocke (L3)",
-      "value": "-27,42M € · 40% Win",
-      "positive": false
-    },
-    {
-      "tag": "TRADER #26",
-      "label": "Fynn (L3)",
-      "value": "-34,35M € · 17% Win",
+      "value": "-45,85M € · 30% Win",
       "positive": false
     }
   ],
   "articles": [
+    {
+      "slug": "saisonabschluss-season-1-hinrunde-26-27-meister-rekorde-und-awards",
+      "category": "allgemein",
+      "featured": true,
+      "edition": "Saisonabschluss · Hinrunde 26/27",
+      "date": "2026-12-21",
+      "readTimeMin": 7,
+      "author": "Redaktion Ligasystem",
+      "kicker": "SAISONABSCHLUSS · SEASON 1",
+      "title": "Großer Saisonabschluss Season 1: Die Meister, alle Rekorde & die offiziellen Awards!",
+      "subtitle": "14 Spieltage, drei Ligen, fast 5.000 Transfers für 51,86 Mrd. € und ein Pokalfinale ohne einen einzigen Erstligisten: Wir blicken im großen Hinrunden-Abschlussbericht auf alle Meister, Auf- und Absteiger, die Top-5-POTY-Karten, die offiziellen Awards und die neuen Ligen für 2027.",
+      "image": "/feed-images/saisonabschluss-season-1.jpg",
+      "heroStats": [
+        {
+          "label": "Transfer-Volumen",
+          "value": "51,86 Mrd. €"
+        },
+        {
+          "label": "Top-Score (MD 14)",
+          "value": "1.728 Pkt"
+        },
+        {
+          "label": "Top-Rating",
+          "value": "91 ELITE"
+        }
+      ],
+      "tags": [
+        "Saisonabschluss",
+        "Season 1",
+        "Hinrunde 26/27",
+        "Esel",
+        "Stomping Tantrum",
+        "Geißbock",
+        "leongarcon",
+        "Ansgar Trinkmann",
+        "casper",
+        "DeinHomieEnobi",
+        "Wrapped"
+      ],
+      "sections": [
+        {
+          "heading": "Das Big Picture: Eine Hinrunde der Superlative",
+          "paragraphs": [
+            "Die erste komplette Saison unseres dreistufigen Kickbase-Ligasystems ist Geschichte – und sie hat sämtliche Erwartungen gesprengt. Über 14 Bundesligaspieltage hinweg lieferten sich alle Manager über drei Ligen hinweg ein gnadenloses Rennen um Meisterschaften, Aufstiege, Klassenerhalt und den ersten Pokaltitel. Insgesamt knackten die Spieler 132 Mal die legendäre 250-Punkte-Zwangsverkaufsgrenze – angeführt von Michael Olises unfassbarer 663-Punkte-Explosion am 4. Spieltag (bei JulianD47).",
+            "Auch wirtschaftlich erreichte das Ligasystem neue Dimensionen: 4.930 abgeschlossene Transfers bewegten ein gewaltiges Gesamtvolumen von 51,86 Milliarden Euro. Am 14. Spieltag krönte DeinHomieEnobi das Finale mit einem neuen Allzeitrekord von 1.728 Punkten, Stomping Tantrum stellte mit 15.207 Gesamtpunkten die Bestmarke über alle drei Ligen auf, und leongarcon sicherte sich mit einem 91er-Elite-Rating die höchste Manager-Bewertung der gesamten Hinrunde."
+          ],
+          "quote": {
+            "text": "Drei verdiente Meister, ein 80-Punkte-Fotofinish im Oberhaus, zwei Aufstiegs-Siege in der Relegation und ein Pokalsieger aus Liga 2 – Season 1 hätte kein Drehbuchautor spannender schreiben können.",
+            "attribution": "Redaktion Ligasystem · Saisonbilanz Hinrunde 26/27"
+          }
+        },
+        {
+          "heading": "Die drei Ligen & der Relegations-Showdown im Überblick",
+          "paragraphs": [
+            "In Liga 1 blieb Esel nach seinem frühen Rückschlag (Rang 7 am 2. Spieltag) im Saisonendspurt eiskalt und krönte sich mit 14.851 Punkten zum ersten Erstliga-Meister. Dahinter sorgte DeinHomieEnobi am 14. Spieltag mit seinem 1.728-Punkte-Allzeitrekord für das späte Drama: Durch die offiziellen Spieltags-Korrekturen zog er noch an Justin (14.709) vorbei auf Platz 2 (14.771) – die gesamten Top 3 der Königsklasse lagen nach 14 Spieltagen innerhalb von winzigen 142 Punkten! Unten mussten Wat Mamba (11.598) und Curl3z (7.736) direkt absteigen.",
+            "In Liga 2 pulverisierte Stomping Tantrum mit 15.207 Punkten (zehn 1.000er-Spieltage!) den Gesamtpunkterekord aller Ligen, während leongarcon (14.629) als einziger 91er-Elite-Manager souverän mit aufstieg. In Liga 3 regierte Geißbock (13.711) vor Trading-König casper (12.979), der trotz zweier schmerzhafter Minus-Nullnummern den direkten Durchmarsch in Liga 2 schaffte. In der Relegation am 14. Spieltag setzten sich dann beide Herausforderer durch: Ansgar Trinkmann rang Erstligist Mo6 in einem 50-Punkte-Krimi (1.722 : 1.672) nieder und stieg in Liga 1 auf, während Puliester gegen AchtSieben (1.594 : 1.116) souverän das Liga-2-Ticket löste."
+          ],
+          "table": {
+            "caption": "Endbilanz Season 1 – Meister, Aufsteiger & Absteiger",
+            "columns": [
+              "Liga",
+              "Meister (Pkt)",
+              "Direkt-Aufstieg / Vizemeister",
+              "Relegation / Abstieg"
+            ],
+            "rows": [
+              [
+                "LIGA 1",
+                "Esel (14.851)",
+                "DeinHomieEnobi (14.771) · Justin (14.709)",
+                "Abstieg: Mo6 (Rel.), Wat Mamba, Curl3z"
+              ],
+              [
+                "LIGA 2",
+                "Stomping Tantrum (15.207)",
+                "Aufstieg: leongarcon (14.629) & Ansgar (Rel.)",
+                "Abstieg: AchtSieben (Rel.), CarlCarlsenCarlsen"
+              ],
+              [
+                "LIGA 3",
+                "Geißbock (13.711)",
+                "Aufstieg: casper (12.979) & Puliester (Rel.)",
+                "Knapp vorbei: Sebastian (12.158, #4)"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Pokal-Märchen, 51,86-Mrd.-€-Börse & der VAR-xP-Check",
+          "paragraphs": [
+            "Die größte Pokal-Geschichte der Saison: Kein einziger Erstligist erreichte das Finale! Nachdem Drittligist casper gleich vier Erstligisten in Serie (Wat Mamba, Leon Weinrich, Blake, Justin) aus dem Wettbewerb geworfen hatte, krönte sich Zweitligist Ansgar Trinkmann im hochklassigen Endspiel am 14. Spieltag mit 1.722 zu 1.679 Punkten (43 Punkte Vorsprung) zum allerersten Pokalsieger – und machte mit derselben Arena-Elf gleichzeitig seinen Aufstieg in Liga 1 perfekt.",
+            "Auf dem Transfermarkt dominierten die Trading-Sharks: casper führte das gesamte System beim Trading-Profit an (+85,7 Mio. € aus 360 Deals), dicht gefolgt von Puliester (+81,6 Mio. €, sensationelle 77 % Win-Rate und niedrigstes Overpay mit nur +3,3 %) sowie Leon Weinrich (+79,5 Mio. €). Den besten realisierten Einzel-Coup landete franzi__j mit Derry Scherhant (+18,78 Mio. €), Stomping Tantrum hielt mit Jordy Makengo (+16,16 Mio. €) den besten Kader-Coup – und haute zugleich mit 200,3 Mio. € für Joshua Kimmich (+147 Mio. € über Marktwert) den teuersten Transfer der Saison raus. Im VAR-xP-Check führte DeinHomieEnobi mit über +1.900 Punkten über seinen Expected Points vor Esel und Geißbock die Überperformer an, während Sebastian, Curl3z und Flocke unter massivem Varianz-Gegenwind litten."
+          ]
+        },
+        {
+          "heading": "Player of the Year (Top 5), offizielle Awards & Hall of Shame",
+          "paragraphs": [
+            "Über das sechsdimensionale Manager-Rating (Kaderwert, Punkte, Profit, Konstanz, Effizienz, Disziplin) sticht eine Karte über allem heraus: leongarcon schließt Season 1 mit einem überragenden 91er-Elite-Rating als einziger Manager über der 90er-Marke ab. Dahinter liegen die beiden Liga-Meister Esel (89) und Stomping Tantrum (89) punktgleich vor Liga-3-Champion Geißbock (88) und Liga-2-Konstanzwunder J0tt (88), knapp vor Vinnie JR (87) und Puliester (87).",
+            "Die sechs offiziellen Saison-Awards gehen an: Stomping Tantrum (Punkte-Maschine · 15.207 Pkt & zehn 1.000er), DeinHomieEnobi (Spieltags-Monster · 1.728 Pkt Allzeitrekord), casper (Wolf of Kickbase · 360 Transfers & Trading-Krone), Puliester (Schnäppchen-Jäger · nur 3,3 % Ø Overpay & 77 % Win-Rate), Ansgar Trinkmann & casper (Pokal-Märchen ohne Liga 1) sowie leongarcon (Elite-Stratege · Rating 91). Und in der Hall of Shame bleiben neben Stomping Tantrums 200,3-Mio.-€-Kimmich-All-In vor allem die schmerzhaften Minus-Kontostand-Nullnummern von casper, Geißbock, Puliester und CarlCarlsenCarlsen sowie Vinnie JRs -236 im Pokal-Achtelfinale und Flockes legendäre -1.100-Serie unvergessen."
+          ],
+          "table": {
+            "caption": "Offizielles Manager-Rating Finale – Top 7 der Hinrunde",
+            "columns": [
+              "Rang",
+              "Manager",
+              "Liga",
+              "Tier",
+              "Rating"
+            ],
+            "rows": [
+              [
+                "1.",
+                "leongarcon",
+                "LIGA 2",
+                "ELITE",
+                "91"
+              ],
+              [
+                "2.",
+                "Esel",
+                "LIGA 1",
+                "GOLD",
+                "89"
+              ],
+              [
+                "3.",
+                "Stomping Tantrum",
+                "LIGA 2",
+                "GOLD",
+                "89"
+              ],
+              [
+                "4.",
+                "Geißbock",
+                "LIGA 3",
+                "GOLD",
+                "88"
+              ],
+              [
+                "5.",
+                "J0tt",
+                "LIGA 2",
+                "GOLD",
+                "88"
+              ],
+              [
+                "6.",
+                "Vinnie JR",
+                "LIGA 1",
+                "GOLD",
+                "87"
+              ],
+              [
+                "7.",
+                "Puliester",
+                "LIGA 3",
+                "GOLD",
+                "87"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Ausblick Saison 2 (Start: 09.01.2027) & Hinrunde Wrapped ist LIVE!",
+          "paragraphs": [
+            "Nach der Winterpause geht es am 9. Januar 2027 mit Spieltag 15 direkt in die neue Rückrunden-Konstellation! In Liga 1 wartet ein absolutes Haifischbecken: Zu Meister Esel, DeinHomieEnobi, Justin, Vinnie JR, Blake und Leon Weinrich stoßen die drei Schwergewichte Stomping Tantrum, leongarcon und Doppel-Triumphator Ansgar Trinkmann. In Liga 2 treffen die Erstliga-Absteiger Mo6, Wat Mamba und Curl3z auf J0tt, franzi__j, JulianD47 sowie das hungrige Aufsteiger-Trio Geißbock, casper und Puliester. In Liga 3 startet der Kampf um den Wiederaufstieg rund um AchtSieben, CarlCarlsenCarlsen, Sebastian, KönigMichi, kushler, Marci und Flocke."
+          ],
+          "callout": {
+            "title": "Jetzt live in der App: Dein Hinrunde Wrapped & das neue Sammelalbum",
+            "items": [
+              "Hinrunde Wrapped ist ab sofort für alle Manager freigeschaltet – direkt über das Start-Popup oder im Tab Account abrufbar.",
+              "Reiße dein eigenes Kickbase-Ligasystem-Folienpäckchen auf und enthülle deine exklusive Player-of-the-Year-Managerkarte.",
+              "Speichere sowohl deine POTY-Karte als auch deine reguläre Gold-/Silber-/Bronze-Karte dauerhaft im neuen Sammelalbum.",
+              "Schau dir deinen persönlichen Kassenbeleg mit Gesamtvolumen (Ausgaben, Einnahmen & bewegt) sowie deine Top-3-Profit-Trades an.",
+              "Rückrunden-Anstoß (Spieltag 15): Samstag, 09. Januar 2027 – frohe Feiertage & guten Rutsch!"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "pokalfinale-ansgar-trinkmann-kroent-sich-im-43-punkte-krimi-gegen-casper",
+      "category": "pokal",
+      "featured": true,
+      "edition": "Pokal · Finale (MD 14)",
+      "date": "2026-12-21",
+      "readTimeMin": 5,
+      "author": "Pokal-Chronik",
+      "kicker": "POKAL-REPORT · FINALE",
+      "title": "43-Punkte-Krimi im Finale: Ansgar Trinkmann krönt sich gegen casper zum Pokalsieger!",
+      "subtitle": "Was für ein historisches Endspiel ohne einen einzigen Erstligisten: Zweitligist Ansgar Trinkmann bezwingt Drittliga-Märchen casper in einer 3.401-Punkte-Schlacht mit 1.722 zu 1.679 Punkten – und vollendet mit derselben Arena-Elf gleichzeitig seinen Aufstieg in Liga 1!",
+      "image": "/feed-images/pokal-finale.jpg",
+      "heroStats": [
+        {
+          "label": "Pokalsieger",
+          "value": "1.722 Pkt"
+        },
+        {
+          "label": "Final-Differenz",
+          "value": "+43 Pkt"
+        },
+        {
+          "label": "Final-Summe",
+          "value": "3.401 Pkt"
+        }
+      ],
+      "tags": [
+        "Pokal",
+        "Pokalfinale",
+        "Ansgar Trinkmann",
+        "casper",
+        "Spieltag 14",
+        "Arena",
+        "Doppel-Triumph"
+      ],
+      "sections": [
+        {
+          "heading": "Das 3.401-Punkte-Endspiel: Zwei Außenseiter auf Champions-League-Niveau",
+          "paragraphs": [
+            "Schon vor dem ersten Anpfiff stand fest, dass dieses Finale Geschichte schreiben würde: Kein einziger Erstligist hatte den Weg ins Endspiel überstanden. Stattdessen trafen am 14. Spieltag mit Zweitligist Ansgar Trinkmann und Drittligist casper die beiden konstantesten K.-o.-Monster des gesamten Wettbewerbs aufeinander – und lieferten das wohl hochklassigste Endspiel, das man sich für Season 1 hätte wünschen können.",
+            "Am Ende leuchtete ein unfassbares 1.722 zu 1.679 auf der Anzeigetafel! Gemeinsam schraubten die beiden Finalisten den Gesamtwert des Endspiels auf gigantische 3.401 Punkte – und am Schluss gaben gerade einmal 43 Punkte den Ausschlag zugunsten von Ansgar Trinkmann, der sich damit die erste große Pokaltrophäe unseres Ligasystems sichert."
+          ],
+          "quote": {
+            "text": "Kein einziger Spieler unter 90 Punkten im Finale: Ansgar Trinkmann gewinnt den Pokal nicht über einen einsamen Ausreißer, sondern über die wohl ausgewogenste 11er-Leistung des gesamten Turniers.",
+            "attribution": "Pokal-Chronik · Finalanalyse MD 14"
+          }
+        },
+        {
+          "heading": "Die Anatomie der 43 Punkte: Bischof-Explosion vs. 11er-Tiefe",
+          "paragraphs": [
+            "Der Blick auf beide Startelfen offenbart, wie hauchdünn dieses Endspiel auf Messers Schneide stand. Beide Finalisten bauten auf ein identisches Fünf-Mann-Rückgrat aus Adam Hložek (213), Michael Olise (190), Ibrahim Maza (145), Aleix García (140) und Robin Hranác (90) – ganze 778 Punkte gingen damit auf beiden Seiten eins zu eins in die Wertung ein. Das Finale entschied sich also im direkten Sechs-gegen-Sechs der Unterschiedsspieler!",
+            "Dort zündete casper zunächst die dickste Rakete des Abends: Bayerns Tom Bischof sprengte mit monströsen 324 Punkten fast die Arena, unterstützt von Fisnik Asllani (185), Nathaniel Brown (168) und Keeper Ron-Robert Zieler (140). Doch genau am Ende der Bank riss bei casper der Faden: Während Fabian Rieder solide 76 Zähler beisteuerte, kam Dan-Axel Zagadou lediglich auf bittere 8 Punkte. Ansgar Trinkmann hingegen spielte eine klinisch fehlerfreie Elf ohne eine einzige Schwachstelle – Alphonso Davies (207), Patrik Schick (195), Alexander Meyer (142), Mats Rots (140), Serge Gnabry (131) und Said El Mala (129) sammelten Punkt um Punkt und drehten den Vergleich im Kollektiv um exakt 43 Zähler!"
+          ],
+          "table": {
+            "caption": "Final-Vergleich der Unterschiedsspieler (ohne die 5 identischen Kernspieler · 778 Pkt)",
+            "columns": [
+              "Slot",
+              "Ansgar Trinkmann (944 Pkt)",
+              "casper (901 Pkt)"
+            ],
+            "rows": [
+              [
+                "#1",
+                "Alphonso Davies (207)",
+                "Tom Bischof (324)"
+              ],
+              [
+                "#2",
+                "Patrik Schick (195)",
+                "Fisnik Asllani (185)"
+              ],
+              [
+                "#3",
+                "Alexander Meyer (142)",
+                "Nathaniel Brown (168)"
+              ],
+              [
+                "#4",
+                "Mats Rots (140)",
+                "Ron-Robert Zieler (140)"
+              ],
+              [
+                "#5",
+                "Serge Gnabry (131)",
+                "Fabian Rieder (76)"
+              ],
+              [
+                "#6",
+                "Said El Mala (129)",
+                "Dan-Axel Zagadou (8)"
+              ],
+              [
+                "Differenz",
+                "1.722 Pkt (+43 · SIEGER)",
+                "1.679 Pkt (Finalist)"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Historischer Doppel-Triumph: Pokalsieg & Liga-1-Aufstieg in 90 Minuten",
+          "paragraphs": [
+            "Für Ansgar Trinkmann wird der 14. Spieltag für immer in die Ligasystem-Geschichtsbücher eingehen. Weil Pokalfinale und Relegation parallel in derselben Pokal-Arena ausgetragen wurden, reichte seine 1.722-Punkte-Gala nicht nur zum Pokalsieg gegen casper (1.679), sondern zugleich zum 50-Punkte-Relegationssieg über Erstligist Mo6 (1.672)! Ein einziges Wochenende, eine einzige Elf – zwei historische Meilensteine: Pokalsieger 26/27 UND Aufsteiger in Liga 1.",
+            "Und dennoch verdient auch caspers Pokalreise allerhöchsten Respekt: Als Drittligist schaltete er auf dem Weg ins Finale nacheinander vier Erstligisten aus (Wat Mamba, Leon Weinrich, Blake und Justin) und verpasste den ganz großen Coup erst gegen einen entfesselten Ansgar Trinkmann, der über fünf K.-o.-Runden unglaubliche 7.577 Gesamtpunkte (Ø 1.515 pro Runde!) einsammelte."
+          ],
+          "table": {
+            "caption": "Road to the Trophy – Ansgar Trinkmanns Weg zum Pokalsieg",
+            "columns": [
+              "Runde (MD)",
+              "Ansgar Trinkmann (L2)",
+              "Gegner",
+              "Ergebnis"
+            ],
+            "rows": [
+              [
+                "Sechzehntelfinale (MD 5)",
+                "1.479 Pkt",
+                "KönigMichi (L3 · 951)",
+                "+528"
+              ],
+              [
+                "Achtelfinale (MD 8)",
+                "1.192 Pkt",
+                "J0tt (L2 · 909)",
+                "+283"
+              ],
+              [
+                "Viertelfinale (MD 10)",
+                "1.666 Pkt",
+                "Esel (L1 · 1.410)",
+                "+256"
+              ],
+              [
+                "Halbfinale (MD 12)",
+                "1.518 Pkt",
+                "Puliester (L3 · 708)",
+                "+810"
+              ],
+              [
+                "Finale (MD 14)",
+                "1.722 Pkt",
+                "casper (L3 · 1.679)",
+                "+43 · SIEGER"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Der Pokal 26/27 in Zahlen & kuriosen Rekorden",
+          "callout": {
+            "title": "Pokal-Chronik Season 1 · Alle Bestmarken",
+            "items": [
+              "Pokalsieger 26/27: Ansgar Trinkmann (Liga 2) – 7.577 Punkte in 5 K.-o.-Runden (Ø 1.515 Pkt/Runde) und kein einziges Spiel unter 1.192 Punkten.",
+              "Größtes Märchen: Drittligist casper (7.392 Gesamtpunkte, Ø 1.478) warf vier Erstligisten nacheinander raus und unterlag erst im Finale um 43 Punkte.",
+              "Knappster Krimi des Turniers: Leon Weinrich bezwang Fynn im Sechzehntelfinale (MD 5) mit 1.238 zu 1.230 um winzige 8 Punkte.",
+              "Höchster regulärer K.-o.-Score: Justin feuerte im Viertelfinale (MD 10) 1.796 Punkte ab – und schied eine Runde später im Halbfinale dennoch gegen casper (1.449 : 1.401) aus.",
+              "Größte Klatsche & Arena-Show: Im Achtelfinale zerlegte DeinHomieEnobi Vinnie JR mit +1.583 Punkten Differenz (1.347 : -236) – und am Final-Wochenende stellte Leon Weinrich außer Konkurrenz mit 2.292 Arena-Punkten (Daghim 327, Bischof 324, Díaz 304) den inoffiziellen Arena-Weltrekord auf."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "spieltag-14-enobi-allzeitrekord-esel-meister-relegation-showdown",
+      "category": "spieltag",
+      "featured": true,
+      "edition": "Spieltag 14 · Hinrunden-Finale",
+      "date": "2026-12-21",
+      "readTimeMin": 6,
+      "author": "Redaktion Spieltag",
+      "kicker": "SPIELTAGSBERICHT · MD 14",
+      "title": "1.728-Punkte-Allzeitrekord & 80-Punkte-Meisterkrimi: So wild endete der 14. Spieltag!",
+      "subtitle": "Was für ein Finale der Hinrunde 26/27: DeinHomieEnobi sprengt mit 1.728 Punkten den Saisonrekord und schnappt Justin noch Rang 2 weg, Esel (1.163) rettet die Liga-1-Meisterschaft über die Ziellinie, Stomping Tantrum und Geißbock holen ihre Titel – und in der Relegation triumphieren Ansgar Trinkmann und Puliester!",
+      "image": "/feed-images/spieltag-14.jpg",
+      "heroStats": [
+        {
+          "label": "Allzeitrekord MD14",
+          "value": "1.728 Pkt"
+        },
+        {
+          "label": "1.000er-Manager",
+          "value": "15 von 25"
+        },
+        {
+          "label": "Gewertet-Schnitt",
+          "value": "1.006 Pkt"
+        }
+      ],
+      "tags": [
+        "Spieltag 14",
+        "DeinHomieEnobi",
+        "Esel",
+        "Justin",
+        "Stomping Tantrum",
+        "Geißbock",
+        "casper",
+        "Ansgar Trinkmann",
+        "Puliester",
+        "Relegation"
+      ],
+      "sections": [
+        {
+          "heading": "Liga 1: DeinHomieEnobis 1.728-Punkte-Wahnsinn – Esel rettet den Titel um 80 Punkte!",
+          "paragraphs": [
+            "Es war das wohl dramatischste Saisonfinale, das Liga 1 hätte bieten können! Mit 283 Punkten Vorsprung war Esel in den 14. Spieltag gegangen – und brauchte am Ende fast jeden einzelnen Zähler seines bärenstarken siebten 1.000ers in Folge: Mit fehlerfreien 1.163 Punkten (angeführt von Brajan Gruda mit 195, Kim Minjae mit 189 und Matthias Ginter mit 159) brachte Esel die Meisterschaft mit 14.851 Gesamtpunkten ins Ziel.",
+            "Denn direkt hinter ihm explodierte DeinHomieEnobi für die Ewigkeit: Ohne einen einzigen Nuller oder Minuspunkter zerlegte seine Elf den bisherigen Saisonrekord (Justins 1.636 an MD 3) und schraubte den neuen Allzeitrekord des Ligasystems auf unfassbare 1.728 Punkte! Luis Díaz (304), Antonio Nusa (277), Afonso Moreira (270), Adam Hložek (213), Christoph Baumgartner (178) und Nathaniel Brown (168) schossen Enobi nicht nur bis auf 80 Punkte an Meister Esel heran, sondern nach den offiziellen Spieltags-Korrekturen auch noch um 62 Punkte an Justin (1.304 → 14.709, trotz David Raums 307 und Maximilian Mittelstädts 280) vorbei auf Platz 2 (14.771)! Dahinter hielt Vinnie JR (1.164 dank Tom Bischofs 324 und Josip Stanišićs 296 → 13.451) Rang 4 vor Blake (835 → 13.092) und Leon Weinrich (670 → 12.567). Im Tabellenkeller sicherte sich Mo6 (879 → 11.855) den Relegationsplatz vor den beiden Direktabsteigern Wat Mamba (683 → 11.598) und Curl3z (480 mit vier Nullern → 7.736)."
+          ],
+          "quote": {
+            "text": "1.728 Punkte am letzten Spieltag – und am Ende trennen die Top 3 von Liga 1 nach 14 Spieltagen gerade einmal 142 Zähler. Ein Fotofinish für die Geschichtsbücher.",
+            "attribution": "Daten-Redaktion · Auswertung MD 14"
+          }
+        },
+        {
+          "heading": "Liga 2: Stomping Tantrum macht die 15.207 voll – Ansgar verteidigt Platz 3",
+          "paragraphs": [
+            "In Liga 2 gab es an der Spitze keinen Zweifel mehr: Stomping Tantrum ließ mit fehlerfreien 1.056 Punkten (Antonio Nusa 277, Brajan Gruda 195, Kim Minjae 189) seinen zehnten 1.000er der Saison folgen und sicherte sich mit 15.207 Gesamtpunkten nicht nur die Liga-2-Meisterschaft, sondern den Gesamtpunkterekord über alle drei Ligen. Direkt dahinter schloss leongarcon die Hinrunde mit starken 1.220 Punkten (Fisnik Asllani 185, Can Uzun 179, Matthias Ginter 159) auf Rang 2 ab (14.629) und marschiert mit einem 91er-Elite-Rating hoch in Liga 1.",
+            "Im heißen Vierkampf um den Relegationsplatz hielt Ansgar Trinkmann dem Druck sensationell stand: Getragen von Luis Díaz (304), Nathaniel Brown (168) und Calvin Brackelmann (149) legte er 1.218 Punkte nach (13.460) und wehrte damit die Angriffe von J0tt (1.112 → 13.229, trotz Tom Bischof 324 und Afonso Moreira 270) sowie franzi__j (1.064 → 13.137) ab, während JulianD47 (695 → 12.484) abreißen lassen musste. Im Keller tankte AchtSieben mit 1.068 Punkten Selbstvertrauen für die Relegation (10.802), während Schlusslicht CarlCarlsenCarlsen (559 → 8.395) den Gang in Liga 3 antritt."
+          ]
+        },
+        {
+          "heading": "Liga 3: Geißbock krönt sich, casper schlägt mit 1.309 zurück – KönigMichi überrascht",
+          "paragraphs": [
+            "Nach dem Nullnummer-Drama der Vorwoche zeigten beide Liga-3-Giganten am 14. Spieltag ihre ganze Klasse: Spitzenreiter Geißbock ließ mit souveränen 1.221 Punkten nichts mehr anbrennen und krönte sich mit 13.711 Gesamtpunkten zum verdienten Liga-3-Meister! Dahinter schüttelte casper den MD-13-Schock mit einer eindrucksvollen Trotzreaktion ab: Mit fehlerfreien 1.309 Punkten (Antonio Nusa 277, Brajan Gruda 195, Juma Bah 153) holte er den zweitbesten Einzelwert aller 25 aktiven Manager und machte den direkten Aufstieg in Liga 2 (12.979) klar.",
+            "Dahinter verteidigte Puliester (937 → 12.424, angeführt von Yuito Suzuki mit 211) den dritten Platz und das Relegationsticket gegen Sebastian, der sich trotz starker 1.028 Punkte (Josip Stanišić 296, Stefan Posch 218 → 12.158) mit Rang 4 begnügen musste. Für die wohl schönste Überraschung des Tages sorgte KönigMichi: Angeführt von Top-Scorer Adam Daghim (327) und Vladimír Coufal (264) schoss er mit 1.236 Punkten auf Platz 4 aller Ligen und sicherte sich Rang 5 (11.547) vor kushler (1.060 → 11.178) und Marci (463 → 8.143), während Flocke seine vierte -1.100-Wertung in Serie kassierte."
+          ],
+          "table": {
+            "caption": "Top 10 am 14. Spieltag (über alle drei Ligen · finalisierte Endwerte)",
+            "columns": [
+              "Rang",
+              "Manager",
+              "Liga",
+              "MD 14",
+              "Gesamt"
+            ],
+            "rows": [
+              [
+                "1.",
+                "DeinHomieEnobi",
+                "LIGA 1",
+                "1.728",
+                "14.771 (#2)"
+              ],
+              [
+                "2.",
+                "casper",
+                "LIGA 3",
+                "1.309",
+                "12.979 (#2)"
+              ],
+              [
+                "3.",
+                "Justin",
+                "LIGA 1",
+                "1.304",
+                "14.709 (#3)"
+              ],
+              [
+                "4.",
+                "KönigMichi",
+                "LIGA 3",
+                "1.236",
+                "11.547 (#5)"
+              ],
+              [
+                "5.",
+                "Geißbock",
+                "LIGA 3",
+                "1.221",
+                "13.711 (#1)"
+              ],
+              [
+                "6.",
+                "leongarcon",
+                "LIGA 2",
+                "1.220",
+                "14.629 (#2)"
+              ],
+              [
+                "7.",
+                "Ansgar Trinkmann",
+                "LIGA 2",
+                "1.218",
+                "13.460 (#3)"
+              ],
+              [
+                "8.",
+                "Vinnie JR",
+                "LIGA 1",
+                "1.164",
+                "13.451 (#4)"
+              ],
+              [
+                "9.",
+                "Esel",
+                "LIGA 1",
+                "1.163",
+                "14.851 (#1)"
+              ],
+              [
+                "10.",
+                "J0tt",
+                "LIGA 2",
+                "1.112",
+                "13.229 (#4)"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Relegations-Showdown & Optimal-11: Beide Herausforderer steigen auf!",
+          "paragraphs": [
+            "Parallel zur Liga fielen in der Pokal-Arena (250 Mio. € Budget) die beiden Relegationsentscheidungen – und beide Male setzten sich die Herausforderer aus der tieferen Liga durch! Im Hochkaräter um Liga 1 lieferten sich Ansgar Trinkmann (1.722) und Mo6 (1.672) ein brutal enges Duell: Obwohl Mo6 auf Tom Bischof (324) und Maximilian Mittelstädt (280) setzte, zogen ihn Prass (22) und Schlotterbeck (69) gegen Ansgars geschlossene 11er-Elf (Davies 207, Schick 195, Hložek 213) knapp nach unten – 50 Punkte Vorsprung besiegeln Ansgars Aufstieg in Liga 1! Im zweiten Duell setzte Puliester (1.594 mit Antonio Nusa 277, Alphonso Davies 207, Patrik Schick 195 und Can Uzun 179) ein klares Ausrufezeichen gegen AchtSieben (1.116) und steigt souverän in Liga 2 auf.",
+            "Die Optimale Elf des 14. Spieltags erreichte 2.706 Punkte bei einem schlanken Gesamtbudget von nur 144,7 Mio. € – angeführt von Hoffenheims Adam Daghim (327), Tom Bischof (309), Alexis Claude-Maurice (305), Josip Stanišić (291), Afonso Moreira (271) und Vladimír Coufal (268). Bemerkenswert: Neun der elf Optimal-Spieler standen bei Managern in der Startelf; lediglich Augsburgs Claude-Maurice (305) und Hamburgs 500k-Schnäppchen Sander Tangvik im Tor (168) blieben unentdeckt. Über alle 24 positiv gewerteten Manager hinweg fiel erstmals der 1.000er-Schnitt (1.006 Punkte; 15 Manager über 1.000) – ein würdiger Abschluss einer grandiosen Hinrunde!"
+          ],
+          "callout": {
+            "title": "Spieltag 14 & Relegation in Zahlen",
+            "items": [
+              "Neuer Saison-Allzeitrekord: DeinHomieEnobi (1.728 Pkt) übertrifft Justins MD-3-Marke (1.636) um 92 Punkte und springt im Fotofinish auf Rang 2 in Liga 1.",
+              "Die drei Meister der Hinrunde: Esel (Liga 1 · 14.851 Pkt), Stomping Tantrum (Liga 2 & Systemrekord · 15.207 Pkt) und Geißbock (Liga 3 · 13.711 Pkt).",
+              "Relegation L1/L2: Ansgar Trinkmann (1.722) schlägt Mo6 (1.672) um 50 Punkte und steigt zusammen mit Stomping Tantrum und leongarcon in Liga 1 auf.",
+              "Relegation L2/L3: Puliester (1.594) bezwingt AchtSieben (1.116) klar mit +478 Punkten und folgt Geißbock und casper in Liga 2.",
+              "Höchstes Niveau zum Abschluss: 15 von 25 Managern über 1.000 Punkten (Gewertet-Schnitt 1.006 Pkt) – Optimal-11 bei 2.706 Pkt (Top-Scorer: Adam Daghim 327)."
+            ]
+          }
+        }
+      ]
+    },
     {
       "slug": "spieltag-13-stomping-tantrum-eskaliert-casper-nullnummer-schockt-liga-3",
       "category": "spieltag",
