@@ -194,6 +194,35 @@ export function loadTcgCatalog() {
           if (seenManagerIds.has(id)) continue;
           seenManagerIds.add(id);
           const ratingObj = liveRatings?.[id] || s1Ratings?.[id] || null;
+          const fallbackTier =
+            league.name === 'LIGA 1' ? 'gold' : league.name === 'LIGA 2' ? 'silver' : 'bronze';
+          const normalizedRating = ratingObj
+            ? {
+                name: ratingObj.name || u.name,
+                score: ratingObj.score ?? 75,
+                level: ratingObj.level || 'Stamm',
+                cardTier: ratingObj.cardTier || fallbackTier,
+                league: ratingObj.league || league.name,
+                kad: ratingObj.kad ?? 75,
+                pkt: ratingObj.pkt ?? 75,
+                kon: ratingObj.kon ?? 75,
+                pro: ratingObj.pro ?? 75,
+                eff: ratingObj.eff ?? 75,
+                dis: ratingObj.dis ?? 75,
+              }
+            : {
+                name: u.name,
+                score: 75,
+                level: 'Rookie',
+                cardTier: fallbackTier,
+                league: league.name,
+                kad: 75,
+                pkt: 75,
+                kon: 75,
+                pro: 75,
+                eff: 75,
+                dis: 75,
+              };
           managerCards.push({
             id: `mgr-${id}`,
             type: 'manager',
@@ -204,8 +233,9 @@ export function loadTcgCatalog() {
             accent: leagueColor,
             rank: u.rank,
             points: parsePointsInt(u.points),
-            ratingScore: ratingObj?.score ?? null,
-            ratingLevel: ratingObj?.level ?? null,
+            ratingScore: normalizedRating.score,
+            ratingLevel: normalizedRating.level,
+            rating: normalizedRating,
             imageUrl: managerImages[u.name] || null,
           });
         }

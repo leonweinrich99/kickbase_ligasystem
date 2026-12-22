@@ -435,7 +435,7 @@ export default function TcgHub({
                       Karten-Design-Vorschau (Admin)
                     </div>
                     <div className="text-[11px] text-[#8b92a5]">
-                      Alle 6 Kartentypen & die neuen 3D-Meisterschalen inspizieren
+                      Alle 6 Kartentypen, Trophäen &amp; Rückseite (per Tap umdrehen!)
                     </div>
                   </div>
                 </div>

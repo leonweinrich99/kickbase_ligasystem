@@ -130,7 +130,7 @@ const PrismHexBallGlyph = ({ cx, cy, color }) => (
   </g>
 );
 
-export default function FifaManagerCard({ rating, photoURL, variant = 'default' }) {
+export default function FifaManagerCard({ rating, photoURL, variant = 'default', fitContainer = false }) {
   const isPoty = variant === 'poty';
   const theme = TIER_THEME[rating.cardTier] || TIER_THEME.bronze;
   const uid = useId().replace(/[:]/g, '');
@@ -157,13 +157,17 @@ export default function FifaManagerCard({ rating, photoURL, variant = 'default' 
   // exklusiv fuer das Hinrunde Wrapped & das Sammelalbum.
   if (isPoty) {
     return (
-      <div className="w-full flex justify-center py-2">
+      <div className={fitContainer ? 'w-full h-full flex items-center justify-center' : 'w-full flex justify-center py-2'}>
         <div
           className="relative"
-          style={{
-            width: 'min(340px, calc(100vw - 2rem))',
-            aspectRatio: `${PRISM_W} / ${PRISM_H}`,
-          }}
+          style={
+            fitContainer
+              ? { width: '100%', height: '100%' }
+              : {
+                  width: 'min(340px, calc(100vw - 2rem))',
+                  aspectRatio: `${PRISM_W} / ${PRISM_H}`,
+                }
+          }
         >
           <svg
             viewBox={`0 0 ${PRISM_W} ${PRISM_H}`}
@@ -382,14 +386,22 @@ export default function FifaManagerCard({ rating, photoURL, variant = 'default' 
 
   if (isOctagonUI) {
     return (
-      <div className="w-full flex justify-center py-2">
+      <div className={fitContainer ? 'w-full h-full flex items-center justify-center' : 'w-full flex justify-center py-2'}>
         <div
           className="relative"
-          style={{
-            width: 'min(340px, calc(100vw - 2rem))',
-            aspectRatio: `${PRISM_W} / ${PRISM_H}`,
-            filter: isElite ? 'drop-shadow(0 0 16px rgba(244, 197, 66, 0.65))' : undefined,
-          }}
+          style={
+            fitContainer
+              ? {
+                  width: '100%',
+                  height: '100%',
+                  filter: isElite ? 'drop-shadow(0 0 12px rgba(244, 197, 66, 0.55))' : undefined,
+                }
+              : {
+                  width: 'min(340px, calc(100vw - 2rem))',
+                  aspectRatio: `${PRISM_W} / ${PRISM_H}`,
+                  filter: isElite ? 'drop-shadow(0 0 16px rgba(244, 197, 66, 0.65))' : undefined,
+                }
+          }
         >
           <svg
             viewBox={`0 0 ${PRISM_W} ${PRISM_H}`}

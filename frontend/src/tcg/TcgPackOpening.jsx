@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { ChevronRight, Layers, Sparkles, X } from '../ui/icons';
 import ligaLogo from '../assets/logo.png';
-import TradingCard from './TradingCard';
+import TradingCard, { TradingCardBack } from './TradingCard';
 import { CARD_RARITY_META } from './tcgConfig';
 
 // ============================================================================
@@ -144,10 +144,12 @@ export default function TcgPackOpening({
 }) {
   const [phase, setPhase] = useState('sealed'); // 'sealed' | 'ripping' | 'revealing' | 'summary'
   const [cardIndex, setCardIndex] = useState(0);
+  const [cardFlipped, setCardFlipped] = useState(false);
 
   useEffect(() => {
     setPhase('sealed');
     setCardIndex(0);
+    setCardFlipped(false);
   }, [opening]);
 
   useEffect(() => {
@@ -170,11 +172,17 @@ export default function TcgPackOpening({
     window.setTimeout(() => {
       setPhase('revealing');
       setCardIndex(0);
+      setCardFlipped(false);
     }, 460);
   };
 
-  const handleNextCard = () => {
+  const handleCardAction = () => {
+    if (!cardFlipped) {
+      setCardFlipped(true);
+      return;
+    }
     if (cardIndex < cards.length - 1) {
+      setCardFlipped(false);
       setCardIndex((i) => i + 1);
     } else {
       setPhase('summary');
@@ -299,52 +307,102 @@ export default function TcgPackOpening({
             <AnimatePresence mode="wait">
               <Motion.div
                 key={`${current.card.id}-${cardIndex}`}
-                initial={{ opacity: 0, scale: 0.82, rotateY: -75, y: 18 }}
-                animate={{ opacity: 1, scale: 1, rotateY: 0, y: 0 }}
+                initial={{ opacity: 0, scale: 0.88, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, x: -60, scale: 0.9 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                onClick={handleNextCard}
-                className="relative w-[240px] sm:w-[270px] cursor-pointer"
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                onClick={handleCardAction}
+                className="relative w-[245px] sm:w-[275px] cursor-pointer"
+                style={{ perspective: '1100px' }}
               >
                 {isHighHit && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -inset-6 rounded-full blur-3xl opacity-55"
-                    style={{ backgroundColor: current.card.accent || pack.accent }}
+                    className="pointer-events-none absolute -inset-6 rounded-full blur-3xl transition-opacity duration-500"
+                    style={{
+                      backgroundColor: current.card.accent || pack.accent,
+                      opacity: cardFlipped ? 0.58 : 0.28,
+                    }}
                   />
                 )}
-                <TradingCard
-                  card={current.card}
-                  holo={current.isHolo}
-                  size="showcase"
-                  badgeText={getBadgeText(current)}
-                />
+
+                {/* 180°-3D-Flip: startet verdeckt mit Karten-Rückseite -> Tippen deckt auf! */}
+                <div
+                  className="relative w-full aspect-[5/7]"
+                  style={{
+                    transform: `rotateY(${cardFlipped ? 180 : 0}deg)`,
+                    transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    transformStyle: 'preserve-3d',
+                  }}
+                >
+                  <div
+                    className="absolute inset-0"
+                    style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+                  >
+                    <TradingCardBack
+                      card={current.card}
+                      holo={current.isHolo}
+                      mystery
+                      accentOverride={isHighHit ? current.card.accent || pack.accent : pack.accent}
+                      size="showcase"
+                    />
+                  </div>
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      transform: 'rotateY(180deg)',
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                  >
+                    <TradingCard
+                      card={current.card}
+                      holo={current.isHolo}
+                      size="showcase"
+                      badgeText={getBadgeText(current)}
+                    />
+                  </div>
+                </div>
               </Motion.div>
             </AnimatePresence>
 
-            <div className="mt-5 text-center space-y-1">
-              <div className="text-[11px] font-black uppercase tracking-[0.18em] text-white/75">
-                {CARD_RARITY_META[current.card.type]?.label}
-                {current.isHolo ? ' · HOLO' : ''}
-              </div>
-              {current.isDuplicate && !current.isHoloUpgrade && (
-                <div className="text-[11px] font-semibold text-white/55">
-                  Im Doppelten-Stapel gesichert (Wert: +{current.refundValue} Pkt)
+            <div className="mt-5 text-center space-y-1 min-h-[38px]">
+              {!cardFlipped ? (
+                <div className="text-[11px] font-black uppercase tracking-[0.2em] text-white/75">
+                  Tippe auf die Karte zum Umdrehen
                 </div>
-              )}
-              {current.isNew && (
-                <div className="text-[11px] font-bold text-emerald-400">
-                  Bereit zum Einheften im Sammelheft!
-                </div>
+              ) : (
+                <>
+                  <div className="text-[11px] font-black uppercase tracking-[0.18em] text-white/75">
+                    {CARD_RARITY_META[current.card.type]?.label}
+                    {current.isHolo ? ' · HOLO' : ''}
+                  </div>
+                  {current.isDuplicate && !current.isHoloUpgrade && (
+                    <div className="text-[11px] font-semibold text-white/55">
+                      Im Doppelten-Stapel gesichert (Wert: +{current.refundValue} Pkt)
+                    </div>
+                  )}
+                  {current.isNew && (
+                    <div className="text-[11px] font-bold text-emerald-400">
+                      Bereit zum Einheften im Sammelheft!
+                    </div>
+                  )}
+                </>
               )}
             </div>
 
             <button
               type="button"
-              onClick={handleNextCard}
-              className="mt-5 oct-md px-6 py-3 bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs font-black uppercase tracking-widest inline-flex items-center gap-1.5 cursor-pointer"
+              onClick={handleCardAction}
+              className="mt-4 oct-md px-6 py-3 bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs font-black uppercase tracking-widest inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <span>{cardIndex < cards.length - 1 ? 'Nächste Karte' : 'Übersicht ansehen'}</span>
+              <span>
+                {!cardFlipped
+                  ? 'Karte aufdecken'
+                  : cardIndex < cards.length - 1
+                    ? 'Nächste Karte'
+                    : 'Übersicht ansehen'}
+              </span>
               <ChevronRight size={14} />
             </button>
           </div>
