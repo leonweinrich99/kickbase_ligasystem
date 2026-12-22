@@ -19,6 +19,7 @@ import { ENTRY_FEE_CONFIG, getEntryFeeStatus, isEntryFeeExcluded } from './entry
 import TabPageHeader from './ui/TabPageHeader';
 import { WRAPPED_CONFIG, canSeeWrapped } from './wrapped/wrappedConfig';
 import { useUserAlbumCards } from './cardAlbum';
+import { canSeeTcg } from './tcg/tcgConfig';
 
 const BentoTile = ({ to, image, label, subtitle, accentBorder }) => (
   <Link
@@ -69,8 +70,10 @@ const Account = () => {
     getEntryFeeStatus(profile) === 'confirmed'
   );
   const showWrappedTile = canSeeWrapped({ isAdmin, isApproved, isFirebaseConfigured });
+  const tcgEnabled = canSeeTcg({ isAdmin, isApproved, isFirebaseConfigured });
+  const tcgOwnedCount = Object.keys(profile?.tcgState?.owned || {}).length;
   const savedAlbumCards = useUserAlbumCards(profile, user?.uid, effectiveKickbaseId);
-  const showAlbumTile = showWrappedTile || savedAlbumCards.length > 0;
+  const showAlbumTile = showWrappedTile || tcgEnabled || savedAlbumCards.length > 0;
 
   useEffect(() => {
     markInitialDataReady();
@@ -187,9 +190,13 @@ const Account = () => {
                 <div className="min-w-0 flex-1">
                   <div className="text-[13px] font-bold text-gray-100 leading-tight truncate">Sammelalbum</div>
                   <div className="text-[10px] font-bold text-[#e9c462] mt-0.5 truncate">
-                    {savedAlbumCards.length > 0
-                      ? `${savedAlbumCards.length} ${savedAlbumCards.length === 1 ? 'Karte' : 'Karten'}`
-                      : 'Deine Karten'}
+                    {tcgEnabled
+                      ? tcgOwnedCount > 0
+                        ? `${tcgOwnedCount} Karten · Store`
+                        : 'Store & Sammelheft'
+                      : savedAlbumCards.length > 0
+                        ? `${savedAlbumCards.length} ${savedAlbumCards.length === 1 ? 'Karte' : 'Karten'}`
+                        : 'Deine Karten'}
                   </div>
                 </div>
               </Link>

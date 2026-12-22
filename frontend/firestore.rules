@@ -124,5 +124,13 @@ service cloud.firestore {
       allow create, update: if isApproved();
       allow delete: if isAdmin();
     }
+
+    // Öffentliche Sammler-Rangliste für das Sammelkartenspiel:
+    // Jede*r freigegebene Manager*in darf die Rangliste lesen und den eigenen Eintrag updaten.
+    match /tcg_leaderboard/{userId} {
+      allow read: if isApproved() || isAdmin();
+      allow create, update: if (isApproved() || isAdmin()) && isSelf(userId);
+      allow delete: if isAdmin();
+    }
   }
 }

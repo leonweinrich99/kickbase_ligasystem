@@ -18,6 +18,8 @@ import { ManagerCardBackFace } from './ui/InteractiveManagerCard';
 import PotyCardBackFace from './wrapped/PotyCardBackFace';
 import { WRAPPED_CONFIG, canSeeWrapped } from './wrapped/wrappedConfig';
 import { useUserAlbumCards } from './cardAlbum';
+import { canSeeTcg } from './tcg/tcgConfig';
+import TcgHub from './tcg/TcgHub';
 import archiveLogo from './assets/archive_logo.png';
 
 const swipeVariants = {
@@ -56,8 +58,17 @@ const formatSavedDate = (iso) => {
 };
 
 export default function CardAlbumPage() {
-  const { user, profile, isAdmin, isApproved, isFirebaseConfigured, effectiveKickbaseId } = useAuth();
+  const {
+    user,
+    profile,
+    isAdmin,
+    isApproved,
+    isFirebaseConfigured,
+    effectiveKickbaseId,
+    effectiveKickbaseName,
+  } = useAuth();
   const goBack = useBackNavigation('/account');
+  const tcgEnabled = canSeeTcg({ isAdmin, isApproved, isFirebaseConfigured });
 
   const cards = useUserAlbumCards(profile, user?.uid, effectiveKickbaseId);
 
@@ -177,50 +188,36 @@ export default function CardAlbumPage() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-[#000000] p-4 sm:p-10">
-      <div className="max-w-lg mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between gap-3 mb-5">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="oct-sm w-11 h-11 bg-[#102563]/60 border border-[#f0c24b]/40 text-[#f0c24b] flex items-center justify-center shrink-0">
-              <Layers size={20} />
-            </div>
-            <PageHeader eyebrow="SAMMLUNG" title="Sammelalbum" />
-          </div>
-          <CloseButton onClick={goBack} />
-        </div>
-
-        {!activeCard ? (
-          /* Leerer Zustand */
-          <div
-            className="card-surface kb-album-tile oct-box p-7 text-center space-y-4"
-            style={{
-              '--oct-bd': 'rgba(240, 194, 75, 0.32)',
-            }}
-          >
-            <img src={archiveLogo} alt="" className="w-16 h-16 object-contain mx-auto opacity-90" />
-            <div>
-              <h2 className="text-base font-black uppercase text-white tracking-tight">
-                Noch keine Karten gesammelt
-              </h2>
-              <p className="text-xs text-[#9aa1b3] mt-1.5 leading-relaxed max-w-xs mx-auto">
-                Deine exklusiven Wrapped-Sonderkarten kannst du direkt nach dem Auspacken im Wrapped hier in deinem persönlichen Sammelalbum sichern.
-              </p>
-            </div>
-            {canOpenWrapped && (
-              <Link
-                to={WRAPPED_CONFIG.route}
-                className="oct-md oct-bd-none inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-xs font-black uppercase tracking-widest transition-colors"
-              >
-                <Sparkles size={14} />
-                <span>Season 1 Wrapped öffnen</span>
-              </Link>
-            )}
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {/* Editions-Kopfzeile & Zähler */}
+  const vitrineContent = !activeCard ? (
+    /* Leerer Zustand */
+    <div
+      className="card-surface kb-album-tile oct-box p-7 text-center space-y-4"
+      style={{
+        '--oct-bd': 'rgba(240, 194, 75, 0.32)',
+      }}
+    >
+      <img src={archiveLogo} alt="" className="w-16 h-16 object-contain mx-auto opacity-90" />
+      <div>
+        <h2 className="text-base font-black uppercase text-white tracking-tight">
+          Noch keine Ehren-Karten gesammelt
+        </h2>
+        <p className="text-xs text-[#9aa1b3] mt-1.5 leading-relaxed max-w-xs mx-auto">
+          Deine exklusiven Wrapped-Sonderkarten &amp; Manager-Rating-Karten erscheinen hier in deiner persönlichen Vitrine.
+        </p>
+      </div>
+      {canOpenWrapped && (
+        <Link
+          to={WRAPPED_CONFIG.route}
+          className="oct-md oct-bd-none inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-xs font-black uppercase tracking-widest transition-colors"
+        >
+          <Sparkles size={14} />
+          <span>Season 1 Wrapped öffnen</span>
+        </Link>
+      )}
+    </div>
+  ) : (
+    <div className="space-y-4">
+      {/* Editions-Kopfzeile & Zähler */}
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="oct-pill px-2.5 py-1 bg-[#102563]/60 border border-[#f0c24b]/40 text-[#f0c24b] text-[9.5px] font-black uppercase tracking-[0.18em] truncate">
@@ -407,6 +404,38 @@ export default function CardAlbumPage() {
               )}
             </div>
           </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#000000] p-4 sm:p-10">
+      <div className="max-w-lg mx-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="oct-sm w-11 h-11 bg-[#102563]/60 border border-[#f0c24b]/40 text-[#f0c24b] flex items-center justify-center shrink-0">
+              <Layers size={20} />
+            </div>
+            <PageHeader
+              eyebrow={tcgEnabled ? 'TRADING CARDS · 26/27' : 'SAMMLUNG'}
+              title="Sammelalbum"
+            />
+          </div>
+          <CloseButton onClick={goBack} />
+        </div>
+
+        {tcgEnabled ? (
+          <TcgHub
+            user={user}
+            profile={profile}
+            isAdmin={isAdmin}
+            isApproved={isApproved}
+            isFirebaseConfigured={isFirebaseConfigured}
+            effectiveKickbaseId={effectiveKickbaseId}
+            effectiveKickbaseName={effectiveKickbaseName}
+            vitrineContent={vitrineContent}
+          />
+        ) : (
+          vitrineContent
         )}
       </div>
     </div>

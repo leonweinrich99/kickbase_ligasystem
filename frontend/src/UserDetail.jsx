@@ -6,8 +6,11 @@ import {
 } from 'recharts';
 import {
   TrendingUp, TrendingDown, Target,
-  Users, Search, X, Zap
+  Users, Search, X, Zap, Layers
 } from './ui/icons';
+import { useAuth } from './AuthContext';
+import { canSeeTcg } from './tcg/tcgConfig';
+import { useTcgLeaderboard } from './tcg/tcgStore';
 import { useBackNavigation } from './useBackNavigation';
 import { IconBackButton, SubpageActionButton } from './ui/CloseButton';
 import ManagerAvatar from './ui/ManagerAvatar';
@@ -288,6 +291,39 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
   // alle Spieler ab.
   const [allPlayersMap, setAllPlayersMap] = useState(null);
   const [teamLogoMap, setTeamLogoMap] = useState(null);
+  const { user: authUser, profile: authProfile, isAdmin, isApproved, isFirebaseConfigured, effectiveKickbaseId } = useAuth();
+  const tcgVisible = mode === 'live' && canSeeTcg({ isAdmin, isApproved, isFirebaseConfigured });
+  const ownTcgEntry = useMemo(() => {
+    const ownedObj = authProfile?.tcgState?.owned;
+    if (!ownedObj || !effectiveKickbaseId) return null;
+    const vals = Object.values(ownedObj);
+    if (vals.length === 0) return null;
+    return {
+      uid: authUser?.uid || 'self',
+      kickbaseId: String(effectiveKickbaseId),
+      name: authProfile?.kickbaseName || authProfile?.displayName || '',
+      ownedCount: vals.length,
+      holoCount: vals.filter((e) => e.holo).length,
+      totalCount: 525,
+    };
+  }, [authProfile, authUser?.uid, effectiveKickbaseId]);
+  const { entries: tcgLeaderboard } = useTcgLeaderboard({
+    isAdmin,
+    isApproved,
+    isFirebaseConfigured,
+    ownEntry: ownTcgEntry,
+    enabled: tcgVisible,
+  });
+  const managerTcgProgress = useMemo(() => {
+    if (!tcgVisible || !userData?.id) return null;
+    const idStr = String(userData.id);
+    const hit = tcgLeaderboard.find(
+      (e) =>
+        (e.kickbaseId && String(e.kickbaseId) === idStr) ||
+        (e.name && userData.name && e.name.toLowerCase() === userData.name.toLowerCase())
+    );
+    return hit && hit.ownedCount > 0 ? hit : null;
+  }, [tcgVisible, userData?.id, userData?.name, tcgLeaderboard]);
   useEffect(() => {
     if (mode === 'archive') return;
     let cancelled = false;
@@ -612,6 +648,19 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
                   {stats.rankChange > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
                   {Math.abs(stats.rankChange)} {stats.rankChange > 0 ? 'auf' : 'ab'}
                 </span>
+              )}
+              {managerTcgProgress && (
+                <Link
+                  to="/account/album"
+                  className="oct-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f4c542]/15 border border-[#f4c542]/35 text-[10px] font-black text-[#f4c542] tabular-nums hover:brightness-110 transition-all"
+                >
+                  <Layers size={10} />
+                  <span>
+                    {managerTcgProgress.ownedCount}
+                    {managerTcgProgress.totalCount ? `/${managerTcgProgress.totalCount}` : ''} Karten
+                    {managerTcgProgress.holoCount > 0 ? ` · ${managerTcgProgress.holoCount} Holo` : ''}
+                  </span>
+                </Link>
               )}
             </div>
           </div>
