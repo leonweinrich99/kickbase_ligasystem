@@ -7,19 +7,22 @@ import TrophyArtwork from './TrophyArtwork';
 import { CARD_RARITY_META, POS_COLORS } from './tcgConfig';
 
 // ============================================================================
-// Kickbase Ligasystem Trading Card Component (v2)
+// Kickbase Ligasystem Trading Card Component (v3 – Key-Visual Edition)
 //
-// - Full-Bleed großes Spielerfoto + prominenter Ø-Punkteschnitt + großes Vereinswappen
-// - Vereinswappen-Karten mit großem zentralem Hexagon-Foil-Wappen
-// - Manager-Karten mit der echten FifaManagerCard (inkl. OVR, 6 Stats & Portrait)
-// - Trophäen-Karten mit Logo-konformen 2-Ton-Meisterschalen & echtem pokal_logo.png
-// - Eigene gestaltete Karten-Rückseite (TradingCardBack) + 180°-3D-Flip im Modal
+// - Rahmenlose 45°-Oktagon-Spielerkarten: kompaktes App-Hexagon für Ø-Punkte,
+//   freistehendes Vereinswappen ohne Box, kreatives asymmetrisches Namensband
+//   (kleiner Vorname + markanter Nachname), optimale Fotogröße je Ansicht
+// - Kreatives "Stadium Facet Crest"-Design für Vereinswappen-Karten
+// - Manager-Karten mit echter FifaManagerCard
+// - Ultra-minimale, ikonische Karten-Rückseite (nur Logo + "OFFICIAL TRADING CARD")
 // ============================================================================
 
 const CARD_CHAMFER_SMALL =
   'polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px)';
 const CARD_CHAMFER_LARGE =
   'polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px)';
+
+const SHARP_HEX_CLIP = 'polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)';
 
 const formatMarketMio = (mv) => {
   const n = Number(mv) || 0;
@@ -28,13 +31,13 @@ const formatMarketMio = (mv) => {
   return '—';
 };
 
-const CardHexOverlay = ({ dark = false }) => {
+const CardHexOverlay = ({ dark = false, opacity }) => {
   const uid = useId().replace(/[:]/g, '');
   return (
     <svg
       aria-hidden="true"
       className="absolute inset-0 w-full h-full pointer-events-none"
-      style={{ opacity: dark ? 0.08 : 0.06 }}
+      style={{ opacity: opacity ?? (dark ? 0.08 : 0.055) }}
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
@@ -52,6 +55,56 @@ const CardHexOverlay = ({ dark = false }) => {
   );
 };
 
+// Kompaktes Ø-Punkteschnitt-Hexagon exakt im Kickbase-App-Look (wie ManagerRatingHex)
+const AvgPointsHex = ({ value, accent, light = false, size = 'slot' }) => {
+  const dims =
+    size === 'slot'
+      ? { w: 26, h: 30, valClass: 'text-[9.5px]', subClass: 'text-[4.8px]' }
+      : size === 'showcase'
+        ? { w: 42, h: 48, valClass: 'text-[15px]', subClass: 'text-[6.8px]' }
+        : { w: 32, h: 37, valClass: 'text-[11.5px]', subClass: 'text-[5.5px]' };
+
+  return (
+    <div
+      className="relative flex flex-col items-center justify-center shrink-0"
+      style={{
+        width: dims.w,
+        height: dims.h,
+        filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.34))',
+      }}
+    >
+      <svg
+        viewBox="0 0 56 64"
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full"
+      >
+        <polygon
+          points="28,1.5 53.5,16.2 53.5,47.8 28,62.5 2.5,47.8 2.5,16.2"
+          fill={light ? '#0c0e16' : '#10131e'}
+          stroke={accent || '#ff5c3e'}
+          strokeWidth="2.4"
+          strokeLinejoin="miter"
+        />
+        <polygon
+          points="28,5.5 49.5,18 49.5,46 28,58.5 6.5,46 6.5,18"
+          fill="none"
+          stroke="rgba(255,255,255,0.16)"
+          strokeWidth="0.9"
+        />
+      </svg>
+      <span className={`relative z-10 font-black tabular-nums leading-none text-white ${dims.valClass}`}>
+        {value ?? 0}
+      </span>
+      <span
+        className={`relative z-10 font-black uppercase tracking-wider leading-none mt-[1px] ${dims.subClass}`}
+        style={{ color: accent || '#ff5c3e' }}
+      >
+        Ø PKT
+      </span>
+    </div>
+  );
+};
+
 const HoloShimmerLayer = ({ strong = false }) => (
   <div
     aria-hidden="true"
@@ -59,7 +112,7 @@ const HoloShimmerLayer = ({ strong = false }) => (
     style={{
       background: strong
         ? 'linear-gradient(125deg, rgba(255,92,62,0.16) 0%, rgba(244,197,66,0.22) 24%, rgba(56,189,248,0.22) 48%, rgba(168,85,247,0.24) 72%, rgba(52,211,153,0.18) 100%)'
-        : 'linear-gradient(125deg, rgba(56,189,248,0.12) 0%, rgba(168,85,247,0.16) 36%, rgba(244,197,66,0.18) 68%, rgba(255,92,62,0.12) 100%)',
+        : 'linear-gradient(125deg, rgba(56,189,248,0.11) 0%, rgba(168,85,247,0.15) 36%, rgba(244,197,66,0.17) 68%, rgba(255,92,62,0.11) 100%)',
       mixBlendMode: 'screen',
     }}
   >
@@ -67,21 +120,22 @@ const HoloShimmerLayer = ({ strong = false }) => (
       className="kb-foil-sweep absolute inset-y-0 -left-1/3 w-1/2"
       style={{
         background:
-          'linear-gradient(108deg, transparent 15%, rgba(255,255,255,0.45) 48%, rgba(255,246,196,0.3) 56%, transparent 82%)',
+          'linear-gradient(108deg, transparent 15%, rgba(255,255,255,0.44) 48%, rgba(255,246,196,0.28) 56%, transparent 82%)',
       }}
     />
   </div>
 );
 
 // ============================================================================
-// Offizielle Kickbase Ligasystem Karten-Rückseite (für 3D-Flip & Pack-Reveal!)
+// Minimalistische, ikonische Karten-Rückseite (nur Artwork, Logo &
+// "OFFICIAL TRADING CARD" – null Text-Ballast!)
 // ============================================================================
 export function TradingCardBack({
   card = null,
   holo = false,
-  mystery = false, // true = verdeckt beim Pack-Opening (kein Spoiler!)
+  mystery = false,
   accentOverride = null,
-  size = 'showcase', // 'slot' | 'medium' | 'showcase'
+  size = 'showcase',
   className = '',
 }) {
   const isCompact = size === 'slot';
@@ -89,186 +143,95 @@ export function TradingCardBack({
   const clip = isCompact ? CARD_CHAMFER_SMALL : CARD_CHAMFER_LARGE;
   const accent = accentOverride || card?.accent || '#ff5c3e';
 
-  const borderBg = mystery
-    ? `linear-gradient(135deg, rgba(255,255,255,0.75) 0%, ${accent} 34%, #1e2436 58%, ${accent} 100%)`
-    : holo
-      ? 'linear-gradient(135deg, #fde68a 0%, #38bdf8 34%, #c084fc 68%, #ff8269 100%)'
-      : `linear-gradient(135deg, rgba(255,255,255,0.65) 0%, ${accent} 38%, rgba(255,255,255,0.18) 68%, ${accent} 100%)`;
-
   return (
     <div
-      className={`theme-dark-locked relative aspect-[5/7] w-full select-none ${className}`}
+      className={`theme-dark-locked relative aspect-[5/7] w-full select-none overflow-hidden flex flex-col items-center justify-center ${className}`}
       style={{
-        padding: isCompact ? '1.5px' : '2px',
-        background: borderBg,
         clipPath: clip,
+        background: `radial-gradient(circle at 50% 45%, ${accent}24 0%, #0b0d16 54%, #05060b 100%)`,
         filter: isShowcase
           ? 'drop-shadow(0 24px 44px rgba(0,0,0,0.68))'
-          : 'drop-shadow(0 8px 18px rgba(0,0,0,0.32))',
+          : 'drop-shadow(0 8px 18px rgba(0,0,0,0.34))',
       }}
     >
-      <div
-        className="relative w-full h-full overflow-hidden flex flex-col justify-between"
-        style={{
-          background: `radial-gradient(circle at 50% 42%, ${accent}24 0%, #0b0d16 58%, #05060b 100%)`,
-          clipPath: clip,
-        }}
+      <CardHexOverlay dark opacity={0.095} />
+
+      {/* Geometrischer Architektur-Tunnel & Facetten-Licht im Hintergrund (Key-Visual-DNA) */}
+      <svg
+        viewBox="0 0 260 364"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 w-full h-full"
       >
-        <CardHexOverlay dark />
+        {/* Diagonale Lichtfacetten */}
+        <polygon points="0,0 160,0 72,182 0,118" fill="#ffffff" opacity="0.035" />
+        <polygon points="260,364 100,364 188,182 260,246" fill={accent} opacity="0.055" />
 
-        {/* Feine geometrische Innenkontur mit 45°-Ecken */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-2.5"
-          style={{
-            border: `1px solid ${accent}44`,
-            clipPath: CARD_CHAMFER_SMALL,
-          }}
+        {/* Gestaffelte symmetrische Oktagon-Linien */}
+        <polygon
+          points="26,12 234,12 248,26 248,338 234,352 26,352 12,338 12,26"
+          fill="none"
+          stroke={accent}
+          strokeOpacity="0.48"
+          strokeWidth="1.2"
+        />
+        <polygon
+          points="40,28 220,28 232,40 232,324 220,336 40,336 28,324 28,40"
+          fill="none"
+          stroke="rgba(255,255,255,0.12)"
+          strokeWidth="0.9"
         />
 
-        {/* Diagonale Lichtkante */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(132deg, rgba(255,255,255,0.08) 0%, transparent 40%, rgba(255,255,255,0.04) 55%, transparent 78%)',
-          }}
+        {/* Feine geometrische Vertikal- & Diagonal-Achsen */}
+        <line x1="130" y1="28" x2="130" y2="96" stroke={accent} strokeOpacity="0.35" strokeWidth="1" />
+        <line x1="130" y1="268" x2="130" y2="336" stroke={accent} strokeOpacity="0.35" strokeWidth="1" />
+        <polygon points="130,36 135,44 130,52 125,44" fill={accent} opacity="0.65" />
+        <polygon points="130,312 135,320 130,328 125,320" fill={accent} opacity="0.65" />
+
+        {/* Feiner äußerer Haar-Rahmen */}
+        <polygon
+          points="14,1 246,1 259,14 259,350 246,363 14,363 1,350 1,14"
+          fill="none"
+          stroke="rgba(255,255,255,0.18)"
+          strokeWidth="1.5"
         />
+      </svg>
 
-        {(holo || mystery) && <HoloShimmerLayer strong={holo} />}
+      {(holo || mystery) && <HoloShimmerLayer strong={holo} />}
 
-        {/* Kopfzeile */}
-        <div className="relative z-10 flex items-center justify-between px-4 pt-4">
-          <span className="text-[8.5px] font-black uppercase tracking-[0.22em] text-white/55">
-            KICKBASE LIGASYSTEM
-          </span>
-          <span
-            className="text-[9px] font-black tabular-nums tracking-wider"
-            style={{ color: accent }}
-          >
-            {mystery ? '26/27' : card?.code || '26/27'}
-          </span>
+      {/* Zentrales schimmerndes Hexagon-Medaillon mit echtem Liga-Logo */}
+      <div className="relative z-10 flex flex-col items-center justify-center text-center px-6">
+        <div className="relative flex items-center justify-center w-32 h-36 sm:w-36 sm:h-40">
+          <div
+            className="absolute inset-3 rounded-full blur-2xl opacity-45 pointer-events-none"
+            style={{ backgroundColor: accent }}
+          />
+          <svg viewBox="0 0 130 144" className="absolute inset-0 w-full h-full" aria-hidden="true">
+            <polygon
+              points="65,3 125,37 125,107 65,141 5,107 5,37"
+              fill="rgba(7,8,13,0.74)"
+              stroke={accent}
+              strokeOpacity="0.82"
+              strokeWidth="2"
+            />
+            <polygon
+              points="65,12 117,42 117,102 65,132 13,102 13,42"
+              fill="none"
+              stroke="rgba(255,255,255,0.22)"
+              strokeWidth="1"
+            />
+          </svg>
+          <img
+            src={ligaLogo}
+            alt="Kickbase Ligasystem"
+            className="relative z-10 w-[58%] h-[58%] object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.72)]"
+          />
         </div>
 
-        {/* Zentrales Emblem: echtes Ligasystem-Logo im doppelten Hexagon-Signet */}
-        <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 text-center">
-          <div className="relative flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32">
-            <div
-              className="absolute inset-2 rounded-full blur-2xl opacity-45 pointer-events-none"
-              style={{ backgroundColor: accent }}
-            />
-            <svg viewBox="0 0 120 130" className="absolute inset-0 w-full h-full" aria-hidden="true">
-              <polygon
-                points="60,3 114,34 114,96 60,127 6,96 6,34"
-                fill="rgba(7,8,13,0.72)"
-                stroke={accent}
-                strokeWidth="2"
-                strokeOpacity="0.85"
-              />
-              <polygon
-                points="60,11 106,38 106,92 60,119 14,92 14,38"
-                fill="none"
-                stroke="rgba(255,255,255,0.18)"
-                strokeWidth="1"
-              />
-            </svg>
-            <img
-              src={ligaLogo}
-              alt="Kickbase Ligasystem"
-              className="relative z-10 w-[56%] h-[56%] object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.65)]"
-            />
-          </div>
-
-          <div className="mt-3">
-            <div className="text-[11px] font-black uppercase tracking-[0.26em] text-white leading-none">
-              OFFICIAL CARD
-            </div>
-            <div className="mt-1 text-[8.5px] font-bold uppercase tracking-[0.2em] text-white/50">
-              {mystery ? 'TIPPEN ZUM AUFDECKEN' : 'SEASON 26/27 · EDITION'}
-            </div>
-          </div>
-
-          {/* Detaillierte Karten-Stats auf der Rückseite (nur im aufgedeckten Modus) */}
-          {!mystery && card && (
-            <div
-              className="mt-4 w-full px-3 py-2.5 text-left space-y-1.5 border"
-              style={{
-                backgroundColor: 'rgba(7,8,13,0.76)',
-                borderColor: 'rgba(255,255,255,0.12)',
-                clipPath: CARD_CHAMFER_SMALL,
-              }}
-            >
-              <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10">
-                <span className="text-[10px] font-black uppercase text-white truncate">{card.name}</span>
-                <span
-                  className="text-[8px] font-black uppercase tracking-widest shrink-0"
-                  style={{ color: accent }}
-                >
-                  {CARD_RARITY_META[card.type]?.short}
-                </span>
-              </div>
-
-              {(card.type === 'standard' || card.type === 'star') && (
-                <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] tabular-nums">
-                  <div className="flex justify-between">
-                    <span className="text-white/50">Ø Pkt</span>
-                    <strong className="text-white">{card.avgPoints}</strong>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-white/50">Gesamt</span>
-                    <strong className="text-white">{(card.totalPoints || 0).toLocaleString('de-DE')}</strong>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-white/50">Marktwert</span>
-                    <strong style={{ color: accent }}>{formatMarketMio(card.marketValue)}</strong>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-white/50">Tore / Vorl.</span>
-                    <strong className="text-white">
-                      {card.goals ?? 0} / {card.assists ?? 0}
-                    </strong>
-                  </div>
-                </div>
-              )}
-
-              {card.type === 'manager' && (
-                <div className="grid grid-cols-3 gap-1.5 text-[9.5px] tabular-nums text-center pt-0.5">
-                  {[
-                    ['KAD', card.rating?.kad],
-                    ['PKT', card.rating?.pkt],
-                    ['KON', card.rating?.kon],
-                    ['PRO', card.rating?.pro],
-                    ['EFF', card.rating?.eff],
-                    ['DIS', card.rating?.dis],
-                  ].map(([lbl, val]) => (
-                    <div key={lbl} className="bg-white/[0.05] rounded-sm py-0.5 px-1">
-                      <span className="text-white/45 mr-1">{lbl}</span>
-                      <strong className="text-white">{val ?? '–'}</strong>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {card.type === 'crest' && (
-                <div className="text-[10px] text-white/70 leading-snug">
-                  Offizielles Bundesliga-Vereinswappen im Hexagon-Foil-Finish · {card.subtitle}
-                </div>
-              )}
-
-              {card.type === 'trophy' && (
-                <div className="text-[10px] text-white/75 leading-snug">
-                  {card.kicker} · {card.subtitle}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Fußzeile */}
-        <div className="relative z-10 flex items-center justify-between px-4 pb-3.5 text-[8px] font-bold uppercase tracking-[0.2em] text-white/45">
-          <span>COLLECTOR SERIES</span>
-          <span>{holo ? 'PRISM HOLO' : 'AUTHENTIC'}</span>
+        {/* Ultra-minimaler Schriftzug – sonst kein Text */}
+        <div
+          className="mt-5 text-[9.5px] sm:text-[10.5px] font-black uppercase tracking-[0.34em] text-white/78"
+        >
+          OFFICIAL TRADING CARD
         </div>
       </div>
     </div>
@@ -276,7 +239,7 @@ export function TradingCardBack({
 }
 
 // ============================================================================
-// Karten-Vorderseite (alle 6 Typen)
+// Karten-Vorderseite (alle Kartentypen)
 // ============================================================================
 export default function TradingCard({
   card,
@@ -294,7 +257,7 @@ export default function TradingCard({
   const clip = isCompact ? CARD_CHAMFER_SMALL : CARD_CHAMFER_LARGE;
   const accent = card.accent || '#ff5c3e';
 
-  // ── SPEZIALFALL: MANAGER-KARTE = Echte FIFA-Manager-Karte!! ──────────────
+  // ── 1. MANAGER-KARTE: Echte FifaManagerCard (rahmenlos eingebettet) ───────
   if (card.type === 'manager' && card.rating) {
     return (
       <div
@@ -302,51 +265,331 @@ export default function TradingCard({
         role={onClick ? 'button' : undefined}
         tabIndex={onClick ? 0 : undefined}
         onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && onClick() : undefined}
-        className={`theme-dark-locked relative aspect-[5/7] w-full select-none transition-transform duration-200 ${
+        className={`theme-dark-locked relative aspect-[5/7] w-full select-none overflow-hidden flex items-center justify-center transition-transform duration-200 ${
           onClick ? 'cursor-pointer active:scale-[0.97]' : ''
         } ${className}`}
         style={{
-          padding: isCompact ? '1.5px' : '2px',
-          background: `linear-gradient(135deg, #ffffff 0%, ${accent} 34%, #1e2436 62%, ${accent} 100%)`,
           clipPath: clip,
+          background: `radial-gradient(circle at 50% 44%, ${accent}34 0%, #090b14 66%, #05060b 100%)`,
+          filter: isShowcase
+            ? 'drop-shadow(0 24px 44px rgba(0,0,0,0.68))'
+            : 'drop-shadow(0 8px 18px rgba(0,0,0,0.3))',
+        }}
+      >
+        <CardHexOverlay dark />
+
+        <div className="relative z-10 w-[96%] h-[96%] flex items-center justify-center">
+          <FifaManagerCard rating={card.rating} fitContainer />
+        </div>
+
+        <span
+          className={`absolute top-1.5 right-2 z-20 font-black uppercase tracking-wider leading-none px-1.5 py-0.5 rounded-sm ${
+            isCompact ? 'text-[6.5px]' : isShowcase ? 'text-[9.5px]' : 'text-[8px]'
+          }`}
+          style={{ backgroundColor: accent, color: '#07080d' }}
+        >
+          {card.leagueName?.replace('LIGA ', 'L') || 'MGR'}
+        </span>
+
+        {count > 1 && (
+          <span
+            className="absolute bottom-1.5 right-1.5 z-30 px-1.5 py-0.5 rounded-sm font-black tabular-nums leading-none shadow"
+            style={{
+              fontSize: isCompact ? 8 : 10,
+              backgroundColor: '#07080d',
+              color: '#ffffff',
+              border: '1px solid rgba(255,255,255,0.22)',
+            }}
+          >
+            ×{count}
+          </span>
+        )}
+
+        {badgeText && (
+          <span
+            className="absolute top-2 left-1/2 -translate-x-1/2 z-30 px-2 py-0.5 rounded-sm text-[9px] font-black uppercase tracking-widest shadow-lg whitespace-nowrap"
+            style={{
+              backgroundColor: badgeText.includes('HOLO')
+                ? '#f4c542'
+                : badgeText === 'NEU'
+                  ? '#22c55e'
+                  : '#07080d',
+              color: badgeText === 'DOPPELT' ? '#e5e7eb' : '#07080d',
+            }}
+          >
+            {badgeText}
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  // ── 2. VEREINSWAPPEN-KARTE ("Stadium Facet Crest" – kreativ & Key-Visual!) ─
+  if (card.type === 'crest') {
+    return (
+      <div
+        onClick={onClick}
+        role={onClick ? 'button' : undefined}
+        tabIndex={onClick ? 0 : undefined}
+        onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && onClick() : undefined}
+        className={`theme-dark-locked relative aspect-[5/7] w-full select-none overflow-hidden flex flex-col justify-end transition-transform duration-200 ${
+          onClick ? 'cursor-pointer active:scale-[0.97]' : ''
+        } ${className}`}
+        style={{
+          clipPath: clip,
+          background: `radial-gradient(ellipse at 50% 34%, ${accent}52 0%, #0e121e 56%, #06070c 100%)`,
           filter: isShowcase
             ? 'drop-shadow(0 24px 44px rgba(0,0,0,0.68))'
             : 'drop-shadow(0 8px 18px rgba(0,0,0,0.32))',
         }}
       >
-        <div
-          className="relative w-full h-full overflow-hidden flex items-center justify-center"
-          style={{
-            background: `radial-gradient(circle at 50% 44%, ${accent}38 0%, #090b14 68%, #05060b 100%)`,
-            clipPath: clip,
-          }}
+        <CardHexOverlay dark opacity={0.09} />
+
+        {/* Architektonische Stadium-Strahlen & offene Oktagon-Perspektivringe */}
+        <svg
+          viewBox="0 0 220 308"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 w-full h-full"
         >
-          <CardHexOverlay dark />
+          <polygon points="0,0 105,0 148,220 42,220" fill={accent} opacity="0.16" />
+          <polygon points="220,0 130,0 74,220 172,220" fill="#ffffff" opacity="0.06" />
+          {/* Perspektivische Oktagon-Tunnel-Konturen */}
+          <polygon
+            points="38,24 182,24 202,44 202,216 182,236 38,236 18,216 18,44"
+            fill="none"
+            stroke={accent}
+            strokeOpacity="0.34"
+            strokeWidth="1.2"
+          />
+          <polygon
+            points="54,42 166,42 184,60 184,198 166,216 54,216 36,198 36,60"
+            fill="none"
+            stroke="rgba(255,255,255,0.16)"
+            strokeWidth="0.9"
+          />
+          {/* Offenes Hexagon-Signet (wie logo.png!) hinter dem Vereinswappen */}
+          <g fill="none" stroke={accent} strokeOpacity="0.85" strokeWidth="2.4" strokeLinecap="round">
+            <polyline points="90,52 110,41 130,52" />
+            <polyline points="140,58 174,78 174,148" />
+            <polyline points="174,162 174,172 110,208 46,172 46,162" />
+            <polyline points="46,148 46,78 80,58" />
+          </g>
+        </svg>
 
-          {/* Echte FifaManagerCard füllt den Slot vollflächig! */}
-          <div className="relative z-10 w-[96%] h-[96%] flex items-center justify-center">
-            <FifaManagerCard rating={card.rating} fitContainer />
-          </div>
+        {/* Subtiles riesiges Wappen-Wasserzeichen im Hintergrund */}
+        {card.logoUrl && (
+          <img
+            src={card.logoUrl}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[98%] h-[62%] object-contain opacity-[0.07] blur-[1px]"
+          />
+        )}
 
-          {/* Seriennummer oben links */}
+        <HoloShimmerLayer />
+
+        {/* Freistehendes, großes Vereinswappen mit kraftvoller Club-Aura */}
+        <div className="absolute inset-x-0 top-[10%] bottom-[27%] z-10 flex items-center justify-center px-5">
+          <div
+            className="absolute w-[60%] h-[54%] rounded-full blur-2xl opacity-45 pointer-events-none"
+            style={{ backgroundColor: accent }}
+          />
+          {card.logoUrl && (
+            <img
+              src={card.logoUrl}
+              alt={card.name}
+              loading="lazy"
+              className="relative z-10 w-[72%] h-[78%] object-contain drop-shadow-[0_12px_22px_rgba(0,0,0,0.78)]"
+            />
+          )}
+        </div>
+
+        {/* Schwebender Saison-Tag oben links */}
+        <div
+          className={`absolute top-0 inset-x-0 z-20 flex items-center justify-between ${
+            isCompact ? 'px-2 pt-1.5' : isShowcase ? 'px-4 pt-3.5' : 'px-3 pt-2.5'
+          }`}
+        >
           <span
-            className={`absolute top-1.5 left-2 z-20 font-black tabular-nums leading-none px-1 py-0.5 rounded-sm ${
-              isCompact ? 'text-[7px]' : isShowcase ? 'text-[10px]' : 'text-[8.5px]'
+            className={`font-black uppercase tracking-[0.22em] text-white/55 ${
+              isCompact ? 'text-[6px]' : isShowcase ? 'text-[9.5px]' : 'text-[7.5px]'
             }`}
-            style={{ backgroundColor: 'rgba(7,8,13,0.72)', color: 'rgba(255,255,255,0.75)' }}
+          >
+            CLUB CREST
+          </span>
+          <span
+            className={`font-black tabular-nums ${
+              isCompact ? 'text-[6.5px]' : isShowcase ? 'text-[10px]' : 'text-[8px]'
+            }`}
+            style={{ color: accent }}
           >
             {card.code}
           </span>
+        </div>
 
-          {/* Liga-Farb-Pill oben rechts */}
-          <span
-            className={`absolute top-1.5 right-2 z-20 font-black uppercase tracking-wider leading-none px-1.5 py-0.5 rounded-sm ${
-              isCompact ? 'text-[6.5px]' : isShowcase ? 'text-[9.5px]' : 'text-[8px]'
+        {/* Kreativer, asymmetrisch abgeschrägter Vereins-Schriftzug unten */}
+        <div
+          className={`relative z-20 ${
+            isCompact ? 'px-2.5 pb-2 pt-4' : isShowcase ? 'px-4 pb-4 pt-7' : 'px-3 pb-3 pt-5'
+          }`}
+          style={{
+            background: `linear-gradient(to top, rgba(6,7,12,0.96) 55%, rgba(6,7,12,0.45) 82%, transparent 100%)`,
+          }}
+        >
+          <div className="flex items-center gap-1.5 mb-0.5">
+            <span
+              className="h-[2px] rounded-full"
+              style={{ width: isCompact ? 12 : 22, backgroundColor: accent }}
+            />
+            <span
+              className={`font-black uppercase tracking-[0.2em] ${
+                isCompact ? 'text-[5.5px]' : isShowcase ? 'text-[9px]' : 'text-[7px]'
+              }`}
+              style={{ color: accent }}
+            >
+              BUNDESLIGA
+            </span>
+          </div>
+          <div
+            className={`font-black uppercase italic tracking-[-0.03em] text-white truncate leading-[0.96] ${
+              isCompact ? 'text-[11px]' : isShowcase ? 'text-[22px]' : 'text-[14px]'
             }`}
-            style={{ backgroundColor: accent, color: '#07080d' }}
           >
-            {card.leagueName?.replace('LIGA ', 'L') || 'MGR'}
+            {card.name}
+          </div>
+        </div>
+
+        {count > 1 && (
+          <span
+            className="absolute bottom-1.5 right-1.5 z-30 px-1.5 py-0.5 rounded-sm font-black tabular-nums leading-none shadow"
+            style={{
+              fontSize: isCompact ? 8 : 10,
+              backgroundColor: '#07080d',
+              color: '#ffffff',
+              border: '1px solid rgba(255,255,255,0.22)',
+            }}
+          >
+            ×{count}
           </span>
+        )}
+
+        {badgeText && (
+          <span
+            className="absolute top-2 left-1/2 -translate-x-1/2 z-30 px-2 py-0.5 rounded-sm text-[9px] font-black uppercase tracking-widest shadow-lg whitespace-nowrap"
+            style={{
+              backgroundColor: badgeText === 'NEU' ? '#22c55e' : '#07080d',
+              color: badgeText === 'DOPPELT' ? '#e5e7eb' : '#07080d',
+            }}
+          >
+            {badgeText}
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  // ── 3. TROPHÄEN- & SPECIAL-KARTEN (mit Nano-Banana-3-Trophäen!) ───────────
+  if (card.type === 'trophy') {
+    const sec = card.secondaryAccent || '#f4c542';
+    return (
+      <div
+        onClick={onClick}
+        role={onClick ? 'button' : undefined}
+        tabIndex={onClick ? 0 : undefined}
+        onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && onClick() : undefined}
+        className={`theme-dark-locked relative aspect-[5/7] w-full select-none overflow-hidden flex flex-col justify-end transition-transform duration-200 ${
+          onClick ? 'cursor-pointer active:scale-[0.97]' : ''
+        } ${className}`}
+        style={{
+          padding: isCompact ? '1px' : '1.5px',
+          background: `linear-gradient(135deg, #fff6c9 0%, ${accent} 34%, ${sec} 68%, #fff4bd 100%)`,
+          clipPath: clip,
+          filter: isShowcase
+            ? 'drop-shadow(0 24px 44px rgba(0,0,0,0.72))'
+            : 'drop-shadow(0 8px 18px rgba(0,0,0,0.34))',
+        }}
+      >
+        <div
+          className="relative w-full h-full overflow-hidden flex flex-col justify-end"
+          style={{
+            background: `radial-gradient(circle at 50% 38%, ${accent}2c 0%, #090a11 58%, #05060a 100%)`,
+            clipPath: clip,
+          }}
+        >
+          <CardHexOverlay dark opacity={0.075} />
+          <HoloShimmerLayer strong />
+
+          {/* Großes Trophäen-Artwork */}
+          <div className="absolute inset-x-0 top-[4%] bottom-[24%] z-10 flex items-center justify-center px-1">
+            <TrophyArtwork artKey={card.artKey} className="w-[94%] h-[94%]" />
+          </div>
+
+          {/* Feine Kopfzeile */}
+          <div
+            className={`absolute top-0 inset-x-0 z-20 flex items-center justify-between ${
+              isCompact ? 'px-2 pt-1.5' : isShowcase ? 'px-4 pt-3.5' : 'px-3 pt-2.5'
+            }`}
+          >
+            <span
+              className={`font-black uppercase tracking-[0.2em] ${
+                isCompact ? 'text-[5.8px]' : isShowcase ? 'text-[9.5px]' : 'text-[7.5px]'
+              }`}
+              style={{ color: '#fef08a' }}
+            >
+              MYTHIC
+            </span>
+            <span
+              className={`font-black tabular-nums text-white/60 ${
+                isCompact ? 'text-[6.5px]' : isShowcase ? 'text-[10px]' : 'text-[8px]'
+              }`}
+            >
+              {card.code}
+            </span>
+          </div>
+
+          {/* Kreativer abgeschrägter Titel unten */}
+          <div
+            className={`relative z-20 ${
+              isCompact ? 'px-2 pb-2 pt-5' : isShowcase ? 'px-4 pb-4 pt-8' : 'px-3 pb-2.5 pt-6'
+            }`}
+            style={{
+              background: 'linear-gradient(to top, rgba(5,6,10,0.98) 54%, rgba(5,6,10,0.55) 82%, transparent 100%)',
+            }}
+          >
+            <div className="flex items-center gap-1.5 mb-0.5">
+              <span
+                className="h-[2px] rounded-full"
+                style={{
+                  width: isCompact ? 12 : 24,
+                  background: `linear-gradient(90deg, ${accent}, ${sec})`,
+                }}
+              />
+              <span
+                className={`font-black uppercase tracking-[0.18em] truncate ${
+                  isCompact ? 'text-[5.5px]' : isShowcase ? 'text-[8.5px]' : 'text-[7px]'
+                }`}
+                style={{ color: accent }}
+              >
+                {card.kicker}
+              </span>
+            </div>
+            <div
+              className={`font-black uppercase italic tracking-[-0.025em] text-white leading-[0.98] truncate ${
+                isCompact ? 'text-[10px]' : isShowcase ? 'text-[19px]' : 'text-[13px]'
+              }`}
+            >
+              {card.name}
+            </div>
+            {!isCompact && (
+              <div
+                className={`font-semibold text-white/65 truncate mt-0.5 ${
+                  isShowcase ? 'text-[11px]' : 'text-[9px]'
+                }`}
+              >
+                {card.subtitle}
+              </div>
+            )}
+          </div>
 
           {count > 1 && (
             <span
@@ -366,11 +609,7 @@ export default function TradingCard({
             <span
               className="absolute top-2 left-1/2 -translate-x-1/2 z-30 px-2 py-0.5 rounded-sm text-[9px] font-black uppercase tracking-widest shadow-lg whitespace-nowrap"
               style={{
-                backgroundColor: badgeText.includes('HOLO')
-                  ? '#f4c542'
-                  : badgeText === 'NEU'
-                    ? '#22c55e'
-                    : '#07080d',
+                backgroundColor: badgeText === 'NEU' ? '#22c55e' : '#07080d',
                 color: badgeText === 'DOPPELT' ? '#e5e7eb' : '#07080d',
               }}
             >
@@ -382,31 +621,19 @@ export default function TradingCard({
     );
   }
 
-  // ── STANDARD-, STAR-, WAPPEN- & TROPHÄEN-KARTEN ──────────────────────────
+  // ── 4. BUNDESLIGA-SPIELER-KARTEN (Standard Editorial Light & Star Chrome) ─
+  // Komplett RAHMENLOS direkt auf die 45°-Oktagon-Fläche!
   const isLightEditorial = card.type === 'standard' && !holo;
-
-  let outerBorderBg = 'linear-gradient(135deg, rgba(7,8,13,0.24), rgba(7,8,13,0.10))';
-  let innerBg = 'linear-gradient(165deg, #f7f4ee 0%, #e9e3d7 100%)';
-
-  if (card.type === 'standard' && holo) {
-    outerBorderBg = 'linear-gradient(135deg, #fde68a 0%, #38bdf8 34%, #c084fc 68%, #ff8269 100%)';
-    innerBg = 'linear-gradient(155deg, #f8f5ef 0%, #e9e4f5 52%, #e4eef7 100%)';
-  } else if (card.type === 'star') {
-    outerBorderBg = holo
-      ? 'linear-gradient(135deg, #fef08a 0%, #60a5fa 32%, #e879f9 68%, #34d399 100%)'
-      : 'linear-gradient(135deg, #f8fafc 0%, #94a3b8 32%, #334155 56%, #e2e8f0 84%, #64748b 100%)';
-    innerBg = 'linear-gradient(160deg, #161c2c 0%, #090c14 58%, #131928 100%)';
-  } else if (card.type === 'crest') {
-    outerBorderBg = `linear-gradient(135deg, #ffffff 0%, ${accent} 38%, rgba(255,255,255,0.25) 68%, ${accent} 100%)`;
-    innerBg = `radial-gradient(circle at 50% 42%, ${accent}46 0%, #0b0e17 68%, #06070c 100%)`;
-  } else if (card.type === 'trophy') {
-    const sec = card.secondaryAccent || '#f4c542';
-    outerBorderBg = `linear-gradient(135deg, #fff6c9 0%, ${accent} 32%, ${sec} 66%, #fff4bd 100%)`;
-    innerBg = `radial-gradient(circle at 50% 40%, ${accent}30 0%, #0b0d15 64%, #05060b 100%)`;
-  }
-
   const posColor = POS_COLORS[card.pos] || '#525866';
-  const showHoloEffect = holo || card.type === 'trophy' || card.type === 'crest';
+
+  const bgStyle = isLightEditorial
+    ? 'linear-gradient(162deg, #f6f3ec 0%, #eae4d8 64%, #e2dbd0 100%)'
+    : card.type === 'standard' && holo
+      ? 'linear-gradient(155deg, #f6f3ec 0%, #e7e1f4 52%, #dfecf7 100%)'
+      : 'linear-gradient(160deg, #171e2f 0%, #090c14 58%, #131928 100%)';
+
+  const firstName = card.firstName || '';
+  const lastName = card.lastName || card.shortName || card.name;
 
   return (
     <div
@@ -414,332 +641,242 @@ export default function TradingCard({
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && onClick() : undefined}
-      className={`theme-dark-locked relative aspect-[5/7] w-full select-none transition-transform duration-200 ${
+      className={`theme-dark-locked relative aspect-[5/7] w-full select-none overflow-hidden flex flex-col justify-end transition-transform duration-200 ${
         onClick ? 'cursor-pointer active:scale-[0.97]' : ''
       } ${className}`}
       style={{
-        padding: isCompact ? '1.5px' : '2px',
-        background: outerBorderBg,
         clipPath: clip,
+        background: bgStyle,
         filter: isShowcase
           ? 'drop-shadow(0 24px 44px rgba(0,0,0,0.68))'
-          : 'drop-shadow(0 8px 18px rgba(0,0,0,0.28))',
+          : 'drop-shadow(0 6px 14px rgba(0,0,0,0.22))',
       }}
     >
-      <div
-        className="relative w-full h-full overflow-hidden flex flex-col justify-end"
-        style={{ background: innerBg, clipPath: clip }}
-      >
-        <CardHexOverlay dark={!isLightEditorial} />
+      <CardHexOverlay dark={!isLightEditorial} opacity={isLightEditorial ? 0.065 : 0.085} />
 
-        {/* Feiner seitlicher Vereins-/Liga-Akzentbalken */}
+      {/* Kreativer diagonaler Vereinsfarben-Keil im Hintergrund (Key-Visual-Akzent!) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: isLightEditorial
+            ? `linear-gradient(132deg, ${accent}22 0%, ${accent}0a 36%, transparent 62%)`
+            : `radial-gradient(ellipse at 55% 28%, ${accent}38 0%, transparent 65%)`,
+        }}
+      />
+
+      {/* Feine schräge Akzent-Linie links oben statt plumpem Rahmen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 bottom-0 z-20"
+        style={{
+          width: isCompact ? 2.5 : 4,
+          background: holo
+            ? 'linear-gradient(180deg, #fde68a, #38bdf8, #c084fc, #ff5c3e)'
+            : accent,
+        }}
+      />
+
+      {holo && <HoloShimmerLayer strong />}
+
+      {/* SPIELERBILD: Im kleinen Slot minimal kompakter, in Großansicht vollflächig groß! */}
+      <div
+        className={`absolute inset-x-0 z-10 overflow-hidden flex items-end justify-center ${
+          isCompact ? 'top-[10%] bottom-[24%] px-1' : 'top-0 bottom-[21%]'
+        }`}
+      >
+        {card.imageUrl ? (
+          <img
+            src={card.imageUrl}
+            alt={card.name}
+            loading="lazy"
+            className={
+              isCompact
+                ? 'w-[90%] h-[96%] object-contain object-bottom drop-shadow-[0_6px_12px_rgba(0,0,0,0.28)]'
+                : 'w-full h-full object-cover object-top scale-[1.04] drop-shadow-[0_10px_18px_rgba(0,0,0,0.36)]'
+            }
+          />
+        ) : (
+          <div className="my-auto text-xl font-black opacity-25">
+            {(lastName || '?').slice(0, 2).toUpperCase()}
+          </div>
+        )}
+      </div>
+
+      {/* SCHWEBENDE TOP-ELEMENTE: Kleines Ø-Hexagon links + freistehendes Vereinswappen OHNE Box rechts! */}
+      <div
+        className={`absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-1 pointer-events-none ${
+          isCompact ? 'px-1.5 pt-1.5 pl-2' : isShowcase ? 'px-3.5 pt-3 pl-4.5' : 'px-2.5 pt-2 pl-3'
+        }`}
+      >
+        <div className="flex flex-col items-center gap-0.5">
+          <AvgPointsHex
+            value={card.avgPoints}
+            accent={card.type === 'star' ? '#93c5fd' : accent}
+            light={isLightEditorial}
+            size={size}
+          />
+          {holo && (
+            <span
+              className={`font-black uppercase tracking-wider leading-none rounded-sm shadow ${
+                isCompact ? 'text-[5.5px] px-1 py-0.5' : 'text-[8px] px-1.5 py-0.5'
+              }`}
+              style={{
+                background: 'linear-gradient(90deg, #f4c542, #38bdf8, #c084fc)',
+                color: '#07080d',
+              }}
+            >
+              HOLO
+            </span>
+          )}
+        </div>
+
+        {/* Vereinswappen komplett OHNE Box/Rahmen frei eingebettet */}
+        {card.teamLogoUrl && (
+          <img
+            src={card.teamLogoUrl}
+            alt={card.teamName}
+            className={`object-contain shrink-0 ${
+              isCompact
+                ? 'w-5 h-5 mt-0.5 drop-shadow-[0_2px_5px_rgba(0,0,0,0.35)]'
+                : isShowcase
+                  ? 'w-11 h-11 mt-0.5 drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]'
+                  : 'w-7 h-7 mt-0.5 drop-shadow-[0_3px_6px_rgba(0,0,0,0.4)]'
+            }`}
+          />
+        )}
+      </div>
+
+      {/* KREATIVES ASYMMETRISCHES KEY-VISUAL-NAMENSBAND UNTEN (kein plumper Kasten!) */}
+      <div className="relative z-20">
+        {/* Sanfter, leicht angeschrägter Übergang über den unteren Rand des Fotos */}
         <div
           aria-hidden="true"
-          className="absolute left-0 top-0 bottom-0 z-20"
+          className="pointer-events-none absolute inset-x-0 -top-6 h-7"
           style={{
-            width: isCompact ? 3 : 4.5,
-            background:
-              card.type === 'trophy'
-                ? `linear-gradient(180deg, ${accent}, ${card.secondaryAccent || '#f4c542'})`
-                : accent,
+            background: isLightEditorial
+              ? 'linear-gradient(to top, rgba(244,240,232,0.96), transparent)'
+              : 'linear-gradient(to top, rgba(8,10,17,0.96), transparent)',
           }}
         />
 
-        {showHoloEffect && <HoloShimmerLayer strong={holo || card.type === 'trophy'} />}
-
-        {/* ── GROSSFLÄCHIGES FULL-BLEED MOTIV ──────────────────────────────── */}
-        {(card.type === 'standard' || card.type === 'star') && (
-          <div className="absolute inset-x-0 top-0 bottom-[22%] z-10 overflow-hidden flex items-end justify-center">
-            {card.imageUrl ? (
-              <img
-                src={card.imageUrl}
-                alt={card.name}
-                loading="lazy"
-                className="w-full h-full object-cover object-top scale-[1.05] drop-shadow-[0_8px_16px_rgba(0,0,0,0.34)]"
-              />
-            ) : (
-              <div className="my-auto text-xl font-black opacity-30">
-                {(card.shortName || '?').slice(0, 2).toUpperCase()}
-              </div>
-            )}
-            {/* Sanfter Übergang in die Namens-Leiste */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3"
-              style={{
-                background: isLightEditorial
-                  ? 'linear-gradient(to top, rgba(255,253,249,0.92), transparent)'
-                  : 'linear-gradient(to top, rgba(7,8,13,0.92), transparent)',
-              }}
-            />
-          </div>
-        )}
-
-        {card.type === 'crest' && (
-          <div className="absolute inset-x-0 top-[7%] bottom-[22%] z-10 flex items-center justify-center px-2">
-            <div className="relative flex items-center justify-center w-[86%] aspect-[100/108] max-h-full">
-              <svg viewBox="0 0 100 108" className="absolute inset-0 w-full h-full" aria-hidden="true">
-                <polygon
-                  points="50,2 96,28 96,80 50,106 4,80 4,28"
-                  fill={`${accent}2a`}
-                  stroke={accent}
-                  strokeWidth="2.6"
-                />
-                <polygon
-                  points="50,9 89,31 89,77 50,99 11,77 11,31"
-                  fill="rgba(7,8,13,0.76)"
-                  stroke="rgba(255,255,255,0.28)"
-                  strokeWidth="1.1"
-                />
-              </svg>
-              {card.logoUrl && (
-                <img
-                  src={card.logoUrl}
-                  alt={card.name}
-                  loading="lazy"
-                  className="relative z-10 w-[68%] h-[68%] object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.68)]"
-                />
-              )}
-            </div>
-          </div>
-        )}
-
-        {card.type === 'trophy' && (
-          <div className="absolute inset-x-0 top-[6%] bottom-[22%] z-10 flex items-center justify-center px-1.5">
-            <TrophyArtwork artKey={card.artKey} className="w-[92%] h-[92%]" />
-          </div>
-        )}
-
-        {/* ── SCHWEBENDE TOP-BADGES (Ø-Punkteschnitt links, großes Vereinswappen rechts!) ── */}
+        {/* Abgeschrägter Vereinsfarben-Schnitt oben am Namensband */}
         <div
-          className={`absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-1 pointer-events-none ${
-            isCompact ? 'px-1.5 pt-1.5 pl-2.5' : isShowcase ? 'px-3.5 pt-3 pl-5' : 'px-2.5 pt-2 pl-3.5'
-          }`}
-        >
-          {/* Links: Ø-Punkteschnitt (bei Spielern) bzw. Seriennummer */}
-          {(card.type === 'standard' || card.type === 'star') ? (
-            <div className="flex flex-col items-start gap-0.5">
-              <div
-                className={`flex flex-col items-center justify-center rounded-sm leading-none shadow-md ${
-                  isCompact ? 'px-1.5 py-1' : isShowcase ? 'px-2.5 py-1.5' : 'px-2 py-1'
-                }`}
-                style={{
-                  backgroundColor: isLightEditorial ? 'rgba(7,8,13,0.88)' : 'rgba(255,255,255,0.94)',
-                  color: isLightEditorial ? '#ffffff' : '#07080d',
-                }}
-              >
-                <span
-                  className={`font-black tabular-nums leading-none ${
-                    isCompact ? 'text-[10.5px]' : isShowcase ? 'text-[17px]' : 'text-[13px]'
-                  }`}
-                >
-                  {card.avgPoints}
-                </span>
-                <span
-                  className={`font-black uppercase tracking-wider leading-none mt-0.5 opacity-70 ${
-                    isCompact ? 'text-[5.5px]' : isShowcase ? 'text-[8px]' : 'text-[6.5px]'
-                  }`}
-                >
-                  Ø PKT
-                </span>
-              </div>
+          aria-hidden="true"
+          className="h-[2.5px] w-[72%]"
+          style={{
+            background:
+              card.type === 'star'
+                ? `linear-gradient(90deg, #f8fafc, ${accent}, transparent)`
+                : `linear-gradient(90deg, ${accent}, ${accent}44, transparent)`,
+            clipPath: 'polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%)',
+          }}
+        />
 
+        <div
+          className={
+            isCompact ? 'px-2 pb-1.5 pt-1 pl-2.5' : isShowcase ? 'px-4 pb-3.5 pt-2 pl-5' : 'px-2.5 pb-2 pt-1.5 pl-3.5'
+          }
+          style={{
+            backgroundColor: isLightEditorial ? 'rgba(248,245,239,0.95)' : 'rgba(8,10,17,0.94)',
+          }}
+        >
+          {/* Vorname + Positions-Kürzel als stylische Eyebrow-Zeile */}
+          <div className="flex items-center justify-between gap-1 leading-none">
+            <div className="flex items-center gap-1 min-w-0">
               <span
-                className={`font-black uppercase tracking-wider leading-none rounded-sm shadow-sm ${
-                  isCompact ? 'text-[6.5px] px-1 py-0.5' : isShowcase ? 'text-[9.5px] px-1.5 py-0.5' : 'text-[7.5px] px-1.5 py-0.5'
+                className={`font-black uppercase tracking-wider shrink-0 ${
+                  isCompact ? 'text-[6px]' : isShowcase ? 'text-[9.5px]' : 'text-[7.5px]'
                 }`}
-                style={{
-                  backgroundColor: posColor,
-                  color: '#ffffff',
-                }}
+                style={{ color: posColor }}
               >
                 {card.posLabel}
               </span>
+              {firstName && (
+                <span
+                  className={`font-bold uppercase tracking-[0.14em] truncate ${
+                    isCompact ? 'text-[6px]' : isShowcase ? 'text-[9.5px]' : 'text-[7.5px]'
+                  }`}
+                  style={{ color: isLightEditorial ? '#666d7e' : 'rgba(255,255,255,0.58)' }}
+                >
+                  {firstName}
+                </span>
+              )}
             </div>
-          ) : (
-            <span
-              className={`font-black tabular-nums tracking-wider leading-none px-1.5 py-0.5 rounded-sm ${
-                isCompact ? 'text-[7px]' : isShowcase ? 'text-[10.5px]' : 'text-[8.5px]'
-              }`}
-              style={{ backgroundColor: 'rgba(7,8,13,0.72)', color: 'rgba(255,255,255,0.75)' }}
-            >
-              {card.code}
-            </span>
-          )}
-
-          {/* Rechts: Großes Vereinswappen (Spieler) oder Seltenheits-Tag */}
-          <div className="flex flex-col items-end gap-1">
-            {(card.type === 'standard' || card.type === 'star') && card.teamLogoUrl && (
-              <div
-                className={`flex items-center justify-center rounded-sm shadow-md ${
-                  isCompact ? 'w-7 h-7 p-1' : isShowcase ? 'w-12 h-12 p-1.5' : 'w-9 h-9 p-1'
-                }`}
-                style={{
-                  backgroundColor: isLightEditorial ? 'rgba(255,253,249,0.88)' : 'rgba(7,8,13,0.76)',
-                  border: isLightEditorial ? '1px solid rgba(7,8,13,0.12)' : '1px solid rgba(255,255,255,0.16)',
-                }}
-              >
-                <img
-                  src={card.teamLogoUrl}
-                  alt={card.teamName}
-                  className="w-full h-full object-contain"
-                />
-              </div>
-            )}
-
-            {holo && (card.type === 'standard' || card.type === 'star') && (
-              <span
-                className={`font-black uppercase tracking-wider leading-none rounded-sm shadow ${
-                  isCompact ? 'text-[6px] px-1 py-0.5' : 'text-[8.5px] px-1.5 py-0.5'
-                }`}
-                style={{
-                  background: 'linear-gradient(90deg, #f4c542, #38bdf8, #c084fc)',
-                  color: '#07080d',
-                }}
-              >
-                HOLO
-              </span>
-            )}
-
-            {card.type !== 'standard' && card.type !== 'star' && (
-              <span
-                className={`font-black uppercase tracking-wider leading-none rounded-sm ${
-                  isCompact ? 'text-[6.5px] px-1 py-0.5' : isShowcase ? 'text-[10px] px-2 py-0.5' : 'text-[8px] px-1.5 py-0.5'
-                }`}
-                style={{
-                  backgroundColor: `${accent}2e`,
-                  color: card.type === 'trophy' ? '#fef08a' : '#ffffff',
-                  border: `1px solid ${accent}77`,
-                }}
-              >
-                {CARD_RARITY_META[card.type]?.short || card.type}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* ── KOMPAKTE FUSSZEILE (Name, Verein/Edition & Stats) ─────────────── */}
-        <div
-          className={`relative z-20 border-t ${
-            isCompact ? 'px-2 py-1.5 pl-2.5' : isShowcase ? 'px-4 py-3 pl-5' : 'px-3 py-2 pl-3.5'
-          }`}
-          style={{
-            backgroundColor: isLightEditorial ? 'rgba(255,253,249,0.95)' : 'rgba(7,8,13,0.90)',
-            borderColor: isLightEditorial ? 'rgba(7,8,13,0.12)' : 'rgba(255,255,255,0.12)',
-          }}
-        >
-          <div className="flex items-baseline justify-between gap-1">
-            <div
-              className={`font-black uppercase tracking-tight truncate leading-tight ${
-                isCompact ? 'text-[9.5px]' : isShowcase ? 'text-base' : 'text-xs'
-              }`}
-              style={{ color: isLightEditorial ? '#07080d' : '#ffffff' }}
-            >
-              {card.shortName || card.name}
-            </div>
-            {(card.type === 'standard' || card.type === 'star') && (
+            {!isCompact && (
               <span
                 className={`font-black tabular-nums shrink-0 ${
-                  isCompact ? 'text-[7px]' : isShowcase ? 'text-[10px]' : 'text-[8.5px]'
+                  isShowcase ? 'text-[9.5px]' : 'text-[7.5px]'
                 }`}
-                style={{ color: isLightEditorial ? 'rgba(7,8,13,0.45)' : 'rgba(255,255,255,0.48)' }}
+                style={{ color: isLightEditorial ? 'rgba(7,8,13,0.4)' : 'rgba(255,255,255,0.42)' }}
               >
                 {card.code}
               </span>
             )}
           </div>
 
+          {/* Markanter, leicht kursiver Editorial-Nachname */}
           <div
-            className={`font-bold truncate leading-tight mt-0.5 ${
-              isCompact ? 'text-[7px]' : isShowcase ? 'text-[11px]' : 'text-[9px]'
+            className={`font-black uppercase italic tracking-[-0.035em] truncate leading-[1.02] mt-0.5 ${
+              isCompact ? 'text-[10.5px]' : isShowcase ? 'text-[21px]' : 'text-[13.5px]'
             }`}
-            style={{
-              color:
-                card.type === 'trophy'
-                  ? accent
-                  : isLightEditorial
-                    ? '#525866'
-                    : 'rgba(255,255,255,0.65)',
-            }}
+            style={{ color: isLightEditorial ? '#07080d' : '#ffffff' }}
           >
-            {card.type === 'standard' || card.type === 'star'
-              ? card.teamName
-              : card.type === 'crest'
-                ? 'Bundesliga · Foil-Wappen'
-                : card.subtitle}
+            {lastName}
           </div>
 
-          {!isCompact && (
-            <div
-              className={`flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t tabular-nums ${
-                isShowcase ? 'text-[11px]' : 'text-[9px]'
-              }`}
-              style={{
-                borderColor: isLightEditorial ? 'rgba(7,8,13,0.10)' : 'rgba(255,255,255,0.10)',
-              }}
+          {/* Club & Marktwert als ruhige Abschlusszeile */}
+          <div
+            className={`flex items-center justify-between gap-1.5 mt-0.5 tabular-nums ${
+              isCompact ? 'text-[6.5px]' : isShowcase ? 'text-[10.5px]' : 'text-[8.5px]'
+            }`}
+          >
+            <span
+              className="font-bold uppercase tracking-[0.1em] truncate"
+              style={{ color: isLightEditorial ? '#525866' : 'rgba(255,255,255,0.62)' }}
             >
-              {(card.type === 'standard' || card.type === 'star') && (
-                <>
-                  <span style={{ color: isLightEditorial ? '#525866' : '#9aa1b3' }}>
-                    Ø <strong style={{ color: isLightEditorial ? '#07080d' : '#ffffff' }}>{card.avgPoints}</strong> Pkt
-                  </span>
-                  <span style={{ color: isLightEditorial ? '#525866' : '#9aa1b3' }}>
-                    MW <strong style={{ color: accent }}>{formatMarketMio(card.marketValue)}</strong>
-                  </span>
-                </>
-              )}
-              {card.type === 'crest' && (
-                <>
-                  <span style={{ color: '#9aa1b3' }}>VEREINSWAPPEN</span>
-                  <span className="font-black" style={{ color: accent }}>FOIL</span>
-                </>
-              )}
-              {card.type === 'trophy' && (
-                <>
-                  <span style={{ color: '#9aa1b3' }}>
-                    {card.statLeftLabel} <strong className="text-white">{card.statLeftValue}</strong>
-                  </span>
-                  <span className="font-black" style={{ color: accent }}>
-                    {card.statRightValue}
-                  </span>
-                </>
-              )}
-            </div>
-          )}
+              {card.teamName}
+            </span>
+            {!isCompact && (
+              <span className="font-black shrink-0" style={{ color: accent }}>
+                {formatMarketMio(card.marketValue)}
+              </span>
+            )}
+          </div>
         </div>
-
-        {/* Duplikat-Zähler */}
-        {count > 1 && (
-          <span
-            className="absolute bottom-1.5 right-1.5 z-30 px-1.5 py-0.5 rounded-sm font-black tabular-nums leading-none shadow"
-            style={{
-              fontSize: isCompact ? 8 : 10,
-              backgroundColor: '#07080d',
-              color: '#ffffff',
-              border: '1px solid rgba(255,255,255,0.22)',
-            }}
-          >
-            ×{count}
-          </span>
-        )}
-
-        {/* Reveal-Badge ("NEU", "HOLO-UPGRADE!", "DOPPELT") */}
-        {badgeText && (
-          <span
-            className="absolute top-2 left-1/2 -translate-x-1/2 z-30 px-2 py-0.5 rounded-sm text-[9px] font-black uppercase tracking-widest shadow-lg whitespace-nowrap"
-            style={{
-              backgroundColor: badgeText.includes('HOLO')
-                ? '#f4c542'
-                : badgeText === 'NEU'
-                  ? '#22c55e'
-                  : '#07080d',
-              color: badgeText === 'DOPPELT' ? '#e5e7eb' : '#07080d',
-            }}
-          >
-            {badgeText}
-          </span>
-        )}
       </div>
+
+      {/* Duplikat-Zähler */}
+      {count > 1 && (
+        <span
+          className="absolute bottom-1.5 right-1.5 z-30 px-1.5 py-0.5 rounded-sm font-black tabular-nums leading-none shadow"
+          style={{
+            fontSize: isCompact ? 8 : 10,
+            backgroundColor: '#07080d',
+            color: '#ffffff',
+            border: '1px solid rgba(255,255,255,0.22)',
+          }}
+        >
+          ×{count}
+        </span>
+      )}
+
+      {/* Reveal-Badge ("NEU", "HOLO-UPGRADE!", "DOPPELT") */}
+      {badgeText && (
+        <span
+          className="absolute top-2 left-1/2 -translate-x-1/2 z-30 px-2 py-0.5 rounded-sm text-[9px] font-black uppercase tracking-widest shadow-lg whitespace-nowrap"
+          style={{
+            backgroundColor: badgeText.includes('HOLO')
+              ? '#f4c542'
+              : badgeText === 'NEU'
+                ? '#22c55e'
+                : '#07080d',
+            color: badgeText === 'DOPPELT' ? '#e5e7eb' : '#07080d',
+          }}
+        >
+          {badgeText}
+        </span>
+      )}
     </div>
   );
 }
@@ -875,7 +1012,7 @@ export function TradingCardInspectModal({
           </button>
         </div>
 
-        {/* 3D-Tilt & 180°-Flip-Bühne (Vorder- & Rückseite!) */}
+        {/* 3D-Tilt & 180°-Flip-Bühne */}
         <div
           ref={stageRef}
           onPointerMove={handleMove}
@@ -892,7 +1029,6 @@ export function TradingCardInspectModal({
               transformStyle: 'preserve-3d',
             }}
           >
-            {/* Vorderseite */}
             <div
               className="absolute inset-0"
               style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
@@ -900,7 +1036,6 @@ export function TradingCardInspectModal({
               <TradingCard card={card} holo={isHolo} size="showcase" count={entry?.count || 1} />
             </div>
 
-            {/* Rückseite */}
             <div
               className="absolute inset-0"
               style={{
