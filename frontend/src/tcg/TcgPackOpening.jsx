@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { ChevronRight, Layers, Sparkles, X } from '../ui/icons';
@@ -7,7 +7,12 @@ import TradingCard, { TradingCardBack } from './TradingCard';
 import { CARD_RARITY_META } from './tcgConfig';
 
 // ============================================================================
-// 60fps Folien-Päckchen-Aufreiß-Erlebnis + Karten-Einzelreveal + Übersicht
+// 60fps Folien-Booster-Aufreiß-Erlebnis (1:1 Wrapped-Physik!)
+//  - Interaktive Aufreißlasche zum Rüberziehen (0 Re-Renders via DOM-Refs)
+//  - Bei Klick auf den Button oder Antippen läuft eine flüssige Auto-Rip-Animation
+//    von links nach rechts durch die Perforation, reißt die Folienkappe weg
+//    und zündet den vertikalen Lichtstrahl + Hexagon-Schockwelle!
+//  - WebKit/Safari-sicherer 180°-3D-Flip pro Karte + finale Pack-Übersicht
 // ============================================================================
 
 const SAWTOOTH_TOP_CLIP =
@@ -16,8 +21,40 @@ const SAWTOOTH_TOP_CLIP =
 const SAWTOOTH_BOTTOM_CLIP =
   'polygon(0% 0%, 100% 0%, 100% calc(100% - 5px), 95% 100%, 90% calc(100% - 5px), 85% 100%, 80% calc(100% - 5px), 75% 100%, 70% calc(100% - 5px), 65% 100%, 60% calc(100% - 5px), 55% 100%, 50% calc(100% - 5px), 45% 100%, 40% calc(100% - 5px), 35% 100%, 30% calc(100% - 5px), 25% 100%, 20% calc(100% - 5px), 15% 100%, 10% calc(100% - 5px), 5% 100%, 0% calc(100% - 5px))';
 
-// Wiederverwendbares Mini-Folien-Päckchen für Store & Opening
-export function FoilPackVisual({ pack, compact = false, tearing = false }) {
+const FoilCrinkleOverlay = React.memo(function FoilCrinkleOverlay({ idPrefix }) {
+  return (
+    <svg
+      viewBox="0 0 240 310"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className="absolute inset-0 w-full h-full pointer-events-none"
+    >
+      <defs>
+        <linearGradient id={`${idPrefix}-c1`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.24" />
+          <stop offset="50%" stopColor="#dbeafe" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-c2`} x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#fff4cc" stopOpacity="0.2" />
+          <stop offset="45%" stopColor="#93c5fd" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <polygon points="0,0 80,0 28,68 0,44" fill={`url(#${idPrefix}-c1)`} />
+      <polygon points="240,0 158,0 208,64 240,36" fill={`url(#${idPrefix}-c2)`} />
+      <polygon points="0,310 0,242 46,270 84,310" fill={`url(#${idPrefix}-c2)`} />
+      <polygon points="240,310 240,236 188,272 150,310" fill={`url(#${idPrefix}-c1)`} />
+      <path d="M 6,14 Q 28,36 46,68" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="1" fill="none" />
+      <path d="M 234,16 Q 210,40 194,72" stroke="#fff3c4" strokeOpacity="0.26" strokeWidth="1" fill="none" />
+      <path d="M 8,292 Q 36,266 64,254" stroke="#dbeafe" strokeOpacity="0.22" strokeWidth="0.9" fill="none" />
+      <path d="M 232,290 Q 204,266 180,252" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="0.9" fill="none" />
+    </svg>
+  );
+});
+
+// Kompaktes Mini-Folien-Päckchen für die Store-Liste
+export function FoilPackVisual({ pack, compact = false }) {
   const accent = pack.accent || '#ff5c3e';
   return (
     <div
@@ -28,14 +65,7 @@ export function FoilPackVisual({ pack, compact = false, tearing = false }) {
           : `drop-shadow(0 24px 48px rgba(0,0,0,0.75)) drop-shadow(0 0 28px ${accent}44)`,
       }}
     >
-      {/* Oberer Abreißstreifen (fliegt beim Öffnen ab) */}
-      <Motion.div
-        animate={
-          tearing
-            ? { y: -64, x: 26, rotate: -14, opacity: 0 }
-            : { y: 0, x: 0, rotate: 0, opacity: 1 }
-        }
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      <div
         className="w-full relative overflow-hidden"
         style={{
           height: compact ? 13 : 28,
@@ -46,11 +76,7 @@ export function FoilPackVisual({ pack, compact = false, tearing = false }) {
           ].join(', '),
         }}
       />
-
-      {/* Pack-Körper */}
-      <Motion.div
-        animate={tearing ? { scale: 1.06, opacity: 0 } : { scale: 1, opacity: 1 }}
-        transition={{ duration: 0.42, delay: tearing ? 0.14 : 0, ease: [0.22, 1, 0.36, 1] }}
+      <div
         className="w-full relative overflow-hidden flex flex-col items-center justify-between text-center"
         style={{
           height: compact ? 82 : 264,
@@ -60,7 +86,6 @@ export function FoilPackVisual({ pack, compact = false, tearing = false }) {
           padding: compact ? '6px 4px' : '22px 16px',
         }}
       >
-        {/* Animierter metallischer Folien-Glanz */}
         <div
           aria-hidden="true"
           className="kb-foil-sweep pointer-events-none absolute inset-y-0 -left-1/3 w-1/2"
@@ -69,13 +94,6 @@ export function FoilPackVisual({ pack, compact = false, tearing = false }) {
               'linear-gradient(108deg, transparent 15%, rgba(255,255,255,0.42) 48%, rgba(255,255,255,0.12) 60%, transparent 82%)',
           }}
         />
-
-        {!compact && (
-          <div className="relative z-10 text-[9px] font-black uppercase tracking-[0.26em] text-white/75">
-            KICKBASE LIGASYSTEM
-          </div>
-        )}
-
         <div className="relative z-10 flex flex-col items-center my-auto">
           <div
             className="rounded-full blur-xl absolute inset-0 pointer-events-none"
@@ -88,39 +106,15 @@ export function FoilPackVisual({ pack, compact = false, tearing = false }) {
               compact ? 'w-9 h-9' : 'w-24 h-24'
             }`}
           />
-          {!compact && (
-            <>
-              <div className="mt-4 text-xl font-black uppercase tracking-tight text-white leading-none">
-                {pack.name}
-              </div>
-              <div
-                className="mt-1.5 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] rounded-sm"
-                style={{ backgroundColor: accent, color: '#07080d' }}
-              >
-                {pack.cardCount} KARTEN
-              </div>
-            </>
-          )}
         </div>
-
-        {compact ? (
-          <div
-            className="relative z-10 text-[7px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-sm leading-none"
-            style={{ backgroundColor: 'rgba(7,8,13,0.78)', color: accent }}
-          >
-            {pack.cardCount}×
-          </div>
-        ) : (
-          <div className="relative z-10 text-[9px] font-bold uppercase tracking-[0.18em] text-white/65">
-            SEASON 26/27 · EDITION
-          </div>
-        )}
-      </Motion.div>
-
-      {/* Unterer Siegel-Rand */}
-      <Motion.div
-        animate={tearing ? { y: 40, opacity: 0 } : { y: 0, opacity: 1 }}
-        transition={{ duration: 0.4, delay: tearing ? 0.14 : 0 }}
+        <div
+          className="relative z-10 text-[7px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-sm leading-none"
+          style={{ backgroundColor: 'rgba(7,8,13,0.78)', color: accent }}
+        >
+          {pack.cardCount}×
+        </div>
+      </div>
+      <div
         className="w-full relative overflow-hidden"
         style={{
           height: compact ? 11 : 26,
@@ -142,15 +136,55 @@ export default function TcgPackOpening({
   canOpenAnother,
   onOpenAnother,
 }) {
-  const [phase, setPhase] = useState('sealed'); // 'sealed' | 'ripping' | 'revealing' | 'summary'
+  const foilUid = useId().replace(/[:]/g, '');
+  const [phase, setPhase] = useState('sealed'); // 'sealed' | 'auto_ripping' | 'ripping' | 'revealing' | 'summary'
   const [cardIndex, setCardIndex] = useState(0);
   const [cardFlipped, setCardFlipped] = useState(false);
 
+  // DOM-Refs für 60fps-GPU-Aufreiß-Physik (0 React Re-Renders beim Ziehen!)
+  const stripRef = useRef(null);
+  const barRef = useRef(null);
+  const perfGlowRef = useRef(null);
+  const ripProgressRef = useRef(0);
+  const dragRef = useRef({ active: false, startX: 0, moved: false });
+  const timersRef = useRef([]);
+
+  const clearTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  }, []);
+
+  const applyRipVisuals = useCallback((p, smooth = false, durationMs = 220) => {
+    ripProgressRef.current = p;
+    if (stripRef.current) {
+      stripRef.current.style.transition = smooth
+        ? `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`
+        : 'none';
+      stripRef.current.style.transform = `translate3d(${(p * 32).toFixed(1)}px, ${(-p * 11).toFixed(1)}px, 0) rotate(${(p * 6.5).toFixed(2)}deg)`;
+    }
+    if (barRef.current) {
+      barRef.current.style.transition = smooth ? `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)` : 'none';
+      barRef.current.style.transform = `scaleX(${Math.max(0.1, p).toFixed(3)})`;
+    }
+    if (perfGlowRef.current) {
+      perfGlowRef.current.style.transition = smooth
+        ? `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${Math.min(180, durationMs)}ms ease-out`
+        : 'none';
+      perfGlowRef.current.style.transform = `scaleX(${p.toFixed(3)})`;
+      perfGlowRef.current.style.opacity = p > 0.02 ? '1' : '0';
+    }
+  }, []);
+
   useEffect(() => {
+    clearTimers();
     setPhase('sealed');
     setCardIndex(0);
     setCardFlipped(false);
-  }, [opening]);
+    ripProgressRef.current = 0;
+    dragRef.current = { active: false, startX: 0, moved: false };
+    requestAnimationFrame(() => applyRipVisuals(0, false));
+    return clearTimers;
+  }, [opening, clearTimers, applyRipVisuals]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -160,21 +194,73 @@ export default function TcgPackOpening({
     return () => window.removeEventListener('keydown', onKey);
   }, [phase, onClose]);
 
+  // Sofortiges Wegfliegen der Folie (nachdem der Nutzer selbst weit genug gezogen hat)
+  const triggerBurstOpen = useCallback(() => {
+    setPhase('ripping');
+    const t = window.setTimeout(() => {
+      setPhase('revealing');
+      setCardIndex(0);
+      setCardFlipped(false);
+    }, 480);
+    timersRef.current.push(t);
+  }, []);
+
+  // Button-Klick oder kurzes Antippen: animiert zuerst das sichtbare Aufreißen von links -> rechts!
+  const triggerAnimatedRip = useCallback(() => {
+    if (phase !== 'sealed') return;
+    setPhase('auto_ripping');
+    // Phase 1: Perforations-Strahl & Lasche ziehen sich in 320ms sichtbar durch
+    requestAnimationFrame(() => {
+      applyRipVisuals(1, true, 320);
+    });
+    // Phase 2: Kappe fliegt weg + Lichtstrahl + Hexagon-Schockwelle
+    const t1 = window.setTimeout(() => {
+      triggerBurstOpen();
+    }, 310);
+    timersRef.current.push(t1);
+  }, [phase, applyRipVisuals, triggerBurstOpen]);
+
+  // Interaktive Aufreißlaschen-Gesten (wie im Wrapped!)
+  const onStripPointerDown = (e) => {
+    e.stopPropagation();
+    if (phase !== 'sealed') return;
+    dragRef.current = { active: true, startX: e.clientX, moved: false };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const onStripPointerMove = (e) => {
+    e.stopPropagation();
+    if (!dragRef.current.active || phase !== 'sealed') return;
+    const width = Math.max(140, stripRef.current?.getBoundingClientRect()?.width || 236);
+    const dx = e.clientX - dragRef.current.startX;
+    if (Math.abs(dx) > 6) dragRef.current.moved = true;
+    const next = Math.max(0, Math.min(1, dx / (width * 0.65)));
+    applyRipVisuals(next, false);
+    if (next >= 0.6) {
+      dragRef.current.active = false;
+      applyRipVisuals(1, false);
+      triggerBurstOpen();
+    }
+  };
+
+  const onStripPointerUp = (e) => {
+    e.stopPropagation();
+    if (!dragRef.current.active) return;
+    const moved = dragRef.current.moved;
+    dragRef.current.active = false;
+    if (!moved) {
+      triggerAnimatedRip();
+    } else if (ripProgressRef.current < 0.6) {
+      applyRipVisuals(0, true, 220);
+    }
+  };
+
   if (!opening) return null;
   const { pack, cards } = opening;
   const current = cards[cardIndex];
   const newCount = cards.filter((c) => c.isNew).length;
   const holoUpCount = cards.filter((c) => c.isHoloUpgrade).length;
-
-  const handleRip = () => {
-    if (phase !== 'sealed') return;
-    setPhase('ripping');
-    window.setTimeout(() => {
-      setPhase('revealing');
-      setCardIndex(0);
-      setCardFlipped(false);
-    }, 460);
-  };
+  const accent = pack.accent || '#ff5c3e';
 
   const handleCardAction = () => {
     if (!cardFlipped) {
@@ -203,9 +289,18 @@ export default function TcgPackOpening({
       current.card.type === 'crest' ||
       current.isHolo);
 
+  const isPackStage = phase === 'sealed' || phase === 'auto_ripping' || phase === 'ripping';
+
+  const crimpStyle = {
+    backgroundImage: [
+      'repeating-linear-gradient(90deg, rgba(255,255,255,0.48) 0px, rgba(255,255,255,0.48) 1.5px, rgba(3,7,18,0.68) 1.5px, rgba(3,7,18,0.68) 3.5px, rgba(255,255,255,0.14) 3.5px, rgba(255,255,255,0.14) 5px)',
+      pack.foilGradient,
+    ].join(', '),
+  };
+
   const modal = (
     <div
-      className="theme-dark-locked fixed inset-0 z-[120] bg-[#05060b]/96 backdrop-blur-xl flex flex-col items-center justify-between p-4 sm:p-6 overflow-y-auto"
+      className="theme-dark-locked fixed inset-0 z-[120] bg-[#05060b]/96 backdrop-blur-xl flex flex-col items-center justify-between p-4 sm:p-6 overflow-y-auto select-none"
       role="dialog"
       aria-modal="true"
       aria-label={`${pack.name} öffnen`}
@@ -213,15 +308,12 @@ export default function TcgPackOpening({
       {/* Top Bar */}
       <div className="w-full max-w-md flex items-center justify-between gap-2 shrink-0">
         <div>
-          <div
-            className="text-[10px] font-black uppercase tracking-[0.22em]"
-            style={{ color: pack.accent }}
-          >
+          <div className="text-[10px] font-black uppercase tracking-[0.22em]" style={{ color: accent }}>
             {pack.name}
           </div>
           <div className="text-xs font-bold text-white/65">
-            {phase === 'sealed'
-              ? 'Tippe auf das Päckchen zum Aufreißen'
+            {isPackStage
+              ? 'Zieh die Lasche nach rechts zum Aufreißen'
               : phase === 'revealing'
                 ? `Karte ${cardIndex + 1} von ${cards.length}`
                 : `${newCount} neu · ${cards.length - newCount} doppelt`}
@@ -248,44 +340,226 @@ export default function TcgPackOpening({
         )}
       </div>
 
-      {/* Mitte: Pack / Einzel-Reveal / Summary */}
-      <div className="w-full max-w-md my-auto py-4 flex flex-col items-center justify-center">
-        {(phase === 'sealed' || phase === 'ripping') && (
-          <div className="relative flex flex-col items-center">
+      {/* Mitte: Interaktives Wrapped-Folienpack / Einzel-Reveal / Summary */}
+      <div className="w-full max-w-md my-auto py-4 flex flex-col items-center justify-center relative">
+        {isPackStage && (
+          <div className="relative flex flex-col items-center justify-center w-full min-h-[380px]">
+            {/* Vertikaler Energie-Lichtstrahl + Hexagon-Schockwelle beim Aufreißen (1:1 Wrapped!) */}
             {phase === 'ripping' && (
-              <Motion.div
-                initial={{ opacity: 0, scale: 0.5 }}
-                animate={{ opacity: [0, 1, 0], scale: [0.5, 1.8, 2.2] }}
-                transition={{ duration: 0.45 }}
-                className="pointer-events-none absolute inset-0 rounded-full blur-3xl"
-                style={{ backgroundColor: pack.accent }}
-              />
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
+                <Motion.div
+                  initial={{ opacity: 0, scaleX: 0.25 }}
+                  animate={{ opacity: [0, 0.96, 0], scaleX: [0.25, 1.4, 1.6] }}
+                  transition={{ duration: 0.46, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-y-[-10%] w-36 will-change-transform"
+                  style={{
+                    background: `linear-gradient(180deg, transparent 0%, ${accent}88 30%, #ffffff 52%, ${accent}88 74%, transparent 100%)`,
+                  }}
+                />
+                <Motion.svg
+                  viewBox="0 0 100 100"
+                  className="w-72 h-72 will-change-transform"
+                  initial={{ scale: 0.4, opacity: 0.95 }}
+                  animate={{ scale: 1.55, opacity: 0 }}
+                  transition={{ duration: 0.46, ease: 'easeOut' }}
+                >
+                  <polygon
+                    points="50,4 92,27 92,73 50,96 8,73 8,27"
+                    fill="none"
+                    stroke={accent}
+                    strokeWidth="1.8"
+                  />
+                </Motion.svg>
+              </div>
             )}
 
-            <Motion.button
-              type="button"
-              onClick={handleRip}
-              whileHover={{ scale: 1.03, rotate: -1 }}
-              whileTap={{ scale: 0.96 }}
-              className="cursor-pointer focus:outline-none"
+            {/* ECHTES METALLISCHES FOLIEN-BOOSTER-PÄCKCHEN */}
+            <div
+              className="w-[242px] sm:w-[258px] relative"
+              style={{
+                boxShadow: `0 28px 50px -14px rgba(0,0,0,0.9), 0 0 42px -10px ${accent}55`,
+              }}
             >
-              <FoilPackVisual pack={pack} tearing={phase === 'ripping'} />
-            </Motion.button>
+              {/* 1. OBERE GECRIMPTE AUFREISSLASCHE (interaktiv ziehbar!) */}
+              <div
+                ref={stripRef}
+                onPointerDown={onStripPointerDown}
+                onPointerMove={onStripPointerMove}
+                onPointerUp={onStripPointerUp}
+                onPointerCancel={() => {
+                  dragRef.current.active = false;
+                  if (phase === 'sealed') applyRipVisuals(0, true, 220);
+                }}
+                className="relative cursor-grab active:cursor-grabbing touch-none overflow-hidden will-change-transform"
+                style={{
+                  clipPath: SAWTOOTH_TOP_CLIP,
+                  background: pack.foilGradient,
+                  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.48)',
+                  ...(phase === 'ripping'
+                    ? {
+                        transition: 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease-out',
+                        transform: 'translate3d(150px, -62px, 0) rotate(18deg)',
+                        opacity: 0,
+                      }
+                    : null),
+                }}
+              >
+                {/* Crimp-Siegelnaht oben */}
+                <div className="h-[15px] w-full relative" style={crimpStyle}>
+                  <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[1.5px] bg-black/55" />
+                </div>
 
+                {/* Metallisches Aufreiß-Band */}
+                <div className="relative px-4 pt-2 pb-2.5">
+                  <div className="relative z-10 flex items-center justify-between gap-2">
+                    <span
+                      className="text-[10px] font-black uppercase tracking-[0.22em]"
+                      style={{ color: '#ffffff', textShadow: '0 1px 4px rgba(0,0,0,0.85)' }}
+                    >
+                      AUFREISSEN
+                    </span>
+                    <span className="inline-flex items-center text-white">
+                      <ChevronRight size={14} strokeWidth={3} />
+                      <ChevronRight size={14} strokeWidth={3} className="-ml-2 opacity-65" />
+                    </span>
+                  </div>
+
+                  {/* Fortschrittslinie beim Ziehen / Auto-Rip */}
+                  <div className="relative z-10 mt-1.5 h-[3px] bg-black/45 rounded-full overflow-hidden">
+                    <div
+                      ref={barRef}
+                      className="h-full w-full origin-left rounded-full will-change-transform"
+                      style={{
+                        transform: 'scaleX(0.1)',
+                        background: `linear-gradient(90deg, #ffffff, ${accent}, #fef08a)`,
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. FOLIEN-PERFORATIONSLINIE MIT LINKER & RECHTER KERBE + GLÜHSTRAHL */}
+              <div className="relative h-[6px] w-full flex items-center overflow-visible">
+                <div
+                  aria-hidden="true"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 w-0 h-0 z-20"
+                  style={{
+                    borderTop: '4px solid transparent',
+                    borderBottom: '4px solid transparent',
+                    borderLeft: '6px solid #05060b',
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 w-0 h-0 z-20"
+                  style={{
+                    borderTop: '4px solid transparent',
+                    borderBottom: '4px solid transparent',
+                    borderRight: '6px solid #05060b',
+                  }}
+                />
+                <div className="w-full h-[5px] bg-[#060913] flex items-center relative overflow-hidden">
+                  <div
+                    className="w-full border-t border-dashed border-white/40"
+                    style={{ opacity: phase === 'ripping' ? 0 : 0.7 }}
+                  />
+                  {/* Aufreiß-Glühlinie von links nach rechts */}
+                  <div
+                    ref={perfGlowRef}
+                    className="absolute inset-0 origin-left will-change-transform"
+                    style={{
+                      transform: 'scaleX(0)',
+                      opacity: 0,
+                      background: `linear-gradient(90deg, #ffffff, ${accent}, #fef08a)`,
+                      boxShadow: `0 0 12px ${accent}`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* 3. FOLIEN-PACK-KÖRPER (gleitet beim Öffnen nach unten weg!) */}
+              <div
+                onClick={triggerAnimatedRip}
+                className="relative overflow-hidden cursor-pointer will-change-transform"
+                style={{
+                  clipPath: SAWTOOTH_BOTTOM_CLIP,
+                  background: pack.foilGradient,
+                  ...(phase === 'ripping'
+                    ? {
+                        transition: 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease-out',
+                        transform: 'translate3d(0, 74px, 0) scale(0.94)',
+                        opacity: 0,
+                      }
+                    : null),
+                }}
+              >
+                <FoilCrinkleOverlay idPrefix={foilUid} />
+
+                {/* Animierter Folien-Glanz */}
+                <div
+                  aria-hidden="true"
+                  className="kb-foil-sweep pointer-events-none absolute inset-y-0 -left-1/3 w-1/2"
+                  style={{
+                    background:
+                      'linear-gradient(108deg, transparent 15%, rgba(255,255,255,0.44) 48%, rgba(255,255,255,0.12) 60%, transparent 82%)',
+                  }}
+                />
+
+                <div className="relative z-10 px-5 pt-5 pb-6 flex flex-col items-center text-center">
+                  <div className="text-[9px] font-black uppercase tracking-[0.28em] text-white/75">
+                    KICKBASE LIGA SYSTEM
+                  </div>
+
+                  <div className="relative my-5 flex items-center justify-center">
+                    <div
+                      className="absolute -inset-4 rounded-full blur-2xl opacity-50 pointer-events-none"
+                      style={{ backgroundColor: accent }}
+                    />
+                    <img
+                      src={ligaLogo}
+                      alt="Kickbase Ligasystem"
+                      className="relative w-24 h-24 object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.68)]"
+                    />
+                  </div>
+
+                  <div className="text-xl font-black uppercase tracking-tight text-white leading-none">
+                    {pack.name}
+                  </div>
+                  <div
+                    className="mt-2 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] rounded-sm"
+                    style={{
+                      backgroundColor: accent,
+                      color: pack.id === 'collector' ? '#07080d' : '#ffffff',
+                    }}
+                  >
+                    {pack.cardCount} TRADING CARDS
+                  </div>
+                  <div className="mt-3 text-[8.5px] font-bold uppercase tracking-[0.22em] text-white/55">
+                    SEASON 26/27 · OFFICIAL PACK
+                  </div>
+                </div>
+
+                {/* Crimp-Siegelnaht unten */}
+                <div className="h-[15px] w-full relative" style={crimpStyle}>
+                  <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[1.5px] bg-black/55" />
+                </div>
+              </div>
+            </div>
+
+            {/* Dezenter Fallback-Button (löst dieselbe sichtbare Aufreiß-Animation aus!) */}
             <button
               type="button"
-              onClick={handleRip}
-              className="mt-7 oct-md px-6 py-3 text-xs font-black uppercase tracking-[0.2em] text-white cursor-pointer active:scale-95 transition-transform shadow-xl"
-              style={{ backgroundColor: pack.accent, color: pack.id === 'collector' ? '#07080d' : '#ffffff' }}
+              disabled={phase !== 'sealed'}
+              onClick={triggerAnimatedRip}
+              className="mt-6 oct-pill px-5 py-2 bg-white/10 hover:bg-white/18 border border-white/15 text-white/85 text-[10px] font-black uppercase tracking-[0.2em] cursor-pointer transition-all disabled:opacity-0"
             >
-              Päckchen aufreißen
+              Oder hier tippen zum Aufreißen
             </button>
           </div>
         )}
 
         {phase === 'revealing' && current && (
           <div className="w-full flex flex-col items-center">
-            {/* Fortschritts-Punkte */}
             <div className="flex items-center gap-1.5 mb-4">
               {cards.map((item, idx) => (
                 <span
@@ -297,7 +571,7 @@ export default function TcgPackOpening({
                       idx < cardIndex
                         ? 'rgba(255,255,255,0.45)'
                         : idx === cardIndex
-                          ? pack.accent
+                          ? accent
                           : 'rgba(255,255,255,0.16)',
                   }}
                 />
@@ -313,20 +587,19 @@ export default function TcgPackOpening({
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 onClick={handleCardAction}
                 className="relative w-[245px] sm:w-[275px] cursor-pointer"
-                style={{ perspective: '1100px' }}
+                style={{ perspective: '1200px' }}
               >
                 {isHighHit && (
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -inset-6 rounded-full blur-3xl transition-opacity duration-500"
                     style={{
-                      backgroundColor: current.card.accent || pack.accent,
+                      backgroundColor: current.card.accent || accent,
                       opacity: cardFlipped ? 0.58 : 0.28,
                     }}
                   />
                 )}
 
-                {/* 100 % WebKit/Safari-sicherer 180°-3D-Flip: verdeckt -> Tippen deckt auf! */}
                 <div
                   className="relative w-full aspect-[5/7]"
                   style={{
@@ -348,7 +621,7 @@ export default function TcgPackOpening({
                       card={current.card}
                       holo={current.isHolo}
                       mystery
-                      accentOverride={isHighHit ? current.card.accent || pack.accent : pack.accent}
+                      accentOverride={isHighHit ? current.card.accent || accent : accent}
                       in3dFlip
                     />
                   </div>
@@ -380,7 +653,7 @@ export default function TcgPackOpening({
                 <>
                   <div className="text-[11px] font-black uppercase tracking-[0.18em] text-white/75">
                     {CARD_RARITY_META[current.card.type]?.label}
-                    {current.isHolo ? ' · HOLO' : ''}
+                    {current.isHolo ? ' · PRISM HOLO' : ''}
                   </div>
                   {current.isDuplicate && !current.isHoloUpgrade && (
                     <div className="text-[11px] font-semibold text-white/55">
@@ -440,7 +713,6 @@ export default function TcgPackOpening({
                   <TradingCard
                     card={item.card}
                     holo={item.isHolo}
-                    size="slot"
                     badgeText={getBadgeText(item)}
                   />
                 </Motion.div>
