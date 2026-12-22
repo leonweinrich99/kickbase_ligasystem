@@ -662,7 +662,7 @@ export default function TcgPackOpening({
                   )}
                   {current.isNew && (
                     <div className="text-[11px] font-bold text-emerald-400">
-                      Bereit zum Einheften im Sammelheft!
+                      Bereit zum Einheften im Heft!
                     </div>
                   )}
                 </>

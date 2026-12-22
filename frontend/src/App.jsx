@@ -8,6 +8,7 @@ import AuthGate from './AuthGate';
 import { TourProvider } from './Tour';
 import PushPromptModal from './PushPromptModal';
 import WrappedLaunchModal from './wrapped/WrappedLaunchModal';
+import DailyLoginRewardModal from './tcg/DailyLoginRewardModal';
 import { GuestBanner, GuestRouteGuard } from './GuestMode';
 import { PreviewManagerBanner } from './PreviewManagerControls';
 import { useAppAnalytics } from './appAnalytics';
@@ -224,6 +225,7 @@ function App() {
               <TabBar />
               <PushPromptModal />
               <WrappedLaunchModal />
+              <DailyLoginRewardModal />
             </AuthGate>
           </TourProvider>
         </div>

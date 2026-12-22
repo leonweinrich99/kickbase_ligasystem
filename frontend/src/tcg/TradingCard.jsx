@@ -1236,7 +1236,7 @@ export function TradingCardInspectModal({
               className="oct-md w-full py-3 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer"
             >
               <Check size={14} />
-              <span>Jetzt ins Sammelheft einheften</span>
+              <span>Jetzt ins Heft einheften</span>
             </button>
           )}
 

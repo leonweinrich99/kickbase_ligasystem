@@ -407,13 +407,13 @@ export default function CardAlbumPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#000000] p-4 sm:p-10">
+    <div className="min-h-screen bg-[#000000] p-3.5 sm:p-8">
       <div className="max-w-lg mx-auto">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 mb-5">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="oct-sm w-11 h-11 bg-[#102563]/60 border border-[#f0c24b]/40 text-[#f0c24b] flex items-center justify-center shrink-0">
-              <Layers size={20} />
+        <div className="flex items-center justify-between gap-2.5 mb-3">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="oct-sm w-9 h-9 bg-[#102563]/60 border border-[#f0c24b]/40 text-[#f0c24b] flex items-center justify-center shrink-0">
+              <Layers size={18} />
             </div>
             <PageHeader
               eyebrow={tcgEnabled ? 'TRADING CARDS · 26/27' : 'SAMMLUNG'}

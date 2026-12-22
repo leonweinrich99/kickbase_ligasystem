@@ -135,7 +135,7 @@ export const PACK_DEFS = [
     foilGradient:
       'linear-gradient(105deg, #13081f 0%, #3b1764 15%, #9333ea 25%, #f3e8ff 30%, #4c1d95 40%, #1b0c2e 56%, #581c87 69%, #c084fc 78%, #36135a 88%, #0e0618 100%)',
     crimpColor: '#a855f7',
-    guarantees: 'Enthält ausschließlich 3 Karten, die dir im Sammelheft noch fehlen!',
+    guarantees: 'Enthält ausschließlich 3 Karten, die dir im Heft noch fehlen!',
     odds: {
       holoChance: 0.2,
     },
@@ -184,6 +184,14 @@ export const POS_COLORS = {
   4: '#dc2626',
 };
 
+// Tägliche Anmelde-Belohnung: steigert sich jeden Tag in Folge bis max. 200 Punkte!
+export const DAILY_LOGIN_REWARDS = [50, 75, 100, 125, 150, 175, 200];
+
+export function getDailyLoginReward(streakDay) {
+  const idx = Math.min(Math.max(1, Number(streakDay) || 1), DAILY_LOGIN_REWARDS.length) - 1;
+  return DAILY_LOGIN_REWARDS[idx];
+}
+
 export function getBerlinDateKey(date = new Date()) {
   try {
     const parts = new Intl.DateTimeFormat('en-CA', {
@@ -200,6 +208,14 @@ export function getBerlinDateKey(date = new Date()) {
     // fallback
   }
   return date.toISOString().slice(0, 10);
+}
+
+export function getYesterdayBerlinDateKey(date = new Date()) {
+  const todayKey = getBerlinDateKey(date);
+  const [y, m, d] = todayKey.split('-').map(Number);
+  if (!y || !m || !d) return '';
+  const prev = new Date(Date.UTC(y, m - 1, d - 1, 12, 0, 0));
+  return prev.toISOString().slice(0, 10);
 }
 
 export function getClubColor(teamName) {

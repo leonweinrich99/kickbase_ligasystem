@@ -4,17 +4,20 @@ import { db } from '../firebase';
 import {
   DUPLICATE_REFUND,
   getBerlinDateKey,
+  getDailyLoginReward,
+  getYesterdayBerlinDateKey,
   PACK_DEFS,
   TCG_CONFIG,
 } from './tcgConfig';
 
 // ============================================================================
-// Persistenz, Pack-RNG, Tageslimit (5/Tag), Einheften, Duplikat-Tausch &
-// Sammler-Rangliste für das Kickbase Ligasystem Sammelkartenspiel.
+// Persistenz, Pack-RNG, Tageslimit (5/Tag), Tägliche Login-Streak-Belohnung,
+// Einheften, Duplikat-Tausch & Sammler-Rangliste.
 // ============================================================================
 
 const LOCAL_STORAGE_PREFIX = 'kb_tcg_state_v1:';
 const LEADERBOARD_CACHE_TTL_MS = 60 * 1000;
+export const TCG_STATE_UPDATED_EVENT = 'kb-tcg-state-updated';
 
 let leaderboardCache = { ts: 0, entries: [] };
 
@@ -26,6 +29,7 @@ const EMPTY_STATE = {
   bonusPoints: 0,
   claimedPages: [],
   daily: { dateKey: '', count: 0 },
+  loginStreak: { lastClaimDate: '', streak: 0, totalPoints: 0 },
   packsOpened: 0,
   updatedAt: null,
 };
@@ -55,6 +59,12 @@ function sanitizeState(raw) {
     daily: {
       dateKey: typeof raw.daily?.dateKey === 'string' ? raw.daily.dateKey : '',
       count: Math.max(0, Number(raw.daily?.count) || 0),
+    },
+    loginStreak: {
+      lastClaimDate:
+        typeof raw.loginStreak?.lastClaimDate === 'string' ? raw.loginStreak.lastClaimDate : '',
+      streak: Math.max(0, Number(raw.loginStreak?.streak) || 0),
+      totalPoints: Math.max(0, Number(raw.loginStreak?.totalPoints) || 0),
     },
     packsOpened: Math.max(0, Number(raw.packsOpened) || 0),
     updatedAt: raw.updatedAt || null,
@@ -92,6 +102,78 @@ function pickNewerState(remoteRaw, localRaw) {
   if (lTs > rTs) return local;
   if (rTs > lTs) return remote;
   return Object.keys(remote.owned).length >= Object.keys(local.owned).length ? remote : local;
+}
+
+export function getMergedTcgState(profile, uid) {
+  return pickNewerState(profile?.tcgState, readLocalState(uid));
+}
+
+export function computeDailyLoginStatus(loginStreak, now = new Date()) {
+  const todayKey = getBerlinDateKey(now);
+  const yesterdayKey = getYesterdayBerlinDateKey(now);
+  const lastClaim = loginStreak?.lastClaimDate || '';
+  const prevStreak = Math.max(0, Number(loginStreak?.streak) || 0);
+
+  if (lastClaim === todayKey) {
+    const currentStreak = Math.max(1, prevStreak);
+    return {
+      claimedToday: true,
+      currentStreak,
+      nextStreak: currentStreak + 1,
+      todayReward: getDailyLoginReward(currentStreak),
+      tomorrowReward: getDailyLoginReward(currentStreak + 1),
+      todayKey,
+    };
+  }
+
+  const nextStreak = lastClaim === yesterdayKey ? prevStreak + 1 : 1;
+  return {
+    claimedToday: false,
+    currentStreak: lastClaim === yesterdayKey ? prevStreak : 0,
+    nextStreak,
+    todayReward: getDailyLoginReward(nextStreak),
+    tomorrowReward: getDailyLoginReward(nextStreak + 1),
+    todayKey,
+  };
+}
+
+export async function claimDailyLoginForUser({ uid, profile, isFirebaseConfigured }) {
+  const cur = getMergedTcgState(profile, uid);
+  const info = computeDailyLoginStatus(cur.loginStreak);
+  if (info.claimedToday) {
+    return { ok: false, alreadyClaimed: true, reward: 0, streak: info.currentStreak };
+  }
+
+  const nextState = {
+    ...cur,
+    loginStreak: {
+      lastClaimDate: info.todayKey,
+      streak: info.nextStreak,
+      totalPoints: (cur.loginStreak?.totalPoints || 0) + info.todayReward,
+    },
+    updatedAt: new Date().toISOString(),
+  };
+
+  writeLocalState(uid, nextState);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(TCG_STATE_UPDATED_EVENT, { detail: { uid } }));
+  }
+
+  if (isFirebaseConfigured && db && uid) {
+    try {
+      await updateDoc(doc(db, 'users', uid), { tcgState: nextState });
+    } catch (err) {
+      console.error('Tages-Login-Bonus konnte nicht gespeichert werden:', err);
+    }
+  }
+
+  return {
+    ok: true,
+    alreadyClaimed: false,
+    reward: info.todayReward,
+    streak: info.nextStreak,
+    tomorrowReward: info.tomorrowReward,
+  };
 }
 
 const pickRandom = (arr, excludeIds = null) => {
@@ -246,6 +328,15 @@ export function useTcgState({
     setState(pickNewerState(profile?.tcgState, readLocalState(uid)));
   }, [uid, profile?.tcgState]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onExternalUpdate = () => {
+      setState(pickNewerState(profile?.tcgState, readLocalState(uid)));
+    };
+    window.addEventListener(TCG_STATE_UPDATED_EVENT, onExternalUpdate);
+    return () => window.removeEventListener(TCG_STATE_UPDATED_EVENT, onExternalUpdate);
+  }, [uid, profile?.tcgState]);
+
   const pointsBreakdown = useMemo(() => {
     if (!catalog) {
       return {
@@ -259,14 +350,23 @@ export function useTcgState({
     return catalog.resolveEarnedPoints({ kickbaseId, kickbaseName });
   }, [catalog, kickbaseId, kickbaseName]);
 
+  const loginBonusPoints = state.loginStreak?.totalPoints || 0;
   const balance = Math.max(
     0,
-    pointsBreakdown.totalEarned + state.refundedPoints + state.bonusPoints - state.spentPoints
+    pointsBreakdown.totalEarned +
+      state.refundedPoints +
+      state.bonusPoints +
+      loginBonusPoints -
+      state.spentPoints
   );
 
   const todayKey = getBerlinDateKey();
   const openedToday = state.daily.dateKey === todayKey ? state.daily.count : 0;
   const remainingToday = Math.max(0, TCG_CONFIG.maxPacksPerDay - openedToday);
+  const loginReward = useMemo(
+    () => computeDailyLoginStatus(state.loginStreak),
+    [state.loginStreak]
+  );
 
   // Abgeleitete Sammler-Statistiken
   const stats = useMemo(() => {
@@ -310,6 +410,9 @@ export function useTcgState({
       const stamped = { ...nextState, updatedAt: new Date().toISOString() };
       setState(stamped);
       writeLocalState(uid, stamped);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(TCG_STATE_UPDATED_EVENT, { detail: { uid } }));
+      }
 
       if (!isFirebaseConfigured || !db || !uid) return;
 
@@ -519,10 +622,28 @@ export function useTcgState({
     [catalog, state, persistState]
   );
 
+  // 6. Tägliche Anmelde-Belohnung abholen (steigt täglich bis max. 200 Pkt)
+  const claimDailyLogin = useCallback(() => {
+    const info = computeDailyLoginStatus(state.loginStreak);
+    if (info.claimedToday) return { ok: false, reward: 0, streak: info.currentStreak };
+    const nextState = {
+      ...state,
+      loginStreak: {
+        lastClaimDate: info.todayKey,
+        streak: info.nextStreak,
+        totalPoints: (state.loginStreak?.totalPoints || 0) + info.todayReward,
+      },
+    };
+    persistState(nextState);
+    return { ok: true, reward: info.todayReward, streak: info.nextStreak };
+  }, [state, persistState]);
+
   return {
     state,
     balance,
     pointsBreakdown,
+    loginBonusPoints,
+    loginReward,
     openedToday,
     remainingToday,
     stats,
@@ -532,6 +653,7 @@ export function useTcgState({
     recycleDuplicate,
     recycleAllDuplicates,
     claimPageBonus,
+    claimDailyLogin,
   };
 }
 

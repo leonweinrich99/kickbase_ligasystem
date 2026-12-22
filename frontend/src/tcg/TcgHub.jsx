@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ChevronUp,
   Eye,
+  Flame,
   Layers,
   ShieldCheck,
   Sparkles,
@@ -28,7 +29,7 @@ import { getCardRefundValue, useTcgLeaderboard, useTcgState } from './tcgStore';
 // ============================================================================
 
 const TABS = [
-  { id: 'album', label: 'Sammelheft' },
+  { id: 'album', label: 'Heft' },
   { id: 'store', label: 'Store' },
   { id: 'vault', label: 'Doppelte & Vitrine' },
   { id: 'ranking', label: 'Rangliste' },
@@ -215,6 +216,14 @@ export default function TcgHub({
     }
   };
 
+  const handleClaimDailyLogin = () => {
+    const res = tcg.claimDailyLogin();
+    if (res.ok) {
+      setBonusToast(`Tag ${res.streak} Login-Serie: +${res.reward} Punkte gutgeschrieben!`);
+      window.setTimeout(() => setBonusToast(null), 3200);
+    }
+  };
+
   if (loading || !catalog) {
     return (
       <div className="space-y-3 py-4">
@@ -239,113 +248,144 @@ export default function TcgHub({
     !isOwnedOverview && currentChapter ? tcg.state.claimedPages.includes(currentChapter.id) : false;
 
   return (
-    <div className="space-y-4">
-      {/* Admin-Preview-Hinweis */}
+    <div className="space-y-2.5">
+      {/* Admin-Preview-Hinweis (kompakt) */}
       {!TCG_CONFIG.isPublic && isAdmin && (
-        <div className="oct-md px-3.5 py-2.5 bg-purple-500/12 border border-purple-400/35 flex items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 min-w-0">
-            <ShieldCheck size={14} className="text-purple-400 shrink-0" />
+        <div className="oct-sm px-2.5 py-1.5 bg-purple-500/12 border border-purple-400/35 flex items-center justify-between gap-2 text-[11px]">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <ShieldCheck size={12} className="text-purple-400 shrink-0" />
             <span className="font-bold text-purple-300 truncate">
-              Admin-Preview aktiv · Nur für Admins sichtbar
+              Admin-Preview · Nur für Admins sichtbar
             </span>
           </div>
-          <span className="text-[9px] font-black uppercase tracking-widest text-purple-300 shrink-0">
+          <span className="text-[8.5px] font-black uppercase tracking-widest text-purple-300 shrink-0">
             Vorschau
           </span>
         </div>
       )}
 
-      {/* Kompakte Sammler-Kopfzeile: Punkte-Guthaben + Tageslimit (5 Hexagone) + Fortschritt */}
-      <div className="card-surface kb-hero-surface oct-box rounded-2xl p-4">
-        <div className="flex items-center justify-between gap-3">
+      {/* Schlanke Sammler-Statusleiste: Punkte, Tages-Packs, Heft-Stand & Login-Serie */}
+      <div className="card-surface kb-hero-surface oct-md rounded-xl px-3 py-2">
+        <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setShowBudgetDetails((v) => !v)}
-            className="text-left min-w-0 cursor-pointer group"
+            className="flex items-center gap-1.5 min-w-0 cursor-pointer group"
           >
-            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#788092]">
-              <Wallet size={11} className="text-[#ff5c3e]" />
-              <span>Sammel-Punkte</span>
-              {showBudgetDetails ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
-            </div>
-            <div className="text-2xl font-black text-white tabular-nums leading-tight mt-0.5">
+            <Wallet size={13} className="text-[#ff5c3e] shrink-0" />
+            <span className="text-[15px] font-black text-white tabular-nums leading-none">
               {tcg.balance.toLocaleString('de-DE')}
-              <span className="text-xs font-bold text-[#8b92a5] ml-1.5">Pkt</span>
-            </div>
+            </span>
+            <span className="text-[10px] font-bold text-[#8b92a5] leading-none">Pkt</span>
+            {showBudgetDetails ? (
+              <ChevronUp size={12} className="text-[#788092]" />
+            ) : (
+              <ChevronDown size={12} className="text-[#788092]" />
+            )}
           </button>
 
-          {/* 5-Hexagon-Tageslimit-Anzeige */}
-          <div className="text-right shrink-0">
-            <div className="text-[9px] font-black uppercase tracking-[0.16em] text-[#788092]">
-              Heute · {tcg.openedToday} / {TCG_CONFIG.maxPacksPerDay} Packs
-            </div>
-            <div className="flex items-center justify-end gap-1 mt-1.5">
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Tages-Login-Bonus-Chip oder aktive Streak */}
+            {!tcg.loginReward.claimedToday ? (
+              <button
+                type="button"
+                onClick={handleClaimDailyLogin}
+                className="oct-sm oct-bd-none px-2 py-1 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[9.5px] font-black uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer active:scale-95"
+                title={`Tag ${tcg.loginReward.nextStreak} Login-Bonus abholen`}
+              >
+                <Flame size={10} />
+                <span>+{tcg.loginReward.todayReward} Pkt</span>
+              </button>
+            ) : (
+              <span
+                className="inline-flex items-center gap-0.5 text-[10px] font-black text-amber-400 tabular-nums"
+                title={`Login-Serie: Tag ${tcg.loginReward.currentStreak} (morgen +${tcg.loginReward.tomorrowReward} Pkt)`}
+              >
+                <Flame size={11} />
+                <span>{tcg.loginReward.currentStreak}d</span>
+              </span>
+            )}
+
+            {/* 5 kompakte Pack-Hexagone */}
+            <div
+              className="flex items-center gap-0.5"
+              title={`Heute ${tcg.openedToday}/${TCG_CONFIG.maxPacksPerDay} Packs geöffnet`}
+            >
               {Array.from({ length: TCG_CONFIG.maxPacksPerDay }).map((_, idx) => {
                 const available = idx < tcg.remainingToday;
                 return (
                   <span
                     key={idx}
-                    className="w-4 h-4 hex-beacon transition-all"
+                    className="w-2.5 h-2.5 hex-beacon"
                     style={{
                       backgroundColor: available ? '#ff5c3e' : 'rgba(139,146,165,0.22)',
                     }}
-                    title={available ? 'Noch verfügbar heute' : 'Heute bereits geöffnet'}
                   />
                 );
               })}
             </div>
-          </div>
-        </div>
 
-        {/* Fortschrittsbalken über das gesamte Sammelheft */}
-        <div className="mt-3.5 pt-3 border-t border-white/[0.08]">
-          <div className="flex items-center justify-between text-[11px] font-bold mb-1.5">
-            <span className="text-gray-200 tabular-nums">
-              Sammelheft: <strong className="text-white">{tcg.stats.ownedCount}</strong> / {tcg.stats.totalCount}
-              {tcg.stats.holoCount > 0 && (
-                <span className="ml-2 text-[#f4c542]">· {tcg.stats.holoCount} Holo</span>
-              )}
+            {/* Kompakter Heft-Zähler */}
+            <span className="text-[10.5px] font-bold text-[#9aa1b3] tabular-nums">
+              <strong className="text-white">{tcg.stats.ownedCount}</strong>/{tcg.stats.totalCount}
             </span>
-            <span className="text-[#ff5c3e] font-black tabular-nums">{tcg.stats.progressPct} %</span>
-          </div>
-          <div className="w-full h-2 rounded-full bg-[#242424] overflow-hidden">
-            <div
-              className="h-full rounded-full transition-all duration-500"
-              style={{
-                width: `${Math.max(tcg.stats.ownedCount > 0 ? 2 : 0, tcg.stats.progressPct)}%`,
-                background: 'linear-gradient(90deg, #ff5c3e, #f4c542)',
-              }}
-            />
           </div>
         </div>
 
-        {/* Aufklappbare Punkte-Herkunft */}
+        {/* Schmaler Heft-Fortschrittsbalken */}
+        <div className="mt-1.5 w-full h-1 rounded-full bg-[#242424] overflow-hidden">
+          <div
+            className="h-full rounded-full transition-all duration-500"
+            style={{
+              width: `${Math.max(tcg.stats.ownedCount > 0 ? 2 : 0, tcg.stats.progressPct)}%`,
+              background: 'linear-gradient(90deg, #ff5c3e, #f4c542)',
+            }}
+          />
+        </div>
+
+        {/* Aufklappbare Punkte-Herkunft (inkl. Login-Serie) */}
         {showBudgetDetails && (
-          <div className="mt-3 pt-3 border-t border-white/[0.08] grid grid-cols-2 gap-2 text-[11px] tabular-nums">
-            <div className="oct-sm bg-[#0a0a0d] px-2.5 py-2">
-              <div className="text-[9px] font-black uppercase tracking-wider text-[#788092]">
-                {tcg.pointsBreakdown.usedMinFloor ? 'Start-Bonus (Floor)' : 'Season-1-Punkte'}
+          <div className="mt-2.5 pt-2.5 border-t border-white/[0.08] grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[10.5px] tabular-nums">
+            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
+              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">
+                {tcg.pointsBreakdown.usedMinFloor ? 'Start-Bonus' : 'Season 1'}
               </div>
               <div className="font-bold text-white mt-0.5">
                 +{tcg.pointsBreakdown.startingPoints.toLocaleString('de-DE')} Pkt
               </div>
             </div>
-            <div className="oct-sm bg-[#0a0a0d] px-2.5 py-2">
-              <div className="text-[9px] font-black uppercase tracking-wider text-[#788092]">Season-2-Punkte</div>
+            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
+              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">Season 2</div>
               <div className="font-bold text-white mt-0.5">
                 +{tcg.pointsBreakdown.season2Points.toLocaleString('de-DE')} Pkt
               </div>
             </div>
-            <div className="oct-sm bg-[#0a0a0d] px-2.5 py-2">
-              <div className="text-[9px] font-black uppercase tracking-wider text-[#788092]">Duplikate & Boni</div>
+            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
+              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">
+                Login-Serie ({tcg.loginReward.currentStreak || 0}d)
+              </div>
+              <div className="font-bold text-amber-400 mt-0.5">
+                +{tcg.loginBonusPoints.toLocaleString('de-DE')} Pkt
+              </div>
+            </div>
+            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
+              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">Duplikate & Boni</div>
               <div className="font-bold text-emerald-400 mt-0.5">
                 +{(tcg.state.refundedPoints + tcg.state.bonusPoints).toLocaleString('de-DE')} Pkt
               </div>
             </div>
-            <div className="oct-sm bg-[#0a0a0d] px-2.5 py-2">
-              <div className="text-[9px] font-black uppercase tracking-wider text-[#788092]">Ausgegeben</div>
+            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
+              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">Ausgegeben</div>
               <div className="font-bold text-[#ff5c3e] mt-0.5">
                 −{tcg.state.spentPoints.toLocaleString('de-DE')} Pkt
+              </div>
+            </div>
+            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
+              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">
+                Heft · {tcg.stats.progressPct} %
+              </div>
+              <div className="font-bold text-white mt-0.5">
+                {tcg.stats.holoCount} Holo · {tcg.openedToday}/{TCG_CONFIG.maxPacksPerDay} heute
               </div>
             </div>
           </div>
