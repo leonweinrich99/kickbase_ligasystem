@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { collection, onSnapshot } from 'firebase/firestore';
-import { Check, Minus, Plus, RefreshCw, RotateCcw, Trophy, Sparkles } from './ui/icons';
+import { Check, Minus, Plus, RefreshCw, RotateCcw, Trophy } from './ui/icons';
 import logo from './assets/pokal_logo.png';
 import { markInitialDataReady } from './appLoadState';
 import { fetchJsonCached } from './appPrefetch';
@@ -279,8 +279,6 @@ const Pokal = ({
   );
   const [liveLoading, setLiveLoading] = useState(false);
   const [firestoreUsers, setFirestoreUsers] = useState(null);
-  const [useLiveAdminFilter, setUseLiveAdminFilter] = useState(true);
-  const [copiedPreview, setCopiedPreview] = useState(false);
   const liveFetchedRef = useRef(false);
   const navigate = useNavigate();
 
@@ -347,11 +345,11 @@ const Pokal = ({
   }, [isPreview, isAdmin, firestoreUsers, seasonLeagueData]);
 
   const baseBracketData = useMemo(() => {
-    if (isPreview && isAdmin && useLiveAdminFilter && adminLivePreview?.bracket) {
+    if (isPreview && isAdmin && adminLivePreview?.bracket) {
       return adminLivePreview.bracket;
     }
     return data;
-  }, [isPreview, isAdmin, useLiveAdminFilter, adminLivePreview, data]);
+  }, [isPreview, isAdmin, adminLivePreview, data]);
 
   const roundSchedule = baseBracketData?.meta?.roundSchedule || {};
 
@@ -623,29 +621,20 @@ const Pokal = ({
         ) : null}
         accentColor="#8b5cf6"
         title="Pokal"
-        right={(
+        right={liveRoundInfo ? (
           <div className="flex items-center gap-2">
-            {liveRoundInfo && (
-              <button
-                type="button"
-                onClick={fetchLivePokalScores}
-                disabled={liveLoading}
-                title="Live-Punkte aktualisieren"
-                className="oct-pill oct-bd-purple shrink-0 flex items-center gap-1.5 bg-[#171717] border border-[#8b5cf6]/40 hover:border-[#8b5cf6] transition-colors rounded-full px-2.5 py-1.5 shadow-lg active:scale-95 disabled:opacity-60 cursor-pointer"
-              >
-                <RefreshCw size={12} className={`text-[#c4b5fd] ${liveLoading ? 'animate-spin' : ''}`} />
-                <span className="text-[10px] font-bold text-gray-200 whitespace-nowrap">Live</span>
-              </button>
-            )}
-            <Link
-              to="/pokal-rules"
-              className="sm:hidden oct-pill oct-bd-purple shrink-0 flex items-center gap-1.5 bg-[#171717] border border-[#8b5cf6]/40 hover:border-[#8b5cf6] transition-colors rounded-full pl-2.5 pr-3 py-1.5 shadow-lg active:scale-95 group"
+            <button
+              type="button"
+              onClick={fetchLivePokalScores}
+              disabled={liveLoading}
+              title="Live-Punkte aktualisieren"
+              className="oct-pill oct-bd-purple shrink-0 flex items-center gap-1.5 bg-[#171717] border border-[#8b5cf6]/40 hover:border-[#8b5cf6] transition-colors rounded-full px-2.5 py-1.5 shadow-lg active:scale-95 disabled:opacity-60 cursor-pointer"
             >
-              <span className="oct-sm oct-bd-none text-[7px] font-black uppercase text-white bg-[#8b5cf6] rounded-full px-1.5 py-0.5 tracking-widest leading-none">Neu</span>
-              <span className="text-[10px] font-bold text-gray-300 group-hover:text-white transition-colors whitespace-nowrap">Pokalmodus</span>
-            </Link>
+              <RefreshCw size={12} className={`text-[#c4b5fd] ${liveLoading ? 'animate-spin' : ''}`} />
+              <span className="text-[10px] font-bold text-gray-200 whitespace-nowrap">Live</span>
+            </button>
           </div>
-        )}
+        ) : null}
       >
         {/* Runden-Umschalter (mobil): aeussere fixe Oktagon-Huelle (verhindert mitscrollenden
             ::before-Rahmen-Bug!) + innerer Scroll-Streifen mit einheitlicher h-11 Hoehe */}
@@ -684,45 +673,6 @@ const Pokal = ({
           </div>
         </div>
       </TabPageHeader>
-
-      {/* Dezenter 1-Zeilen-Hinweis solange der Pokal noch in der Vorab-Ansicht ist */}
-      {isPreview && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1 mb-4 text-[11px] text-[#8b92a5]">
-          <div className="inline-flex items-center gap-1.5">
-            <Sparkles size={11} className="text-amber-300 shrink-0" />
-            <span>Vorab-Ansicht – Paarungen können sich bis zur finalen Auslosung noch ändern.</span>
-          </div>
-          {isAdmin && adminLivePreview && (
-            <div className="inline-flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setUseLiveAdminFilter((v) => !v)}
-                className="text-[10px] font-bold text-purple-300 hover:text-white transition-colors cursor-pointer"
-              >
-                {useLiveAdminFilter
-                  ? `Live-Filter aktiv (${adminLivePreview.totalCount})`
-                  : `Auf Rückmeldungen filtern (${adminLivePreview.totalCount})`}
-              </button>
-              {adminLivePreview.bracket && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(JSON.stringify(adminLivePreview.bracket, null, 2))
-                      .then(() => {
-                        setCopiedPreview(true);
-                        window.setTimeout(() => setCopiedPreview(false), 2000);
-                      })
-                      .catch(() => {});
-                  }}
-                  className="text-[10px] font-bold text-[#8b92a5] hover:text-white transition-colors cursor-pointer"
-                >
-                  {copiedPreview ? 'JSON kopiert ✓' : 'JSON'}
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      )}
 
       {/* Kompakte Spieltags- & Termin-Info zur aktiven Runde (mobil) */}
       {roundSchedule[activeRound] && (
