@@ -10,8 +10,8 @@
 // oder beim Tab-Wechsel. Eintraege aelter als 7 Tage werden automatisch
 // bereinigt.
 
-const STORAGE_KEY = 'kickbase_live_points_v1';
-const SNAPSHOT_STORAGE_KEY = 'kickbase_live_snapshots_v1';
+const STORAGE_KEY = 'kickbase_live_points_s2_v1';
+const SNAPSHOT_STORAGE_KEY = 'kickbase_live_snapshots_s2_v1';
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_SNAPSHOTS = 20;
 

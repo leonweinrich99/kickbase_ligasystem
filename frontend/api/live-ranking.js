@@ -47,10 +47,15 @@ export default async function handler(req, res) {
   const teamcenter = await getTeamCenterCached(leagueId, resolvedUserId, day, token);
   if (sendRateLimitIfActive(res)) return;
 
-  const ranking = (teamcenter?.us || [])
-    .filter((u) => !EXCLUDED_MANAGER_NAMES.includes(u.unm))
-    .map((u) => ({ userId: String(u.i), name: u.unm, livePoints: u.mdp || 0 }))
-    .sort((a, b) => b.livePoints - a.livePoints);
+  const tcUsers = Array.isArray(teamcenter?.us) ? teamcenter.us : [];
+  const ranking = (tcUsers.length > 0
+    ? tcUsers
+        .filter((u) => !EXCLUDED_MANAGER_NAMES.includes(u.unm))
+        .map((u) => ({ userId: String(u.i), name: u.unm, livePoints: u.mdp || 0 }))
+    : (meta.users || [])
+        .filter((u) => !EXCLUDED_MANAGER_NAMES.includes(u.n))
+        .map((u) => ({ userId: String(u.i), name: u.n, livePoints: u.mdp || 0 }))
+  ).sort((a, b) => b.livePoints - a.livePoints);
 
   setLiveCacheHeaders(res, { maxAge: 30, staleWhileRevalidate: 30 });
   return res.status(200).json({ matchday: day, ranking });

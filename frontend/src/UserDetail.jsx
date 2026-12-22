@@ -379,7 +379,7 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
       .then((ratings) => {
         const leagueNum = String(userData.leagueName || '').match(/\d/)?.[0];
         const fallbackKey = leagueNum ? `L${leagueNum}` : null;
-        const leagueKey = ratings?.[userData.id]?.league || fallbackKey;
+        const leagueKey = fallbackKey || ratings?.[userData.id]?.league;
         if (!leagueKey) return null;
         return fetch(`/api/live-lineup?userId=${userData.id}&leagueKey=${leagueKey}`).then((res) => res.ok ? res.json() : null);
       })

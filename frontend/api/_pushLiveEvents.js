@@ -231,11 +231,22 @@ export default async function handler(req, res) {
     }
 
     const db = getFirestore(app);
-    const [usersSnap, ratingsJson, playersLiteJson] = await Promise.all([
+    const [usersSnap, dataJson, ratingsJson, playersLiteJson] = await Promise.all([
       db.collection('users').where('status', '==', 'approved').get(),
+      fetchSiteJson('/data.json'),
       fetchSiteJson('/history/manager-ratings.json'),
       fetchSiteJson('/history/players-lite.json'),
     ]);
+
+    const leagueByUserId = new Map();
+    for (const lg of dataJson?.leagues || []) {
+      const m = String(lg?.name || '').match(/([123])/);
+      if (!m) continue;
+      const lk = `L${m[1]}`;
+      for (const u of lg.users || []) {
+        if (u?.id != null) leagueByUserId.set(String(u.id), lk);
+      }
+    }
 
     // 2) Abonnenten mit `liveEvents` + `kickbaseId` sammeln
     const subscribersByLeague = new Map();
@@ -246,7 +257,7 @@ export default async function handler(req, res) {
       if (!data.kickbaseId || !Array.isArray(data.fcmTokens) || data.fcmTokens.length === 0) return;
       if (!isPrefEnabled(data, 'liveEvents')) return;
       const kbId = String(data.kickbaseId);
-      const lk = ratingsJson?.[kbId]?.league;
+      const lk = leagueByUserId.get(kbId) || ratingsJson?.[kbId]?.league;
       if (!lk) return;
       if (!subscribersByLeague.has(lk)) subscribersByLeague.set(lk, []);
       subscribersByLeague.get(lk).push({

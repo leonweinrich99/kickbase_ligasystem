@@ -142,11 +142,22 @@ export default async function handler(req, res) {
     }
 
     const db = getFirestore(app);
-    const [usersSnap, ratingsJson, advisorJson] = await Promise.all([
+    const [usersSnap, dataJson, ratingsJson, advisorJson] = await Promise.all([
       db.collection('users').where('status', '==', 'approved').get(),
+      fetchSiteJson('/data.json'),
       fetchSiteJson('/history/manager-ratings.json'),
       fetchSiteJson('/advisor-data.json'),
     ]);
+
+    const leagueByUserId = new Map();
+    for (const lg of dataJson?.leagues || []) {
+      const m = String(lg?.name || '').match(/([123])/);
+      if (!m) continue;
+      const lk = `L${m[1]}`;
+      for (const u of lg.users || []) {
+        if (u?.id != null) leagueByUserId.set(String(u.id), lk);
+      }
+    }
 
     const subscribers = [];
     usersSnap.forEach((docSnap) => {
@@ -165,7 +176,7 @@ export default async function handler(req, res) {
     const neededLeagues = new Set();
     for (const sub of subscribers) {
       const kbId = sub.data.kickbaseId != null ? String(sub.data.kickbaseId) : null;
-      const lk = kbId ? ratingsJson?.[kbId]?.league : null;
+      const lk = kbId ? (leagueByUserId.get(kbId) || ratingsJson?.[kbId]?.league) : null;
       if (lk) neededLeagues.add(lk);
     }
     for (const lk of neededLeagues) {
@@ -181,7 +192,7 @@ export default async function handler(req, res) {
       subscribers,
       async (sub) => {
         const kbId = sub.data.kickbaseId != null ? String(sub.data.kickbaseId) : null;
-        const lk = kbId ? ratingsJson?.[kbId]?.league : null;
+        const lk = kbId ? (leagueByUserId.get(kbId) || ratingsJson?.[kbId]?.league) : null;
         const auth = lk ? authByLeague.get(lk) : null;
 
         const issues = [];

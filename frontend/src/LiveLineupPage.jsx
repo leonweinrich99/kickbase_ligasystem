@@ -111,6 +111,28 @@ const formatManagerMatchdayLabel = (name) => {
 
 const isValidLeagueKeyLocal = (val) => val === 'L1' || val === 'L2' || val === 'L3';
 
+const normalizeLeagueKey = (raw) => {
+  if (!raw) return null;
+  const s = String(raw).trim().toUpperCase().replace(/\s+/g, '');
+  if (s === 'L1' || s === 'LIGA1' || s === '1.LIGA' || s === '1') return 'L1';
+  if (s === 'L2' || s === 'LIGA2' || s === '2.LIGA' || s === '2') return 'L2';
+  if (s === 'L3' || s === 'LIGA3' || s === '3.LIGA' || s === '3') return 'L3';
+  const m = s.match(/([123])/);
+  return m ? `L${m[1]}` : null;
+};
+
+const buildLeagueMapFromDataJson = (dataJson) => {
+  const map = new Map();
+  for (const league of dataJson?.leagues || []) {
+    const lk = normalizeLeagueKey(league?.name);
+    if (!lk) continue;
+    for (const u of league.users || []) {
+      if (u?.id != null) map.set(String(u.id), lk);
+    }
+  }
+  return map;
+};
+
 const KICKBASE_POLL_INTERVAL_MS = 60 * 1000;
 const KICKBASE_MIN_GAP_MS = 25 * 1000;
 const OPENLIGA_POLL_INTERVAL_MS = 30 * 1000;
@@ -257,7 +279,7 @@ const ModeSwitch = ({ mode, onChange }) => (
 );
 
 const LiveLineupPage = () => {
-  const { effectiveKickbaseId } = useAuth();
+  const { effectiveKickbaseId, profile } = useAuth();
   const kickbaseId = effectiveKickbaseId ? String(effectiveKickbaseId) : null;
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -664,13 +686,43 @@ const LiveLineupPage = () => {
     setOwnPrevPoints(null);
     setSetupError(null);
     try {
-      const [ratings, catalogBundle] = await Promise.all([
+      const [ratings, catalogBundle, dataJson] = await Promise.all([
         preloadManagerRatings(),
         loadPlayerCatalogBundle(),
+        fetch(`/data.json?t=${Date.now()}`, { cache: 'no-cache' })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
       ]);
       setPlayerMap(catalogBundle.catalogMap);
       setTeamLogoMap(catalogBundle.teamLogosById);
       setBlKickbaseTeams(buildKickbaseTeamsFromPlayers(catalogBundle.allPlayersRaw));
+
+      // Aktuelle Saison-Zuordnung aus data.json (primär, da manager-ratings.json
+      // zu Saisonbeginn leer ist und Auf-/Absteiger direkt ihre neue Liga haben)
+      const leagueByUserId = buildLeagueMapFromDataJson(dataJson);
+
+      // Angeheftete Manager automatisch an ihre aktuelle Saison-Liga anpassen
+      if (leagueByUserId.size > 0) {
+        setPinnedManagers((prev) => {
+          let changed = false;
+          const next = prev
+            .map((pm) => {
+              const currentLk = leagueByUserId.get(String(pm.userId));
+              if (!currentLk) {
+                changed = true;
+                return null;
+              }
+              if (currentLk !== pm.leagueKey) {
+                changed = true;
+                return { ...pm, leagueKey: currentLk };
+              }
+              return pm;
+            })
+            .filter(Boolean);
+          if (changed) savePinnedManagers(next);
+          return changed ? next : prev;
+        });
+      }
 
       if (!kickbaseId) {
         setSquadLoading(false);
@@ -678,7 +730,10 @@ const LiveLineupPage = () => {
         return;
       }
 
-      const resolvedLeague = ratings[kickbaseId]?.league;
+      const resolvedLeague =
+        leagueByUserId.get(String(kickbaseId)) ||
+        ratings?.[kickbaseId]?.league ||
+        normalizeLeagueKey(profile?.league);
       if (!resolvedLeague) throw new Error('Liga konnte nicht ermittelt werden');
       setLeagueKey(resolvedLeague);
       if (!rankingLeaguePickedByUserRef.current && isValidLeagueKeyLocal(resolvedLeague)) {
@@ -699,7 +754,7 @@ const LiveLineupPage = () => {
     } finally {
       setOwnLoading(false);
     }
-  }, [kickbaseId, loadCurrentSquad, refreshRankingOnly, refreshOwnOnly]);
+  }, [kickbaseId, profile?.league, loadCurrentSquad, refreshRankingOnly, refreshOwnOnly]);
 
   useEffect(() => { loadAll(); }, [loadAll]);
 

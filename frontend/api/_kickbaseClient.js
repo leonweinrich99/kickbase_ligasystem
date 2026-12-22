@@ -237,21 +237,25 @@ export async function resolveLeagueMeta(leagueId, token, dayNumber) {
     return {
       day: dayNumber ? parseInt(dayNumber, 10) : cached.day,
       sampleUserId: cached.sampleUserId,
+      users: cached.users || [],
     };
   }
   const ranking = await getJson(`${API_BASE}/leagues/${leagueId}/ranking`, token);
   const day = ranking?.day || null;
-  const sampleUserId = ranking?.us?.[0]?.i || ranking?.us?.[0]?.id || null;
+  const users = Array.isArray(ranking?.us) ? ranking.us : [];
+  const sampleUserId = users[0]?.i || users[0]?.id || null;
   if (day || sampleUserId) {
     leagueMetaCache.set(key, {
       day,
       sampleUserId: sampleUserId != null ? String(sampleUserId) : null,
+      users,
       expiresAt: Date.now() + LEAGUE_META_TTL_MS,
     });
   }
   return {
     day: dayNumber ? parseInt(dayNumber, 10) : day,
     sampleUserId: sampleUserId != null ? String(sampleUserId) : null,
+    users,
   };
 }
 
