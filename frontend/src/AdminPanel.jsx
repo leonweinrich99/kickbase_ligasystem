@@ -19,6 +19,12 @@ import archiveLogo from './assets/archive_logo.png';
 import AdminApplicationsCard, { ApplicationCard } from './AdminApplicationsCard';
 import AdminEntryFeeCard from './AdminEntryFeeCard';
 import { partitionEntryFeeUsers } from './entryFeeConfig';
+import {
+  applyAdminAccountSync,
+  extractManagersFromData,
+  planAdminAccountSync,
+  resolveKickbaseMatchForUser,
+} from './accountAutoLinker';
 
 const STATUS_VARIANTS = { approved: 'green', pending: 'yellow', rejected: 'red' };
 const STATUS_ICONS = { approved: CheckCircle2, pending: Clock, rejected: XCircle };
@@ -167,6 +173,9 @@ const AdminPanel = () => {
   const [updateStatusOk, setUpdateStatusOk] = useState(true);
   const [openMenuId, setOpenMenuId] = useState(null);
   const [resettingPrompt, setResettingPrompt] = useState(false);
+  const [kickbaseManagers, setKickbaseManagers] = useState([]);
+  const [autoSyncSummary, setAutoSyncSummary] = useState(null);
+  const autoSyncRanRef = useRef('');
   const menuRef = useRef(null);
 
   const handleManualUpdate = async () => {
@@ -213,6 +222,51 @@ const AdminPanel = () => {
     return () => unsub();
   }, [isAdmin]);
 
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+    let cancelled = false;
+    fetch('/data.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!cancelled && json) setKickbaseManagers(extractManagersFromData(json));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin]);
+
+  // Automatischer Abgleich für bekannte Zuordnungen (Florian Nicholsen -> AchtSieben,
+  // Marcel -> Marci, thep, mikiyas), Zettl-Doppel-Account-Merge sowie alle neuen
+  // Manager (z. B. Lion), sobald sie in data.json erscheinen.
+  useEffect(() => {
+    if (!isAdmin || loading || users.length === 0 || kickbaseManagers.length === 0) return;
+    const plan = planAdminAccountSync(users, kickbaseManagers);
+    if (plan.linkUpdates.length === 0 && plan.mergePlans.length === 0) return;
+
+    const fingerprint = [
+      ...plan.linkUpdates.map((x) => `L:${x.user.id}->${x.kickbaseId}`),
+      ...plan.mergePlans.map((m) => `M:${m.primary.id}:${m.secondaries.map((s) => s.id).join(',')}`),
+    ].sort().join('|');
+    if (autoSyncRanRef.current === fingerprint) return;
+    autoSyncRanRef.current = fingerprint;
+
+    applyAdminAccountSync(plan)
+      .then((res) => {
+        const parts = [];
+        if (res.linked > 0) {
+          parts.push(
+            `${res.linked} Account(s) verknüpft (${plan.linkUpdates.map((x) => `${x.previousName} → ${x.kickbaseName}`).join(', ')})`
+          );
+        }
+        if (res.merged > 0) {
+          parts.push(`${res.merged} Doppel-Account-Gruppe(n) zusammengeführt (Zettl)`);
+        }
+        if (parts.length > 0) setAutoSyncSummary(parts.join(' · '));
+      })
+      .catch((err) => console.error('Auto-Abgleich fehlgeschlagen:', err));
+  }, [isAdmin, loading, users, kickbaseManagers]);
+
   // Offenes 3-Punkte-Menü schliessen, wenn irgendwo ausserhalb geklickt wird.
   useEffect(() => {
     if (!openMenuId) return;
@@ -245,6 +299,13 @@ const AdminPanel = () => {
       if (!target?.kickbaseName && appKickbaseName) {
         patch.kickbaseName = appKickbaseName;
       }
+      if (target && !target.kickbaseId && kickbaseManagers.length > 0) {
+        const matched = resolveKickbaseMatchForUser({ ...target, ...patch }, kickbaseManagers);
+        if (matched?.id) {
+          patch.kickbaseId = String(matched.id);
+          patch.kickbaseName = matched.name;
+        }
+      }
     }
     updateDoc(doc(db, 'users', id), patch);
     setOpenMenuId(null);
@@ -267,15 +328,16 @@ const AdminPanel = () => {
     updateDoc(doc(db, 'users', id), { kickbaseChangeRequest: deleteField() });
   };
 
-  const filteredUsers = users.filter(u => filter === 'all' || (filter === 'admin' ? u.role === 'admin' : filter === 'unlinked' ? !u.kickbaseId : filter === 'changeRequests' ? Boolean(u.kickbaseChangeRequest) : u.status === filter));
-  const pendingCount = users.filter(u => u.status === 'pending').length;
-  const openApplicationsCount = users.filter(u => u.application && u.status === 'pending').length;
+  const activeUsersList = users.filter((u) => !u.mergedInto);
+  const filteredUsers = activeUsersList.filter(u => filter === 'all' || (filter === 'admin' ? u.role === 'admin' : filter === 'unlinked' ? !u.kickbaseId : filter === 'changeRequests' ? Boolean(u.kickbaseChangeRequest) : u.status === filter));
+  const pendingCount = activeUsersList.filter(u => u.status === 'pending').length;
+  const openApplicationsCount = activeUsersList.filter(u => u.application && u.status === 'pending').length;
   const claimedEntryFeeCount = partitionEntryFeeUsers(users).active.filter((u) => u._feeStatus === 'claimed').length;
-  const adminCount = users.filter(u => u.role === 'admin').length;
-  const unlinkedCount = users.filter(u => !u.kickbaseId).length;
-  const changeRequestsCount = users.filter(u => u.kickbaseChangeRequest).length;
+  const adminCount = activeUsersList.filter(u => u.role === 'admin').length;
+  const unlinkedCount = activeUsersList.filter(u => !u.kickbaseId).length;
+  const changeRequestsCount = activeUsersList.filter(u => u.kickbaseChangeRequest).length;
 
-  const approvedUsers = users.filter((u) => u.status === 'approved');
+  const approvedUsers = activeUsersList.filter((u) => u.status === 'approved');
   const pushUsers = approvedUsers.filter((u) => Array.isArray(u.fcmTokens) && u.fcmTokens.length > 0);
   const pushLiveCount = pushUsers.filter((u) => resolveNotificationPrefs(u).liveEvents).length;
   const pushSquadCount = pushUsers.filter((u) => resolveNotificationPrefs(u).squadAlert).length;
@@ -335,6 +397,22 @@ const AdminPanel = () => {
           </div>
         )}
 
+        {autoSyncSummary && (
+          <div className="mb-5 card-surface oct-md rounded-xl px-4 py-3 border border-emerald-400/35 bg-emerald-500/10 flex items-start justify-between gap-3">
+            <div className="text-xs text-emerald-200 leading-relaxed">
+              <span className="font-black uppercase tracking-wider text-emerald-300 mr-1.5">Auto-Abgleich ausgeführt:</span>
+              {autoSyncSummary}
+            </div>
+            <button
+              type="button"
+              onClick={() => setAutoSyncSummary(null)}
+              className="text-emerald-300/75 hover:text-emerald-200 text-xs font-bold shrink-0 cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         {/* Haupt-Tabs: Nutzung, Nutzer, Bewerbungen, Startgeld, Push */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-6">
           <button
@@ -359,7 +437,7 @@ const AdminPanel = () => {
             }`}
           >
             <Users size={14} className="shrink-0" />
-            <span className="truncate">Nutzer ({users.length})</span>
+            <span className="truncate">Nutzer ({activeUsersList.length})</span>
           </button>
           <button
             type="button"

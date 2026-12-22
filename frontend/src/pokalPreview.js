@@ -5,6 +5,7 @@ import {
   resolveEntryFeeDisplayName,
   resolveEntryFeeKickbaseName,
 } from './entryFeeConfig';
+import { extractManagersFromData, resolveKickbaseMatchForUser } from './accountAutoLinker';
 
 export const SEASON_2_POKAL_SCHEDULE = {
   Sechzehntelfinale: { matchday: 18, date: '23.01.2027', highlight: 'Stuttgart – Bayern' },
@@ -165,6 +166,7 @@ export function buildLiveFilteredPokalPreview(firestoreUsers, season2Data) {
     (l.users || []).map((u) => ({ ...u, leagueName: l.name, leagueColor: l.color }))
   );
 
+  const managersList = extractManagersFromData(season2Data);
   const byId = new Map();
   const byNormName = new Map();
   season2Users.forEach((u) => {
@@ -182,8 +184,10 @@ export function buildLiveFilteredPokalPreview(firestoreUsers, season2Data) {
     const kbId = String(u.kickbaseId || '').trim();
     const kbName = resolveEntryFeeKickbaseName(u);
     const displayName = resolveEntryFeeDisplayName(u);
+    const autoMatch = resolveKickbaseMatchForUser(u, managersList);
     const existing =
       (kbId && byId.get(kbId)) ||
+      (autoMatch?.id && byId.get(String(autoMatch.id))) ||
       (kbName && byNormName.get(normalizeEntryFeeKey(kbName))) ||
       (displayName && byNormName.get(normalizeEntryFeeKey(displayName))) ||
       null;

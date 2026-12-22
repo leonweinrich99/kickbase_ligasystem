@@ -40,9 +40,25 @@ function toMillis(value) {
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
-// Liefert den bevorzugten Kickbase-Namen eines Nutzer-Dokuments (inkl. Bewerbung).
+// Bekannte Realname-/Alias-Zuordnungen für Startgeld & Pokal-Abgleich
+const ENTRY_FEE_ALIAS_MAP = [
+  { kickbaseName: 'AchtSieben', match: (s) => s.includes('florian nicholsen') || s.includes('nicholsen') },
+  { kickbaseName: 'Marci', match: (s) => s === 'marcel' || s.startsWith('marcel ') },
+  { kickbaseName: 'thep', match: (s) => s === 'thep' || s.includes('thep') },
+  { kickbaseName: 'mikiyas', match: (s) => s === 'mikiyas' || s.startsWith('mikiyas ') },
+];
+
+// Liefert den bevorzugten Kickbase-Namen eines Nutzer-Dokuments (inkl. Bewerbung & bekannter Aliase).
 export function resolveEntryFeeKickbaseName(userDoc) {
-  return String(userDoc?.kickbaseName || userDoc?.application?.kickbaseName || '').trim();
+  const explicit = String(userDoc?.kickbaseName || userDoc?.application?.kickbaseName || '').trim();
+  if (explicit) return explicit;
+  const probe = normalizeEntryFeeKey(
+    `${userDoc?.displayName || ''} ${userDoc?.application?.name || ''} ${String(userDoc?.email || '').split('@')[0]}`
+  );
+  for (const rule of ENTRY_FEE_ALIAS_MAP) {
+    if (rule.match(probe)) return rule.kickbaseName;
+  }
+  return '';
 }
 
 // Liefert den primären Anzeigenamen für die Startgeld-Liste & PayPal-Hinweise.
@@ -148,7 +164,13 @@ export function partitionEntryFeeUsers(users, seasonKey = ENTRY_FEE_CONFIG.seaso
   const excluded = [];
 
   for (const u of eligible) {
-    if (isEntryFeeExcluded(u, seasonKey)) {
+    if (u.mergedInto) {
+      excluded.push({
+        ...u,
+        _feeStatus: getEntryFeeStatus(u, seasonKey),
+        _excludeReason: 'duplicate',
+      });
+    } else if (isEntryFeeExcluded(u, seasonKey)) {
       excluded.push({
         ...u,
         _feeStatus: getEntryFeeStatus(u, seasonKey),
@@ -194,6 +216,14 @@ export function partitionEntryFeeUsers(users, seasonKey = ENTRY_FEE_CONFIG.seaso
       if (!kbNameOwner.has(kbName)) kbNameOwner.set(kbName, idx);
     }
     if (email) keys.push(`email:${email}`);
+
+    // Bekannte Doppel-Accounts zusammenführen (z. B. die beiden Zettl-Accounts)
+    const fullIdentity = normalizeEntryFeeKey(
+      `${u.displayName || ''} ${u.application?.name || ''} ${kbName} ${email}`
+    );
+    if (fullIdentity.includes('zettl')) {
+      keys.push('personGroup:zettl');
+    }
 
     for (const k of keys) {
       if (keyOwner.has(k)) union(keyOwner.get(k), idx);

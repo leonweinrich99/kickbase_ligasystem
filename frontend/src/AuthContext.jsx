@@ -11,6 +11,7 @@ import {
 import { doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import { auth, db, googleProvider, isFirebaseConfigured } from './firebase';
 import { initForegroundPushListener } from './pushNotifications';
+import { extractManagersFromData, resolveKickbaseMatchForUser } from './accountAutoLinker';
 
 const AuthContext = createContext(null);
 
@@ -172,16 +173,20 @@ export const AuthProvider = ({ children }) => {
     };
   }, []);
 
-  // Automatische Kickbase-Verknüpfung für angenommene Bewerber: Sobald der
-  // hinterlegte Kickbase-Name (aus dem Profil oder der Bewerbung) nach dem
-  // Saison-Reset eindeutig in data.json auftaucht, wird kickbaseId automatisch
-  // gesetzt – damit erkennt die App selbstständig Liga, Kader und Pokal.
+  // Automatische Kickbase-Verknüpfung für freigegebene Nutzer & neue Bewerber:
+  // Sobald ein hinterlegter Kickbase-Name (Profil, Bewerbung oder bekannter Alias)
+  // eindeutig in data.json auftaucht (z. B. Florian Nicholsen -> AchtSieben,
+  // Marcel -> Marci, thep, mikiyas, Lion & weitere Neuanmeldungen), wird kickbaseId
+  // automatisch gesetzt – damit erkennt die App selbstständig Liga, Kader und Pokal.
   useEffect(() => {
-    if (!user?.uid || profile?.status !== 'approved' || profile?.kickbaseId) return undefined;
-    const candidateName = (profile?.kickbaseName || profile?.application?.kickbaseName || '').trim();
-    if (!candidateName) return undefined;
-
-    const attemptKey = `${user.uid}:${candidateName.toLowerCase()}`;
+    if (!user?.uid || profile?.status !== 'approved' || profile?.kickbaseId || profile?.mergedInto) return undefined;
+    const fingerprint = [
+      profile?.kickbaseName || '',
+      profile?.application?.kickbaseName || '',
+      profile?.displayName || '',
+      profile?.email || '',
+    ].join('|').toLowerCase();
+    const attemptKey = `${user.uid}:${fingerprint}`;
     if (autoLinkAttemptRef.current === attemptKey) return undefined;
     autoLinkAttemptRef.current = attemptKey;
 
@@ -190,19 +195,12 @@ export const AuthProvider = ({ children }) => {
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (cancelled || !json) return;
-        const target = candidateName.toLowerCase();
-        const matches = [];
-        (json.leagues || []).forEach((league) => {
-          (league.users || []).forEach((u) => {
-            if (String(u.name || '').trim().toLowerCase() === target) {
-              matches.push(u);
-            }
-          });
-        });
-        if (matches.length === 1) {
+        const managers = extractManagersFromData(json);
+        const match = resolveKickbaseMatchForUser(profile, managers);
+        if (match?.id) {
           updateDoc(doc(db, 'users', user.uid), {
-            kickbaseId: String(matches[0].id),
-            kickbaseName: matches[0].name,
+            kickbaseId: String(match.id),
+            kickbaseName: match.name,
           }).catch(() => {});
         }
       })
@@ -211,7 +209,16 @@ export const AuthProvider = ({ children }) => {
     return () => {
       cancelled = true;
     };
-  }, [user?.uid, profile?.status, profile?.kickbaseId, profile?.kickbaseName, profile?.application?.kickbaseName]);
+  }, [
+    user?.uid,
+    profile?.status,
+    profile?.kickbaseId,
+    profile?.kickbaseName,
+    profile?.application?.kickbaseName,
+    profile?.displayName,
+    profile?.email,
+    profile?.mergedInto,
+  ]);
 
   const signInWithGoogle = useCallback(async () => {
     setAuthError(null);

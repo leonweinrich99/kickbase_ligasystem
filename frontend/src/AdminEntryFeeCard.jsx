@@ -9,6 +9,7 @@ import {
   resolveEntryFeeDisplayName,
   resolveEntryFeeKickbaseName,
 } from './entryFeeConfig';
+import { extractManagersFromData, resolveKickbaseMatchForUser } from './accountAutoLinker';
 import { Check, X, CheckCircle2, Clock, ExternalLink, Wallet, MoreVertical, RotateCcw } from './ui/icons';
 import StatusPill from './ui/StatusPill';
 
@@ -213,7 +214,18 @@ export default function AdminEntryFeeCard({ users, loading }) {
       const patch = {
         kickbaseName: trimmed || null,
       };
-      if (shouldClearId) {
+      if (trimmed) {
+        const res = await fetch('/data.json').catch(() => null);
+        const json = res?.ok ? await res.json().catch(() => null) : null;
+        const managers = extractManagersFromData(json);
+        const matched = resolveKickbaseMatchForUser({ ...u, kickbaseName: trimmed }, managers);
+        if (matched?.id) {
+          patch.kickbaseId = String(matched.id);
+          patch.kickbaseName = matched.name;
+        } else if (shouldClearId) {
+          patch.kickbaseId = null;
+        }
+      } else if (shouldClearId) {
         patch.kickbaseId = null;
       }
       await updateDoc(doc(db, 'users', u.id), patch);
