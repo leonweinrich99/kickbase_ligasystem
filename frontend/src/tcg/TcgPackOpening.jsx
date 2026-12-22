@@ -326,31 +326,36 @@ export default function TcgPackOpening({
                   />
                 )}
 
-                {/* 180°-3D-Flip: startet verdeckt mit Karten-Rückseite -> Tippen deckt auf! */}
+                {/* 100 % WebKit/Safari-sicherer 180°-3D-Flip: verdeckt -> Tippen deckt auf! */}
                 <div
                   className="relative w-full aspect-[5/7]"
                   style={{
                     transform: `rotateY(${cardFlipped ? 180 : 0}deg)`,
                     transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
                     transformStyle: 'preserve-3d',
+                    willChange: 'transform',
                   }}
                 >
                   <div
                     className="absolute inset-0"
-                    style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+                    style={{
+                      transform: 'rotateY(0deg) translateZ(1px)',
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
                   >
                     <TradingCardBack
                       card={current.card}
                       holo={current.isHolo}
                       mystery
                       accentOverride={isHighHit ? current.card.accent || pack.accent : pack.accent}
-                      size="showcase"
+                      in3dFlip
                     />
                   </div>
                   <div
                     className="absolute inset-0"
                     style={{
-                      transform: 'rotateY(180deg)',
+                      transform: 'rotateY(180deg) translateZ(1px)',
                       backfaceVisibility: 'hidden',
                       WebkitBackfaceVisibility: 'hidden',
                     }}
@@ -358,8 +363,8 @@ export default function TcgPackOpening({
                     <TradingCard
                       card={current.card}
                       holo={current.isHolo}
-                      size="showcase"
                       badgeText={getBadgeText(current)}
+                      in3dFlip
                     />
                   </div>
                 </div>

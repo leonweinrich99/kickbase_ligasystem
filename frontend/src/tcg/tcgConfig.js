@@ -142,30 +142,38 @@ export const PACK_DEFS = [
   },
 ];
 
-// Offizielle Bundesliga-Vereinsfarben (per Team-Namen aus players-lite.json)
-export const CLUB_COLORS = {
-  Bayern: '#dc052d',
-  Dortmund: '#eab308',
-  Leipzig: '#dd0741',
-  Leverkusen: '#e32221',
-  Frankfurt: '#e1000f',
-  Stuttgart: '#e32219',
-  Freiburg: '#d91c24',
-  Wolfsburg: '#65b32e',
-  "M'gladbach": '#16a34a',
-  Mainz: '#c3141e',
-  Hoffenheim: '#1c63b7',
-  Bremen: '#1d9053',
-  Augsburg: '#ba3733',
-  'Union Berlin': '#d4011d',
-  'St. Pauli': '#6d4c3d',
-  Hamburg: '#0a5ca8',
-  'Köln': '#ed1c24',
-  Paderborn: '#005ca9',
-  Heidenheim: '#e2001a',
-  Bochum: '#005ca9',
-  Kiel: '#005ca9',
+// Offizielle Bundesliga-Vereinsfarben & individuelle Wappen-Karten-DNA
+export const CLUB_THEMES = {
+  Bayern: { primary: '#dc052d', secondary: '#0066b2', bg: '#1a060b', pattern: 'diamonds' },
+  Dortmund: { primary: '#fde047', secondary: '#18181b', bg: '#171506', pattern: 'stripes' },
+  Leipzig: { primary: '#dd0741', secondary: '#1e3a8a', bg: '#0c1024', pattern: 'rays' },
+  Leverkusen: { primary: '#e32221', secondary: '#18181b', bg: '#190709', pattern: 'sash' },
+  Frankfurt: { primary: '#e1000f', secondary: '#f8fafc', bg: '#160708', pattern: 'stripes' },
+  Stuttgart: { primary: '#e32219', secondary: '#f8fafc', bg: '#1a0808', pattern: 'hoop' },
+  Freiburg: { primary: '#d91c24', secondary: '#f8fafc', bg: '#170709', pattern: 'sash' },
+  Wolfsburg: { primary: '#65b32e', secondary: '#f8fafc', bg: '#081608', pattern: 'chevrons' },
+  "M'gladbach": { primary: '#16a34a', secondary: '#f8fafc', bg: '#07140c', pattern: 'diamonds' },
+  Mainz: { primary: '#c3141e', secondary: '#f8fafc', bg: '#19070a', pattern: 'hoop' },
+  Hoffenheim: { primary: '#1c63b7', secondary: '#60a5fa', bg: '#071224', pattern: 'rays' },
+  Bremen: { primary: '#1d9053', secondary: '#f8fafc', bg: '#06160e', pattern: 'diamonds' },
+  Augsburg: { primary: '#ba3733', secondary: '#22c55e', bg: '#170909', pattern: 'stripes' },
+  'Union Berlin': { primary: '#d4011d', secondary: '#facc15', bg: '#1a0608', pattern: 'hoop' },
+  'St. Pauli': { primary: '#8b5e3c', secondary: '#ef4444', bg: '#160e08', pattern: 'sash' },
+  Hamburg: { primary: '#0a5ca8', secondary: '#f8fafc', bg: '#061124', pattern: 'diamonds' },
+  'Köln': { primary: '#ed1c24', secondary: '#f8fafc', bg: '#1a0608', pattern: 'stripes' },
+  Paderborn: { primary: '#005ca9', secondary: '#38bdf8', bg: '#061124', pattern: 'chevrons' },
+  Heidenheim: { primary: '#e2001a', secondary: '#1d4ed8', bg: '#160814', pattern: 'sash' },
+  Bochum: { primary: '#005ca9', secondary: '#93c5fd', bg: '#061124', pattern: 'rays' },
+  Kiel: { primary: '#005ca9', secondary: '#ef4444', bg: '#071122', pattern: 'hoop' },
 };
+
+export const CLUB_COLORS = Object.fromEntries(
+  Object.entries(CLUB_THEMES).map(([k, v]) => [k, v.primary])
+);
+
+export function getClubTheme(teamName) {
+  return CLUB_THEMES[teamName] || { primary: '#ff5c3e', secondary: '#f8fafc', bg: '#140b0a', pattern: 'rays' };
+}
 
 export const POS_SHORT = { 1: 'TW', 2: 'ABW', 3: 'MF', 4: 'ST' };
 
