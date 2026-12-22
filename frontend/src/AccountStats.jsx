@@ -38,10 +38,7 @@ const ManagerHeroCard = ({ kickbaseId, kickbaseName, photoURL, entry, nextMatchd
 
   return (
     <div
-      className="card-surface oct-box rounded-2xl p-4 sm:p-5 mb-3.5 relative overflow-hidden"
-      style={{
-        backgroundImage: 'linear-gradient(145deg, rgba(28,30,38,0.92) 0%, rgba(16,17,22,0.96) 100%)',
-      }}
+      className="card-surface kb-hero-surface oct-box rounded-2xl p-4 sm:p-5 mb-3.5 relative overflow-hidden"
     >
       {/* Obere Identitaets-Zeile */}
       <div className="flex items-center gap-3.5">
@@ -211,9 +208,8 @@ const PokalCockpitCard = ({ kickbaseId, kickbaseName, photoURL, myEntry, status,
   if (status.status === 'champion') {
     return (
       <div
-        className="card-surface oct-box rounded-2xl p-4 mb-5 flex items-center justify-between gap-3"
+        className="card-surface kb-champion-surface oct-box rounded-2xl p-4 mb-5 flex items-center justify-between gap-3"
         style={{
-          backgroundImage: 'linear-gradient(120deg, rgba(234,179,8,0.16) 0%, rgba(20,20,24,0.96) 60%)',
           '--oct-bd': 'rgba(234, 179, 8, 0.4)',
         }}
       >

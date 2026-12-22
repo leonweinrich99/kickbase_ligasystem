@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Camera, CheckCircle2, AlertTriangle, ShieldCheck } from './ui/icons';
+import { Camera, Check, CheckCircle2, AlertTriangle, Moon, ShieldCheck, Sun } from './ui/icons';
 import {
   updateProfile as updateAuthProfile,
   updatePassword,
@@ -14,6 +14,7 @@ import { useBackNavigation } from './useBackNavigation';
 import KickbaseNameField from './KickbaseNameCard';
 import { IconBackButton } from './ui/CloseButton';
 import HexFrame from './ui/HexFrame';
+import { useColorTheme } from './ui/colorTheme';
 
 const mapPasswordError = (error) => {
   const code = error?.code || '';
@@ -45,6 +46,7 @@ const StatusBadge = ({ status }) => {
 export default function Profile() {
   const { user, profile, isAdmin } = useAuth();
   const goBack = useBackNavigation('/account');
+  const { theme, setTheme } = useColorTheme();
   const fileInputRef = useRef(null);
 
   const [displayName, setDisplayName] = useState(profile?.displayName || '');
@@ -59,10 +61,8 @@ export default function Profile() {
   const [passwordStatus, setPasswordStatus] = useState(null);
   const [changingPassword, setChangingPassword] = useState(false);
 
-  if (!user) return null;
-
-  const isPasswordProvider = user.providerData?.some((p) => p.providerId === 'password');
-  const nameChanged = displayName.trim() && displayName.trim() !== (profile?.displayName || '');
+  const isPasswordProvider = Boolean(user?.providerData?.some((p) => p.providerId === 'password'));
+  const nameChanged = Boolean(user && displayName.trim() && displayName.trim() !== (profile?.displayName || ''));
 
   const handlePhotoSelect = async (event) => {
     const file = event.target.files?.[0];
@@ -149,20 +149,149 @@ export default function Profile() {
       <div className="max-w-lg mx-auto px-4 sm:px-6 pt-2">
         <div className="mb-5">
           <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#ff5c3e] mb-1">
-            Account · Einstellungen
+            Account
           </div>
           <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white leading-none">
-            Mein Profil
+            Einstellungen
           </h1>
         </div>
 
-        {/* Hero Profilbild-Karte im scharfen Hexagon-Look */}
-        <div
-          className="card-surface oct-box rounded-2xl p-5 mb-4 flex items-center gap-4"
-          style={{
-            backgroundImage: 'linear-gradient(145deg, rgba(28,30,38,0.9) 0%, rgba(16,17,22,0.96) 100%)',
-          }}
-        >
+        {/* Erscheinungsbild (Dunkel / Hell im Wrapped-Editorial-Stil) */}
+        <div className="card-surface oct-box rounded-2xl p-5 mb-5">
+          <div className="flex items-center justify-between gap-2 mb-3.5">
+            <div>
+              <div className="text-[10px] font-black uppercase tracking-[0.16em] text-[#788092]">
+                Erscheinungsbild
+              </div>
+              <div className="text-xs text-[#8b92a5] mt-0.5">
+                Farbschema der App wählen
+              </div>
+            </div>
+            <span className="oct-pill oct-bd-none inline-flex items-center gap-1 bg-[#ff5c3e]/15 text-[#ff5c3e] text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full shrink-0">
+              {theme === 'light' ? <Sun size={10} /> : <Moon size={10} />}
+              <span>{theme === 'light' ? 'Hell' : 'Dunkel'}</span>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Farbschema">
+            {/* Option 1: Dunkel */}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={theme === 'dark'}
+              onClick={() => setTheme('dark')}
+              className={`oct-md text-left p-2.5 rounded-xl border transition-all cursor-pointer active:scale-[0.98] ${
+                theme === 'dark'
+                  ? 'border-[#ff5c3e] bg-[#ff5c3e]/10'
+                  : 'border-white/10 bg-[#0a0a0d] hover:border-white/25'
+              }`}
+              style={theme === 'dark' ? { '--oct-bd': '#ff5c3e' } : undefined}
+            >
+              {/* Mini-Vorschau Dunkel (immer echte Dark-Farben) */}
+              <div
+                className="theme-dark-locked oct-sm rounded-lg p-2.5 mb-2.5 border"
+                style={{
+                  backgroundColor: '#05060a',
+                  borderColor: 'rgba(255,255,255,0.12)',
+                }}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <div className="h-1.5 w-8 rounded-full" style={{ backgroundColor: '#ff5c3e' }} />
+                  <div className="h-2 w-2 rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.22)' }} />
+                </div>
+                <div
+                  className="rounded p-1.5 space-y-1 border"
+                  style={{
+                    backgroundColor: '#15161d',
+                    borderColor: 'rgba(255,255,255,0.08)',
+                  }}
+                >
+                  <div className="h-1.5 w-12 rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.85)' }} />
+                  <div className="h-1 w-9 rounded-full" style={{ backgroundColor: 'rgba(139,146,165,0.55)' }} />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-1.5 px-0.5">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-white leading-tight">
+                    <Moon size={12} className={theme === 'dark' ? 'text-[#ff5c3e]' : 'text-[#8b92a5]'} />
+                    <span>Dunkel</span>
+                  </div>
+                  <div className="text-[10px] text-[#8b92a5] mt-0.5">Standard</div>
+                </div>
+                {theme === 'dark' && (
+                  <span className="w-5 h-5 rounded-full bg-[#ff5c3e] text-white flex items-center justify-center shrink-0">
+                    <Check size={11} />
+                  </span>
+                )}
+              </div>
+            </button>
+
+            {/* Option 2: Hell (Wrapped Editorial Off-White) */}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={theme === 'light'}
+              onClick={() => setTheme('light')}
+              className={`oct-md text-left p-2.5 rounded-xl border transition-all cursor-pointer active:scale-[0.98] ${
+                theme === 'light'
+                  ? 'border-[#ff5c3e] bg-[#ff5c3e]/10'
+                  : 'border-white/10 bg-[#0a0a0d] hover:border-white/25'
+              }`}
+              style={theme === 'light' ? { '--oct-bd': '#ff5c3e' } : undefined}
+            >
+              {/* Mini-Vorschau Hell (immer echte Wrapped-#f2efe9-Farben) */}
+              <div
+                className="theme-dark-locked oct-sm rounded-lg p-2.5 mb-2.5 border"
+                style={{
+                  backgroundColor: '#f2efe9',
+                  borderColor: 'rgba(7,8,13,0.14)',
+                }}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <div className="h-1.5 w-8 rounded-full" style={{ backgroundColor: '#ff5c3e' }} />
+                  <div className="h-2 w-2 rounded-full" style={{ backgroundColor: 'rgba(7,8,13,0.22)' }} />
+                </div>
+                <div
+                  className="rounded p-1.5 space-y-1 border"
+                  style={{
+                    backgroundColor: '#fbf9f4',
+                    borderColor: 'rgba(7,8,13,0.12)',
+                  }}
+                >
+                  <div className="h-1.5 w-12 rounded-full" style={{ backgroundColor: '#07080d' }} />
+                  <div className="h-1 w-9 rounded-full" style={{ backgroundColor: 'rgba(82,88,102,0.55)' }} />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-1.5 px-0.5">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-white leading-tight">
+                    <Sun size={12} className={theme === 'light' ? 'text-[#ff5c3e]' : 'text-[#8b92a5]'} />
+                    <span>Hell</span>
+                  </div>
+                  <div className="text-[10px] text-[#8b92a5] mt-0.5">Wrapped-Stil</div>
+                </div>
+                {theme === 'light' && (
+                  <span className="w-5 h-5 rounded-full bg-[#ff5c3e] text-white flex items-center justify-center shrink-0">
+                    <Check size={11} />
+                  </span>
+                )}
+              </div>
+            </button>
+          </div>
+        </div>
+
+        {user && profile?.status !== 'pending' && (
+          <>
+            <div className="text-[10px] font-black uppercase tracking-[0.16em] text-[#626978] mb-2.5 px-1">
+              Profil &amp; Konto
+            </div>
+
+            {/* Hero Profilbild-Karte im scharfen Hexagon-Look */}
+            <div
+              className="card-surface kb-hero-surface oct-box rounded-2xl p-5 mb-4 flex items-center gap-4"
+            >
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -291,6 +420,8 @@ export default function Profile() {
             </div>
           )}
         </div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -248,7 +248,7 @@ const LoadingScreen = ({ onSequenceComplete, onDockStart, waitingForData = false
   const hexTraceProgress = isConverged ? 1 : activeIdx >= 0 ? (activeIdx + 1) / ORBIT_ITEMS.length : 0;
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-3 relative overflow-hidden select-none">
+    <div className="theme-dark-locked min-h-screen w-full flex flex-col items-center justify-center px-4 py-3 relative overflow-hidden select-none">
       {/* Hintergrund-Ebene: bleibt beim Sammeln im Haupticon deckend, blendet beim Flug in die App Bar ruhig aus */}
       <Motion.div
         aria-hidden="true"

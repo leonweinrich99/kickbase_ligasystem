@@ -193,7 +193,7 @@ export default function WrappedStory({ wrapped, onClose }) {
 
   const overlay = (
     <div
-      className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex items-center justify-center sm:p-4 select-none"
+      className="theme-dark-locked fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex items-center justify-center sm:p-4 select-none"
       role="dialog"
       aria-modal="true"
       aria-label={`Season 1 Wrapped für ${wrapped.name}`}

@@ -668,8 +668,7 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
               <h3 className="text-lg font-semibold text-white">Startelf</h3>
             </div>
             <div
-              className="oct-box rounded-2xl overflow-hidden relative min-h-[500px] sm:min-h-[600px] flex items-center justify-center mt-4 shadow-2xl"
-              style={{ backgroundImage: 'radial-gradient(circle at center, #1a1a1a 0%, #050505 100%)' }}
+              className="kb-pitch-surface oct-box rounded-2xl overflow-hidden relative min-h-[500px] sm:min-h-[600px] flex items-center justify-center mt-4 shadow-2xl"
             >
               <div className="text-[#626978] text-sm">Lade Live-Daten…</div>
             </div>
@@ -680,11 +679,10 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
               <h3 className="text-lg font-semibold text-white">Startelf</h3>
             </div>
             <div
-              className="oct-box rounded-2xl overflow-hidden relative min-h-[500px] sm:min-h-[600px] flex flex-col justify-center py-6 sm:py-8 mt-4 shadow-2xl"
-              style={{ backgroundImage: 'radial-gradient(circle at center, #1a1a1a 0%, #050505 100%)' }}
+              className="kb-pitch-surface oct-box rounded-2xl overflow-hidden relative min-h-[500px] sm:min-h-[600px] flex flex-col justify-center py-6 sm:py-8 mt-4 shadow-2xl"
             >
               {/* Pitch Background - dekorative Feldlinien */}
-              <div className="absolute inset-0 pointer-events-none opacity-5 border border-white rounded-lg m-4 sm:m-6">
+              <div className="kb-pitch-lines absolute inset-0 pointer-events-none opacity-5 border border-white rounded-lg m-4 sm:m-6">
                 <div className="absolute top-1/2 left-0 w-full h-[1px] bg-white"></div>
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 sm:w-32 sm:h-32 border border-white rounded-full hex-pitch-center"></div>
               </div>
@@ -741,12 +739,11 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
           <div className="mb-8">
             <h3 className="text-lg font-semibold text-white mb-4">Kader</h3>
             <div
-              className="oct-box rounded-2xl overflow-hidden relative min-h-[400px] py-8"
-              style={{ backgroundImage: 'radial-gradient(circle at center, #171717 0%, #0a0a0a 100%)' }}
+              className="kb-pitch-surface oct-box rounded-2xl overflow-hidden relative min-h-[400px] py-8"
             >
               <div className="w-full max-w-md mx-auto relative">
                 {/* Pitch lines background - rein dekorativ, keine neuen Daten */}
-                <div className="absolute inset-0 pointer-events-none opacity-5 border-2 border-white rounded-lg m-4">
+                <div className="kb-pitch-lines absolute inset-0 pointer-events-none opacity-5 border-2 border-white rounded-lg m-4">
                   <div className="absolute top-1/2 left-0 w-full h-[1px] bg-white"></div>
                   <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 border border-white rounded-full hex-pitch-center"></div>
                 </div>

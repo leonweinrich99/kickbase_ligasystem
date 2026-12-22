@@ -163,10 +163,7 @@ const TabBar = () => {
       }}
     >
       <div
-        className={isBare ? 'pointer-events-none' : 'pointer-events-auto'}
-        style={{
-          filter: 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85))',
-        }}
+        className={`oct-tabbar-wrap ${isBare ? 'pointer-events-none' : 'pointer-events-auto'}`}
       >
       <nav
         ref={navRef}

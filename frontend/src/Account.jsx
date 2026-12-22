@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { HelpCircle, ChevronRight, Pencil, Wallet, Sparkles, Layers } from './ui/icons';
+import { HelpCircle, ChevronRight, Settings, Wallet, Sparkles, Layers } from './ui/icons';
 import { useAuth } from './AuthContext';
 import { useTour } from './Tour';
 import { useNextMatchday } from './useNextMatchday';
@@ -90,16 +90,14 @@ const Account = () => {
             eyebrow={eyebrow}
             title={`${getGreeting()}${firstName ? `, ${firstName}` : ''}`}
             right={
-              isFirebaseConfigured && user ? (
-                <Link
-                  to="/account/profile"
-                  aria-label="Profil bearbeiten"
-                  className="oct-pill inline-flex items-center gap-1.5 rounded-full bg-[#17181f] border border-white/15 hover:border-[#ff5c3e]/60 px-3 py-1.5 text-[11px] font-bold text-gray-200 hover:text-white transition-all active:scale-95 shrink-0 shadow-md"
-                >
-                  <span>Profil</span>
-                  <Pencil size={11} className="text-[#ff5c3e]" />
-                </Link>
-              ) : null
+              <Link
+                to="/account/settings"
+                aria-label="Einstellungen"
+                title="Einstellungen"
+                className="oct-sm inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#17181f] border border-white/15 hover:border-[#ff5c3e]/60 text-gray-200 hover:text-[#ff5c3e] transition-all active:scale-95 shrink-0 shadow-md"
+              >
+                <Settings size={17} />
+              </Link>
             }
           />
         </div>
@@ -125,10 +123,8 @@ const Account = () => {
           <div className="mb-5">
             <Link
               to={WRAPPED_CONFIG.route}
-              className="card-surface oct-box rounded-2xl p-4 flex items-center gap-3.5 hover:bg-[#1d1e24] active:scale-[0.98] transition-all group min-w-0 relative overflow-hidden"
+              className="card-surface kb-wrapped-tile oct-box rounded-2xl p-4 flex items-center gap-3.5 hover:bg-[#1d1e24] active:scale-[0.98] transition-all group min-w-0 relative overflow-hidden"
               style={{
-                background:
-                  'linear-gradient(125deg, rgba(255,92,62,0.22) 0%, rgba(20,21,28,0.92) 52%, rgba(168,85,247,0.22) 100%)',
                 borderColor: 'rgba(255, 92, 62, 0.5)',
                 '--oct-bd': 'rgba(255, 92, 62, 0.5)',
               }}
@@ -179,10 +175,8 @@ const Account = () => {
             {showAlbumTile && (
               <Link
                 to="/account/album"
-                className="card-surface oct-md rounded-2xl p-3.5 flex items-center gap-3 hover:bg-[#1d1e24] active:scale-[0.98] transition-all group min-w-0"
+                className="card-surface kb-album-tile oct-md rounded-2xl p-3.5 flex items-center gap-3 hover:bg-[#1d1e24] active:scale-[0.98] transition-all group min-w-0"
                 style={{
-                  background:
-                    'linear-gradient(135deg, rgba(16,37,99,0.42) 0%, rgba(20,21,28,0.88) 65%, rgba(240,194,75,0.14) 100%)',
                   borderColor: 'rgba(240, 194, 75, 0.36)',
                   '--oct-bd': 'rgba(240, 194, 75, 0.36)',
                 }}
@@ -249,9 +243,8 @@ const Account = () => {
               />
               <Link
                 to="/admin/wrapped"
-                className="col-span-2 card-surface oct-md rounded-2xl p-3.5 flex items-center gap-3 hover:bg-[#1d1e24] active:scale-[0.98] transition-all group min-w-0"
+                className="col-span-2 card-surface kb-admin-wrapped-tile oct-md rounded-2xl p-3.5 flex items-center gap-3 hover:bg-[#1d1e24] active:scale-[0.98] transition-all group min-w-0"
                 style={{
-                  background: 'linear-gradient(120deg, rgba(255,92,62,0.14) 0%, rgba(23,23,28,0.82) 55%, rgba(168,85,247,0.16) 100%)',
                   borderColor: 'rgba(255, 92, 62, 0.42)',
                   '--oct-bd': 'rgba(255, 92, 62, 0.42)',
                 }}

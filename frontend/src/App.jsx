@@ -190,6 +190,7 @@ function App() {
                     <Route path="/admin/wrapped" element={<WrappedPage />} />
                     <Route path="/wrapped" element={<WrappedPlayerPage />} />
                     <Route path="/account" element={<Account />} />
+                    <Route path="/account/settings" element={<Profile />} />
                     <Route path="/account/profile" element={<Profile />} />
                     <Route path="/account/manager-rating" element={<ManagerRatingPage />} />
                     <Route path="/manager-rating/:kickbaseId" element={<ManagerRatingPage />} />

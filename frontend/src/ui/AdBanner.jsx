@@ -489,7 +489,7 @@ const AdBanner = ({ className = '', bannerId = null }) => {
   return (
     <Wrapper
       {...wrapperProps}
-      className={`oct-box group relative block rounded-2xl overflow-hidden border transition-all duration-200 ${
+      className={`theme-dark-locked oct-box group relative block rounded-2xl overflow-hidden border transition-all duration-200 ${
         banner.url ? 'active:scale-[0.99] cursor-pointer hover:brightness-[1.03]' : ''
       } ${isLight ? 'border-black/15' : 'border-white/12 hover:border-white/25'} ${className}`}
     >

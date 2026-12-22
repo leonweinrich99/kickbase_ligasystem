@@ -146,7 +146,7 @@ export default function WrappedLaunchModal() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-[85] bg-black/82 backdrop-blur-md flex items-center justify-center p-4"
+          className="theme-dark-locked fixed inset-0 z-[85] bg-black/82 backdrop-blur-md flex items-center justify-center p-4"
           onClick={handleSnooze}
           role="dialog"
           aria-modal="true"

@@ -36,6 +36,7 @@ import {
   Megaphone as LucideMegaphone,
   MessageCircle as LucideMessageCircle,
   Minus as LucideMinus,
+  Moon as LucideMoon,
   MoreVertical as LucideMoreVertical,
   Newspaper as LucideNewspaper,
   Pause as LucidePause,
@@ -52,6 +53,7 @@ import {
   Search as LucideSearch,
   SearchX as LucideSearchX,
   Send as LucideSend,
+  Settings as LucideSettings,
   Share as LucideShare,
   Shield as LucideShield,
   ShieldCheck as LucideShieldCheck,
@@ -59,6 +61,7 @@ import {
   SlidersHorizontal as LucideSlidersHorizontal,
   Sparkles as LucideSparkles,
   Star as LucideStar,
+  Sun as LucideSun,
   Target as LucideTarget,
   Trash2 as LucideTrash2,
   TrendingDown as LucideTrendingDown,
@@ -321,6 +324,42 @@ export const SlidersHorizontal = createKickbaseIcon('SlidersHorizontal', () => (
     <polygon points="8.5,13.7 11.7,17.1 8.5,20.5 5.3,17.1" fill="currentColor" />
   </>
 ), LucideSlidersHorizontal);
+
+export const Settings = createKickbaseIcon('Settings', () => (
+  <>
+    {/* Facettiertes Zahnrad im Kickbase-Oktagon-Stil */}
+    <path
+      d="M10.4 2.2h3.2l.7 2.4 2.1.9 2.2-1.2 2.2 2.2-1.2 2.2.9 2.1 2.4.7v3.2l-2.4.7-.9 2.1 1.2 2.2-2.2 2.2-2.2-1.2-2.1.9-.7 2.4h-3.2l-.7-2.4-2.1-.9-2.2 1.2-2.2-2.2 1.2-2.2-.9-2.1-2.4-.7v-3.2l2.4-.7.9-2.1-1.2-2.2 2.2-2.2 2.2 1.2 2.1-.9.7-2.4Zm.1 6.3-2 2v3l2 2h3l2-2v-3l-2-2h-3Z"
+      fill="currentColor"
+      fillRule="evenodd"
+      opacity="0.92"
+    />
+    <polygon points="10.5,8.5 13.5,8.5 15.5,10.5 15.5,13.5 13.5,15.5 10.5,15.5 8.5,13.5 8.5,10.5" fill="currentColor" opacity="0.28" />
+    <polygon points="12,10 14,12 12,14 10,12" fill="currentColor" />
+  </>
+), LucideSettings);
+
+export const Sun = createKickbaseIcon('Sun', () => (
+  <>
+    <polygon points="10,7.5 14,7.5 16.5,10 16.5,14 14,16.5 10,16.5 7.5,14 7.5,10" fill="currentColor" />
+    <polygon points="12,7.5 14,7.5 16.5,10 16.5,14 14,16.5 12,16.5" fill="currentColor" opacity="0.45" />
+    <rect x="11" y="2.2" width="2" height="3.2" fill="currentColor" />
+    <rect x="11" y="18.6" width="2" height="3.2" fill="currentColor" />
+    <rect x="2.2" y="11" width="3.2" height="2" fill="currentColor" />
+    <rect x="18.6" y="11" width="3.2" height="2" fill="currentColor" />
+    <polygon points="5.2,3.8 7.5,6.1 6.1,7.5 3.8,5.2" fill="currentColor" opacity="0.72" />
+    <polygon points="18.8,3.8 20.2,5.2 17.9,7.5 16.5,6.1" fill="currentColor" opacity="0.72" />
+    <polygon points="6.1,16.5 7.5,17.9 5.2,20.2 3.8,18.8" fill="currentColor" opacity="0.72" />
+    <polygon points="17.9,16.5 20.2,18.8 18.8,20.2 16.5,17.9" fill="currentColor" opacity="0.72" />
+  </>
+), LucideSun);
+
+export const Moon = createKickbaseIcon('Moon', () => (
+  <>
+    <polygon points="13.5,3 8,5.2 4.5,9.5 4.5,15.5 8.5,19.8 14.8,21 20,17.8 15.2,16.2 11.8,13 11.5,8.2" fill="currentColor" />
+    <polygon points="13.5,3 11.5,8.2 11.8,13 15.2,16.2 20,17.8 14.8,21 11.8,18.4 9.2,13.6 9.5,7.8" fill="currentColor" opacity="0.45" />
+  </>
+), LucideMoon);
 
 export const Play = createKickbaseIcon('Play', () => (
   <>

@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { useTour } from './Tour';
-import { Clock, CheckCircle2, Compass, Eye } from './ui/icons';
+import { Clock, CheckCircle2, Compass, Eye, Settings } from './ui/icons';
 import PageHeader from './ui/PageHeader';
 import StatusPill from './ui/StatusPill';
 import { BRAND_ICONS } from './onboarding/brandIcons';
@@ -45,7 +45,17 @@ const GuestAccount = () => {
   return (
     <div className="min-h-screen bg-[#000000] p-4 sm:p-10">
       <div className="max-w-xl mx-auto">
-        <div className="mb-6"><PageHeader eyebrow="GASTMODUS" title="Account" /></div>
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <PageHeader eyebrow="GASTMODUS" title="Account" />
+          <Link
+            to="/account/settings"
+            aria-label="Einstellungen"
+            title="Einstellungen"
+            className="oct-sm inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#17181f] border border-white/15 hover:border-[#ff5c3e]/60 text-gray-200 hover:text-[#ff5c3e] transition-all active:scale-95 shrink-0 shadow-md"
+          >
+            <Settings size={17} />
+          </Link>
+        </div>
 
         <div className="card-surface rounded-2xl p-5 mb-4">
           <div className="flex items-center justify-between gap-3 mb-3">
@@ -118,6 +128,7 @@ export const GuestRouteGuard = ({ children }) => {
   const isGuest = useIsGuest();
   const { pathname } = useLocation();
   if (!isGuest) return children;
+  if (pathname === '/account/settings') return children;
   if (pathname.startsWith('/account')) return <GuestAccount />;
   if (GUEST_ALLOWED.some((test) => test(pathname))) return children;
   return <GuestLocked />;

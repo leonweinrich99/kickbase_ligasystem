@@ -978,10 +978,9 @@ const CurrentSquadView = ({ players, liveStartingIds, loading }) => {
       {/* Fussballfeld mit Startelf, radialem Spieler-Tausch & Startelf-Summary */}
       <div
         ref={pitchRef}
-        className="oct-box rounded-2xl overflow-hidden relative min-h-[480px] sm:min-h-[560px] flex flex-col justify-between py-6 sm:py-8 shadow-2xl"
-        style={{ backgroundImage: 'radial-gradient(circle at center, #1a1a1a 0%, #050505 100%)' }}
+        className="kb-pitch-surface oct-box rounded-2xl overflow-hidden relative min-h-[480px] sm:min-h-[560px] flex flex-col justify-between py-6 sm:py-8 shadow-2xl"
       >
-        <div className="absolute inset-0 pointer-events-none opacity-5 border border-white rounded-lg m-4 sm:m-6">
+        <div className="kb-pitch-lines absolute inset-0 pointer-events-none opacity-5 border border-white rounded-lg m-4 sm:m-6">
           <div className="absolute top-1/2 left-0 w-full h-[1px] bg-white" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 sm:w-32 sm:h-32 border border-white rounded-full hex-pitch-center" />
         </div>

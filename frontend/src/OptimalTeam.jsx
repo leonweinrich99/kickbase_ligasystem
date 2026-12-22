@@ -163,10 +163,7 @@ const OptimalTeam = ({ dataBase = '', routeBase = '' }) => {
         </div>
 
         {/* Content (Pitch) */}
-        <div data-tour="optimal-team-pitch" className="rounded-2xl overflow-hidden relative min-h-[400px] flex flex-col justify-center py-8"
-             style={{
-                backgroundImage: 'radial-gradient(circle at center, #171717 0%, #0a0a0a 100%)'
-             }}>
+        <div data-tour="optimal-team-pitch" className="kb-pitch-surface rounded-2xl overflow-hidden relative min-h-[400px] flex flex-col justify-center py-8">
 
           {loading ? (
             <div className="absolute inset-0 flex items-center justify-center">

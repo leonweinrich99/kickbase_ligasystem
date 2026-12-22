@@ -3,8 +3,10 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { applyUiShape } from './ui/shapeTheme.js'
+import { applyColorTheme } from './ui/colorTheme.js'
 
 applyUiShape()
+applyColorTheme()
 
 // Wenn nach einem frischen Vercel-Deployment eine bereits geoeffnete PWA
 // versucht, einen alten Lazy-Chunk-Hash nachzuladen, fängt Vite das ueber

@@ -194,10 +194,8 @@ export default function CardAlbumPage() {
         {!activeCard ? (
           /* Leerer Zustand */
           <div
-            className="card-surface oct-box p-7 text-center space-y-4"
+            className="card-surface kb-album-tile oct-box p-7 text-center space-y-4"
             style={{
-              background:
-                'linear-gradient(155deg, rgba(16,37,99,0.34) 0%, rgba(16,17,24,0.94) 58%, rgba(240,194,75,0.12) 100%)',
               '--oct-bd': 'rgba(240, 194, 75, 0.32)',
             }}
           >
@@ -241,7 +239,7 @@ export default function CardAlbumPage() {
 
             {/* Swipeable 3D-Bühne */}
             <div
-              className="card-surface oct-box p-4 sm:p-5 relative overflow-hidden"
+              className="theme-dark-locked card-surface oct-box p-4 sm:p-5 relative overflow-hidden"
               style={{
                 background:
                   'radial-gradient(circle at 50% 44%, rgba(37,99,235,0.22) 0%, rgba(12,13,20,0.96) 66%)',
