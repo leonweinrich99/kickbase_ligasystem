@@ -748,6 +748,7 @@ html[data-theme="light"] {
   --color-card-border: #dcd6ca;
   --oct-bd-default: rgba(7, 8, 13, 0.13);
   --oct-bd-strong: rgba(7, 8, 13, 0.24);
+  --hex-ring-default: rgba(7, 8, 13, 0.22);
   background-color: #f2efe9;
   color: #07080d;
 }
@@ -759,7 +760,7 @@ html[data-theme="light"] body {
 
 /* Subtiles dunkles Hexagon-Raster auf warmem Off-White (1:1 wie Wrapped) */
 html[data-theme="light"] .app-hex-backdrop {
-  opacity: 0.055;
+  opacity: 0.085;
 }
 
 html[data-theme="light"] .app-hex-backdrop svg polygon {
@@ -777,11 +778,12 @@ html[data-theme="light"] .ios-top-blur-tint {
   );
 }
 
-/* Karten-Basis & Formulare */
+/* Karten-Basis als leicht durchscheinendes Milchglas, damit das Wabenmuster
+   wie im Dark Mode subtil hindurchschimmert */
 html[data-theme="light"] .card-surface:not(.theme-dark-locked):not(.theme-dark-locked *) {
-  background-color: rgba(251, 249, 244, 0.92);
+  background-color: rgba(252, 250, 245, 0.78);
   border-color: rgba(7, 8, 13, 0.12);
-  box-shadow: 0 6px 24px -14px rgba(7, 8, 13, 0.12), 0 1px 2px rgba(7, 8, 13, 0.04);
+  box-shadow: 0 8px 24px -14px rgba(7, 8, 13, 0.13), 0 1px 2px rgba(7, 8, 13, 0.04);
 }
 
 html[data-theme="light"] .field-input:not(.theme-dark-locked):not(.theme-dark-locked *) {
@@ -798,29 +800,35 @@ html[data-theme="light"] .field-label:not(.theme-dark-locked):not(.theme-dark-lo
   color: #5b6273;
 }
 
+/* Regelkatalog-Überschrift mit dunklem Metallic-Verlauf statt Weiß-auf-Creme */
+html[data-theme="light"] .kb-rules-title {
+  background-image: linear-gradient(to bottom right, #07080d, #4f5666) !important;
+}
+
 /* Semantische Hero-, Wrapped-, Sammelalbum- & Spielfeld-Surfaces im Hell-Modus */
 html[data-theme="light"] .kb-hero-surface {
-  background-image: linear-gradient(145deg, rgba(255, 254, 251, 0.97) 0%, rgba(238, 233, 223, 0.94) 100%);
+  background-image: linear-gradient(145deg, rgba(255, 254, 251, 0.92) 0%, rgba(238, 233, 223, 0.88) 100%);
 }
 
 html[data-theme="light"] .kb-wrapped-tile {
-  background: linear-gradient(125deg, rgba(255, 92, 62, 0.16) 0%, rgba(255, 253, 248, 0.96) 52%, rgba(168, 85, 247, 0.14) 100%);
+  background: linear-gradient(125deg, rgba(255, 92, 62, 0.16) 0%, rgba(255, 253, 248, 0.90) 52%, rgba(168, 85, 247, 0.14) 100%);
 }
 
 html[data-theme="light"] .kb-album-tile {
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.09) 0%, rgba(255, 253, 248, 0.96) 58%, rgba(217, 155, 20, 0.16) 100%);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.09) 0%, rgba(255, 253, 248, 0.90) 58%, rgba(217, 155, 20, 0.16) 100%);
 }
 
 html[data-theme="light"] .kb-admin-wrapped-tile {
-  background: linear-gradient(120deg, rgba(255, 92, 62, 0.12) 0%, rgba(255, 253, 248, 0.95) 55%, rgba(168, 85, 247, 0.12) 100%);
+  background: linear-gradient(120deg, rgba(255, 92, 62, 0.12) 0%, rgba(255, 253, 248, 0.90) 55%, rgba(168, 85, 247, 0.12) 100%);
 }
 
 html[data-theme="light"] .kb-champion-surface {
-  background-image: linear-gradient(120deg, rgba(234, 179, 8, 0.18) 0%, rgba(255, 253, 248, 0.96) 60%);
+  background-image: linear-gradient(120deg, rgba(234, 179, 8, 0.18) 0%, rgba(255, 253, 248, 0.92) 60%);
 }
 
 html[data-theme="light"] .kb-pitch-surface {
-  background-image: radial-gradient(circle at center, #fcfaf5 0%, #e6e0d5 100%) !important;
+  background-image: radial-gradient(circle at center, rgba(252, 250, 245, 0.94) 0%, rgba(230, 224, 213, 0.94) 100%) !important;
+  box-shadow: 0 12px 32px -16px rgba(7, 8, 13, 0.16) !important;
 }
 
 html[data-theme="light"] .kb-pitch-surface .kb-pitch-lines {
@@ -833,31 +841,99 @@ html[data-theme="light"] .kb-pitch-surface .kb-pitch-lines > div {
   border-color: #07080d !important;
 }
 
-/* Floating TabBar in hellem Frosted-Paper-Glass */
+html[data-theme="light"] .kb-pitch-surface .hex-pitch-center {
+  background: rgba(7, 8, 13, 0.85) !important;
+}
+
+html[data-theme="light"] .kb-pitch-surface [style*="text-shadow"],
+html[data-theme="light"] .kb-pitch-surface .truncate {
+  text-shadow: none !important;
+}
+
+/* ============================================================================
+ * Floating TabBar im Hell-Modus: Gebürstetes Silber-Titan / Liquid Metallic Glass
+ * ============================================================================ */
 html[data-theme="light"] .oct-tabbar-wrap {
-  filter: drop-shadow(0 12px 26px rgba(7, 8, 13, 0.15));
+  filter: drop-shadow(0 14px 28px rgba(15, 20, 32, 0.20)) drop-shadow(0 2px 6px rgba(15, 20, 32, 0.08));
 }
 
 html[data-theme="light"] .oct-tabbar {
-  background-color: rgba(251, 249, 244, 0.90) !important;
-  border-color: rgba(7, 8, 13, 0.15) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
-  --oct-bd: rgba(7, 8, 13, 0.16);
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(232, 236, 244, 0.85) 44%,
+    rgba(216, 222, 233, 0.88) 74%,
+    rgba(246, 244, 239, 0.92) 100%
+  ) !important;
+  border-color: transparent !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(15, 20, 32, 0.16) !important;
+  --bw: 1.45px;
+  --oct-bd: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(148, 159, 178, 0.72) 28%,
+    rgba(58, 66, 82, 0.48) 52%,
+    rgba(255, 255, 255, 0.96) 76%,
+    rgba(116, 127, 146, 0.62) 100%
+  );
+}
+
+/* Subtiler metallischer Specular-Schimmer über die obere Hälfte der TabBar */
+html[data-theme="light"] .oct-tabbar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    176deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.12) 42%,
+    rgba(15, 20, 32, 0.03) 48%,
+    rgba(15, 20, 32, 0.07) 100%
+  );
+}
+
+html[data-theme="light"] .oct-tabbar > a {
+  position: relative;
+  z-index: 2;
 }
 
 html[data-theme="light"] .oct-tab-active {
-  background-color: rgba(255, 92, 62, 0.13) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 92, 62, 0.19) 0%,
+    rgba(255, 92, 62, 0.10) 100%
+  ) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(255, 92, 62, 0.18) !important;
+  --oct-bd: linear-gradient(
+    135deg,
+    rgba(255, 92, 62, 0.72) 0%,
+    rgba(255, 174, 152, 0.55) 50%,
+    rgba(220, 62, 34, 0.62) 100%
+  );
 }
 
-/* Canvas-Hintergründe (#000000 -> #f2efe9 Warm Off-White) */
+/* ============================================================================
+ * Canvas-Hintergründe: Seiten-Container bleiben transparent für das Wabenmuster!
+ * ============================================================================ */
 html[data-theme="light"] :where(.bg-\[\#000000\], .bg-\[\#000\], .bg-black):not(.theme-dark-locked):not(.theme-dark-locked *) {
   background-color: #f2efe9;
 }
 
-/* Primäre Karten-Hintergründe -> Crisp Ivory (#fbf9f4) */
+html[data-theme="light"] .app-shell .min-h-screen.bg-\[\#000000\],
+html[data-theme="light"] .app-shell .min-h-\[80vh\].bg-\[\#000000\] {
+  background-color: transparent !important;
+}
+
+/* Primäre Karten- & Header-Hintergründe -> Crisp Ivory (#fbf9f4) */
 html[data-theme="light"] :where(
   .bg-\[\#171717\],
+  .bg-\[\#171717\]\/95,
   .bg-\[\#171717\]\/90,
   .bg-\[\#171717\]\/80,
   .bg-\[\#141414\],
@@ -866,18 +942,23 @@ html[data-theme="light"] :where(
   .bg-\[\#17181f\],
   .bg-\[\#171822\],
   .bg-\[\#121318\],
+  .bg-\[\#121212\],
   .bg-\[\#111\],
+  .bg-\[\#111111\],
+  .bg-\[\#111111\]\/75,
   .bg-\[\#111116\],
+  .bg-\[\#0e0e0e\]\/95,
   .bg-zinc-900,
   .bg-neutral-900
 ):not(.theme-dark-locked):not(.theme-dark-locked *) {
-  background-color: #fbf9f4;
+  background-color: rgba(252, 250, 245, 0.90);
 }
 
-/* Verschachtelte Flächen, Chips, Inputs, Hover-Zustände -> Warm Stone (#eae5db) */
+/* Verschachtelte Flächen, Chips, Inputs, Fortschritts-Tracks -> Warm Stone (#ebe6dc) */
 html[data-theme="light"] :where(
   .bg-\[\#0a0a0d\],
   .bg-\[\#0a0a0a\],
+  .bg-\[\#0a0a0a\]\/60,
   .bg-\[\#0e0e10\],
   .bg-\[\#1a1a1a\],
   .bg-\[\#1b1c22\],
@@ -886,51 +967,129 @@ html[data-theme="light"] :where(
   .bg-\[\#1f1f1f\],
   .bg-\[\#202020\],
   .bg-\[\#222222\],
+  .bg-\[\#242424\],
   .bg-\[\#2a2a2a\],
   .bg-\[\#2a2a2e\],
   .bg-\[\#2e2e2e\],
+  .bg-\[\#ffffff0d\],
   .bg-zinc-800,
   .bg-neutral-800
 ):not(.theme-dark-locked):not(.theme-dark-locked *) {
-  background-color: #ebe6dc;
+  background-color: #eae5db;
 }
 
+/* Spezielle getönte Dark-Buttons (LigaInsider, Sammelalbum-Badge, Live-Minute-Pills) */
+html[data-theme="light"] :where(.bg-\[\#131915\], .bg-\[\#10291a\]):not(.theme-dark-locked):not(.theme-dark-locked *) {
+  background-color: rgba(21, 128, 61, 0.11);
+}
+
+html[data-theme="light"] :where(.bg-\[\#102563\]\/60, .bg-\[\#0c2333\]):not(.theme-dark-locked):not(.theme-dark-locked *) {
+  background-color: rgba(29, 78, 216, 0.11);
+}
+
+html[data-theme="light"] :where(.bg-\[\#2b1d08\]):not(.theme-dark-locked):not(.theme-dark-locked *) {
+  background-color: rgba(180, 83, 9, 0.12);
+}
+
+/* Innere halbtransparente bg-black/xx-Kacheln & -Inputs (NICHT Vollbild-Modals .fixed / .inset-0!) */
 html[data-theme="light"] :where(
+  .bg-black\/25,
+  .bg-black\/30,
+  .bg-black\/35,
+  .bg-black\/40,
+  .bg-black\/45,
+  .bg-black\/50,
+  .bg-black\/55
+):not(.fixed):not(.inset-0):not(.theme-dark-locked):not(.theme-dark-locked *) {
+  background-color: rgba(235, 230, 220, 0.88);
+}
+
+/* Eingabefelder immer reinweiß für maximale Klarheit */
+html[data-theme="light"] :where(
+  input.bg-\[\#000000\],
   input.bg-\[\#0a0a0d\],
   input.bg-\[\#0a0a0a\],
+  input.bg-\[\#000\],
   input.bg-\[\#171717\],
   input.bg-\[\#141414\],
+  input.bg-black\/40,
+  input.bg-black\/50,
+  textarea.bg-\[\#000000\],
   textarea.bg-\[\#0a0a0d\],
+  textarea.bg-\[\#000\],
   textarea.bg-\[\#171717\],
+  textarea.bg-black\/40,
+  textarea.bg-black\/50,
+  select.bg-\[\#000000\],
   select.bg-\[\#0a0a0d\],
   select.bg-\[\#171717\]
 ):not(.theme-dark-locked):not(.theme-dark-locked *) {
   background-color: #ffffff;
 }
 
+/* Weiße Alpha-Flächen & Lineal-Striche -> Dunkle Ink-Alphas */
 html[data-theme="light"] :where(
   .bg-white\/\[0\.02\],
   .bg-white\/\[0\.03\],
   .bg-white\/\[0\.04\],
   .bg-white\/\[0\.05\],
   .bg-white\/\[0\.06\],
+  .bg-white\/\[0\.08\],
   .bg-white\/5,
-  .bg-white\/10
+  .bg-white\/10,
+  .bg-white\/12,
+  .bg-white\/15
 ):not(.theme-dark-locked):not(.theme-dark-locked *) {
-  background-color: rgba(7, 8, 13, 0.055);
+  background-color: rgba(7, 8, 13, 0.06);
 }
 
+html[data-theme="light"] :where(.bg-white\/20):not(.theme-dark-locked):not(.theme-dark-locked *) {
+  background-color: rgba(7, 8, 13, 0.16);
+}
+
+html[data-theme="light"] :where(.bg-white\/40):not(.theme-dark-locked):not(.theme-dark-locked *) {
+  background-color: rgba(7, 8, 13, 0.35);
+}
+
+html[data-theme="light"] :where(.bg-white\/75):not(.theme-dark-locked):not(.theme-dark-locked *) {
+  background-color: rgba(7, 8, 13, 0.72);
+}
+
+/* Aktive weiße Tab-Pills (bg-white text-black in Live, Pokal, Archiv, Advisor) ->
+   Tiefes Editorial-Ink (#07080d) mit gestochen scharfer weißer Schrift (wie Wrapped!) */
+html[data-theme="light"] .bg-white.text-black:not(.theme-dark-locked):not(.theme-dark-locked *) {
+  background-color: #07080d;
+  color: #ffffff;
+}
+
+/* Minute-Scrubber-Verlaufskanten passend zur hellen Karte */
+html[data-theme="light"] .from-\[\#101010\]:not(.theme-dark-locked):not(.theme-dark-locked *) {
+  --tw-gradient-from: #fbf9f4 !important;
+}
+
+/* Hover-Zustände im Hell-Modus */
 html[data-theme="light"] :where(
+  .hover\:bg-\[\#18241c\]:hover,
+  .hover\:bg-\[\#1c1c1c\]:hover,
   .hover\:bg-\[\#1d1e24\]:hover,
+  .hover\:bg-\[\#1e1e1e\]:hover,
   .hover\:bg-\[\#1f1f1f\]:hover,
+  .hover\:bg-\[\#202020\]:hover,
   .hover\:bg-\[\#222222\]:hover,
   .hover\:bg-\[\#2a2a2a\]:hover,
+  .hover\:bg-\[\#2a2a2e\]:hover,
   .hover\:bg-\[\#2e2e2e\]:hover,
   .hover\:bg-white\/5:hover,
   .hover\:bg-white\/10:hover,
-  .hover\:bg-white\/\[0\.06\]:hover
+  .hover\:bg-white\/20:hover,
+  .hover\:bg-white\/\[0\.02\]:hover,
+  .hover\:bg-white\/\[0\.03\]:hover,
+  .hover\:bg-white\/\[0\.04\]:hover,
+  .hover\:bg-white\/\[0\.06\]:hover,
+  .hover\:bg-white\/\[0\.08\]:hover,
+  .hover\:bg-white\/\[0\.1\]:hover
 ):not(.theme-dark-locked):not(.theme-dark-locked *) {
-  background-color: #e4dfd5;
+  background-color: #e3ddd1;
 }
 
 /* Rahmen & Trennlinien -> Warme dunkle Hairlines (wie Wrapped) */
@@ -941,8 +1100,11 @@ html[data-theme="light"] :where(
   .border-\[\#2a2a2a\],
   .border-\[\#242424\],
   .border-\[\#262626\],
+  .border-\[\#202020\],
+  .border-\[\#333\],
   .border-\[\#3a3a3a\],
   .border-white\/5,
+  .border-white\/\[0\.04\],
   .border-white\/\[0\.05\],
   .border-white\/\[0\.06\],
   .border-white\/\[0\.07\],
@@ -952,6 +1114,9 @@ html[data-theme="light"] :where(
   .border-white\/15,
   .border-white\/20,
   .border-white\/22,
+  .border-white\/25,
+  .border-white\/30,
+  .border-white\/35,
   .border-zinc-800,
   .border-neutral-800
 ):not(.theme-dark-locked):not(.theme-dark-locked *) {
@@ -977,6 +1142,7 @@ html[data-theme="light"] :where(
   .text-gray-50,
   .text-gray-100,
   .text-zinc-100,
+  .text-\[\#f8fafc\],
   .text-\[\#f3efe6\],
   .text-\[\#f5f1e8\]
 ):not(.theme-dark-locked):not(.theme-dark-locked *) {
@@ -985,7 +1151,9 @@ html[data-theme="light"] :where(
 
 html[data-theme="light"] :where(
   .text-gray-200,
+  .text-gray-200\/95,
   .text-gray-300,
+  .text-gray-300\/90,
   .text-zinc-200,
   .text-zinc-300
 ):not(.theme-dark-locked):not(.theme-dark-locked *) {
@@ -1021,12 +1189,40 @@ html[data-theme="light"] :where(.text-\[\#ff8a73\], .text-\[\#ff846d\], .text-\[
   color: #d94326;
 }
 
-html[data-theme="light"] :where(.text-\[\#e9c462\], .text-\[\#f0c24b\], .text-\[\#f4c542\], .text-yellow-400, .text-amber-300, .text-amber-200):not(.theme-dark-locked):not(.theme-dark-locked *) {
+html[data-theme="light"] :where(.text-orange-300, .text-orange-400):not(.theme-dark-locked):not(.theme-dark-locked *) {
+  color: #c2410c;
+}
+
+html[data-theme="light"] :where(
+  .text-\[\#e9c462\],
+  .text-\[\#f0c24b\],
+  .text-\[\#f4c542\],
+  .text-yellow-300,
+  .text-yellow-400,
+  .text-yellow-500,
+  .text-amber-200,
+  .text-amber-300,
+  .text-amber-400,
+  .text-amber-400\/80
+):not(.theme-dark-locked):not(.theme-dark-locked *) {
   color: #a16207;
 }
 
-html[data-theme="light"] :where(.text-emerald-300, .text-emerald-400, .text-emerald-200, .text-green-400, .text-green-300):not(.theme-dark-locked):not(.theme-dark-locked *) {
+html[data-theme="light"] :where(
+  .text-emerald-200,
+  .text-emerald-300,
+  .text-emerald-300\/90,
+  .text-emerald-300\/75,
+  .text-emerald-400,
+  .text-emerald-400\/80,
+  .text-green-300,
+  .text-green-400
+):not(.theme-dark-locked):not(.theme-dark-locked *) {
   color: #15803d;
+}
+
+html[data-theme="light"] :where(.text-cyan-300, .text-cyan-400, .text-sky-400):not(.theme-dark-locked):not(.theme-dark-locked *) {
+  color: #0369a1;
 }
 
 html[data-theme="light"] :where(.text-purple-200, .text-purple-300, .text-purple-400, .text-\[\#c4b5fd\]):not(.theme-dark-locked):not(.theme-dark-locked *) {
@@ -1042,8 +1238,8 @@ html[data-theme="light"] :where(.text-rose-200, .text-rose-300, .text-red-300, .
 }
 
 /* ============================================================================
- * Kontrast-Schutz: Weiße Schrift auf farbigen CTA-Buttons, Badges & Foto-Overlays
- * bleibt im Hell-Modus immer gestochen scharf weiß!
+ * Kontrast-Schutz: Weiße Schrift auf farbigen CTA-Buttons, aktiven Ink-Tabs &
+ * dunklen Gradient-Overlays bleibt im Hell-Modus immer gestochen scharf weiß!
  * ============================================================================ */
 html[data-theme="light"] .text-white:is(
   .bg-\[\#ff5c3e\],
@@ -1066,7 +1262,6 @@ html[data-theme="light"] .text-white:is(
   .bg-blue-500,
   .bg-blue-600,
   .theme-keep-white,
-  [class*="bg-black/"],
   [class*="from-black"]
 ),
 html[data-theme="light"] :is(
@@ -1090,14 +1285,11 @@ html[data-theme="light"] :is(
   .bg-blue-500,
   .bg-blue-600,
   .theme-keep-white,
-  [class*="bg-black/"],
   [class*="from-black"]
 ) .text-white {
   color: #ffffff !important;
 }
 
-html[data-theme="light"] [class*="bg-black/"].text-gray-200,
-html[data-theme="light"] [class*="bg-black/"] .text-gray-200,
 html[data-theme="light"] [class*="from-black"] .text-gray-200 {
   color: #e5e7eb !important;
 }

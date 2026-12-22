@@ -163,7 +163,7 @@ export default function Rules({ type = 'league', backTo = '/', label = 'Regelkat
           className="w-16 h-16 sm:w-20 sm:h-20 object-contain mx-auto mb-4"
         />
         <div className={`inline-block px-3 py-1 mb-4 text-[0.85rem] font-extrabold uppercase tracking-[2.5px] border rounded-full oct-pill ${accent === 'purple' ? 'text-purple-400 bg-purple-500/10 border-purple-500/20 oct-bd-purple' : 'text-orange-400 bg-orange-500/10 border-orange-500/20 oct-bd-accent'}`}>{rules?.season || 'Saison 26/27'}</div>
-        <h1 className="text-4xl sm:text-[3.5rem] font-black tracking-tighter uppercase leading-[1.1] mb-4 bg-gradient-to-br from-white to-[#9ca3af] bg-clip-text text-transparent">KICKBASE {isCup ? 'POKAL' : 'LIGASYSTEM'}<br />{label}</h1>
+        <h1 className="kb-rules-title text-4xl sm:text-[3.5rem] font-black tracking-tighter uppercase leading-[1.1] mb-4 bg-gradient-to-br from-white to-[#9ca3af] bg-clip-text text-transparent">KICKBASE {isCup ? 'POKAL' : 'LIGASYSTEM'}<br />{label}</h1>
       </Motion.header>
       <div data-tour="rules-list" className="space-y-16">
         {sections.map((section) => (

@@ -177,7 +177,7 @@ const PlayerLiveDetailPage = () => {
               Bild. Text sitzt absolut am unteren Rand dieser Flaeche, darunter
               ein Vignetten-Verlauf ueber ca. drei Viertel der Hoehe fuer
               durchgehenden Kontrast (nicht nur ein schmaler Streifen am Fuss). */}
-          <div className="relative w-full h-[440px] sm:h-[520px] overflow-hidden">
+          <div className="theme-dark-locked relative w-full h-[440px] sm:h-[520px] overflow-hidden bg-[#07080d]">
             {/* Punkte-Raster-Hintergrund als eigene Ebene HINTER Foto/Text,
                 faedet nach aussen aus (Owner-Feedback: "die Punkte im
                 Hintergrund muessen ausfaden" - bestaetigt gut, unveraendert). */}

@@ -357,7 +357,7 @@ const HeroCarousel = ({ articles, activeCat, articleStats = {} }) => {
               className="shrink-0 w-full snap-center block card-surface rounded-2xl overflow-hidden hover:border-white/20 transition-all active:scale-[0.99] group"
             >
               {article.image && (
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0e0e10]">
+                <div className="theme-dark-locked relative aspect-[16/9] w-full overflow-hidden bg-[#0e0e10]">
                   <img
                     src={article.image}
                     alt={article.title}
@@ -490,7 +490,7 @@ const CategoryShelf = ({ title, categoryId, articles, activeCat, accentColor, on
               className="shrink-0 w-[200px] sm:w-[220px] flex flex-col card-surface rounded-2xl overflow-hidden hover:border-white/20 transition-all active:scale-[0.97] group"
             >
               {article.image && (
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0e0e10]">
+                <div className="theme-dark-locked relative aspect-[16/9] w-full overflow-hidden bg-[#0e0e10]">
                   <img
                     src={article.image}
                     alt={article.title}
@@ -746,7 +746,7 @@ const FeedPage = () => {
 
       {/* Dauerhaft durchlaufender News-Sender-Marktticker (inkl. kompletter 26er-Trader-Rangliste) */}
       {ticker.length > 0 && (
-        <div className="oct-md oct-bd-green mb-5 rounded-2xl border border-emerald-500/20 bg-[#07110d] overflow-hidden">
+        <div className="theme-dark-locked oct-md oct-bd-green mb-5 rounded-2xl border border-emerald-500/20 bg-[#07110d] overflow-hidden">
           {isTradingView && (
             <div className="px-4 pt-3 pb-2 border-b border-emerald-500/15 text-center">
               <div className="text-[9px] font-semibold uppercase tracking-[0.28em] text-emerald-400/80 mb-0.5">
@@ -832,7 +832,7 @@ const FeedPage = () => {
                 className="block card-surface rounded-2xl overflow-hidden hover:border-white/20 transition-all active:scale-[0.99] group"
               >
                 {leadArticle.image && (
-                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0e0e10]">
+                  <div className="theme-dark-locked relative aspect-[16/9] w-full overflow-hidden bg-[#0e0e10]">
                     <img
                       src={leadArticle.image}
                       alt={leadArticle.title}
@@ -889,7 +889,7 @@ const FeedPage = () => {
                     className="flex flex-col card-surface rounded-2xl overflow-hidden hover:border-white/20 transition-all active:scale-[0.99] group"
                   >
                     {article.image && (
-                      <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0e0e10]">
+                      <div className="theme-dark-locked relative aspect-[16/9] w-full overflow-hidden bg-[#0e0e10]">
                         <img
                           src={article.image}
                           alt={article.title}

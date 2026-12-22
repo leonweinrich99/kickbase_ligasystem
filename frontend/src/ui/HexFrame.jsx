@@ -18,7 +18,7 @@ const HexFrame = React.forwardRef(function HexFrame(
     className = '',
     innerClassName = '',
     style,
-    ringColor = 'rgba(255, 255, 255, 0.22)',
+    ringColor = 'var(--hex-ring-default, rgba(255, 255, 255, 0.22))',
     ringWidth = 1.5,
     dashed = false,
     glowColor = null,

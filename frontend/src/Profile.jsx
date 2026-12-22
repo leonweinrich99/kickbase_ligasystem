@@ -316,7 +316,7 @@ export default function Profile() {
                   {(profile?.displayName || user.email || '?').charAt(0).toUpperCase()}
                 </span>
               )}
-              <div className="absolute inset-0 bg-black/55 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white">
+              <div className="theme-dark-locked absolute inset-0 bg-black/55 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white">
                 <Camera size={18} strokeWidth={2.3} />
               </div>
             </HexFrame>
