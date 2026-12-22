@@ -807,25 +807,24 @@ export default function TradingCard({
         />
       )}
 
-      {/* SPIELERBILD: Hero-Größe (130cqw), kein Flex-Shrink & klar im Vordergrund (z-[15]) */}
-      <div className="absolute inset-x-0 top-0 bottom-[13%] z-[15] overflow-hidden flex items-end justify-center pointer-events-none">
+      {/* SPIELERBILD: Randloses Hero-Portrait (object-cover object-top + 1.18x Zoom, Kopf immer sicher bei top-[4%]) */}
+      <div className="absolute inset-x-0 top-[4%] bottom-0 z-[15] overflow-hidden pointer-events-none">
         {card.imageUrl ? (
           <img
             src={card.imageUrl}
             alt={card.name}
             loading="lazy"
-            className="shrink-0 max-w-none object-contain object-bottom"
+            className="w-full h-full object-cover object-top"
             style={{
-              width: '136cqw',
-              height: '130cqw',
-              transform: 'translateY(6cqw)',
+              transform: 'scale(1.18)',
+              transformOrigin: '50% 0%',
               filter: holo
                 ? 'drop-shadow(0 10px 18px rgba(0,0,0,0.62))'
                 : 'drop-shadow(0 8px 16px rgba(0,0,0,0.36))',
             }}
           />
         ) : (
-          <div className="my-auto font-black opacity-25" style={{ fontSize: '14cqw' }}>
+          <div className="w-full h-[78%] flex items-center justify-center font-black opacity-25" style={{ fontSize: '14cqw' }}>
             {(lastName || '?').slice(0, 2).toUpperCase()}
           </div>
         )}
