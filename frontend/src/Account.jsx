@@ -77,8 +77,8 @@ const Account = () => {
   }, []);
 
   const eyebrow = nextMatchday
-    ? `SAISON 26/27 · ST ${nextMatchday.number}`
-    : 'SAISON 26/27';
+    ? `SEASON 2 · ST ${nextMatchday.number}`
+    : 'SEASON 2 · 26/27';
 
   return (
     <div className="min-h-screen bg-[#000000] p-4 sm:p-10">

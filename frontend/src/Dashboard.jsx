@@ -44,7 +44,7 @@ export const Header = ({
     <TabPageHeader
       className="mb-4 sm:mb-6"
       logo={<img src={isArchiveMode ? archiveLogo : logo} alt={isArchiveMode ? 'Archiv Logo' : 'Kickbase Liga Logo'} className="w-full h-full object-contain" />}
-      eyebrow={seasonEyebrow || (mode === 'live' ? 'SAISON 2 · 26/27' : 'SAISON 25/26')}
+      eyebrow={seasonEyebrow || (mode === 'live' ? 'SEASON 2 · 26/27' : 'SAISON 25/26')}
       eyebrowBadge={isArchiveMode ? (
         <div className="oct-pill text-[8px] sm:text-[9px] font-semibold tracking-widest text-[#8b92a5] bg-[#1f1f1f] border border-[#2e2e2e] rounded-full px-2 py-0.5 uppercase">
           Archiv

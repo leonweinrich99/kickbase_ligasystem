@@ -184,7 +184,7 @@ const ManagerRatingPage = () => {
       <div className="min-h-screen bg-[#000000] flex flex-col justify-center items-center gap-5 p-6 text-center">
         <div className="max-w-sm space-y-2">
           <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#f0c24b]">
-            Saison 2 · Rückrunde 26/27
+            Season 2 · Rückrunde 26/27
           </div>
           <div className="text-white text-xl font-black uppercase tracking-tight">
             Ratings starten ab Spieltag 15 neu
@@ -236,7 +236,7 @@ const ManagerRatingPage = () => {
           rating={rating}
           photoURL={isOwnRating && !isPreviewingManager ? profile?.photoURL : null}
           backStats={backStats}
-          eyebrow="SAISON 26/27"
+          eyebrow="SEASON 2 · 26/27"
           maxWidthClass="max-w-[320px]"
         />
 

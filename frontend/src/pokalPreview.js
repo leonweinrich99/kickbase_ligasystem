@@ -141,7 +141,7 @@ export function buildSeason2PokalBracket(
     meta: {
       generatedAt: new Date().toISOString(),
       seasonId: 'season-2-26-27',
-      seasonLabel: 'Saison 2 · Rückrunde 26/27',
+      seasonLabel: 'Season 2 · Rückrunde 26/27',
       isPreview: true,
       previewNote,
       participants: n,
