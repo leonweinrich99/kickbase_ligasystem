@@ -477,9 +477,9 @@ export default function TradingCard({
         />
 
         {/* RIESIGES freischwebendes Vereinswappen klar im Vordergrund */}
-        <div className="absolute inset-x-0 top-[5%] bottom-[19%] z-[15] flex items-center justify-center px-[1.5%]">
+        <div className="absolute inset-x-0 top-[4%] bottom-[17%] z-[15] flex items-center justify-center pointer-events-none">
           <div
-            className="absolute w-[78%] h-[66%] rounded-full blur-2xl opacity-55 pointer-events-none"
+            className="absolute w-[84%] h-[72%] rounded-full blur-2xl opacity-55 pointer-events-none"
             style={{ backgroundColor: primary }}
           />
           {card.logoUrl && (
@@ -487,8 +487,12 @@ export default function TradingCard({
               src={card.logoUrl}
               alt={card.name}
               loading="lazy"
-              className="relative z-10 w-[97%] h-[97%] object-contain"
-              style={{ filter: 'drop-shadow(0 12px 20px rgba(0,0,0,0.72))' }}
+              className="relative z-10 shrink-0 max-w-none object-contain"
+              style={{
+                width: '102cqw',
+                height: '102cqw',
+                filter: 'drop-shadow(0 12px 22px rgba(0,0,0,0.74))',
+              }}
             />
           )}
         </div>
@@ -803,15 +807,18 @@ export default function TradingCard({
         />
       )}
 
-      {/* SPIELERBILD: Groß, markant & klar im Vordergrund (z-[15] über Holo/Chrome!) */}
-      <div className="absolute inset-x-0 top-[1%] bottom-[16%] z-[15] overflow-hidden flex items-end justify-center pointer-events-none">
+      {/* SPIELERBILD: Hero-Größe (130cqw), kein Flex-Shrink & klar im Vordergrund (z-[15]) */}
+      <div className="absolute inset-x-0 top-0 bottom-[13%] z-[15] overflow-hidden flex items-end justify-center pointer-events-none">
         {card.imageUrl ? (
           <img
             src={card.imageUrl}
             alt={card.name}
             loading="lazy"
-            className="w-[116%] max-w-none h-[104%] object-contain object-bottom"
+            className="shrink-0 max-w-none object-contain object-bottom"
             style={{
+              width: '136cqw',
+              height: '130cqw',
+              transform: 'translateY(6cqw)',
               filter: holo
                 ? 'drop-shadow(0 10px 18px rgba(0,0,0,0.62))'
                 : 'drop-shadow(0 8px 16px rgba(0,0,0,0.36))',
@@ -827,7 +834,7 @@ export default function TradingCard({
       {/* SCHWEBENDE TOP-ELEMENTE: Kompaktes Ø-Hexagon links + großes freistehendes Vereinswappen rechts */}
       <div
         className="absolute inset-x-0 top-0 z-20 flex items-start justify-between pointer-events-none"
-        style={{ padding: '4cqw 4.2cqw 0 5cqw' }}
+        style={{ padding: '3.6cqw 3.4cqw 0 4.6cqw' }}
       >
         <div className="flex flex-col items-center" style={{ gap: '1.5cqw' }}>
           <AvgPointsHex
@@ -870,9 +877,9 @@ export default function TradingCard({
             alt={card.teamName}
             className="object-contain shrink-0"
             style={{
-              width: '21.5cqw',
-              height: '21.5cqw',
-              marginTop: '0.4cqw',
+              width: '26cqw',
+              height: '26cqw',
+              marginTop: '-0.4cqw',
               filter: 'drop-shadow(0 4px 10px rgba(0,0,0,0.48))',
             }}
           />
