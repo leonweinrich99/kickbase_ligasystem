@@ -144,7 +144,7 @@ const Account = () => {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-[14px] font-black text-white leading-tight truncate">
-                    Hinrunde Wrapped
+                    Season 1 Wrapped
                   </span>
                   {WRAPPED_CONFIG.isPublic ? (
                     <span className="inline-flex items-center gap-1 text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-[#ff5c3e]/25 text-[#ff8a73] shrink-0">
@@ -158,7 +158,7 @@ const Account = () => {
                   )}
                 </div>
                 <div className="text-[11px] font-medium text-[#b4bac9] mt-0.5 truncate">
-                  Dein persönlicher Hinrunden-Rückblick (ST 1–14)
+                  Dein persönlicher Season-1-Rückblick (ST 1–14)
                 </div>
               </div>
               <ChevronRight size={16} className="text-[#ff5c3e] shrink-0 group-hover:translate-x-0.5 transition-transform" />

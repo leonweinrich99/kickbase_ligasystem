@@ -141,7 +141,7 @@ export default function WrappedPage() {
         <div className="text-center card-surface rounded-2xl p-8 max-w-sm w-full">
           <h1 className="text-lg font-black text-white uppercase mb-3">Admin-Vorschau</h1>
           <p className="text-sm text-[#8b92a5] mb-6">
-            Das Hinrunde Wrapped befindet sich noch in der Vorbereitung und wird zum Hinrunden-Ende für alle Manager freigeschaltet.
+            Das Season 1 Wrapped befindet sich noch in der Vorbereitung und wird zum Saison-Ende für alle Manager freigeschaltet.
           </p>
           <Link to="/" className="text-[#ff5c3e] text-sm font-bold uppercase tracking-widest">
             Zurück zum Ligasystem
@@ -159,8 +159,8 @@ export default function WrappedPage() {
         {/* Top Header */}
         <div className="flex items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-            <img src={archiveLogo} alt="Hinrunde Wrapped" className="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0" />
-            <PageHeader eyebrow="ADMIN · VORSCHAU" title="Hinrunde Wrapped" />
+            <img src={archiveLogo} alt="Season 1 Wrapped" className="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0" />
+            <PageHeader eyebrow="ADMIN · VORSCHAU" title="Season 1 Wrapped" />
           </div>
           <CloseButton onClick={goBack} />
         </div>
@@ -256,7 +256,7 @@ export default function WrappedPage() {
           <div className="card-surface oct-box p-10 text-center">
             <Zap size={24} className="text-[#ff5c3e] mx-auto mb-2 animate-pulse" />
             <div className="text-xs font-black uppercase tracking-widest text-[#8b92a5]">
-              Berechne Hinrunde Wrapped für alle 26 Manager…
+              Berechne Season 1 Wrapped für alle 26 Manager…
             </div>
           </div>
         ) : error ? (

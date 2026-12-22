@@ -216,7 +216,7 @@ export default function CardAlbumPage() {
                 className="oct-md oct-bd-none inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-xs font-black uppercase tracking-widest transition-colors"
               >
                 <Sparkles size={14} />
-                <span>Hinrunde Wrapped öffnen</span>
+                <span>Season 1 Wrapped öffnen</span>
               </Link>
             )}
           </div>

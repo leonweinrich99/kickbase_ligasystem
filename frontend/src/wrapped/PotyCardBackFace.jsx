@@ -13,7 +13,7 @@ const PRISM_INNER_PATH = 'M 60,33 L 280,33 L 307,60 L 307,410 L 260,457 L 80,457
  */
 export default function PotyCardBackFace({
   name,
-  editionLabel = 'PLAYER OF THE YEAR · 26/27',
+  editionLabel = 'SEASON 1 WRAPPED · POTY',
   rank,
   points,
   pokalLabel = '—',

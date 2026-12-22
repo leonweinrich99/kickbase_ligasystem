@@ -150,7 +150,7 @@ export default function WrappedLaunchModal() {
           onClick={handleSnooze}
           role="dialog"
           aria-modal="true"
-          aria-label="Hinrunde Wrapped öffnen"
+          aria-label="Season 1 Wrapped öffnen"
         >
           <Motion.div
             key="wrapped-launch-card"
@@ -224,7 +224,7 @@ export default function WrappedLaunchModal() {
                   <div className="absolute inset-1 rounded-full bg-gradient-to-tr from-[#ff5c3e]/35 to-purple-500/35 blur-md" />
                   <img
                     src={archiveLogo}
-                    alt="Hinrunde Wrapped"
+                    alt="Season 1 Wrapped"
                     className="relative w-16 h-16 object-contain drop-shadow-[0_10px_22px_rgba(255,92,62,0.45)]"
                   />
                 </div>

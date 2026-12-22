@@ -291,8 +291,8 @@ export async function shareOrDownloadWrappedPoster(wrapped, avatarUrl) {
   if (typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({
-        title: `${wrapped.name} – Hinrunde Wrapped 26/27`,
-        text: `Mein Kickbase Ligasystem Hinrunde Wrapped: ${formatPoints(wrapped.points)} Punkte (${wrapped.persona.title})`,
+        title: `${wrapped.name} – Season 1 Wrapped`,
+        text: `Mein Kickbase Ligasystem Season 1 Wrapped: ${formatPoints(wrapped.points)} Punkte (${wrapped.persona.title})`,
         files: [file],
       });
       return { ok: true, method: 'share' };

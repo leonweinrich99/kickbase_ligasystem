@@ -372,8 +372,8 @@ const AdminPanel = () => {
           <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/admin/wrapped"
-              aria-label="Hinrunde Wrapped Vorschau"
-              title="Hinrunde Wrapped Vorschau"
+              aria-label="Season 1 Wrapped Vorschau"
+              title="Season 1 Wrapped Vorschau"
               className="oct-sm px-2.5 h-9 inline-flex items-center gap-1.5 bg-[#ff5c3e]/15 hover:bg-[#ff5c3e]/25 text-[#ff5c3e] text-[10px] font-black uppercase tracking-widest transition-colors"
               style={{ '--oct-bd': 'rgba(255, 92, 62, 0.45)' }}
             >

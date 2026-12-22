@@ -16,12 +16,12 @@ export const WRAPPED_CONFIG = {
   campaignId: 'hinrunde-26-27',
   route: '/wrapped',
   adminRoute: '/admin/wrapped',
-  eyebrow: 'SAISON 26/27 · HINRUNDE',
-  title: 'Dein Hinrunde Wrapped ist da',
+  eyebrow: 'SEASON 1 · 26/27',
+  title: 'Dein Season 1 Wrapped ist da',
   subtitle:
     '14 Spieltage im Rückblick: Deine MVP-Spieler, Transfer-Bilanz, xP-Wahrheit, Pokal-Weg & deine exklusive Manager-Karte.',
   ctaLabel: 'Wrapped jetzt öffnen',
-  pushTitle: 'Dein Hinrunde Wrapped ist da!',
+  pushTitle: 'Dein Season 1 Wrapped ist da!',
   pushBody:
     '14 Spieltage im Rückblick: Deine MVP-Spieler, Transfer-Bilanz, xP-Wahrheit & deine Manager-Karte warten auf dich.',
 };

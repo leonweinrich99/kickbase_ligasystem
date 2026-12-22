@@ -630,7 +630,7 @@ export default function ManagerPackReveal({ wrapped, onReplay, onClose }) {
                 {/* Inhalt auf der Folie */}
                 <div className="relative z-10 px-5 pt-5 pb-4 flex flex-col items-center justify-between min-h-[256px]">
                   <div className="text-[8.5px] font-black uppercase tracking-[0.28em] text-blue-100/85">
-                    HINRUNDE WRAPPED · 26/27
+                    SEASON 1 WRAPPED · 26/27
                   </div>
 
                   {/* Zentrales Kickbase Liga System Branding */}

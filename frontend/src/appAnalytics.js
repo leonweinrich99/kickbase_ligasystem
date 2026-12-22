@@ -14,7 +14,7 @@ export const APP_SECTIONS = [
   { id: 'rating', label: 'Manager-Rating', color: '#eab308' },
   { id: 'player', label: 'Spieler-Details', color: '#14b8a6' },
   { id: 'rules', label: 'Regelwerk', color: '#94a3b8' },
-  { id: 'wrapped', label: 'Hinrunde Wrapped', color: '#f43f5e' },
+  { id: 'wrapped', label: 'Season 1 Wrapped', color: '#f43f5e' },
   { id: 'archiv', label: 'Saison-Archiv', color: '#64748b' },
   { id: 'admin', label: 'Admin Panel', color: '#c084fc' },
 ];

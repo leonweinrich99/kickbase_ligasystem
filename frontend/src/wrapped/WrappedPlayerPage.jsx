@@ -73,9 +73,9 @@ export default function WrappedPlayerPage() {
       <div className="min-h-screen bg-[#000000] flex items-center justify-center p-4">
         <div className="text-center card-surface oct-box rounded-2xl p-8 max-w-sm w-full">
           <img src={archiveLogo} alt="" className="w-14 h-14 object-contain mx-auto mb-4" />
-          <h1 className="text-lg font-black text-white uppercase mb-2.5">Hinrunde Wrapped</h1>
+          <h1 className="text-lg font-black text-white uppercase mb-2.5">Season 1 Wrapped</h1>
           <p className="text-sm text-[#8b92a5] mb-6 leading-relaxed">
-            Das Hinrunde Wrapped befindet sich noch in der finalen Prüfung und wird in Kürze für alle Manager freigeschaltet.
+            Das Season 1 Wrapped befindet sich noch in der finalen Prüfung und wird in Kürze für alle Manager freigeschaltet.
           </p>
           <Link
             to="/"
@@ -139,7 +139,7 @@ export default function WrappedPlayerPage() {
             Kickbase-Account verknüpfen
           </h1>
           <p className="text-xs text-[#9aa1b3] leading-relaxed">
-            Verbinde zuerst deinen Kickbase-Account in deinem Profil, damit wir dein persönliches Hinrunde Wrapped berechnen können.
+            Verbinde zuerst deinen Kickbase-Account in deinem Profil, damit wir dein persönliches Season 1 Wrapped berechnen können.
           </p>
           <div className="flex flex-col gap-2 pt-1">
             <Link

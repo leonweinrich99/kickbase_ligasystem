@@ -29,13 +29,35 @@ export function loadArchivedAlbumCards() {
   return archivedAlbumPending;
 }
 
+export function normalizeAlbumCardLabels(card) {
+  if (!card) return card;
+  const isLegacyPoty =
+    card.edition === 'Hinrunde 26/27' ||
+    card.campaignId === 'hinrunde-26-27' ||
+    card.variant === 'poty';
+  if (isLegacyPoty && card.edition === 'Hinrunde 26/27') {
+    return {
+      ...card,
+      edition: 'Season 1 Wrapped',
+      editionLabel: 'SEASON 1 WRAPPED · POTY',
+    };
+  }
+  if (card.editionLabel === 'SEASON 1 · HINRUNDE 26/27') {
+    return {
+      ...card,
+      editionLabel: 'SEASON 1 · 26/27',
+    };
+  }
+  return card;
+}
+
 export function mergeWithArchivedCards(userCards, archivedCards) {
   const byId = new Map();
   (Array.isArray(userCards) ? userCards : []).forEach((c) => {
-    if (c && c.id && c.rating) byId.set(c.id, c);
+    if (c && c.id && c.rating) byId.set(c.id, normalizeAlbumCardLabels(c));
   });
   (Array.isArray(archivedCards) ? archivedCards : []).forEach((c) => {
-    if (c && c.id && c.rating && !byId.has(c.id)) byId.set(c.id, c);
+    if (c && c.id && c.rating && !byId.has(c.id)) byId.set(c.id, normalizeAlbumCardLabels(c));
   });
   return [...byId.values()].sort(
     (a, b) => new Date(b.savedAt || 0).getTime() - new Date(a.savedAt || 0).getTime()
@@ -136,8 +158,8 @@ export function buildSavedPotyCard(wrapped) {
   return {
     id: buildPotyCardId(wrapped.id),
     campaignId: WRAPPED_CONFIG.campaignId,
-    edition: 'Hinrunde 26/27',
-    editionLabel: 'PLAYER OF THE YEAR · 26/27',
+    edition: 'Season 1 Wrapped',
+    editionLabel: 'SEASON 1 WRAPPED · POTY',
     variant: 'poty',
     savedAt: new Date().toISOString(),
     rating: {

@@ -114,7 +114,7 @@ export default function AdminMessengerCard() {
             className="oct-pill inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-[#ff5c3e]/20 to-purple-500/20 hover:from-[#ff5c3e]/30 hover:to-purple-500/30 border border-[#ff5c3e]/40 text-[10px] font-black uppercase tracking-wider text-white transition-colors cursor-pointer"
           >
             <Sparkles size={11} className="text-[#ff846d]" />
-            <span>Vorlage: Hinrunde Wrapped</span>
+            <span>Vorlage: Season 1 Wrapped</span>
           </button>
           {!WRAPPED_CONFIG.isPublic && link === WRAPPED_CONFIG.route && (
             <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-300">
