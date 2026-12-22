@@ -113,11 +113,11 @@ const AvgPointsHex = ({ value, accent, starChrome = false, holo = false }) => {
   );
 };
 
-// Unverwechselbares Hologramm-Prism-Refractor-Overlay (für Holo-Upgrades!)
+// Unverwechselbares Hologramm-Prism-Refractor-Overlay (hinter dem Spielerbild, damit Spieler im Vordergrund!)
 const PrismHoloLayer = () => {
   const uid = useId().replace(/[:]/g, '');
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-15 overflow-hidden">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
       {/* Facettierte Kristall-Prismen + holografisches Sparkle-Raster */}
       <svg viewBox="0 0 260 364" className="absolute inset-0 w-full h-full opacity-90">
         <defs>
@@ -160,24 +160,17 @@ const PrismHoloLayer = () => {
   );
 };
 
-// Gebürsteter Liquid-Chrome-Effekt (für Star Chrome Karten!)
+// Gebürsteter Liquid-Chrome-Effekt (hinter dem Spielerbild für maximalen Kontrast!)
 const StarChromeLayer = ({ accent }) => {
   const uid = useId().replace(/[:]/g, '');
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
       <svg viewBox="0 0 260 364" className="absolute inset-0 w-full h-full">
         <defs>
           <linearGradient id={`chr-beam-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.24" />
             <stop offset="45%" stopColor="#cbd5e1" stopOpacity="0.06" />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id={`chr-rim-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
-            <stop offset="30%" stopColor="#94a3b8" stopOpacity="0.55" />
-            <stop offset="55%" stopColor={accent} stopOpacity="0.85" />
-            <stop offset="82%" stopColor="#f8fafc" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#64748b" stopOpacity="0.6" />
           </linearGradient>
         </defs>
         {/* Gebürstete Metall-Facetten */}
@@ -186,13 +179,6 @@ const StarChromeLayer = ({ accent }) => {
         {/* Gestaffelte Chrome-Winkel im Hintergrund */}
         <polyline points="20,90 130,34 240,90" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="1.4" />
         <polyline points="20,106 130,50 240,106" fill="none" stroke={accent} strokeOpacity="0.28" strokeWidth="1.2" />
-        {/* Gestochen scharfer gebürsteter Chrome-Haar-Rand */}
-        <polygon
-          points="14,1.5 246,1.5 258.5,14 258.5,350 246,362.5 14,362.5 1.5,350 1.5,14"
-          fill="none"
-          stroke={`url(#chr-rim-${uid})`}
-          strokeWidth="2.4"
-        />
       </svg>
 
       {/* Kühler Silber-Titan-Sweep */}
@@ -480,20 +466,20 @@ export default function TradingCard({
         <CardHexOverlay dark opacity={0.075} />
         <ClubIdentityBackdrop theme={clubTheme} />
 
-        {/* Dezenter Glanz-Sweep */}
+        {/* Dezenter Glanz-Sweep im Hintergrund */}
         <div
           aria-hidden="true"
-          className="kb-foil-sweep pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 z-15"
+          className="kb-foil-sweep pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 z-[6]"
           style={{
-            background: `linear-gradient(108deg, transparent 15%, rgba(255,255,255,0.36) 48%, ${primary}33 62%, transparent 85%)`,
+            background: `linear-gradient(108deg, transparent 15%, rgba(255,255,255,0.34) 48%, ${primary}33 62%, transparent 85%)`,
             mixBlendMode: 'screen',
           }}
         />
 
-        {/* RIESIGES freischwebendes Vereinswappen im Zentrum */}
-        <div className="absolute inset-x-0 top-[6%] bottom-[22%] z-10 flex items-center justify-center px-[7%]">
+        {/* RIESIGES freischwebendes Vereinswappen klar im Vordergrund */}
+        <div className="absolute inset-x-0 top-[5%] bottom-[19%] z-[15] flex items-center justify-center px-[1.5%]">
           <div
-            className="absolute w-[74%] h-[62%] rounded-full blur-2xl opacity-50 pointer-events-none"
+            className="absolute w-[78%] h-[66%] rounded-full blur-2xl opacity-55 pointer-events-none"
             style={{ backgroundColor: primary }}
           />
           {card.logoUrl && (
@@ -501,8 +487,8 @@ export default function TradingCard({
               src={card.logoUrl}
               alt={card.name}
               loading="lazy"
-              className="relative z-10 w-[88%] h-[88%] object-contain"
-              style={{ filter: 'drop-shadow(0 10px 18px rgba(0,0,0,0.68))' }}
+              className="relative z-10 w-[97%] h-[97%] object-contain"
+              style={{ filter: 'drop-shadow(0 12px 20px rgba(0,0,0,0.72))' }}
             />
           )}
         </div>
@@ -763,9 +749,30 @@ export default function TradingCard({
         }}
       />
 
-      {/* Besondere Surface-Layer: Star Chrome ODER Prism Holo Refractor! */}
+      {/* Besondere Surface-Layer HINTER dem Spielerbild (z-[5]) */}
       {isStar && !holo && <StarChromeLayer accent={accent} />}
       {holo && <PrismHoloLayer />}
+
+      {/* Star-Chrome-Außenkante als scharfes SVG über den Ecken */}
+      {isStar && !holo && (
+        <svg viewBox="0 0 260 364" aria-hidden="true" className="pointer-events-none absolute inset-0 w-full h-full z-20">
+          <defs>
+            <linearGradient id={`cb-${cardUid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
+              <stop offset="30%" stopColor="#94a3b8" stopOpacity="0.55" />
+              <stop offset="55%" stopColor={accent} stopOpacity="0.85" />
+              <stop offset="82%" stopColor="#f8fafc" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#64748b" stopOpacity="0.6" />
+            </linearGradient>
+          </defs>
+          <polygon
+            points="14,1.5 246,1.5 258.5,14 258.5,350 246,362.5 14,362.5 1.5,350 1.5,14"
+            fill="none"
+            stroke={`url(#cb-${cardUid})`}
+            strokeWidth="2.4"
+          />
+        </svg>
+      )}
 
       {/* Holo-Prism-Außenkante als SVG */}
       {holo && (
@@ -796,15 +803,19 @@ export default function TradingCard({
         />
       )}
 
-      {/* SPIELERBILD: EXAKT dieselbe Größe & Ausrichtung im Kleinen UND Großen! */}
-      <div className="absolute inset-x-0 top-[5%] bottom-[21%] z-10 overflow-hidden flex items-end justify-center px-[3%]">
+      {/* SPIELERBILD: Groß, markant & klar im Vordergrund (z-[15] über Holo/Chrome!) */}
+      <div className="absolute inset-x-0 top-[1%] bottom-[16%] z-[15] overflow-hidden flex items-end justify-center pointer-events-none">
         {card.imageUrl ? (
           <img
             src={card.imageUrl}
             alt={card.name}
             loading="lazy"
-            className="w-[95%] h-[98%] object-contain object-bottom"
-            style={{ filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.34))' }}
+            className="w-[116%] max-w-none h-[104%] object-contain object-bottom"
+            style={{
+              filter: holo
+                ? 'drop-shadow(0 10px 18px rgba(0,0,0,0.62))'
+                : 'drop-shadow(0 8px 16px rgba(0,0,0,0.36))',
+            }}
           />
         ) : (
           <div className="my-auto font-black opacity-25" style={{ fontSize: '14cqw' }}>
@@ -813,10 +824,10 @@ export default function TradingCard({
         )}
       </div>
 
-      {/* SCHWEBENDE TOP-ELEMENTE: Kompaktes Ø-Hexagon links + freistehendes Vereinswappen OHNE Box rechts */}
+      {/* SCHWEBENDE TOP-ELEMENTE: Kompaktes Ø-Hexagon links + großes freistehendes Vereinswappen rechts */}
       <div
         className="absolute inset-x-0 top-0 z-20 flex items-start justify-between pointer-events-none"
-        style={{ padding: '4.2cqw 4.8cqw 0 5.2cqw' }}
+        style={{ padding: '4cqw 4.2cqw 0 5cqw' }}
       >
         <div className="flex flex-col items-center" style={{ gap: '1.5cqw' }}>
           <AvgPointsHex
@@ -852,17 +863,17 @@ export default function TradingCard({
           ) : null}
         </div>
 
-        {/* Vereinswappen komplett OHNE Box/Rahmen */}
+        {/* Großes Vereinswappen komplett OHNE Box/Rahmen */}
         {card.teamLogoUrl && (
           <img
             src={card.teamLogoUrl}
             alt={card.teamName}
             className="object-contain shrink-0"
             style={{
-              width: '15.5cqw',
-              height: '15.5cqw',
-              marginTop: '1cqw',
-              filter: 'drop-shadow(0 3px 8px rgba(0,0,0,0.42))',
+              width: '21.5cqw',
+              height: '21.5cqw',
+              marginTop: '0.4cqw',
+              filter: 'drop-shadow(0 4px 10px rgba(0,0,0,0.48))',
             }}
           />
         )}

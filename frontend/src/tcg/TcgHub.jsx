@@ -56,6 +56,7 @@ export default function TcgHub({
 
   const [activeTab, setActiveTab] = useState('store');
   const [chapterIdx, setChapterIdx] = useState(0);
+  const [myCardsSort, setMyCardsSort] = useState('rarity'); // 'rarity' | 'number' | 'holo'
   const [openingPack, setOpeningPack] = useState(null);
   const [storeNotice, setStoreNotice] = useState(null);
   const [inspectTarget, setInspectTarget] = useState(null); // { card, entry }
@@ -100,9 +101,55 @@ export default function TcgHub({
     enabled: activeTab === 'ranking',
   });
 
-  const chapters = catalog?.chapters || [];
+  // Erste Seite im Sammelheft = "Meine Karten", danach Kategorien & alle 18 Vereine
+  const chapters = useMemo(() => {
+    if (!catalog) return [];
+    return [
+      {
+        id: 'my-cards',
+        kind: 'owned',
+        title: 'Meine Karten',
+        subtitle: 'Alle deine gesammelten Karten',
+        accent: '#ff5c3e',
+        cardIds: Object.keys(tcg.state.owned),
+      },
+      ...(catalog.chapters || []),
+    ];
+  }, [catalog, tcg.state.owned]);
+
   const safeChapterIdx = Math.min(chapterIdx, Math.max(0, chapters.length - 1));
   const currentChapter = chapters[safeChapterIdx] || null;
+
+  // Alle eigenen Karten sortiert für Seite 1 ("Meine Karten")
+  const myOwnedCards = useMemo(() => {
+    if (!catalog) return [];
+    const list = [];
+    for (const [id, entry] of Object.entries(tcg.state.owned)) {
+      const card = catalog.cardsById[id];
+      if (!card) continue;
+      if (myCardsSort === 'holo' && !entry.holo) continue;
+      list.push({ card, entry });
+    }
+    if (myCardsSort === 'number') {
+      return list.sort((a, b) => (a.card.number || 0) - (b.card.number || 0));
+    }
+    // Standard: Seltenheit (Mythic -> Manager -> Wappen -> Holo -> Star -> Standard), dann Ø-Punkte / Nr.
+    const scoreOf = ({ card, entry }) => {
+      if (card.type === 'trophy') return 60;
+      if (card.type === 'manager') return 50;
+      if (card.type === 'crest') return 40;
+      if (entry.holo) return 35;
+      if (card.type === 'star') return 25;
+      return 10;
+    };
+    return list.sort((a, b) => {
+      const sd = scoreOf(b) - scoreOf(a);
+      if (sd !== 0) return sd;
+      const ap = (b.card.avgPoints || 0) - (a.card.avgPoints || 0);
+      if (ap !== 0) return ap;
+      return (a.card.number || 0) - (b.card.number || 0);
+    });
+  }, [catalog, tcg.state.owned, myCardsSort]);
 
   // Duplikate-Liste (sortiert nach Seltenheit & Anzahl)
   const duplicateList = useMemo(() => {
@@ -178,6 +225,7 @@ export default function TcgHub({
   }
 
   // Kapitel-Fortschritt für die aktuell geöffnete Heftseite
+  const isOwnedOverview = currentChapter?.kind === 'owned';
   const chapterCards = currentChapter
     ? currentChapter.cardIds.map((id) => catalog.cardsById[id]).filter(Boolean)
     : [];
@@ -186,8 +234,9 @@ export default function TcgHub({
   const chapterPendingIds = chapterCards
     .filter((c) => tcg.state.owned[c.id] && !tcg.state.owned[c.id].pasted)
     .map((c) => c.id);
-  const chapterComplete = chapterCards.length > 0 && chapterPastedCount === chapterCards.length;
-  const chapterBonusClaimed = currentChapter ? tcg.state.claimedPages.includes(currentChapter.id) : false;
+  const chapterComplete = !isOwnedOverview && chapterCards.length > 0 && chapterPastedCount === chapterCards.length;
+  const chapterBonusClaimed =
+    !isOwnedOverview && currentChapter ? tcg.state.claimedPages.includes(currentChapter.id) : false;
 
   return (
     <div className="space-y-4">
@@ -496,15 +545,18 @@ export default function TcgHub({
             </div>
           )}
 
-          {/* Horizontaler Kapitel-Wähler (Trophäen, Manager, Wappen + 18 Clubs) */}
+          {/* Horizontaler Kapitel-Wähler (Meine Karten, danach Kategorien & alle 18 Clubs) */}
           <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5">
             {chapters.map((ch, idx) => {
               const active = idx === safeChapterIdx;
+              const isOwnedPill = ch.kind === 'owned';
               const pendingHere = ch.cardIds.some(
                 (id) => tcg.state.owned[id] && !tcg.state.owned[id].pasted
               );
               const doneHere =
-                ch.cardIds.length > 0 && ch.cardIds.every((id) => tcg.state.owned[id]?.pasted);
+                !isOwnedPill &&
+                ch.cardIds.length > 0 &&
+                ch.cardIds.every((id) => tcg.state.owned[id]?.pasted);
               return (
                 <button
                   key={ch.id}
@@ -520,6 +572,15 @@ export default function TcgHub({
                     <img src={ch.logoUrl} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />
                   )}
                   <span className="whitespace-nowrap">{ch.title}</span>
+                  {isOwnedPill && (
+                    <span
+                      className={`text-[9.5px] font-black tabular-nums ${
+                        active ? 'text-black/70' : 'text-[#ff5c3e]'
+                      }`}
+                    >
+                      {tcg.stats.ownedCount}
+                    </span>
+                  )}
                   {pendingHere && (
                     <span className="w-2 h-2 rounded-full bg-[#ff5c3e] shrink-0" />
                   )}
@@ -545,7 +606,13 @@ export default function TcgHub({
                     className="oct-sm w-10 h-10 flex items-center justify-center shrink-0"
                     style={{ backgroundColor: `${currentChapter.accent}20`, color: currentChapter.accent }}
                   >
-                    {currentChapter.kind === 'trophies' ? <Trophy size={18} /> : <Layers size={18} />}
+                    {currentChapter.kind === 'trophies' ? (
+                      <Trophy size={18} />
+                    ) : isOwnedOverview ? (
+                      <Sparkles size={18} />
+                    ) : (
+                      <Layers size={18} />
+                    )}
                   </div>
                 )}
                 <div className="min-w-0">
@@ -560,38 +627,70 @@ export default function TcgHub({
 
               <div className="text-right shrink-0">
                 <div className="text-sm font-black tabular-nums text-white">
-                  {chapterPastedCount} / {chapterCards.length}
+                  {isOwnedOverview
+                    ? `${tcg.stats.ownedCount} / ${catalog.totalCount}`
+                    : `${chapterPastedCount} / ${chapterCards.length}`}
                 </div>
                 <div className="text-[9px] font-bold uppercase tracking-wider text-[#8b92a5]">
-                  eingeheftet
+                  {isOwnedOverview ? 'gesammelt' : 'eingeheftet'}
                 </div>
               </div>
             </div>
 
-            {/* Aktionen für diese Seite */}
-            {(chapterPendingIds.length > 0 || (chapterComplete && !chapterBonusClaimed)) && (
-              <div className="flex flex-wrap gap-2">
-                {chapterPendingIds.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => tcg.pasteCards(chapterPendingIds)}
-                    className="oct-sm oct-bd-none px-3.5 py-2 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[10px] font-black uppercase tracking-widest cursor-pointer"
-                  >
-                    {chapterPendingIds.length} auf dieser Seite einheften
-                  </button>
-                )}
-                {chapterComplete && !chapterBonusClaimed && (
-                  <button
-                    type="button"
-                    onClick={() => handleClaimPageBonus(currentChapter.id)}
-                    className="oct-sm oct-bd-none px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Sparkles size={12} />
-                    <span>+{TCG_CONFIG.pageBonusPoints} Pkt Seiten-Bonus abholen</span>
-                  </button>
-                )}
+            {/* Sortier-/Filter-Leiste für Seite 1 ("Meine Karten") */}
+            {isOwnedOverview && tcg.stats.ownedCount > 0 && (
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {[
+                  { id: 'rarity', label: 'Nach Seltenheit' },
+                  { id: 'number', label: 'Karten-Nr.' },
+                  ...(tcg.stats.holoCount > 0
+                    ? [{ id: 'holo', label: `Holo (${tcg.stats.holoCount})` }]
+                    : []),
+                ].map((opt) => {
+                  const active = myCardsSort === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setMyCardsSort(opt.id)}
+                      className={`oct-sm px-2.5 py-1 text-[10px] font-black uppercase tracking-wider border transition-all cursor-pointer ${
+                        active
+                          ? 'bg-[#ff5c3e] border-[#ff5c3e] text-white'
+                          : 'bg-[#171717] border-[#2e2e2e] text-[#8b92a5] hover:text-white'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
               </div>
             )}
+
+            {/* Aktionen für diese Seite */}
+            {!isOwnedOverview &&
+              (chapterPendingIds.length > 0 || (chapterComplete && !chapterBonusClaimed)) && (
+                <div className="flex flex-wrap gap-2">
+                  {chapterPendingIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => tcg.pasteCards(chapterPendingIds)}
+                      className="oct-sm oct-bd-none px-3.5 py-2 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[10px] font-black uppercase tracking-widest cursor-pointer"
+                    >
+                      {chapterPendingIds.length} auf dieser Seite einheften
+                    </button>
+                  )}
+                  {chapterComplete && !chapterBonusClaimed && (
+                    <button
+                      type="button"
+                      onClick={() => handleClaimPageBonus(currentChapter.id)}
+                      className="oct-sm oct-bd-none px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Sparkles size={12} />
+                      <span>+{TCG_CONFIG.pageBonusPoints} Pkt Seiten-Bonus abholen</span>
+                    </button>
+                  )}
+                </div>
+              )}
 
             {chapterComplete && chapterBonusClaimed && (
               <div className="oct-sm bg-emerald-500/12 border border-emerald-400/30 px-3 py-1.5 text-[11px] font-bold text-emerald-300 inline-flex items-center gap-1.5">
@@ -601,32 +700,61 @@ export default function TcgHub({
             )}
 
             {/* Karten-Raster der Heftseite */}
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
-              {chapterCards.map((card) => {
-                const entry = tcg.state.owned[card.id];
-                if (entry?.pasted) {
-                  return (
+            {isOwnedOverview ? (
+              myOwnedCards.length === 0 ? (
+                <div className="py-8 text-center space-y-3">
+                  <p className="text-xs text-[#8b92a5]">
+                    Du hast noch keine Sammelkarten gezogen. Öffne dein erstes Pack im Store!
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('store')}
+                    className="oct-sm oct-bd-none px-4 py-2 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[10px] font-black uppercase tracking-widest cursor-pointer"
+                  >
+                    Zum Store
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                  {myOwnedCards.map(({ card, entry }) => (
                     <TradingCard
                       key={card.id}
                       card={card}
                       holo={entry.holo}
                       count={entry.count}
-                      size="slot"
+                      badgeText={!entry.pasted ? 'NEU' : null}
                       onClick={() => setInspectTarget({ card, entry })}
                     />
+                  ))}
+                </div>
+              )
+            ) : (
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                {chapterCards.map((card) => {
+                  const entry = tcg.state.owned[card.id];
+                  if (entry?.pasted) {
+                    return (
+                      <TradingCard
+                        key={card.id}
+                        card={card}
+                        holo={entry.holo}
+                        count={entry.count}
+                        onClick={() => setInspectTarget({ card, entry })}
+                      />
+                    );
+                  }
+                  return (
+                    <TradingCardEmptySlot
+                      key={card.id}
+                      card={card}
+                      readyToPaste={Boolean(entry && !entry.pasted)}
+                      holo={Boolean(entry?.holo)}
+                      onPaste={() => tcg.pasteCard(card.id)}
+                    />
                   );
-                }
-                return (
-                  <TradingCardEmptySlot
-                    key={card.id}
-                    card={card}
-                    readyToPaste={Boolean(entry && !entry.pasted)}
-                    holo={Boolean(entry?.holo)}
-                    onPaste={() => tcg.pasteCard(card.id)}
-                  />
-                );
-              })}
-            </div>
+                })}
+              </div>
+            )}
 
             {/* Blättern-Navigation unten */}
             <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/[0.08]">
@@ -641,7 +769,7 @@ export default function TcgHub({
               </button>
 
               <span className="text-[11px] font-bold text-[#8b92a5] tabular-nums">
-                {chapterOwnedCount > chapterPastedCount
+                {!isOwnedOverview && chapterOwnedCount > chapterPastedCount
                   ? `${chapterOwnedCount - chapterPastedCount} offen`
                   : `${safeChapterIdx + 1} / ${chapters.length}`}
               </span>
