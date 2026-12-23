@@ -252,7 +252,7 @@ export default function TcgHub({
           <button
             type="button"
             onClick={() => setShowBudgetDetails((v) => !v)}
-            className="oct-md h-10 px-2.5 bg-[#171717] border border-[#2e2e2e] rounded-xl hover:border-[#404040] active:scale-95 flex flex-col items-end justify-center cursor-pointer transition-colors"
+            className="oct-md h-10 px-2.5 bg-[#171717] border border-[#2e2e2e] rounded-xl hover:border-[#404040] active:scale-95 flex flex-col items-start justify-center cursor-pointer transition-colors"
             title={`Punkte-Details · Heute ${tcg.openedToday}/${TCG_CONFIG.maxPacksPerDay} Packs geöffnet`}
           >
             <div className="flex items-center gap-1 leading-none">
