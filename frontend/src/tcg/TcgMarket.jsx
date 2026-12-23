@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   addDoc,
   collection,
@@ -13,23 +14,20 @@ import {
   Plus,
   RefreshCw,
   Search,
-  Sparkles,
   Trash2,
   Wallet,
   X,
 } from '../ui/icons';
 import { db } from '../firebase';
-import TradingCard from './TradingCard';
+import TradingCard, { TradingCardBack } from './TradingCard';
 import { CARD_RARITY_META, getMarketPriceRange } from './tcgConfig';
 
 // ============================================================================
-// Kickbase TCG Tauschbörse (Karten verkaufen für Punkte & 1:1 Kartentausch!)
-//  - Firestore Collection `tcg_market` mit atomaren Transaktionen + Auto-Settlement:
-//    * Wenn jemand dein Inserat kauft oder direkt tauscht, werden dir Punkte bzw.
-//      die ertauschte Karte automatisch beim nächsten Öffnen gutgeschrieben!
-//    * Offene Tauschangebote können per Gegenangebot bespielt und vom Verkäufer
-//      angenommen oder abgelehnt werden (mit automatischer Karten-Rückgabe!).
-//  - Funktioniert auch lokal (localStorage-Fallback), falls Firebase nicht aktiv ist.
+// Kickbase TCG Tauschbörse (4er-Grid, anonyme Verkäufer, Preis-Bearbeitung!)
+//  - Kompaktes 4er-Grid im Markt & im Meine-Bereich für schnelles Durchschauen
+//  - Verkäufer & Bieter bleiben komplett geheim (nur Preis / Tausch-Details)
+//  - Im Meine-Bereich per Klick Preis/Modus/Wunschkarte ändern, Angebote
+//    annehmen/ablehnen oder Inserat stornieren
 // ============================================================================
 
 const LOCAL_MARKET_KEY = 'kb_tcg_market_local_v1';
@@ -60,7 +58,6 @@ export default function TcgMarket({
   isFirebaseConfigured,
   catalog,
   tcg,
-  onInspectCard,
   onNotify,
 }) {
   const uid = user?.uid || 'local-user';
@@ -81,10 +78,21 @@ export default function TcgMarket({
   const [createMode, setCreateMode] = useState('sell'); // 'sell' | 'trade'
   const [sellPrice, setSellPrice] = useState(100);
   const [wantedSearch, setWantedSearch] = useState('');
-  const [wantedCardId, setWantedCardId] = useState(null); // null = offen für Angebote
+  const [wantedCardId, setWantedCardId] = useState(null);
+
+  // Detail-Modal beim Klick auf eine Karte im Markt
+  const [inspectListing, setInspectListing] = useState(null);
+  const [inspectFlipped, setInspectFlipped] = useState(false);
+
+  // Bearbeiten-Modal beim Klick auf ein eigenes Inserat im "Meine"-Bereich
+  const [editListing, setEditListing] = useState(null);
+  const [editMode, setEditMode] = useState('sell');
+  const [editPrice, setEditPrice] = useState(100);
+  const [editWantedId, setEditWantedId] = useState(null);
+  const [editWantedSearch, setEditWantedSearch] = useState('');
 
   // Gegenangebot-Modal (für offene Tausch-Inserate)
-  const [offerTarget, setOfferTarget] = useState(null); // listing
+  const [offerTarget, setOfferTarget] = useState(null);
   const [offerSearch, setOfferSearch] = useState('');
 
   const settledIdsRef = useRef(new Set());
@@ -106,9 +114,7 @@ export default function TcgMarket({
       setListings(rows);
     } catch (err) {
       console.error('Tauschbörse konnte nicht geladen werden:', err);
-      setMarketError(
-        'Tauschbörse konnte nicht aus Firestore geladen werden (prüfe ggf. firestore.rules für tcg_market).'
-      );
+      setMarketError('Tauschbörse konnte nicht aus Firestore geladen werden.');
       setListings(readLocalListings());
     } finally {
       setLoading(false);
@@ -119,7 +125,7 @@ export default function TcgMarket({
     loadListings();
   }, [loadListings]);
 
-  // Automatisches Settlement abgeschlossener Verkäufe/Tausche + Rückgabe abgelehnter Angebote!
+  // Automatisches Settlement abgeschlossener Verkäufe/Tausche + Rückgabe abgelehnter Angebote
   useEffect(() => {
     if (!listings.length || !catalog) return;
 
@@ -129,7 +135,6 @@ export default function TcgMarket({
       const refundedCardNames = [];
 
       for (const item of listings) {
-        // 1) Verkäufer-Settlement (mein Inserat wurde gekauft oder direkt getauscht)
         if (
           item.sellerUid === uid &&
           item.status === 'completed' &&
@@ -152,7 +157,6 @@ export default function TcgMarket({
           }
         }
 
-        // 2) Käufer-Settlement für angenommene/abgelehnte Gegenangebote
         if (Array.isArray(item.offers) && item.offers.length > 0) {
           let offersChanged = false;
           const nextOffers = item.offers.map((off) => {
@@ -229,7 +233,6 @@ export default function TcgMarket({
     });
   }, [catalog, tcg.state.owned, onlyDuplicates, ownSearch]);
 
-  // Suche nach einer Wunschkarte (bevorzugt noch fehlende Karten!)
   const wantedCandidates = useMemo(() => {
     if (!catalog) return [];
     const q = wantedSearch.trim().toLowerCase();
@@ -242,7 +245,18 @@ export default function TcgMarket({
       .slice(0, 18);
   }, [catalog, wantedSearch, selectedCardId, tcg.state.owned]);
 
-  // Eigene Karten fürs Gegenangebot-Modal
+  const editWantedCandidates = useMemo(() => {
+    if (!catalog || !editListing) return [];
+    const q = editWantedSearch.trim().toLowerCase();
+    return catalog.cards
+      .filter((c) => {
+        if (c.id === editListing.cardId) return false;
+        if (!q) return !tcg.state.owned[c.id];
+        return `${c.name} ${c.teamName || ''} ${c.code}`.toLowerCase().includes(q);
+      })
+      .slice(0, 16);
+  }, [catalog, editWantedSearch, editListing, tcg.state.owned]);
+
   const offerModalCards = useMemo(() => {
     if (!catalog || !offerTarget) return [];
     const q = offerSearch.trim().toLowerCase();
@@ -254,7 +268,11 @@ export default function TcgMarket({
       if (q && !`${card.name} ${card.teamName || ''}`.toLowerCase().includes(q)) continue;
       list.push({ card, entry, extras: Math.max(0, (entry.count || 1) - 1) });
     }
-    return list.sort((a, b) => b.extras - a.extras || (CARD_RARITY_META[b.card.type]?.order || 0) - (CARD_RARITY_META[a.card.type]?.order || 0));
+    return list.sort(
+      (a, b) =>
+        b.extras - a.extras ||
+        (CARD_RARITY_META[b.card.type]?.order || 0) - (CARD_RARITY_META[a.card.type]?.order || 0)
+    );
   }, [catalog, offerTarget, tcg.state.owned, offerSearch]);
 
   const selectedCard = selectedCardId ? catalog?.cardsById?.[selectedCardId] : null;
@@ -262,6 +280,34 @@ export default function TcgMarket({
   const priceBounds = selectedCard
     ? getMarketPriceRange(selectedCard, Boolean(selectedEntry?.holo))
     : { min: 40, suggested: 100, max: 400 };
+
+  const editCard = editListing ? catalog?.cardsById?.[editListing.cardId] : null;
+  const editPriceBounds = editCard
+    ? getMarketPriceRange(editCard, Boolean(editListing?.isHolo))
+    : { min: 40, suggested: 100, max: 400 };
+
+  const openEditModal = (listing) => {
+    const card = catalog?.cardsById?.[listing.cardId];
+    const bounds = card ? getMarketPriceRange(card, Boolean(listing.isHolo)) : { min: 40, suggested: 100, max: 400 };
+    setEditListing(listing);
+    setEditMode(listing.mode || 'sell');
+    setEditPrice(
+      listing.mode === 'sell' && listing.price > 0
+        ? Math.max(bounds.min, Math.min(bounds.max, listing.price))
+        : bounds.suggested
+    );
+    setEditWantedId(listing.wantedCardId || null);
+    setEditWantedSearch('');
+  };
+
+  const openInspectModal = (listing) => {
+    if (listing.sellerUid === uid) {
+      openEditModal(listing);
+      return;
+    }
+    setInspectFlipped(false);
+    setInspectListing(listing);
+  };
 
   const handleSelectCardForCreate = (cardId) => {
     setSelectedCardId(cardId);
@@ -273,13 +319,16 @@ export default function TcgMarket({
     }
   };
 
-  // Inserat erstellen (Karte wird sofort im Escrow reserviert)
+  // Inserat erstellen
   const handleCreateListing = async () => {
     if (!selectedCard || !selectedEntry) return;
     setBusyId('create');
     setMarketError(null);
     try {
-      const clampedPrice = Math.max(priceBounds.min, Math.min(priceBounds.max, Math.round(Number(sellPrice) || priceBounds.suggested)));
+      const clampedPrice = Math.max(
+        priceBounds.min,
+        Math.min(priceBounds.max, Math.round(Number(sellPrice) || priceBounds.suggested))
+      );
       const payload = {
         sellerUid: uid,
         sellerName: myName,
@@ -296,7 +345,6 @@ export default function TcgMarket({
         createdAt: new Date().toISOString(),
       };
 
-      // Karte zuerst lokal/Firestore aus Bestand reservieren
       const ok = tcg.adjustForMarket({ removeCardId: selectedCard.id });
       if (!ok) {
         setMarketError('Karte nicht mehr im Bestand.');
@@ -321,11 +369,60 @@ export default function TcgMarket({
       );
       await loadListings();
     } catch (err) {
-      // Rollback bei Fehler
       tcg.adjustForMarket({
         addCard: { cardId: selectedCard.id, isHolo: Boolean(selectedEntry.holo) },
       });
       setMarketError(err?.message || 'Inserat konnte nicht erstellt werden.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  // Eigenes Inserat bearbeiten (Preis, Modus, Wunschkarte aktualisieren!)
+  const handleUpdateListing = async () => {
+    if (!editListing || !editCard) return;
+    setBusyId(editListing.id);
+    setMarketError(null);
+    try {
+      const clampedPrice = Math.max(
+        editPriceBounds.min,
+        Math.min(editPriceBounds.max, Math.round(Number(editPrice) || editPriceBounds.suggested))
+      );
+      const updates = {
+        mode: editMode,
+        price: editMode === 'sell' ? clampedPrice : 0,
+        wantedCardId: editMode === 'trade' ? editWantedId || null : null,
+        updatedAt: new Date().toISOString(),
+      };
+
+      if (useRemote) {
+        await runTransaction(db, async (tx) => {
+          const ref = doc(db, 'tcg_market', editListing.id);
+          const snap = await tx.get(ref);
+          if (!snap.exists() || snap.data().status !== 'open') {
+            throw new Error('Inserat wurde inzwischen bereits verkauft oder getauscht.');
+          }
+          if (snap.data().sellerUid !== uid) {
+            throw new Error('Nur eigene Inserate können bearbeitet werden.');
+          }
+          tx.update(ref, updates);
+        });
+      } else {
+        const rows = readLocalListings().map((r) =>
+          r.id === editListing.id ? { ...r, ...updates } : r
+        );
+        writeLocalListings(rows);
+      }
+
+      setEditListing(null);
+      onNotify?.(
+        editMode === 'sell'
+          ? `Preis auf ${clampedPrice.toLocaleString('de-DE')} Pkt aktualisiert!`
+          : 'Tausch-Inserat aktualisiert!'
+      );
+      await loadListings();
+    } catch (err) {
+      setMarketError(err?.message || 'Änderungen konnten nicht gespeichert werden.');
     } finally {
       setBusyId(null);
     }
@@ -369,6 +466,7 @@ export default function TcgMarket({
         addCard: { cardId: listing.cardId, isHolo: Boolean(listing.isHolo) },
         spendPoints: listing.price,
       });
+      setInspectListing(null);
       const card = catalog.cardsById[listing.cardId];
       onNotify?.(`${card?.shortName || 'Karte'} für ${listing.price} Pkt gekauft!`);
       await loadListings();
@@ -379,7 +477,7 @@ export default function TcgMarket({
     }
   };
 
-  // Direkter 1:1-Tausch gegen gesuchte Wunschkarte
+  // Direkter 1:1-Tausch
   const handleDirectTrade = async (listing) => {
     if (!listing.wantedCardId) return;
     const myEntry = tcg.state.owned[listing.wantedCardId];
@@ -427,6 +525,7 @@ export default function TcgMarket({
         removeCardId: listing.wantedCardId,
         addCard: { cardId: listing.cardId, isHolo: Boolean(listing.isHolo) },
       });
+      setInspectListing(null);
       const gotCard = catalog.cardsById[listing.cardId];
       onNotify?.(`Getauscht! ${gotCard?.shortName || 'Karte'} ist jetzt in deinem Heft.`);
       await loadListings();
@@ -437,7 +536,7 @@ export default function TcgMarket({
     }
   };
 
-  // Gegenangebot auf offenes Tausch-Inserat senden (Karte wird im Escrow hinterlegt)
+  // Gegenangebot senden
   const handleSendOffer = async (listing, offeredCardId) => {
     const myEntry = tcg.state.owned[offeredCardId];
     if (!myEntry) return;
@@ -476,8 +575,9 @@ export default function TcgMarket({
       }
 
       setOfferTarget(null);
+      setInspectListing(null);
       setOfferSearch('');
-      onNotify?.('Tauschangebot gesendet! Sobald der Verkäufer annimmt, erfolgt der Tausch.');
+      onNotify?.('Tauschangebot gesendet! Sobald angenommen wird, erfolgt der Tausch.');
       await loadListings();
     } catch (err) {
       tcg.adjustForMarket({ addCard: { cardId: offeredCardId, isHolo: Boolean(myEntry.holo) } });
@@ -487,7 +587,7 @@ export default function TcgMarket({
     }
   };
 
-  // Verkäufer nimmt ein Gegenangebot an
+  // Gegenangebot annehmen
   const handleAcceptOffer = async (listing, offer) => {
     setBusyId(listing.id);
     setMarketError(null);
@@ -535,6 +635,7 @@ export default function TcgMarket({
       tcg.adjustForMarket({
         addCard: { cardId: offer.offeredCardId, isHolo: Boolean(offer.offeredHolo) },
       });
+      setEditListing(null);
       const got = catalog.cardsById[offer.offeredCardId];
       onNotify?.(`Tausch angenommen! ${got?.shortName || 'Karte'} ist jetzt in deinem Heft.`);
       await loadListings();
@@ -545,7 +646,45 @@ export default function TcgMarket({
     }
   };
 
-  // Eigenes Inserat zurückziehen (Karte kommt sofort zurück!)
+  // Gegenangebot ablehnen (Bieter erhält Karte automatisch zurück!)
+  const handleRejectOffer = async (listing, offerId) => {
+    setBusyId(listing.id);
+    setMarketError(null);
+    try {
+      let nextOffers = [];
+      if (useRemote) {
+        await runTransaction(db, async (tx) => {
+          const ref = doc(db, 'tcg_market', listing.id);
+          const snap = await tx.get(ref);
+          if (!snap.exists() || snap.data().status !== 'open') {
+            throw new Error('Inserat ist nicht mehr offen.');
+          }
+          nextOffers = (snap.data().offers || []).map((o) =>
+            o.id === offerId ? { ...o, status: 'rejected' } : o
+          );
+          tx.update(ref, { offers: nextOffers });
+        });
+      } else {
+        const rows = readLocalListings().map((r) => {
+          if (r.id !== listing.id) return r;
+          nextOffers = (r.offers || []).map((o) =>
+            o.id === offerId ? { ...o, status: 'rejected' } : o
+          );
+          return { ...r, offers: nextOffers };
+        });
+        writeLocalListings(rows);
+      }
+      setEditListing((prev) => (prev && prev.id === listing.id ? { ...prev, offers: nextOffers } : prev));
+      onNotify?.('Tauschangebot abgelehnt.');
+      await loadListings();
+    } catch (err) {
+      setMarketError(err?.message || 'Angebot konnte nicht abgelehnt werden.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  // Eigenes Inserat zurückziehen
   const handleCancelListing = async (listing) => {
     setBusyId(listing.id);
     setMarketError(null);
@@ -569,6 +708,8 @@ export default function TcgMarket({
       tcg.adjustForMarket({
         addCard: { cardId: listing.cardId, isHolo: Boolean(listing.isHolo) },
       });
+      setEditListing(null);
+      setInspectListing(null);
       onNotify?.('Inserat zurückgezogen – deine Karte ist wieder im Heft.');
       await loadListings();
     } catch (err) {
@@ -607,6 +748,467 @@ export default function TcgMarket({
     (sum, item) => sum + (item.offers || []).filter((o) => o.status === 'pending').length,
     0
   );
+
+  // Detail-Modal fürs Kaufen / Tauschen (ohne Verkäufernamen!)
+  const inspectModal =
+    inspectListing && catalog.cardsById[inspectListing.cardId]
+      ? (() => {
+          const card = catalog.cardsById[inspectListing.cardId];
+          const wantedCard = inspectListing.wantedCardId
+            ? catalog.cardsById[inspectListing.wantedCardId]
+            : null;
+          const canDirectTrade = Boolean(wantedCard && tcg.state.owned[wantedCard.id]);
+          const canAfford = tcg.balance >= inspectListing.price;
+          const isBusy = busyId === inspectListing.id;
+          const isMissing = !tcg.state.owned[card.id];
+
+          const content = (
+            <div
+              className="theme-dark-locked fixed inset-0 z-[115] bg-black/85 flex items-center justify-center p-4"
+              onClick={() => setInspectListing(null)}
+              role="dialog"
+              aria-modal="true"
+            >
+              <div
+                className="w-full max-w-sm flex flex-col items-center gap-3.5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="w-full flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.18em]">
+                      <span style={{ color: inspectListing.mode === 'sell' ? '#f4c542' : '#38bdf8' }}>
+                        {inspectListing.mode === 'sell' ? 'Verkauf' : 'Tausch'}
+                      </span>
+                      <span className="text-white/35">·</span>
+                      <span className="text-[#8b92a5]">{CARD_RARITY_META[card.type]?.label}</span>
+                      {inspectListing.isHolo && <span className="text-purple-300">· HOLO</span>}
+                      {isMissing && <span className="text-emerald-400">· FEHLT DIR</span>}
+                    </div>
+                    <div className="text-lg font-black text-white leading-tight truncate">{card.name}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setInspectListing(null)}
+                    aria-label="Schließen"
+                    className="oct-sm w-9 h-9 bg-white/10 border border-white/15 text-white flex items-center justify-center hover:bg-white/20 cursor-pointer shrink-0"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                {/* Große wendbare Karte */}
+                <div
+                  onClick={() => setInspectFlipped((f) => !f)}
+                  className="w-[238px] sm:w-[260px] cursor-pointer"
+                  style={{ perspective: '1200px' }}
+                >
+                  <div
+                    className="relative w-full aspect-[5/7] will-change-transform"
+                    style={{
+                      transform: `rotateY(${inspectFlipped ? 180 : 0}deg)`,
+                      transition: 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      transformStyle: 'preserve-3d',
+                    }}
+                  >
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        transform: 'rotateY(0deg) translateZ(1px)',
+                        backfaceVisibility: 'hidden',
+                        WebkitBackfaceVisibility: 'hidden',
+                      }}
+                    >
+                      <TradingCard card={card} holo={Boolean(inspectListing.isHolo)} in3dFlip />
+                    </div>
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        transform: 'rotateY(180deg) translateZ(1px)',
+                        backfaceVisibility: 'hidden',
+                        WebkitBackfaceVisibility: 'hidden',
+                      }}
+                    >
+                      <TradingCardBack in3dFlip />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Preis / Tausch-Box (komplett ohne Verkäufernamen) */}
+                <div className="w-full oct-md bg-[#11131b] border border-white/10 p-3.5 space-y-3">
+                  {inspectListing.mode === 'sell' ? (
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#8b92a5]">
+                        Preis
+                      </span>
+                      <span className="text-lg font-black text-[#f4c542] tabular-nums inline-flex items-center gap-1.5">
+                        <Wallet size={15} />
+                        {inspectListing.price.toLocaleString('de-DE')} Pkt
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      <div className="text-[10px] font-black uppercase tracking-wider text-sky-400">
+                        Tausch-Bedingung
+                      </div>
+                      <div className="text-xs font-bold text-white">
+                        {wantedCard
+                          ? `Gesucht: ${wantedCard.name}${wantedCard.teamName ? ` (${wantedCard.teamName})` : ''}`
+                          : 'Offen für Tauschangebote'}
+                      </div>
+                    </div>
+                  )}
+
+                  {inspectListing.mode === 'sell' ? (
+                    <button
+                      type="button"
+                      disabled={isBusy || !canAfford}
+                      onClick={() => handleBuyListing(inspectListing)}
+                      className="oct-md oct-bd-none w-full py-3 bg-[#ff5c3e] hover:bg-[#ff4b2b] disabled:opacity-35 text-white text-xs font-black uppercase tracking-widest cursor-pointer active:scale-[0.98]"
+                    >
+                      {canAfford
+                        ? `Für ${inspectListing.price.toLocaleString('de-DE')} Pkt kaufen`
+                        : `Zu wenig Punkte (dir fehlen ${(inspectListing.price - tcg.balance).toLocaleString('de-DE')} Pkt)`}
+                    </button>
+                  ) : wantedCard ? (
+                    <button
+                      type="button"
+                      disabled={isBusy || !canDirectTrade}
+                      onClick={() => handleDirectTrade(inspectListing)}
+                      className="oct-md oct-bd-none w-full py-3 bg-sky-500 hover:bg-sky-400 disabled:opacity-35 text-[#07080d] text-xs font-black uppercase tracking-widest inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <ArrowLeftRight size={14} />
+                      <span>{canDirectTrade ? 'Sofort 1:1 tauschen' : 'Gesuchte Karte fehlt dir'}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => {
+                        setOfferTarget(inspectListing);
+                        setOfferSearch('');
+                      }}
+                      className="oct-md oct-bd-none w-full py-3 bg-sky-500 hover:bg-sky-400 text-[#07080d] text-xs font-black uppercase tracking-widest inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <ArrowLeftRight size={14} />
+                      <span>Tauschangebot senden</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+          return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
+        })()
+      : null;
+
+  // Bearbeiten-Modal für eigene Inserate im "Meine"-Bereich (Preis/Modus ändern, Angebote, Storno!)
+  const editModal =
+    editListing && editCard
+      ? (() => {
+          const pendingOffers = (editListing.offers || []).filter((o) => o.status === 'pending');
+          const isBusy = busyId === editListing.id;
+          const content = (
+            <div
+              className="theme-dark-locked fixed inset-0 z-[115] bg-black/85 flex items-center justify-center p-4 overflow-y-auto"
+              onClick={() => setEditListing(null)}
+              role="dialog"
+              aria-modal="true"
+            >
+              <div
+                className="oct-box bg-[#0e1017] w-full max-w-sm p-4 space-y-3.5 my-auto"
+                style={{ '--oct-bd': 'rgba(255,92,62,0.45)' }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#ff5c3e]">
+                      Inserat bearbeiten
+                    </div>
+                    <div className="text-base font-black text-white truncate">{editCard.name}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEditListing(null)}
+                    aria-label="Schließen"
+                    className="oct-sm w-8 h-8 bg-white/10 text-white/80 hover:text-white flex items-center justify-center cursor-pointer shrink-0"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+
+                {/* Kompakte Karten-Vorschau */}
+                <div className="flex items-center gap-3 bg-[#07080d] oct-sm p-2.5 border border-white/8">
+                  <div className="w-[56px] shrink-0">
+                    <TradingCard card={editCard} holo={Boolean(editListing.isHolo)} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-black text-white truncate">{editCard.name}</div>
+                    <div className="text-[10.5px] text-[#8b92a5]">
+                      {CARD_RARITY_META[editCard.type]?.label}
+                      {editListing.isHolo ? ' · Holo' : ''}
+                    </div>
+                    <div className="text-[10px] font-bold text-[#f4c542] mt-1">
+                      Aktuell:{' '}
+                      {editListing.mode === 'sell'
+                        ? `${editListing.price.toLocaleString('de-DE')} Pkt`
+                        : 'Tausch'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Modus wechseln */}
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setEditMode('sell')}
+                    className={`oct-sm py-2 text-[10.5px] font-black uppercase tracking-wider border cursor-pointer ${
+                      editMode === 'sell'
+                        ? 'bg-[#f4c542] border-[#f4c542] text-[#07080d]'
+                        : 'bg-[#171717] border-[#2e2e2e] text-[#8b92a5]'
+                    }`}
+                  >
+                    Verkaufen (Pkt)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditMode('trade')}
+                    className={`oct-sm py-2 text-[10.5px] font-black uppercase tracking-wider border cursor-pointer ${
+                      editMode === 'trade'
+                        ? 'bg-sky-400 border-sky-400 text-[#07080d]'
+                        : 'bg-[#171717] border-[#2e2e2e] text-[#8b92a5]'
+                    }`}
+                  >
+                    Tauschen (1:1)
+                  </button>
+                </div>
+
+                {editMode === 'sell' ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs text-[#8b92a5] font-semibold">Neuer Preis</span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setEditPrice((p) => Math.max(editPriceBounds.min, p - 10))}
+                          className="oct-sm w-7 h-7 bg-[#171717] border border-[#2e2e2e] text-white font-black text-xs cursor-pointer"
+                        >
+                          −
+                        </button>
+                        <span className="min-w-[72px] text-center text-sm font-black text-[#f4c542] tabular-nums">
+                          {editPrice.toLocaleString('de-DE')} Pkt
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setEditPrice((p) => Math.min(editPriceBounds.max, p + 10))}
+                          className="oct-sm w-7 h-7 bg-[#171717] border border-[#2e2e2e] text-white font-black text-xs cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                    <input
+                      type="range"
+                      min={editPriceBounds.min}
+                      max={editPriceBounds.max}
+                      step={10}
+                      value={editPrice}
+                      onChange={(e) => setEditPrice(Number(e.target.value))}
+                      className="w-full accent-[#ff5c3e]"
+                    />
+                    <div className="flex items-center justify-between text-[10px] text-[#788092] tabular-nums">
+                      <span>Min: {editPriceBounds.min}</span>
+                      <span>Richtwert: {editPriceBounds.suggested}</span>
+                      <span>Max: {editPriceBounds.max}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-[#8b92a5] font-semibold">Wunschkarte</span>
+                      {editWantedId && (
+                        <button
+                          type="button"
+                          onClick={() => setEditWantedId(null)}
+                          className="text-[10px] font-bold text-[#ff5c3e] cursor-pointer"
+                        >
+                          Offen lassen
+                        </button>
+                      )}
+                    </div>
+                    {editWantedId && catalog.cardsById[editWantedId] ? (
+                      <div className="oct-sm bg-sky-500/12 border border-sky-400/40 px-3 py-2 flex items-center justify-between text-xs">
+                        <span className="font-bold text-sky-200 truncate">
+                          Gesucht: {catalog.cardsById[editWantedId].name}
+                        </span>
+                        <Check size={14} className="text-sky-300 shrink-0" />
+                      </div>
+                    ) : (
+                      <>
+                        <input
+                          type="text"
+                          value={editWantedSearch}
+                          onChange={(e) => setEditWantedSearch(e.target.value)}
+                          placeholder="Karte suchen oder leer lassen…"
+                          className="oct-sm w-full px-3 py-2 bg-[#07080d] border border-white/10 text-xs text-white placeholder-[#626978]"
+                        />
+                        <div className="max-h-28 overflow-y-auto space-y-1">
+                          {editWantedCandidates.map((c) => (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onClick={() => setEditWantedId(c.id)}
+                              className="w-full oct-sm px-2.5 py-1.5 bg-[#07080d] hover:bg-white/10 text-left flex items-center justify-between gap-2 text-[11px] cursor-pointer"
+                            >
+                              <span className="font-bold text-gray-200 truncate">
+                                {c.code} · {c.name}
+                              </span>
+                              <span className="text-[9.5px] text-[#8b92a5] shrink-0">
+                                {c.teamName || CARD_RARITY_META[c.type]?.short}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {/* Eingehende Tauschangebote (Bieter anonym!) */}
+                {pendingOffers.length > 0 && (
+                  <div className="space-y-1.5 pt-2 border-t border-white/10">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-sky-300">
+                      Eingehende Tauschangebote ({pendingOffers.length})
+                    </div>
+                    <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                      {pendingOffers.map((off) => {
+                        const offCard = catalog.cardsById[off.offeredCardId];
+                        if (!offCard) return null;
+                        return (
+                          <div
+                            key={off.id}
+                            className="oct-sm bg-[#07080d] p-2 flex items-center gap-2"
+                          >
+                            <div className="w-8 shrink-0">
+                              <TradingCard card={offCard} holo={Boolean(off.offeredHolo)} />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs font-bold text-white truncate">
+                                {offCard.name}
+                              </div>
+                              <div className="text-[9.5px] text-[#8b92a5] truncate">
+                                {offCard.teamName || CARD_RARITY_META[offCard.type]?.label}
+                                {off.offeredHolo ? ' · Holo' : ''}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleAcceptOffer(editListing, off)}
+                              className="oct-sm oct-bd-none px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-[#07080d] text-[9.5px] font-black uppercase tracking-wider cursor-pointer shrink-0"
+                            >
+                              Tausch
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleRejectOffer(editListing, off.id)}
+                              aria-label="Ablehnen"
+                              className="oct-sm w-7 h-7 bg-white/8 hover:bg-red-500/25 text-white/70 hover:text-red-300 flex items-center justify-center cursor-pointer shrink-0"
+                            >
+                              <X size={12} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Speichern + Zurückziehen */}
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={handleUpdateListing}
+                    className="oct-md oct-bd-none flex-1 py-2.5 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[11px] font-black uppercase tracking-widest cursor-pointer"
+                  >
+                    Speichern
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => handleCancelListing(editListing)}
+                    className="oct-md px-3 py-2.5 bg-white/8 hover:bg-red-500/20 border border-white/10 text-gray-200 hover:text-red-300 text-[10.5px] font-black uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer shrink-0"
+                  >
+                    <Trash2 size={12} />
+                    <span>Storno</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+          return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
+        })()
+      : null;
+
+  // Gegenangebot-Modal (ebenfalls Portal)
+  const offerModal = offerTarget
+    ? (() => {
+        const content = (
+          <div
+            className="theme-dark-locked fixed inset-0 z-[120] bg-black/85 flex items-center justify-center p-4"
+            onClick={() => setOfferTarget(null)}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div
+              className="oct-box bg-[#0e1017] w-full max-w-sm p-4 space-y-3"
+              style={{ '--oct-bd': 'rgba(56,189,248,0.45)' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-[10px] font-black uppercase tracking-widest text-sky-400">
+                    Tauschangebot senden
+                  </div>
+                  <div className="text-sm font-black text-white">
+                    Für {catalog.cardsById[offerTarget.cardId]?.name}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOfferTarget(null)}
+                  className="w-8 h-8 flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <input
+                type="text"
+                value={offerSearch}
+                onChange={(e) => setOfferSearch(e.target.value)}
+                placeholder="Welche deiner Karten bietest du an?"
+                className="oct-sm w-full px-3 py-2 bg-[#07080d] border border-white/12 text-xs text-white placeholder-[#626978]"
+              />
+
+              <div className="grid grid-cols-4 gap-1.5 max-h-[280px] overflow-y-auto">
+                {offerModalCards.slice(0, 32).map(({ card, entry }) => (
+                  <TradingCard
+                    key={card.id}
+                    card={card}
+                    holo={entry.holo}
+                    count={entry.count}
+                    onClick={() => handleSendOffer(offerTarget, card.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+        return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
+      })()
+    : null;
 
   return (
     <div className="space-y-3">
@@ -663,7 +1265,7 @@ export default function TcgMarket({
       )}
 
       {/* ================================================================ */}
-      {/* SUB-TAB 1: MARKT (Kaufen & Tauschen)                             */}
+      {/* SUB-TAB 1: MARKT (Kompaktes 4er-Grid, nur Preis / Tausch!)       */}
       {/* ================================================================ */}
       {subTab === 'browse' && (
         <div className="space-y-2.5">
@@ -710,134 +1312,61 @@ export default function TcgMarket({
               </button>
             </div>
           ) : (
-            <div className="space-y-2.5">
-              {openMarketListings.map((listing) => {
-                const card = catalog.cardsById[listing.cardId];
-                if (!card) return null;
-                const isMine = listing.sellerUid === uid;
-                const isMissing = !tcg.state.owned[card.id];
-                const wantedCard = listing.wantedCardId ? catalog.cardsById[listing.wantedCardId] : null;
-                const canDirectTrade = Boolean(wantedCard && tcg.state.owned[wantedCard.id]);
-                const canAfford = tcg.balance >= listing.price;
-                const isBusy = busyId === listing.id;
+            <div className="card-surface oct-box rounded-2xl p-2.5 sm:p-3">
+              <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+                {openMarketListings.map((listing) => {
+                  const card = catalog.cardsById[listing.cardId];
+                  if (!card) return null;
+                  const isMine = listing.sellerUid === uid;
+                  const isMissing = !isMine && !tcg.state.owned[card.id];
 
-                return (
-                  <div
-                    key={listing.id}
-                    className="card-surface oct-box rounded-2xl p-3 flex items-center gap-3"
-                  >
-                    {/* Miniatur-Karte (antippbar für 3D-Inspektion) */}
-                    <div className="w-[74px] shrink-0">
-                      <TradingCard
-                        card={card}
-                        holo={Boolean(listing.isHolo)}
-                        onClick={() =>
-                          onInspectCard?.({
-                            card,
-                            entry: { pasted: true, holo: Boolean(listing.isHolo), count: 1 },
-                          })
-                        }
-                      />
-                    </div>
-
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span
-                          className="text-[8.5px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-sm"
-                          style={{
-                            backgroundColor: listing.mode === 'sell' ? 'rgba(244,197,66,0.18)' : 'rgba(56,189,248,0.18)',
-                            color: listing.mode === 'sell' ? '#f4c542' : '#38bdf8',
-                          }}
-                        >
-                          {listing.mode === 'sell' ? 'Verkauf' : 'Tausch'}
-                        </span>
+                  return (
+                    <button
+                      key={listing.id}
+                      type="button"
+                      onClick={() => openInspectModal(listing)}
+                      className="group relative flex flex-col gap-1 text-left cursor-pointer active:scale-[0.97] transition-transform"
+                    >
+                      <div className="relative w-full">
+                        <TradingCard card={card} holo={Boolean(listing.isHolo)} />
                         {isMissing && (
-                          <span className="text-[8.5px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-sm bg-emerald-500/20 text-emerald-300">
-                            Fehlt dir!
-                          </span>
+                          <span
+                            title="Fehlt dir noch im Heft"
+                            className="absolute top-1 left-1 z-30 w-2 h-2 rounded-full bg-emerald-400 shadow ring-1 ring-black/60"
+                          />
                         )}
-                        {listing.isHolo && (
-                          <span className="text-[8.5px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-sm bg-purple-500/20 text-purple-300">
-                            Holo
+                        {isMine && (
+                          <span className="absolute top-1 right-1 z-30 px-1 py-0.5 rounded-sm bg-[#ff5c3e] text-white text-[7px] font-black uppercase leading-none shadow">
+                            Du
                           </span>
                         )}
                       </div>
 
-                      <div className="text-sm font-black text-white truncate leading-tight">
-                        {card.name}
+                      {/* Kompakter Preis- / Tausch-Balken direkt unter der Karte (kein Verkäufer!) */}
+                      <div
+                        className="oct-sm w-full py-1 px-1 text-center text-[9.5px] sm:text-[10.5px] font-black tabular-nums leading-none truncate"
+                        style={
+                          listing.mode === 'sell'
+                            ? {
+                                backgroundColor: 'rgba(244, 197, 66, 0.14)',
+                                color: '#f4c542',
+                                '--oct-bd': 'rgba(244, 197, 66, 0.34)',
+                              }
+                            : {
+                                backgroundColor: 'rgba(56, 189, 248, 0.14)',
+                                color: '#38bdf8',
+                                '--oct-bd': 'rgba(56, 189, 248, 0.34)',
+                              }
+                        }
+                      >
+                        {listing.mode === 'sell'
+                          ? `${listing.price.toLocaleString('de-DE')} Pkt`
+                          : 'Tausch'}
                       </div>
-                      <div className="text-[10.5px] text-[#8b92a5] truncate">
-                        von <strong className="text-gray-200">{listing.sellerName}</strong> ·{' '}
-                        {card.teamName || CARD_RARITY_META[card.type]?.label}
-                      </div>
-
-                      {listing.mode === 'trade' && (
-                        <div className="text-[10.5px] text-sky-300 font-bold truncate">
-                          {wantedCard
-                            ? `Sucht: ${wantedCard.name}`
-                            : 'Offen für Tauschangebote'}
-                        </div>
-                      )}
-
-                      <div className="pt-1 flex items-center justify-between gap-2">
-                        {listing.mode === 'sell' ? (
-                          <span className="text-sm font-black text-[#f4c542] tabular-nums inline-flex items-center gap-1">
-                            <Wallet size={12} />
-                            {listing.price.toLocaleString('de-DE')} Pkt
-                          </span>
-                        ) : (
-                          <span className="text-[10px] font-bold text-[#8b92a5]">
-                            {(listing.offers || []).filter((o) => o.status === 'pending').length} Angebote
-                          </span>
-                        )}
-
-                        {isMine ? (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => handleCancelListing(listing)}
-                            className="oct-sm px-3 py-1.5 bg-white/8 hover:bg-white/15 text-[10px] font-black uppercase tracking-wider text-gray-200 cursor-pointer"
-                          >
-                            Zurückziehen
-                          </button>
-                        ) : listing.mode === 'sell' ? (
-                          <button
-                            type="button"
-                            disabled={isBusy || !canAfford}
-                            onClick={() => handleBuyListing(listing)}
-                            className="oct-sm oct-bd-none px-3.5 py-1.5 bg-[#ff5c3e] hover:bg-[#ff4b2b] disabled:opacity-35 text-white text-[10px] font-black uppercase tracking-widest cursor-pointer"
-                          >
-                            {canAfford ? 'Kaufen' : 'Zu wenig Pkt'}
-                          </button>
-                        ) : wantedCard ? (
-                          <button
-                            type="button"
-                            disabled={isBusy || !canDirectTrade}
-                            onClick={() => handleDirectTrade(listing)}
-                            className="oct-sm oct-bd-none px-3 py-1.5 bg-sky-500 hover:bg-sky-400 disabled:opacity-35 text-[#07080d] text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            <ArrowLeftRight size={11} />
-                            <span>{canDirectTrade ? 'Sofort tauschen' : 'Karte fehlt dir'}</span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => {
-                              setOfferTarget(listing);
-                              setOfferSearch('');
-                            }}
-                            className="oct-sm oct-bd-none px-3 py-1.5 bg-sky-500 hover:bg-sky-400 text-[#07080d] text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            <ArrowLeftRight size={11} />
-                            <span>Anbieten</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
@@ -896,8 +1425,8 @@ export default function TcgMarket({
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[340px] overflow-y-auto pr-0.5">
-                  {myOfferableCards.slice(0, 36).map(({ card, entry }) => (
+                <div className="grid grid-cols-4 gap-1.5 sm:gap-2 max-h-[340px] overflow-y-auto pr-0.5">
+                  {myOfferableCards.slice(0, 40).map(({ card, entry }) => (
                     <TradingCard
                       key={card.id}
                       card={card}
@@ -942,7 +1471,6 @@ export default function TcgMarket({
                 </div>
               </div>
 
-              {/* Modus-Wahl */}
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
@@ -1062,7 +1590,7 @@ export default function TcgMarket({
       )}
 
       {/* ================================================================ */}
-      {/* SUB-TAB 3: MEINE INSERATE, EINGEHENDE ANGEBOTE & HISTORIE        */}
+      {/* SUB-TAB 3: MEINE INSERATE (4er-Grid, per Klick Preis ändern!)    */}
       {/* ================================================================ */}
       {subTab === 'mine' && (
         <div className="space-y-3">
@@ -1071,69 +1599,57 @@ export default function TcgMarket({
               Du hast aktuell keine aktiven Inserate auf der Börse.
             </div>
           ) : (
-            myActiveListings.map((listing) => {
-              const card = catalog.cardsById[listing.cardId];
-              if (!card) return null;
-              const pendingOffers = (listing.offers || []).filter((o) => o.status === 'pending');
-              return (
-                <div key={listing.id} className="card-surface oct-box rounded-2xl p-3.5 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="text-sm font-black text-white truncate">{card.name}</div>
-                      <div className="text-[11px] text-[#8b92a5]">
-                        {listing.mode === 'sell'
-                          ? `Verkauf · ${listing.price.toLocaleString('de-DE')} Pkt`
-                          : listing.wantedCardId
-                            ? `Sucht: ${catalog.cardsById[listing.wantedCardId]?.name || 'Karte'}`
-                            : 'Offen für Tauschangebote'}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={busyId === listing.id}
-                      onClick={() => handleCancelListing(listing)}
-                      className="oct-sm px-2.5 py-1.5 bg-white/8 hover:bg-red-500/20 text-[10px] font-black text-gray-200 hover:text-red-300 inline-flex items-center gap-1 cursor-pointer shrink-0"
-                    >
-                      <Trash2 size={11} />
-                      <span>Storno</span>
-                    </button>
-                  </div>
+            <div className="card-surface oct-box rounded-2xl p-2.5 sm:p-3 space-y-2.5">
+              <div className="flex items-center justify-between px-0.5 text-[10px] font-bold text-[#8b92a5]">
+                <span>Tippe auf eine Karte, um Preis oder Angebote zu bearbeiten</span>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+                {myActiveListings.map((listing) => {
+                  const card = catalog.cardsById[listing.cardId];
+                  if (!card) return null;
+                  const pendingCount = (listing.offers || []).filter((o) => o.status === 'pending').length;
 
-                  {pendingOffers.length > 0 && (
-                    <div className="space-y-1.5 pt-2 border-t border-white/8">
-                      <div className="text-[10px] font-black uppercase tracking-wider text-sky-300">
-                        Eingehende Tauschangebote ({pendingOffers.length})
+                  return (
+                    <button
+                      key={listing.id}
+                      type="button"
+                      onClick={() => openEditModal(listing)}
+                      className="group relative flex flex-col gap-1 text-left cursor-pointer active:scale-[0.97] transition-transform"
+                    >
+                      <div className="relative w-full">
+                        <TradingCard card={card} holo={Boolean(listing.isHolo)} />
+                        {pendingCount > 0 && (
+                          <span className="absolute top-1 right-1 z-30 px-1.5 py-0.5 rounded-sm bg-sky-400 text-[#07080d] text-[7.5px] font-black uppercase leading-none shadow">
+                            {pendingCount} Ang.
+                          </span>
+                        )}
                       </div>
-                      {pendingOffers.map((off) => {
-                        const offCard = catalog.cardsById[off.offeredCardId];
-                        if (!offCard) return null;
-                        return (
-                          <div
-                            key={off.id}
-                            className="oct-sm bg-[#0a0a0d] p-2 flex items-center justify-between gap-2"
-                          >
-                            <div className="min-w-0">
-                              <div className="text-xs font-bold text-white truncate">
-                                {offCard.name} {off.offeredHolo ? '· Holo' : ''}
-                              </div>
-                              <div className="text-[10px] text-[#8b92a5]">von {off.buyerName}</div>
-                            </div>
-                            <button
-                              type="button"
-                              disabled={busyId === listing.id}
-                              onClick={() => handleAcceptOffer(listing, off)}
-                              className="oct-sm oct-bd-none px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-[#07080d] text-[10px] font-black uppercase tracking-wider cursor-pointer shrink-0"
-                            >
-                              Annehmen
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })
+
+                      <div
+                        className="oct-sm w-full py-1 px-1 text-center text-[9.5px] sm:text-[10.5px] font-black tabular-nums leading-none truncate"
+                        style={
+                          listing.mode === 'sell'
+                            ? {
+                                backgroundColor: 'rgba(244, 197, 66, 0.14)',
+                                color: '#f4c542',
+                                '--oct-bd': 'rgba(244, 197, 66, 0.34)',
+                              }
+                            : {
+                                backgroundColor: 'rgba(56, 189, 248, 0.14)',
+                                color: '#38bdf8',
+                                '--oct-bd': 'rgba(56, 189, 248, 0.34)',
+                              }
+                        }
+                      >
+                        {listing.mode === 'sell'
+                          ? `${listing.price.toLocaleString('de-DE')} Pkt`
+                          : 'Tausch'}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
           {myRecentCompleted.length > 0 && (
@@ -1165,57 +1681,9 @@ export default function TcgMarket({
         </div>
       )}
 
-      {/* Gegenangebot-Auswahl-Modal */}
-      {offerTarget && (
-        <div
-          className="fixed inset-0 z-[115] bg-black/80 flex items-center justify-center p-4"
-          onClick={() => setOfferTarget(null)}
-        >
-          <div
-            className="oct-box bg-[#0e1017] w-full max-w-sm p-4 space-y-3"
-            style={{ '--oct-bd': 'rgba(56,189,248,0.45)' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-[10px] font-black uppercase tracking-widest text-sky-400">
-                  Tauschangebot senden
-                </div>
-                <div className="text-sm font-black text-white">
-                  Für {catalog.cardsById[offerTarget.cardId]?.name}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOfferTarget(null)}
-                className="w-8 h-8 flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <input
-              type="text"
-              value={offerSearch}
-              onChange={(e) => setOfferSearch(e.target.value)}
-              placeholder="Welche deiner Karten bietest du an?"
-              className="oct-sm w-full px-3 py-2 bg-[#07080d] border border-white/12 text-xs text-white placeholder-[#626978]"
-            />
-
-            <div className="grid grid-cols-3 gap-2 max-h-[280px] overflow-y-auto">
-              {offerModalCards.slice(0, 24).map(({ card, entry }) => (
-                <TradingCard
-                  key={card.id}
-                  card={card}
-                  holo={entry.holo}
-                  count={entry.count}
-                  onClick={() => handleSendOffer(offerTarget, card.id)}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {inspectModal}
+      {editModal}
+      {offerModal}
     </div>
   );
 }

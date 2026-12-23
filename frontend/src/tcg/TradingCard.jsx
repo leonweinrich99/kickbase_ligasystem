@@ -194,83 +194,274 @@ const StarChromeLayer = ({ accent }) => {
   );
 };
 
-// Individuelles Vereins-DNA-Muster für Wappen-Karten (Rauten, Streifen, Brustring, Strahlen...)
+// Individuelles Vereins-DNA-Artwork für jede der 18 Bundesliga-Wappen-Karten
 const ClubIdentityBackdrop = ({ theme }) => {
-  const { primary, secondary, pattern } = theme;
+  const uid = useId().replace(/[:]/g, '');
+  const { primary, secondary, tertiary = '#f8fafc', pattern } = theme;
+
   return (
     <svg viewBox="0 0 260 364" aria-hidden="true" className="pointer-events-none absolute inset-0 w-full h-full">
-      {pattern === 'diamonds' && (
-        <g opacity="0.26">
-          <polygon points="130,10 250,120 130,230 10,120" fill={primary} opacity="0.45" />
-          <polygon points="130,36 226,124 130,212 34,124" fill={secondary} opacity="0.22" />
-          <polygon points="0,0 90,0 0,90" fill={secondary} opacity="0.35" />
-          <polygon points="260,0 170,0 260,90" fill={primary} opacity="0.5" />
-          <polygon points="0,364 115,364 0,248" fill={primary} opacity="0.42" />
-          <polygon points="260,364 145,364 260,248" fill={secondary} opacity="0.28" />
-        </g>
-      )}
-      {pattern === 'stripes' && (
-        <g opacity="0.24">
-          <polygon points="-20,0 45,0 -35,364 -100,364" fill={primary} />
-          <polygon points="75,0 135,0 55,364 -5,364" fill={secondary} opacity="0.4" />
-          <polygon points="165,0 225,0 145,364 85,364" fill={primary} />
-          <polygon points="245,0 300,0 220,364 165,364" fill={secondary} opacity="0.35" />
-        </g>
-      )}
-      {pattern === 'hoop' && (
+      <defs>
+        {/* Bayern: echte bayrische Rauten */}
+        <pattern id={`pat-bayern-${uid}`} width="38" height="38" patternUnits="userSpaceOnUse" patternTransform="rotate(26)">
+          <polygon points="19,0 38,19 19,38 0,19" fill={secondary} opacity="0.42" />
+          <polygon points="19,5 33,19 19,33 5,19" fill={tertiary} opacity="0.16" />
+        </pattern>
+        {/* Dortmund: Signal-Iduna Waben-Mesh */}
+        <pattern id={`pat-bvb-${uid}`} width="24" height="20.8" patternUnits="userSpaceOnUse">
+          <polygon points="12,1 23,6.5 23,14.5 12,20 1,14.5 1,6.5" fill="none" stroke={primary} strokeWidth="1.2" opacity="0.34" />
+        </pattern>
+        {/* Bremen / Gladbach: feines Rauten-Gitter */}
+        <pattern id={`pat-raute-${uid}`} width="32" height="44" patternUnits="userSpaceOnUse">
+          <polygon points="16,2 30,22 16,42 2,22" fill="none" stroke={tertiary} strokeWidth="1" opacity="0.18" />
+        </pattern>
+        <linearGradient id={`club-sheen-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor={primary} stopOpacity="0.42" />
+          <stop offset="50%" stopColor={secondary} stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#05060a" stopOpacity="0.55" />
+        </linearGradient>
+      </defs>
+
+      <rect width="260" height="364" fill={`url(#club-sheen-${uid})`} />
+
+      {pattern === 'bayern' && (
         <g>
-          <rect x="0" y="96" width="260" height="82" fill={primary} opacity="0.34" />
-          <rect x="0" y="90" width="260" height="4" fill={secondary} opacity="0.45" />
-          <rect x="0" y="180" width="260" height="4" fill={secondary} opacity="0.45" />
+          {/* Bayrisches Rauten-Band diagonal + roter Stern-Rahmen */}
+          <polygon points="0,42 260,0 260,198 0,255" fill={`url(#pat-bayern-${uid})`} />
+          <polygon points="0,38 260,-4 260,4 0,46" fill={tertiary} opacity="0.45" />
+          <polygon points="0,253 260,196 260,204 0,261" fill={primary} opacity="0.7" />
+          <circle cx="130" cy="148" r="98" fill="none" stroke={tertiary} strokeOpacity="0.22" strokeWidth="1.4" />
+          <circle cx="130" cy="148" r="110" fill="none" stroke={primary} strokeOpacity="0.45" strokeWidth="2" strokeDasharray="10 6" />
         </g>
       )}
-      {pattern === 'sash' && (
+
+      {pattern === 'dortmund' && (
         <g>
-          <polygon points="0,220 260,28 260,118 0,310" fill={primary} opacity="0.34" />
-          <polygon points="0,208 260,16 260,24 0,216" fill={secondary} opacity="0.42" />
-          <polygon points="0,314 260,122 260,130 0,322" fill={secondary} opacity="0.42" />
+          <rect width="260" height="364" fill={`url(#pat-bvb-${uid})`} />
+          {/* Markante gelb-schwarze Borussen-Schrägstreifen */}
+          <polygon points="-20,0 64,0 -40,364 -120,364" fill={primary} opacity="0.34" />
+          <polygon points="118,0 162,0 58,364 14,364" fill={primary} opacity="0.24" />
+          <polygon points="212,0 260,0 166,364 118,364" fill="#09090b" opacity="0.55" />
+          <line x1="66" y1="0" x2="-38" y2="364" stroke={primary} strokeOpacity="0.75" strokeWidth="2.2" />
+          <line x1="164" y1="0" x2="60" y2="364" stroke={primary} strokeOpacity="0.55" strokeWidth="1.6" />
         </g>
       )}
-      {pattern === 'chevrons' && (
-        <g fill="none" strokeLinecap="square">
-          <polyline points="10,165 130,68 250,165" stroke={primary} strokeOpacity="0.45" strokeWidth="18" />
-          <polyline points="10,210 130,113 250,210" stroke={secondary} strokeOpacity="0.22" strokeWidth="10" />
-          <polyline points="10,246 130,149 250,246" stroke={primary} strokeOpacity="0.28" strokeWidth="6" />
-        </g>
-      )}
-      {pattern === 'rays' && (
+
+      {pattern === 'stuttgart' && (
         <g>
-          <polygon points="130,134 0,0 74,0" fill={primary} opacity="0.28" />
-          <polygon points="130,134 186,0 260,0" fill={secondary} opacity="0.26" />
-          <polygon points="130,134 260,110 260,190" fill={primary} opacity="0.22" />
-          <polygon points="130,134 0,110 0,190" fill={secondary} opacity="0.2" />
+          {/* Ikonischer weißer Hintergrund-Satin + markanter roter VfB-Brustring */}
+          <rect x="0" y="0" width="260" height="290" fill={secondary} opacity="0.14" />
+          <rect x="0" y="102" width="260" height="86" fill={primary} opacity="0.62" />
+          <rect x="0" y="95" width="260" height="4" fill={secondary} opacity="0.72" />
+          <rect x="0" y="191" width="260" height="4" fill={secondary} opacity="0.72" />
+          <rect x="0" y="88" width="260" height="1.5" fill={tertiary} opacity="0.55" />
+          <rect x="0" y="200" width="260" height="1.5" fill={tertiary} opacity="0.55" />
         </g>
       )}
-      {/* Feiner architektonischer Oktagon-Innenrahmen in Vereinsfarbe */}
+
+      {pattern === 'hamburg' && (
+        <g>
+          {/* Ikonische HSV-Raute (Blau · Weiß · Schwarz ineinander geschachtelt) */}
+          <rect width="260" height="364" fill={primary} opacity="0.26" />
+          <polygon points="130,18 252,148 130,278 8,148" fill={secondary} opacity="0.24" />
+          <polygon points="130,38 232,148 130,258 28,148" fill={tertiary} opacity="0.58" />
+          <polygon points="130,52 218,148 130,244 42,148" fill="none" stroke={secondary} strokeOpacity="0.6" strokeWidth="2.5" />
+          <polygon points="130,28 242,148 130,268 18,148" fill="none" stroke={primary} strokeOpacity="0.8" strokeWidth="2" />
+        </g>
+      )}
+
+      {pattern === 'bremen' && (
+        <g>
+          {/* Werder Weser-Rauten-Architektur */}
+          <rect width="260" height="364" fill={`url(#pat-raute-${uid})`} />
+          <polygon points="130,12 246,148 130,284 14,148" fill={primary} opacity="0.42" />
+          <polygon points="130,28 230,148 130,268 30,148" fill="none" stroke={secondary} strokeOpacity="0.65" strokeWidth="2.5" />
+          <polygon points="130,44 214,148 130,252 46,148" fill="none" stroke={tertiary} strokeOpacity="0.35" strokeWidth="1.2" />
+        </g>
+      )}
+
+      {pattern === 'schalke' && (
+        <g>
+          {/* Königsblaues Stadion-Strahlenmeer + weiße Zechen-Winkel */}
+          <polygon points="130,148 0,0 78,0" fill={primary} opacity="0.52" />
+          <polygon points="130,148 182,0 260,0" fill={primary} opacity="0.52" />
+          <polygon points="130,148 260,96 260,192" fill={tertiary} opacity="0.26" />
+          <polygon points="130,148 0,96 0,192" fill={tertiary} opacity="0.26" />
+          <polyline points="16,240 130,170 244,240" fill="none" stroke={secondary} strokeOpacity="0.42" strokeWidth="4" />
+          <polyline points="16,262 130,192 244,262" fill="none" stroke={tertiary} strokeOpacity="0.32" strokeWidth="2" />
+          <circle cx="130" cy="148" r="96" fill="none" stroke={secondary} strokeOpacity="0.32" strokeWidth="1.6" />
+        </g>
+      )}
+
+      {pattern === 'elversberg' && (
+        <g>
+          {/* Moderne Saarland Schwarz-Weiß-Schärpe + Flutlicht-Linien */}
+          <polygon points="0,248 260,34 260,136 0,342" fill={primary} opacity="0.24" />
+          <polygon points="0,236 260,22 260,30 0,244" fill={primary} opacity="0.62" />
+          <polygon points="0,346 260,140 260,146 0,352" fill={secondary} opacity="0.58" />
+          <polyline points="20,96 130,38 240,96" fill="none" stroke={primary} strokeOpacity="0.34" strokeWidth="2.5" />
+          <polyline points="36,112 130,62 224,112" fill="none" stroke={secondary} strokeOpacity="0.42" strokeWidth="1.4" />
+        </g>
+      )}
+
+      {pattern === 'frankfurt' && (
+        <g>
+          {/* Adler-Schwingen & Rot-Schwarz-Weiß Vertikal-Split */}
+          <rect x="0" y="0" width="88" height="364" fill={primary} opacity="0.34" />
+          <rect x="88" y="0" width="84" height="364" fill="#09090b" opacity="0.45" />
+          <rect x="172" y="0" width="88" height="364" fill={primary} opacity="0.34" />
+          <line x1="88" y1="0" x2="88" y2="364" stroke={secondary} strokeOpacity="0.5" strokeWidth="2" />
+          <line x1="172" y1="0" x2="172" y2="364" stroke={secondary} strokeOpacity="0.5" strokeWidth="2" />
+          <polygon points="0,108 130,168 260,108 260,132 130,192 0,132" fill={secondary} opacity="0.16" />
+        </g>
+      )}
+
+      {pattern === 'leverkusen' && (
+        <g>
+          {/* Werkself-Karbon mit glühendem rotem Doppel-Kreuz */}
+          <polygon points="-10,20 270,264 270,310 -10,66" fill={primary} opacity="0.44" />
+          <polygon points="270,20 -10,264 -10,310 270,66" fill={primary} opacity="0.28" />
+          <line x1="0" y1="28" x2="260" y2="256" stroke={tertiary} strokeOpacity="0.42" strokeWidth="1.5" />
+          <line x1="260" y1="28" x2="0" y2="256" stroke={tertiary} strokeOpacity="0.34" strokeWidth="1.5" />
+        </g>
+      )}
+
+      {pattern === 'leipzig' && (
+        <g>
+          {/* Dynamische Speed-Blades in Rot, Navy & Gold */}
+          <polygon points="0,0 170,0 74,364 0,364" fill={secondary} opacity="0.62" />
+          <polygon points="150,0 260,0 170,364 60,364" fill={primary} opacity="0.42" />
+          <polygon points="142,0 154,0 64,364 52,364" fill="#ffffff" opacity="0.58" />
+          <polygon points="178,0 185,0 95,364 88,364" fill={tertiary} opacity="0.62" />
+        </g>
+      )}
+
+      {pattern === 'freiburg' && (
+        <g>
+          {/* Schwarzwald Rot-Weiß-Schwarz + dynamischer Greifen-Schnitt */}
+          <polygon points="0,0 260,0 0,248" fill={primary} opacity="0.46" />
+          <polygon points="260,96 260,364 0,364" fill="#09090b" opacity="0.55" />
+          <polygon points="0,240 260,26 260,44 0,258" fill={secondary} opacity="0.62" />
+          <polygon points="0,264 260,50 260,58 0,272" fill={primary} opacity="0.72" />
+        </g>
+      )}
+
+      {pattern === 'gladbach' && (
+        <g>
+          {/* Fohlen-Raute + Grün-Weiß-Schwarz Vertikalstreifen */}
+          <rect width="260" height="364" fill={`url(#pat-raute-${uid})`} />
+          <rect x="26" y="0" width="38" height="364" fill={primary} opacity="0.34" />
+          <rect x="196" y="0" width="38" height="364" fill={primary} opacity="0.34" />
+          <line x1="66" y1="0" x2="66" y2="364" stroke={secondary} strokeOpacity="0.48" strokeWidth="2" />
+          <line x1="194" y1="0" x2="194" y2="364" stroke={secondary} strokeOpacity="0.48" strokeWidth="2" />
+          <polygon points="130,30 222,148 130,266 38,148" fill="none" stroke={secondary} strokeOpacity="0.55" strokeWidth="2.2" />
+        </g>
+      )}
+
+      {pattern === 'mainz' && (
+        <g>
+          {/* Fastnachts-Diagonalschärpen in Rot, Weiß & Gold */}
+          <polygon points="-20,160 280,10 280,82 -20,232" fill={primary} opacity="0.52" />
+          <polygon points="-20,238 280,88 280,118 -20,268" fill={secondary} opacity="0.28" />
+          <polygon points="-20,152 280,2 280,8 -20,158" fill={tertiary} opacity="0.55" />
+          <polygon points="-20,272 280,122 280,128 -20,278" fill={tertiary} opacity="0.45" />
+        </g>
+      )}
+
+      {pattern === 'hoffenheim' && (
+        <g>
+          {/* Kraichgau-Wellen & Königsblau-Eisblau Geometrie */}
+          <circle cx="130" cy="148" r="142" fill={primary} opacity="0.26" />
+          <circle cx="130" cy="148" r="112" fill="none" stroke={secondary} strokeOpacity="0.46" strokeWidth="2.2" />
+          <circle cx="130" cy="148" r="88" fill="none" stroke={tertiary} strokeOpacity="0.26" strokeWidth="1.2" />
+          <polygon points="0,256 130,192 260,256 260,282 130,218 0,282" fill={secondary} opacity="0.26" />
+        </g>
+      )}
+
+      {pattern === 'augsburg' && (
+        <g>
+          {/* Fuggerstadt Rot-Weiß-Grün Trikolore */}
+          <rect x="0" y="0" width="86" height="364" fill={primary} opacity="0.44" />
+          <rect x="86" y="0" width="88" height="364" fill={tertiary} opacity="0.14" />
+          <rect x="174" y="0" width="86" height="364" fill={secondary} opacity="0.4" />
+          <line x1="86" y1="0" x2="86" y2="364" stroke={tertiary} strokeOpacity="0.55" strokeWidth="1.8" />
+          <line x1="174" y1="0" x2="174" y2="364" stroke={tertiary} strokeOpacity="0.55" strokeWidth="1.8" />
+          <polygon points="130,36 218,148 130,260 42,148" fill="none" stroke="#facc15" strokeOpacity="0.42" strokeWidth="1.5" />
+        </g>
+      )}
+
+      {pattern === 'union' && (
+        <g>
+          {/* Eisern Union: Stahlträger-Bänder in Eisenrot & Gold */}
+          <rect x="0" y="64" width="260" height="168" fill={primary} opacity="0.42" />
+          <rect x="0" y="56" width="260" height="5" fill={secondary} opacity="0.72" />
+          <rect x="0" y="235" width="260" height="5" fill={secondary} opacity="0.72" />
+          <line x1="0" y1="108" x2="260" y2="108" stroke={tertiary} strokeOpacity="0.22" strokeWidth="1.5" />
+          <line x1="0" y1="188" x2="260" y2="188" stroke={tertiary} strokeOpacity="0.22" strokeWidth="1.5" />
+          <polygon points="0,64 62,64 0,148" fill="#09090b" opacity="0.4" />
+          <polygon points="260,64 198,64 260,148" fill="#09090b" opacity="0.4" />
+        </g>
+      )}
+
+      {pattern === 'koeln' && (
+        <g>
+          {/* Effzeh Rot-Weiß Vertikalstreifen + stilisierte Dom-Spitzen */}
+          <rect x="18" y="0" width="36" height="364" fill={primary} opacity="0.42" />
+          <rect x="74" y="0" width="36" height="364" fill={secondary} opacity="0.16" />
+          <rect x="150" y="0" width="36" height="364" fill={secondary} opacity="0.16" />
+          <rect x="206" y="0" width="36" height="364" fill={primary} opacity="0.42" />
+          {/* Stilisiertes Dom-Doppelspitzen-Motiv */}
+          <polyline points="42,262 84,56 126,262" fill="none" stroke={secondary} strokeOpacity="0.28" strokeWidth="2" />
+          <polyline points="134,262 176,56 218,262" fill="none" stroke={secondary} strokeOpacity="0.28" strokeWidth="2" />
+        </g>
+      )}
+
+      {pattern === 'paderborn' && (
+        <g>
+          {/* SCP Blau-Schwarz Chevrons + elektrisches Cyan */}
+          <polyline points="8,144 130,52 252,144" fill="none" stroke={primary} strokeOpacity="0.62" strokeWidth="24" />
+          <polyline points="8,196 130,104 252,196" fill="none" stroke={secondary} strokeOpacity="0.42" strokeWidth="10" />
+          <polyline points="8,242 130,150 252,242" fill="none" stroke={primary} strokeOpacity="0.44" strokeWidth="14" />
+        </g>
+      )}
+
+      {(pattern === 'wolfsburg' || pattern === 'pauli' || pattern === 'rays') && (
+        <g>
+          <polygon points="130,148 0,0 82,0" fill={primary} opacity="0.38" />
+          <polygon points="130,148 178,0 260,0" fill={secondary} opacity="0.28" />
+          <polygon points="130,148 260,110 260,204" fill={primary} opacity="0.32" />
+          <polygon points="130,148 0,110 0,204" fill={secondary} opacity="0.24" />
+          <polygon points="0,248 260,64 260,96 0,280" fill={primary} opacity="0.28" />
+        </g>
+      )}
+
+      {/* Scharfer architektonischer Oktagon-Doppelrahmen in Vereinsfarben */}
       <polygon
-        points="20,10 240,10 250,20 250,344 240,354 20,354 10,344 10,20"
+        points="16,4 244,4 256,16 256,348 244,360 16,360 4,348 4,16"
         fill="none"
         stroke={primary}
-        strokeOpacity="0.45"
-        strokeWidth="1.4"
+        strokeOpacity="0.72"
+        strokeWidth="2.2"
+      />
+      <polygon
+        points="24,13 236,13 247,24 247,340 236,351 24,351 13,340 13,24"
+        fill="none"
+        stroke={secondary === '#141418' ? tertiary : secondary}
+        strokeOpacity="0.32"
+        strokeWidth="1"
       />
     </svg>
   );
 };
 
 // ============================================================================
-// Minimalistische, ikonische Karten-Rückseite (nur Artwork, Logo &
-// "OFFICIAL TRADING CARD" – proportional in jeder Größe!)
+// 100 % EINHEITLICHE Karten-Rückseite (identisch für JEDE Karte – kein Spoiler!)
 // ============================================================================
 export function TradingCardBack({
-  card = null,
-  holo = false,
-  mystery = false,
-  accentOverride = null,
   in3dFlip = false,
   className = '',
 }) {
-  const accent = accentOverride || card?.accent || '#ff5c3e';
+  const accent = '#ff5c3e';
 
   return (
     <div
@@ -278,76 +469,65 @@ export function TradingCardBack({
       style={{
         containerType: 'inline-size',
         clipPath: CARD_CHAMFER_UNIFORM,
-        background: `radial-gradient(circle at 50% 45%, ${accent}26 0%, #0b0d16 54%, #05060b 100%)`,
+        background: 'radial-gradient(circle at 50% 45%, #171c2b 0%, #0b0d16 54%, #05060b 100%)',
         filter: in3dFlip ? undefined : 'drop-shadow(0 14px 28px rgba(0,0,0,0.45))',
       }}
     >
       <CardHexOverlay dark opacity={0.095} />
 
-      {/* Geometrischer Architektur-Tunnel & Facetten-Licht im Hintergrund */}
+      {/* Einheitlicher geometrischer Architektur-Rahmen (keine Seltenheits-Farbe!) */}
       <svg viewBox="0 0 260 364" aria-hidden="true" className="pointer-events-none absolute inset-0 w-full h-full">
-        <polygon points="0,0 160,0 72,182 0,118" fill="#ffffff" opacity="0.04" />
-        <polygon points="260,364 100,364 188,182 260,246" fill={accent} opacity="0.06" />
+        <polygon points="0,0 160,0 72,182 0,118" fill="#ffffff" opacity="0.035" />
+        <polygon points="260,364 100,364 188,182 260,246" fill="#ff5c3e" opacity="0.055" />
         <polygon
           points="24,12 236,12 248,24 248,340 236,352 24,352 12,340 12,24"
           fill="none"
           stroke={accent}
-          strokeOpacity="0.52"
+          strokeOpacity="0.46"
           strokeWidth="1.3"
         />
         <polygon
           points="38,26 222,26 234,38 234,326 222,338 38,338 26,326 26,38"
           fill="none"
-          stroke="rgba(255,255,255,0.12)"
+          stroke="rgba(255,255,255,0.13)"
           strokeWidth="0.9"
         />
-        <line x1="130" y1="26" x2="130" y2="96" stroke={accent} strokeOpacity="0.38" strokeWidth="1.1" />
-        <line x1="130" y1="268" x2="130" y2="338" stroke={accent} strokeOpacity="0.38" strokeWidth="1.1" />
+        <line x1="130" y1="26" x2="130" y2="96" stroke={accent} strokeOpacity="0.34" strokeWidth="1.1" />
+        <line x1="130" y1="268" x2="130" y2="338" stroke={accent} strokeOpacity="0.34" strokeWidth="1.1" />
         <polygon points="130,36 135,44 130,52 125,44" fill={accent} opacity="0.7" />
         <polygon points="130,312 135,320 130,328 125,320" fill={accent} opacity="0.7" />
         <polygon
           points="14,1.5 246,1.5 258.5,14 258.5,350 246,362.5 14,362.5 1.5,350 1.5,14"
           fill="none"
-          stroke="rgba(255,255,255,0.2)"
+          stroke="rgba(255,255,255,0.22)"
           strokeWidth="1.5"
         />
       </svg>
 
-      {holo && <PrismHoloLayer />}
-      {!holo && mystery && (
-        <div
-          aria-hidden="true"
-          className="kb-foil-sweep pointer-events-none absolute inset-y-0 -left-1/3 w-1/2"
-          style={{
-            background:
-              'linear-gradient(108deg, transparent 15%, rgba(255,255,255,0.34) 48%, transparent 82%)',
-            mixBlendMode: 'screen',
-          }}
-        />
-      )}
-
-      {/* Zentrales schimmerndes Hexagon-Medaillon mit Liga-Logo */}
+      {/* Zentrales Hexagon-Medaillon mit Liga-Logo */}
       <div className="relative z-10 flex flex-col items-center justify-center text-center" style={{ padding: '0 8cqw' }}>
         <div
           className="relative flex items-center justify-center"
           style={{ width: '48cqw', height: '53cqw' }}
         >
           <div
-            className="absolute inset-2 rounded-full blur-2xl opacity-45 pointer-events-none"
-            style={{ backgroundColor: accent }}
+            className="absolute inset-2 rounded-full opacity-35 pointer-events-none"
+            style={{
+              background: 'radial-gradient(circle, rgba(255,92,62,0.55) 0%, transparent 72%)',
+            }}
           />
           <svg viewBox="0 0 130 144" className="absolute inset-0 w-full h-full" aria-hidden="true">
             <polygon
               points="65,3 125,37 125,107 65,141 5,107 5,37"
-              fill="rgba(7,8,13,0.76)"
+              fill="rgba(7,8,13,0.82)"
               stroke={accent}
-              strokeOpacity="0.86"
+              strokeOpacity="0.82"
               strokeWidth="2.2"
             />
             <polygon
               points="65,12 117,42 117,102 65,132 13,102 13,42"
               fill="none"
-              stroke="rgba(255,255,255,0.22)"
+              stroke="rgba(255,255,255,0.2)"
               strokeWidth="1"
             />
           </svg>
@@ -463,8 +643,27 @@ export default function TradingCard({
           filter: in3dFlip ? undefined : 'drop-shadow(0 10px 20px rgba(0,0,0,0.34))',
         }}
       >
-        <CardHexOverlay dark opacity={0.075} />
+        <CardHexOverlay dark opacity={0.055} />
         <ClubIdentityBackdrop theme={clubTheme} />
+
+        {/* Subtiles übergroßes Wappen-Wasserzeichen im Hintergrund für echte Club-Tiefe */}
+        {card.logoUrl && (
+          <img
+            src={card.logoUrl}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute z-[3] max-w-none object-contain"
+            style={{
+              width: '142cqw',
+              height: '142cqw',
+              right: '-34cqw',
+              top: '-10cqw',
+              opacity: 0.12,
+              transform: 'rotate(-10deg)',
+              mixBlendMode: 'luminosity',
+            }}
+          />
+        )}
 
         {/* Dezenter Glanz-Sweep im Hintergrund */}
         <div
@@ -479,8 +678,10 @@ export default function TradingCard({
         {/* RIESIGES freischwebendes Vereinswappen klar im Vordergrund */}
         <div className="absolute inset-x-0 top-[4%] bottom-[17%] z-[15] flex items-center justify-center pointer-events-none">
           <div
-            className="absolute w-[84%] h-[72%] rounded-full blur-2xl opacity-55 pointer-events-none"
-            style={{ backgroundColor: primary }}
+            className="absolute w-[88%] h-[76%] rounded-full opacity-55 pointer-events-none"
+            style={{
+              background: `radial-gradient(circle, ${primary}aa 0%, ${primary}22 48%, transparent 72%)`,
+            }}
           />
           {card.logoUrl && (
             <img
@@ -1203,7 +1404,7 @@ export function TradingCardInspectModal({
                 <TradingCard card={card} holo={isHolo} count={entry?.count || 1} in3dFlip />
               </div>
 
-              {/* Rückseite */}
+              {/* Rückseite (100 % einheitlich, kein Spoiler) */}
               <div
                 className="absolute inset-0"
                 style={{
@@ -1212,7 +1413,7 @@ export function TradingCardInspectModal({
                   WebkitBackfaceVisibility: 'hidden',
                 }}
               >
-                <TradingCardBack card={card} holo={isHolo} in3dFlip />
+                <TradingCardBack in3dFlip />
               </div>
             </div>
           </div>

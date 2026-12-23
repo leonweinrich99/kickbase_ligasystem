@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronRight, Layers, Sparkles, X } from '../ui/icons';
 import ligaLogo from '../assets/logo.png';
@@ -14,12 +14,12 @@ import {
 } from './tcgAudio';
 
 // ============================================================================
-// Ultraleichte 60/120fps Folien-Booster-Engine (Zero Blur Filters, Zero Lag!)
-//  - Echtes 2-teiliges Folien-Aufreißen: rechte Seite bleibt verschweißt,
-//    während die linke Lasche direkt am Riss-Punkt abhebt, sich hochbiegt
-//    und die offene Folien-Öffnung + Oberkante der Karten freilegt!
-//  - Nahtloses Herausgleiten des Kartenstapels aus der geöffneten Hülle
-//  - Reiner GPU-CSS-3D-Flip + 1:1 Hand-Swipe ohne Framer-Motion-Ruckler
+// Butterweiche 60/120fps Pack-Öffnung & Karten-Stapel-Engine
+//  - 0 animierte clip-paths, 0 blur()-Filter, 0 React-Re-Renders beim Ziehen
+//  - Nur reine GPU-Properties: transform (translate3d/scale/rotate) & opacity
+//  - Einheitliche, spoilerfreie Kartenrückseiten (Überraschung erst beim Flip!)
+//  - Persistenter Karten-Stapel: nächste Karte liegt bereits gerendert darunter
+//    und gleitet beim Wegwischen ruckelfrei und natürlich nach vorne!
 // ============================================================================
 
 const SAWTOOTH_TOP_CLIP =
@@ -27,9 +27,6 @@ const SAWTOOTH_TOP_CLIP =
 
 const SAWTOOTH_BOTTOM_CLIP =
   'polygon(0% 0%, 100% 0%, 100% calc(100% - 5px), 95% 100%, 90% calc(100% - 5px), 85% 100%, 80% calc(100% - 5px), 75% 100%, 70% calc(100% - 5px), 65% 100%, 60% calc(100% - 5px), 55% 100%, 50% calc(100% - 5px), 45% 100%, 40% calc(100% - 5px), 35% 100%, 30% calc(100% - 5px), 25% 100%, 20% calc(100% - 5px), 15% 100%, 10% calc(100% - 5px), 5% 100%, 0% calc(100% - 5px))';
-
-const CARD_CHAMFER =
-  'polygon(5.2% 0%, 94.8% 0%, 100% 3.7%, 100% 96.3%, 94.8% 100%, 5.2% 100%, 0% 96.3%, 0% 3.7%)';
 
 const SoundToggleIcon = ({ muted }) => (
   <svg
@@ -148,25 +145,6 @@ function getBadgeText(item) {
   return 'DOPPELT';
 }
 
-// Ultraleichter Proxy für die hinteren Karten im Stapel (0 SVG-Patterns, 0 GPU-Last!)
-function StackBackProxy({ accent, style }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute w-[246px] sm:w-[274px] aspect-[5/7]"
-      style={{
-        clipPath: CARD_CHAMFER,
-        background: `radial-gradient(circle at 50% 45%, ${accent}22 0%, #0b0e18 60%, #05060b 100%)`,
-        border: `1px solid ${accent}44`,
-        ...style,
-      }}
-    />
-  );
-}
-
-// ============================================================================
-// Haupt-Modal: Echtes Folien-Aufreißen & flüssiges 60fps-Karten-Aufdecken
-// ============================================================================
 export default function TcgPackOpening({
   opening, // { pack, cards: [...] }
   onClose,
@@ -174,27 +152,36 @@ export default function TcgPackOpening({
   canOpenAnother,
   onOpenAnother,
 }) {
-  // 'sealed' -> 'tearing' -> 'emerging' -> 'revealing' -> 'summary'
+  // 'sealed' -> 'opening' -> 'revealing' -> 'summary'
   const [phase, setPhase] = useState('sealed');
   const [cardIndex, setCardIndex] = useState(0);
-  const [cardFlipped, setCardFlipped] = useState(false);
-  const [dismissingDir, setDismissingDir] = useState(0); // -1 left, 1 right, 0 idle
+  const [flippedMap, setFlippedMap] = useState({});
+  const [dismissDirs, setDismissDirs] = useState({});
   const [muted, setMuted] = useState(() => isTcgSoundMuted());
 
-  // 100 % GPU-DOM-Refs fürs physische 2-Teile-Aufreißen (0 React Re-Renders!)
-  const attachedStripRef = useRef(null); // rechte noch verschweißte Hälfte
-  const tornFlapRef = useRef(null); // linke abgerissene & hochgebogene Lasche
-  const openMouthRef = useRef(null); // offener dunkler Folien-Mund + Kartenoberkante
-  const tearPointRef = useRef(null); // glühender Riss-Scheitelpunkt am Finger
-  const pouchRef = useRef(null); // Pack-Körper (leichter Gegenzug + gleitet nach unten weg)
-  const emergingStackRef = useRef(null); // echter Kartenstapel der aus der Hülle hochgleitet
+  // Reine GPU-Refs für das Pack-Aufreißen (kein einziges animiertes clip-path!)
+  const topCapRef = useRef(null);
+  const tearSlitRef = useRef(null);
+  const tearSparkRef = useRef(null);
+  const lightBurstRef = useRef(null);
+  const pouchRef = useRef(null);
+  const packWrapperRef = useRef(null);
 
-  // 60fps Hand-Swipe-Ref für die aufgedeckte Karte
-  const activeCardRef = useRef(null);
-  const cardDragRef = useRef({ active: false, startX: 0, startY: 0, dx: 0, moved: false });
+  // Reine GPU-Refs für den persistenten Kartenstapel
+  const cardSlotRefs = useRef([]);
+  const cardDragRef = useRef({
+    active: false,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastTime: 0,
+    vx: 0,
+    dx: 0,
+    moved: false,
+  });
 
   const ripRef = useRef(0);
-  const tearDragRef = useRef({ active: false, startX: 0, moved: false, width: 252 });
+  const tearDragRef = useRef({ active: false, startX: 0, moved: false, width: 256 });
   const rafRef = useRef(null);
   const timersRef = useRef([]);
 
@@ -207,7 +194,7 @@ export default function TcgPackOpening({
     timersRef.current = [];
   }, []);
 
-  // Alle Kartenbilder schon im geschlossenen Zustand vorladen
+  // Alle Kartenbilder direkt vorladen, damit beim Flip 0ms Nachladen entsteht
   useEffect(() => {
     if (!opening?.cards) return;
     opening.cards.forEach(({ card }) => {
@@ -219,46 +206,37 @@ export default function TcgPackOpening({
     });
   }, [opening]);
 
-  // Zeichnet den physischen Riss-Zustand (p = 0..1) rein über GPU transform + clipPath
-  const paintTear = useCallback((rawP) => {
+  // Aktualisiert den physischen Aufreiß-Fortschritt p = 0..1 rein per GPU transform/opacity
+  const paintRip = useCallback((rawP) => {
     const p = Math.max(0, Math.min(1, rawP));
     ripRef.current = p;
-    const pct = (p * 100).toFixed(2);
 
-    // 1. Rechte noch verschweißte Hälfte bleibt exakt bündig am Pack!
-    if (attachedStripRef.current) {
-      attachedStripRef.current.style.clipPath = `inset(0 0 0 ${pct}%)`;
+    // 1. Leuchtender Riss-Spalt wächst per scaleX(p) von links nach rechts
+    if (tearSlitRef.current) {
+      tearSlitRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
+      tearSlitRef.current.style.opacity = p > 0.01 ? '1' : '0';
     }
 
-    // 2. Linke abgerissene Lasche wächst bis p% und biegt sich am Riss-Punkt nach oben/hinten auf!
-    if (tornFlapRef.current) {
-      tornFlapRef.current.style.opacity = p > 0.01 ? '1' : '0';
-      tornFlapRef.current.style.clipPath = `inset(0 ${(100 - p * 100).toFixed(2)}% 0 0)`;
-      tornFlapRef.current.style.transformOrigin = `${pct}% 100%`;
-      const liftY = -(p * 16 + Math.pow(p, 1.8) * 14);
-      const peelRot = -(12 + p * 16);
-      const shiftX = -p * 8;
-      tornFlapRef.current.style.transform = `translate3d(${shiftX.toFixed(1)}px, ${liftY.toFixed(1)}px, 0) rotate(${peelRot.toFixed(2)}deg)`;
+    // 2. Gleitender Riss-Funken direkt an der Fingerspitze (translate3d!)
+    if (tearSparkRef.current) {
+      const xPx = p * (tearDragRef.current.width || 256);
+      tearSparkRef.current.style.transform = `translate3d(${xPx.toFixed(1)}px, -50%, 0)`;
+      tearSparkRef.current.style.opacity = p > 0.015 && p < 0.99 ? '1' : '0';
     }
 
-    // 3. Offene Folien-Öffnung + hervorblitzende Oberkante der Karten (0..p%)
-    if (openMouthRef.current) {
-      openMouthRef.current.style.opacity = p > 0.02 ? '1' : '0';
-      openMouthRef.current.style.clipPath = `inset(0 ${(100 - p * 100).toFixed(2)}% 0 0)`;
-      openMouthRef.current.style.transform = `translate3d(0, ${(-p * 6).toFixed(1)}px, 0)`;
+    // 3. Obere Folienkappe hebt sich am linken Rand progressiv an & biegt nach oben auf
+    if (topCapRef.current) {
+      const liftY = -(p * 12 + p * p * 14);
+      const liftX = p * 6;
+      const tiltDeg = p * 11.5;
+      topCapRef.current.style.transform = `translate3d(${liftX.toFixed(1)}px, ${liftY.toFixed(1)}px, 0) rotate(${tiltDeg.toFixed(2)}deg)`;
     }
 
-    // 4. Feiner weißer Glanzpunkt exakt am beweglichen Riss-Punkt
-    if (tearPointRef.current) {
-      tearPointRef.current.style.left = `${pct}%`;
-      tearPointRef.current.style.opacity = p > 0.02 && p < 0.99 ? '1' : '0';
-    }
-
-    // 5. Leichter natürlicher Gegenzug am Pack-Körper beim Reißen
+    // 4. Natürlicher Gegenzug am Pack-Körper beim Reißen
     if (pouchRef.current) {
-      const tilt = -p * 1.6;
-      const pushY = p * 4;
-      pouchRef.current.style.transform = `translate3d(0, ${pushY.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+      const tilt = -p * 2.1;
+      const dropY = p * 4.5;
+      pouchRef.current.style.transform = `translate3d(0, ${dropY.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
     }
   }, []);
 
@@ -267,13 +245,29 @@ export default function TcgPackOpening({
     clearAsync();
     setPhase('sealed');
     setCardIndex(0);
-    setCardFlipped(false);
-    setDismissingDir(0);
+    setFlippedMap({});
+    setDismissDirs({});
+    cardSlotRefs.current = [];
     ripRef.current = 0;
-    tearDragRef.current = { active: false, startX: 0, moved: false, width: 252 };
-    requestAnimationFrame(() => paintTear(0));
+    tearDragRef.current = { active: false, startX: 0, moved: false, width: 256 };
+    requestAnimationFrame(() => {
+      if (topCapRef.current) {
+        topCapRef.current.style.transition = 'none';
+        topCapRef.current.style.opacity = '1';
+      }
+      if (pouchRef.current) {
+        pouchRef.current.style.transition = 'none';
+        pouchRef.current.style.opacity = '1';
+      }
+      if (lightBurstRef.current) {
+        lightBurstRef.current.style.transition = 'none';
+        lightBurstRef.current.style.opacity = '0';
+        lightBurstRef.current.style.transform = 'scale(0.35)';
+      }
+      paintRip(0);
+    });
     return clearAsync;
-  }, [opening, clearAsync, paintTear]);
+  }, [opening, clearAsync, paintRip]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -283,45 +277,54 @@ export default function TcgPackOpening({
     return () => window.removeEventListener('keydown', onKey);
   }, [phase, onClose]);
 
-  // Nahtloser Übergang nach 100 % Riss: Kappe fliegt weg, Hülle gleitet runter, Stapel fährt hoch!
-  const startEmergence = useCallback(() => {
+  // Nahtloser GPU-Übergang: Licht-Flash -> Kappe fliegt weg, Hülle gleitet runter, Kartenstapel übernimmt!
+  const finishPackOpen = useCallback(() => {
     clearAsync();
     playFoilRipSound();
-    triggerHaptic([12, 22, 16]);
-    setPhase('emerging');
+    triggerHaptic([14, 24, 18]);
+    setPhase('opening');
 
-    // Ein Frame nach State-Wechsel die reinen GPU-Transitions starten
     requestAnimationFrame(() => {
-      if (tornFlapRef.current) {
-        tornFlapRef.current.style.transition =
-          'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease-out';
-        tornFlapRef.current.style.transform = 'translate3d(70px, -135px, 0) rotate(-32deg) scale(0.92)';
-        tornFlapRef.current.style.opacity = '0';
+      if (lightBurstRef.current) {
+        lightBurstRef.current.style.transition =
+          'transform 380ms cubic-bezier(0.16, 1, 0.3, 1), opacity 380ms ease-out';
+        lightBurstRef.current.style.transform = 'scale(1.85)';
+        lightBurstRef.current.style.opacity = '0.9';
+      }
+      if (topCapRef.current) {
+        topCapRef.current.style.transition =
+          'transform 360ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease-out';
+        topCapRef.current.style.transform = 'translate3d(44px, -118px, 0) rotate(24deg) scale(0.92)';
+        topCapRef.current.style.opacity = '0';
       }
       if (pouchRef.current) {
         pouchRef.current.style.transition =
-          'transform 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease-out';
-        pouchRef.current.style.transform = 'translate3d(0, 145px, 0) scale(0.92)';
+          'transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease-out';
+        pouchRef.current.style.transform = 'translate3d(0, 128px, 0) scale(0.92)';
         pouchRef.current.style.opacity = '0';
       }
-      if (emergingStackRef.current) {
-        emergingStackRef.current.style.transition =
-          'transform 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease-out';
-        emergingStackRef.current.style.transform = 'translate3d(0, 0, 0) scale(1)';
-        emergingStackRef.current.style.opacity = '1';
+      if (tearSlitRef.current) {
+        tearSlitRef.current.style.opacity = '0';
+      }
+      if (tearSparkRef.current) {
+        tearSparkRef.current.style.opacity = '0';
       }
     });
 
-    const t = window.setTimeout(() => {
+    const tFadeBurst = window.setTimeout(() => {
+      if (lightBurstRef.current) {
+        lightBurstRef.current.style.opacity = '0';
+      }
+    }, 180);
+
+    const tDone = window.setTimeout(() => {
       setPhase('revealing');
-      setCardIndex(0);
-      setCardFlipped(false);
-    }, 480);
-    timersRef.current.push(t);
+    }, 390);
+
+    timersRef.current.push(tFadeBurst, tDone);
   }, [clearAsync]);
 
-  // Echte rAF-Riss-Animation (für Tap oder zum Fertigziehen nach kurzem Wischen)
-  const animateTearTo = useCallback(
+  const animateRipTo = useCallback(
     (target, durationMs, onDone) => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       const start = ripRef.current;
@@ -329,14 +332,12 @@ export default function TcgPackOpening({
 
       const tick = (now) => {
         const u = Math.min(1, (now - t0) / durationMs);
-        // Natürliche Folien-Riss-Kurve: kleiner Anfangswiderstand, dann zügiges Durchreißen
+        // Natürliche Aufreiß-Dynamik (sanfter Zug, dann knackiges Durchziehen)
         const ease =
           target > start
-            ? u < 0.3
-              ? 2.2 * u * u
-              : 1 - Math.pow(1 - u, 2.8)
+            ? 1 - Math.pow(1 - u, 2.4)
             : 1 - Math.pow(1 - u, 3);
-        paintTear(start + (target - start) * ease);
+        paintRip(start + (target - start) * ease);
         if (u < 1) {
           rafRef.current = requestAnimationFrame(tick);
         } else {
@@ -346,14 +347,14 @@ export default function TcgPackOpening({
       };
       rafRef.current = requestAnimationFrame(tick);
     },
-    [paintTear]
+    [paintRip]
   );
 
-  const triggerAutoTear = useCallback(() => {
+  const triggerAutoRip = useCallback(() => {
     if (phase !== 'sealed') return;
-    setPhase('tearing');
-    animateTearTo(1, 410, startEmergence);
-  }, [phase, animateTearTo, startEmergence]);
+    setPhase('opening');
+    animateRipTo(1, 300, finishPackOpen);
+  }, [phase, animateRipTo, finishPackOpen]);
 
   const onTearPointerDown = (e) => {
     e.stopPropagation();
@@ -362,12 +363,12 @@ export default function TcgPackOpening({
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
-    const rect = e.currentTarget.getBoundingClientRect();
+    const rect = packWrapperRef.current?.getBoundingClientRect() || e.currentTarget.getBoundingClientRect();
     tearDragRef.current = {
       active: true,
       startX: e.clientX,
       moved: false,
-      width: Math.max(160, rect.width || 252),
+      width: Math.max(180, rect.width || 256),
     };
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
@@ -376,13 +377,13 @@ export default function TcgPackOpening({
     e.stopPropagation();
     if (!tearDragRef.current.active || phase !== 'sealed') return;
     const dx = e.clientX - tearDragRef.current.startX;
-    if (Math.abs(dx) > 6) tearDragRef.current.moved = true;
-    const next = Math.max(0, Math.min(1, dx / (tearDragRef.current.width * 0.82)));
-    paintTear(next);
-    if (next >= 0.84) {
+    if (Math.abs(dx) > 5) tearDragRef.current.moved = true;
+    const next = Math.max(0, Math.min(1, dx / (tearDragRef.current.width * 0.78)));
+    paintRip(next);
+    if (next >= 0.85) {
       tearDragRef.current.active = false;
-      setPhase('tearing');
-      animateTearTo(1, 110, startEmergence);
+      setPhase('opening');
+      animateRipTo(1, 90, finishPackOpen);
     }
   };
 
@@ -392,43 +393,22 @@ export default function TcgPackOpening({
     const moved = tearDragRef.current.moved;
     tearDragRef.current.active = false;
     if (!moved) {
-      triggerAutoTear();
+      triggerAutoRip();
     } else if (ripRef.current >= 0.45) {
-      setPhase('tearing');
-      animateTearTo(1, 180, startEmergence);
+      setPhase('opening');
+      animateRipTo(1, 160, finishPackOpen);
     } else {
-      animateTearTo(0, 220);
+      animateRipTo(0, 220);
     }
   };
-
-  // Beste Seltenheit im Pack für dezenten Licht-Tease beim Öffnen
-  const bestTier = useMemo(() => {
-    if (!opening?.cards?.length) return 'standard';
-    const order = { trophy: 5, holo: 4, manager: 3, crest: 2, star: 1, standard: 0 };
-    let best = 'standard';
-    for (const item of opening.cards) {
-      const t = getRarityTier(item);
-      if (order[t] > order[best]) best = t;
-    }
-    return best;
-  }, [opening]);
 
   if (!opening) return null;
   const { pack, cards } = opening;
   const current = cards[cardIndex];
-  const remainingAfter = Math.max(0, cards.length - 1 - cardIndex);
+  const currentFlipped = Boolean(flippedMap[cardIndex]);
   const newCount = cards.filter((c) => c.isNew).length;
   const holoUpCount = cards.filter((c) => c.isHoloUpgrade).length;
   const accent = pack.accent || '#ff5c3e';
-
-  const burstAccent =
-    bestTier === 'trophy'
-      ? '#f4c542'
-      : bestTier === 'holo'
-        ? '#38bdf8'
-        : bestTier === 'manager'
-          ? '#ff5c3e'
-          : accent;
 
   const currentTier = getRarityTier(current);
   const isCurrentBigHit =
@@ -442,104 +422,148 @@ export default function TcgPackOpening({
       : currentTier === 'trophy'
         ? '#f4c542'
         : current?.card?.accent || accent;
-  const hitCallout = cardFlipped ? getHitCallout(current) : null;
 
-  const handleFlip = () => {
-    if (cardFlipped || dismissingDir !== 0 || !current) return;
-    setCardFlipped(true);
+  // WICHTIG: Aura & Callout bleiben VOR dem Flip neutral (kein Spoiler!)
+  const stageGlowColor = phase === 'revealing' && currentFlipped && isCurrentBigHit ? currentGlowColor : accent;
+  const hitCallout = currentFlipped ? getHitCallout(current) : null;
+
+  const handleFlipCurrent = () => {
+    if (phase !== 'revealing' || currentFlipped || !current) return;
+    setFlippedMap((prev) => ({ ...prev, [cardIndex]: true }));
     playCardFlipSound(currentTier);
     if (isCurrentBigHit) triggerHaptic([16, 26, 30]);
     else triggerHaptic(10);
   };
 
-  const handleDismissCard = (dir = -1) => {
-    if (dismissingDir !== 0) return;
+  // Butterweiches Wegwischen ohne Remount: Karte gleitet raus, darunterliegende Karte rückt direkt vor!
+  const handleAdvanceCard = (dir = -1) => {
+    if (phase !== 'revealing' || !currentFlipped) return;
+    const idx = cardIndex;
+    if (dismissDirs[idx]) return;
+
     playCardSwipeSound();
-    setDismissingDir(dir);
-    if (activeCardRef.current) {
-      activeCardRef.current.style.transition =
-        'transform 240ms cubic-bezier(0.32, 0, 0.67, 0), opacity 210ms ease-out';
-      activeCardRef.current.style.transform = `translate3d(${dir * 290}px, 24px, 0) rotate(${dir * 16}deg) scale(0.9)`;
-      activeCardRef.current.style.opacity = '0';
+    // Inline-Drag-Styles sauber zurückgeben, damit die CSS-Transition übernimmt
+    const el = cardSlotRefs.current[idx];
+    if (el) {
+      el.style.transition = '';
+      el.style.transform = '';
+      el.style.opacity = '';
     }
-    const t = window.setTimeout(() => {
-      if (cardIndex < cards.length - 1) {
-        setCardFlipped(false);
-        setCardIndex((i) => i + 1);
-        setDismissingDir(0);
-        // Nächste Karte sauber zurücksetzen (springt direkt aus Stapel nach vorne!)
-        requestAnimationFrame(() => {
-          if (activeCardRef.current) {
-            activeCardRef.current.style.transition = 'none';
-            activeCardRef.current.style.transform = 'translate3d(0, 12px, 0) scale(0.95)';
-            activeCardRef.current.style.opacity = '0.9';
-            requestAnimationFrame(() => {
-              if (activeCardRef.current) {
-                activeCardRef.current.style.transition =
-                  'transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out';
-                activeCardRef.current.style.transform = 'translate3d(0, 0, 0) scale(1)';
-                activeCardRef.current.style.opacity = '1';
-              }
-            });
-          }
-        });
-      } else {
-        setDismissingDir(0);
+    const nextEl = cardSlotRefs.current[idx + 1];
+    if (nextEl) {
+      nextEl.style.transition = '';
+      nextEl.style.transform = '';
+      nextEl.style.opacity = '';
+    }
+
+    setDismissDirs((prev) => ({ ...prev, [idx]: dir }));
+
+    if (idx < cards.length - 1) {
+      // Sofortiger Index-Wechsel -> die bereits gemountete nächste Karte übernimmt nahtlos!
+      setCardIndex(idx + 1);
+    } else {
+      const t = window.setTimeout(() => {
         setPhase('summary');
-      }
-    }, 220);
-    timersRef.current.push(t);
+      }, 300);
+      timersRef.current.push(t);
+    }
   };
 
-  // Direkte 60fps-Hand-Physik auf der aktiven Karte (Tap = Flip / Next, Swipe = Wegwischen)
+  // 1:1 Finger-Drag auf der aktiven Karte + Echtzeit-Nachrücken der Karte darunter
   const onCardPointerDown = (e) => {
-    if (dismissingDir !== 0) return;
-    cardDragRef.current = { active: true, startX: e.clientX, startY: e.clientY, dx: 0, moved: false };
+    if (phase !== 'revealing' || dismissDirs[cardIndex]) return;
+    const now = performance.now();
+    cardDragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastTime: now,
+      vx: 0,
+      dx: 0,
+      moved: false,
+    };
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
 
   const onCardPointerMove = (e) => {
-    if (!cardDragRef.current.active || dismissingDir !== 0) return;
-    const dx = e.clientX - cardDragRef.current.startX;
-    const dy = e.clientY - cardDragRef.current.startY;
-    if (Math.hypot(dx, dy) > 8) cardDragRef.current.moved = true;
-    cardDragRef.current.dx = dx;
+    const drag = cardDragRef.current;
+    if (!drag.active || phase !== 'revealing') return;
+    const now = performance.now();
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    const dt = Math.max(1, now - drag.lastTime);
+    drag.vx = (e.clientX - drag.lastX) / dt;
+    drag.lastX = e.clientX;
+    drag.lastTime = now;
+    drag.dx = dx;
+    if (Math.hypot(dx, dy) > 8) drag.moved = true;
 
-    if (cardFlipped && activeCardRef.current) {
-      const rot = Math.max(-16, Math.min(16, dx * 0.07));
-      const liftY = Math.min(14, Math.abs(dx) * 0.05);
-      const fade = Math.max(0.5, 1 - Math.abs(dx) / 360);
-      activeCardRef.current.style.transition = 'none';
-      activeCardRef.current.style.transform = `translate3d(${dx.toFixed(1)}px, ${liftY.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
-      activeCardRef.current.style.opacity = fade.toFixed(3);
+    if (!currentFlipped) return;
+
+    const topEl = cardSlotRefs.current[cardIndex];
+    if (topEl) {
+      const rot = Math.max(-15, Math.min(15, dx * 0.055));
+      const dropY = Math.min(18, Math.abs(dx) * 0.06);
+      const fade = Math.max(0.55, 1 - Math.abs(dx) / 420);
+      topEl.style.transition = 'none';
+      topEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dropY.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+      topEl.style.opacity = fade.toFixed(3);
+    }
+
+    // Nächste Karte darunter gleitet 1:1 mit dem Swipe nach vorne!
+    const nextEl = cardSlotRefs.current[cardIndex + 1];
+    if (nextEl) {
+      const progress = Math.min(1, Math.abs(dx) / 140);
+      const sc = 0.945 + progress * 0.055;
+      const y = 11 * (1 - progress);
+      const rot = -1.4 * (1 - progress);
+      const op = 0.78 + progress * 0.22;
+      nextEl.style.transition = 'none';
+      nextEl.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${sc.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
+      nextEl.style.opacity = op.toFixed(3);
     }
   };
 
-  const resetActiveCardDom = () => {
-    if (!activeCardRef.current) return;
-    activeCardRef.current.style.transition =
-      'transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out';
-    activeCardRef.current.style.transform = 'translate3d(0, 0, 0) scale(1)';
-    activeCardRef.current.style.opacity = '1';
+  const snapActiveBack = () => {
+    const topEl = cardSlotRefs.current[cardIndex];
+    if (topEl) {
+      topEl.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out';
+      topEl.style.transform = '';
+      topEl.style.opacity = '';
+    }
+    const nextEl = cardSlotRefs.current[cardIndex + 1];
+    if (nextEl) {
+      nextEl.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out';
+      nextEl.style.transform = '';
+      nextEl.style.opacity = '';
+    }
   };
 
   const onCardPointerUp = () => {
-    if (!cardDragRef.current.active) return;
-    const { dx, moved } = cardDragRef.current;
-    cardDragRef.current.active = false;
+    const drag = cardDragRef.current;
+    if (!drag.active) return;
+    const { dx, vx, moved } = drag;
+    drag.active = false;
 
-    if (!cardFlipped) {
-      handleFlip();
+    if (!currentFlipped) {
+      handleFlipCurrent();
       return;
     }
-    if (Math.abs(dx) > 54) {
-      handleDismissCard(dx >= 0 ? 1 : -1);
+
+    // Natürlicher Swipe-Schwellenwert: entweder Distanz > 46px ODER schneller Flick!
+    if (Math.abs(dx) > 46 || Math.abs(vx) > 0.32) {
+      const dir = dx !== 0 ? (dx > 0 ? 1 : -1) : vx > 0 ? 1 : -1;
+      handleAdvanceCard(dir);
       return;
     }
-    resetActiveCardDom();
+
     if (!moved) {
-      handleDismissCard(-1);
+      handleAdvanceCard(-1);
+      return;
     }
+
+    snapActiveBack();
   };
 
   const toggleMute = () => {
@@ -550,7 +574,8 @@ export default function TcgPackOpening({
     });
   };
 
-  const isPackStage = phase === 'sealed' || phase === 'tearing' || phase === 'emerging';
+  const showPackStage = phase === 'sealed' || phase === 'opening';
+  const showDeckStage = phase === 'opening' || phase === 'revealing';
 
   const crimpStyle = {
     backgroundImage: [
@@ -559,69 +584,28 @@ export default function TcgPackOpening({
     ].join(', '),
   };
 
-  // Wiederverwendbarer Inhalt der oberen Aufreißlasche (behält Sägezahn-Kante beim Teilen!)
-  const renderTopStripContent = (isTornHalf = false) => (
-    <div
-      className="w-full h-full overflow-hidden"
-      style={{
-        clipPath: SAWTOOTH_TOP_CLIP,
-        background: pack.foilGradient,
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.48)',
-      }}
-    >
-      <div className="h-[15px] w-full relative" style={crimpStyle}>
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[1.5px] bg-black/55" />
-      </div>
-      <div className="relative px-4 pt-2 pb-2.5 flex items-center justify-between gap-2">
-        <span
-          className="text-[10px] font-black uppercase tracking-[0.22em] text-white"
-          style={{ textShadow: '0 1px 4px rgba(0,0,0,0.85)' }}
-        >
-          AUFREISSEN
-        </span>
-        <span className="inline-flex items-center text-white/90">
-          <ChevronRight size={14} strokeWidth={3} />
-          <ChevronRight size={14} strokeWidth={3} className="-ml-2 opacity-60" />
-        </span>
-      </div>
-      {/* Silberne metallische Folien-Unterseite an der abgerissenen Kante! */}
-      {isTornHalf && (
-        <div
-          aria-hidden="true"
-          className="w-full h-[3px]"
-          style={{
-            background: 'linear-gradient(90deg, #e2e8f0, #ffffff, #94a3b8)',
-          }}
-        />
-      )}
-    </div>
-  );
-
   const modal = (
     <div
       className="theme-dark-locked fixed inset-0 z-[120] flex flex-col items-center justify-between p-4 sm:p-6 overflow-y-auto overflow-x-hidden select-none"
       style={{
-        // 100 % blickdichter dunkler Studio-Hintergrund (nichts von der App darunter scheint durch!)
         backgroundColor: '#05060b',
-        backgroundImage: `radial-gradient(circle at 50% 42%, ${
-          phase === 'revealing' && cardFlipped && isCurrentBigHit ? currentGlowColor : accent
-        }33 0%, rgba(7, 9, 16, 0.94) 48%, #040509 100%)`,
+        backgroundImage: `radial-gradient(circle at 50% 44%, ${stageGlowColor}33 0%, rgba(7, 9, 16, 0.94) 50%, #040509 100%)`,
       }}
       role="dialog"
       aria-modal="true"
       aria-label={`${pack.name} öffnen`}
     >
       {/* Top Bar */}
-      <div className="relative z-20 w-full max-w-md flex items-center justify-between gap-2 shrink-0">
+      <div className="relative z-30 w-full max-w-md flex items-center justify-between gap-2 shrink-0">
         <div>
           <div className="text-[10px] font-black uppercase tracking-[0.22em]" style={{ color: accent }}>
             {pack.name}
           </div>
           <div className="text-xs font-bold text-white/65">
-            {isPackStage
-              ? 'Von links nach rechts aufreißen'
+            {phase === 'sealed' || phase === 'opening'
+              ? 'Oben aufreißen oder tippen'
               : phase === 'revealing'
-                ? `Karte ${cardIndex + 1} von ${cards.length}`
+                ? `Karte ${Math.min(cardIndex + 1, cards.length)} von ${cards.length}`
                 : `${newCount} neu · ${cards.length - newCount} doppelt`}
           </div>
         </div>
@@ -657,209 +641,15 @@ export default function TcgPackOpening({
         </div>
       </div>
 
-      {/* Mitte: Bühne */}
+      {/* Mitte: Gemeinsame Bühne (Pack & Kartenstapel in einer Ebene -> 0 Sprung!) */}
       <div className="relative z-10 w-full max-w-md my-auto py-3 flex flex-col items-center justify-center">
-        {/* ================================================================ */}
-        {/* AKT 1 & 2: ECHTES 2-TEILE-FOLIEN-AUFREISSEN + KARTEN-AUSFAHRT    */}
-        {/* ================================================================ */}
-        {isPackStage && (
-          <div className="relative flex flex-col items-center justify-center w-full min-h-[400px]">
-            {/* Der echte Kartenstapel (ruht unsichtbar in der Hülle & gleitet bei 'emerging' HOCH!) */}
-            <div
-              ref={emergingStackRef}
-              className="pointer-events-none absolute z-15 w-[246px] sm:w-[274px] will-change-transform"
-              style={{
-                opacity: 0,
-                transform: 'translate3d(0, 74px, 0) scale(0.84)',
-              }}
-            >
-              <TradingCardBack
-                card={cards[0]?.card}
-                holo={cards[0]?.isHolo}
-                accentOverride={burstAccent}
-                in3dFlip
-              />
-            </div>
-
-            {/* FOLIEN-BOOSTER-PACK */}
-            <div className="w-[248px] sm:w-[264px] relative">
-              {/* INTERAKTIVE AUFREISS-ZONE OBEN (2 echte Folien-Schichten: verschweißt rechts + abgerissen links!) */}
-              <div
-                onPointerDown={onTearPointerDown}
-                onPointerMove={onTearPointerMove}
-                onPointerUp={onTearPointerUp}
-                onPointerCancel={() => {
-                  tearDragRef.current.active = false;
-                  if (phase === 'sealed') animateTearTo(0, 220);
-                }}
-                className="relative z-30 h-[50px] w-full cursor-grab active:cursor-grabbing touch-none overflow-visible"
-              >
-                {/* A) GEÖFFNETER FOLIEN-MUND + HERVORBLITZENDE KARTEN-OBERKANTE (erscheint genau unter dem Riss!) */}
-                <div
-                  ref={openMouthRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-[4px] bottom-[-6px] h-[22px] z-10 will-change-transform"
-                  style={{
-                    opacity: 0,
-                    clipPath: 'inset(0 100% 0 0)',
-                  }}
-                >
-                  {/* Dunkles Folien-Innere */}
-                  <div
-                    className="absolute inset-x-0 bottom-0 h-[14px] rounded-t-sm"
-                    style={{
-                      background: `linear-gradient(180deg, #04050a 0%, ${burstAccent}55 100%)`,
-                      borderTop: '1px solid rgba(255,255,255,0.28)',
-                    }}
-                  />
-                  {/* Oberkante der ersten Karte blitzt im offenen Spalt auf! */}
-                  <div
-                    className="absolute inset-x-[14px] bottom-[2px] h-[15px] rounded-t-[3px]"
-                    style={{
-                      background: `linear-gradient(180deg, ${burstAccent} 0%, #0f1320 45%, #06080f 100%)`,
-                      borderTop: '1.5px solid #ffffff',
-                    }}
-                  />
-                </div>
-
-                {/* B) RECHTE, NOCH VERSCHWEISSTE HÄLFTE DER LASCHE (bleibt exakt am Pack!) */}
-                <div
-                  ref={attachedStripRef}
-                  className="absolute inset-0 z-20"
-                  style={{ clipPath: 'inset(0 0 0 0%)' }}
-                >
-                  {renderTopStripContent(false)}
-                </div>
-
-                {/* C) LINKE, ABGERISSENE & HOCHGEBOGENE FOLIEN-LASCHE (biegt sich am Riss-Punkt hoch!) */}
-                <div
-                  ref={tornFlapRef}
-                  className="absolute inset-0 z-30 will-change-transform"
-                  style={{
-                    opacity: 0,
-                    clipPath: 'inset(0 100% 0 0)',
-                  }}
-                >
-                  {renderTopStripContent(true)}
-                </div>
-
-                {/* D) PERFORATIONS-KERBEN & BEWEGLICHER RISS-GLANZPUNKT */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-[-3px] h-[6px] z-40 flex items-center"
-                >
-                  <div
-                    className="absolute left-0 top-1/2 -translate-y-1/2 w-0 h-0"
-                    style={{
-                      borderTop: '4px solid transparent',
-                      borderBottom: '4px solid transparent',
-                      borderLeft: '6px solid #05060b',
-                    }}
-                  />
-                  <div
-                    className="absolute right-0 top-1/2 -translate-y-1/2 w-0 h-0"
-                    style={{
-                      borderTop: '4px solid transparent',
-                      borderBottom: '4px solid transparent',
-                      borderRight: '6px solid #05060b',
-                    }}
-                  />
-                  <div
-                    className="w-full border-t border-dashed border-white/40"
-                    style={{ opacity: phase === 'emerging' ? 0 : 0.7 }}
-                  />
-                  <div
-                    ref={tearPointRef}
-                    className="absolute top-1/2 w-6 h-6 rounded-full -translate-x-1/2 -translate-y-1/2"
-                    style={{
-                      left: '0%',
-                      opacity: 0,
-                      background: `radial-gradient(circle, #ffffff 0%, ${burstAccent} 45%, transparent 72%)`,
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* FOLIEN-PACK-KÖRPER (reiner GPU-Layer, gleitet beim Öffnen nach unten weg) */}
-              <div
-                ref={pouchRef}
-                onClick={triggerAutoTear}
-                className="relative z-20 overflow-hidden cursor-pointer will-change-transform"
-                style={{
-                  clipPath: SAWTOOTH_BOTTOM_CLIP,
-                  background: pack.foilGradient,
-                  boxShadow: '0 24px 44px -14px rgba(0,0,0,0.88)',
-                }}
-              >
-                {/* Dezenter statischer Folien-Falten-Lichtreflex (reines CSS, 0 SVG-Overhead!) */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      'linear-gradient(125deg, rgba(255,255,255,0.22) 0%, transparent 28%, rgba(0,0,0,0.18) 54%, rgba(255,255,255,0.12) 78%, transparent 100%)',
-                  }}
-                />
-
-                <div className="relative z-10 px-5 pt-6 pb-6 flex flex-col items-center text-center">
-                  <div className="text-[9px] font-black uppercase tracking-[0.28em] text-white/75">
-                    KICKBASE LIGA SYSTEM
-                  </div>
-
-                  <div
-                    className="relative my-5 w-28 h-28 flex items-center justify-center rounded-full"
-                    style={{
-                      background: `radial-gradient(circle, ${accent}48 0%, transparent 68%)`,
-                    }}
-                  >
-                    <img
-                      src={ligaLogo}
-                      alt="Kickbase Ligasystem"
-                      className="w-24 h-24 object-contain"
-                    />
-                  </div>
-
-                  <div className="text-xl font-black uppercase tracking-tight text-white leading-none">
-                    {pack.name}
-                  </div>
-                  <div
-                    className="mt-2 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] rounded-sm"
-                    style={{
-                      backgroundColor: accent,
-                      color: pack.id === 'collector' ? '#07080d' : '#ffffff',
-                    }}
-                  >
-                    {pack.cardCount} TRADING CARDS
-                  </div>
-                  <div className="mt-3 text-[8.5px] font-bold uppercase tracking-[0.22em] text-white/55">
-                    SEASON 26/27 · OFFICIAL PACK
-                  </div>
-                </div>
-
-                <div className="h-[15px] w-full relative" style={crimpStyle}>
-                  <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[1.5px] bg-black/55" />
-                </div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              disabled={phase !== 'sealed'}
-              onClick={triggerAutoTear}
-              className="mt-6 oct-pill px-5 py-2 bg-white/10 hover:bg-white/18 border border-white/15 text-white/85 text-[10px] font-black uppercase tracking-[0.2em] cursor-pointer transition-opacity disabled:opacity-0"
-            >
-              Tippen zum Aufreißen
-            </button>
-          </div>
-        )}
-
-        {/* ================================================================ */}
-        {/* AKT 3: REINER 60FPS GPU-STAPEL, 3D-FLIP & 1:1 HAND-SWIPE         */}
-        {/* ================================================================ */}
-        {phase === 'revealing' && current && (
+        {phase !== 'summary' && (
           <div className="w-full flex flex-col items-center">
-            {/* Fortschritts-Pills */}
-            <div className="flex items-center gap-1.5 mb-4">
+            {/* Fortschritts-Pills (erscheinen sanft beim Karten-Aufdecken) */}
+            <div
+              className="flex items-center gap-1.5 mb-3 transition-opacity duration-300"
+              style={{ opacity: phase === 'revealing' ? 1 : 0 }}
+            >
               {cards.map((item, idx) => {
                 const t = getRarityTier(item);
                 const doneCol =
@@ -867,7 +657,7 @@ export default function TcgPackOpening({
                 return (
                   <span
                     key={`${item.card.id}-${idx}`}
-                    className="h-1.5 rounded-full transition-all duration-200"
+                    className="h-1.5 rounded-full transition-all duration-300"
                     style={{
                       width: idx === cardIndex ? 26 : 8,
                       backgroundColor:
@@ -882,162 +672,365 @@ export default function TcgPackOpening({
               })}
             </div>
 
-            {/* Physischer Kartenstapel */}
-            <div className="relative flex items-center justify-center min-h-[360px] sm:min-h-[396px] w-full">
-              {/* Reiner CSS-Radial-Glow (kein blur-Filter -> 120fps!) */}
+            {/* Hauptbühne für Pack + Stapel */}
+            <div className="relative flex items-center justify-center min-h-[386px] sm:min-h-[416px] w-full">
+              {/* Neutraler / Rarity-Aura-Glow (vor Flip neutral -> kein Spoiler!) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute w-[340px] h-[340px] rounded-full transition-opacity duration-400"
+                className="pointer-events-none absolute w-[340px] h-[340px] rounded-full transition-opacity duration-300"
                 style={{
-                  background: `radial-gradient(circle, ${currentGlowColor}66 0%, ${currentGlowColor}14 48%, transparent 72%)`,
-                  opacity: cardFlipped ? (isCurrentBigHit ? 0.95 : 0.45) : isCurrentBigHit ? 0.55 : 0.2,
+                  background: `radial-gradient(circle, ${stageGlowColor}62 0%, ${stageGlowColor}14 48%, transparent 72%)`,
+                  opacity:
+                    phase === 'revealing'
+                      ? currentFlipped
+                        ? isCurrentBigHit
+                          ? 0.92
+                          : 0.42
+                        : 0.22
+                      : 0.35,
                 }}
               />
 
-              {/* Ultraleichte hintere Stapel-Karten */}
-              {remainingAfter >= 2 && (
-                <StackBackProxy
-                  accent={accent}
-                  style={{
-                    zIndex: 1,
-                    transform: 'translate3d(0, 18px, 0) scale(0.90) rotate(2deg)',
-                    opacity: 0.45,
-                  }}
-                />
-              )}
-              {remainingAfter >= 1 && (
-                <StackBackProxy
-                  accent={accent}
-                  style={{
-                    zIndex: 2,
-                    transform: cardFlipped
-                      ? 'translate3d(0, 8px, 0) scale(0.955) rotate(-1.2deg)'
-                      : 'translate3d(0, 10px, 0) scale(0.945) rotate(-1.5deg)',
-                    opacity: 0.78,
-                    transition: 'transform 220ms ease-out',
-                  }}
-                />
-              )}
-
-              {/* Aktive Karte (direkt auf GPU, 0 Re-Render-Drag, 100 % WebKit-sicherer 3D-Flip!) */}
+              {/* Licht-Burst genau beim Aufreißen */}
               <div
-                ref={activeCardRef}
-                onPointerDown={onCardPointerDown}
-                onPointerMove={onCardPointerMove}
-                onPointerUp={onCardPointerUp}
-                onPointerCancel={() => {
-                  cardDragRef.current.active = false;
-                  resetActiveCardDom();
+                ref={lightBurstRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute z-20 w-[260px] h-[160px] rounded-full will-change-transform"
+                style={{
+                  opacity: 0,
+                  transform: 'scale(0.35)',
+                  background: `radial-gradient(ellipse, #ffffff 0%, ${accent}cc 36%, transparent 72%)`,
                 }}
-                className="relative z-10 w-[246px] sm:w-[274px] cursor-pointer touch-none will-change-transform"
-                style={{ perspective: '1200px' }}
-              >
+              />
+
+              {/* ========================================================== */}
+              {/* PERSISTENTER KARTEN-STAPEL (0 Remount, 100 % GPU-Swipe!)   */}
+              {/* ========================================================== */}
+              {showDeckStage && (
                 <div
-                  key={`flip-${current.card.id}-${cardIndex}`}
-                  className="relative w-full aspect-[5/7] will-change-transform"
+                  className="relative flex items-center justify-center w-[248px] sm:w-[274px] aspect-[5/7] will-change-transform"
                   style={{
-                    transform: `rotateY(${cardFlipped ? 180 : 0}deg) scale(${cardFlipped ? 1 : 0.985})`,
-                    transition: isCurrentBigHit
-                      ? 'transform 560ms cubic-bezier(0.22, 1.06, 0.36, 1)'
-                      : 'transform 460ms cubic-bezier(0.22, 1.03, 0.36, 1)',
-                    transformStyle: 'preserve-3d',
+                    zIndex: phase === 'revealing' ? 20 : 10,
+                    transform:
+                      phase === 'revealing'
+                        ? 'translate3d(0, 0, 0) scale(1)'
+                        : 'translate3d(0, 32px, 0) scale(0.88)',
+                    opacity: phase === 'revealing' ? 1 : 0.85,
+                    transition:
+                      'transform 390ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease-out',
                   }}
                 >
-                  {/* Rückseite */}
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      transform: 'rotateY(0deg) translateZ(1px)',
-                      backfaceVisibility: 'hidden',
-                      WebkitBackfaceVisibility: 'hidden',
-                    }}
-                  >
-                    <TradingCardBack
-                      card={current.card}
-                      holo={current.isHolo}
-                      accentOverride={isCurrentBigHit ? currentGlowColor : accent}
-                      in3dFlip
-                    />
-                  </div>
+                  {cards.map((item, idx) => {
+                    const offset = idx - cardIndex;
+                    const dismissedDir = dismissDirs[idx];
+                    // Nur die weggewischte, die aktive und die nächsten 2 Karten sichtbar halten
+                    const isDismissed = Boolean(dismissedDir);
+                    const isTooDeep = offset > 2;
+                    const isActive = offset === 0 && !isDismissed && phase === 'revealing';
+                    const isFlipped = Boolean(flippedMap[idx]);
 
-                  {/* Vorderseite */}
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      transform: 'rotateY(180deg) translateZ(1px)',
-                      backfaceVisibility: 'hidden',
-                      WebkitBackfaceVisibility: 'hidden',
-                    }}
-                  >
-                    <TradingCard
-                      card={current.card}
-                      holo={current.isHolo}
-                      badgeText={getBadgeText(current)}
-                      in3dFlip
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
+                    let slotTransform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)';
+                    let slotOpacity = 1;
+                    let slotZ = 20 - Math.max(0, offset);
 
-            {/* Rarity Callout & Status */}
-            <div className="mt-4 text-center space-y-1 min-h-[44px] flex flex-col items-center justify-center">
-              {!cardFlipped ? (
-                <div className="text-[11px] font-black uppercase tracking-[0.2em] text-white/75">
-                  Tippen zum Aufdecken
+                    if (isDismissed) {
+                      slotTransform = `translate3d(${dismissedDir * 350}px, 22px, 0) rotate(${dismissedDir * 14}deg) scale(0.92)`;
+                      slotOpacity = 0;
+                      slotZ = 30;
+                    } else if (offset === 1) {
+                      slotTransform = 'translate3d(0, 11px, 0) scale(0.945) rotate(-1.4deg)';
+                      slotOpacity = 0.78;
+                    } else if (offset === 2) {
+                      slotTransform = 'translate3d(0, 20px, 0) scale(0.895) rotate(1.6deg)';
+                      slotOpacity = 0.45;
+                    } else if (isTooDeep) {
+                      slotTransform = 'translate3d(0, 24px, 0) scale(0.86)';
+                      slotOpacity = 0;
+                    }
+
+                    return (
+                      <div
+                        key={`${item.card.id}-${idx}`}
+                        ref={(el) => {
+                          cardSlotRefs.current[idx] = el;
+                        }}
+                        onPointerDown={isActive ? onCardPointerDown : undefined}
+                        onPointerMove={isActive ? onCardPointerMove : undefined}
+                        onPointerUp={isActive ? onCardPointerUp : undefined}
+                        onPointerCancel={
+                          isActive
+                            ? () => {
+                                cardDragRef.current.active = false;
+                                snapActiveBack();
+                              }
+                            : undefined
+                        }
+                        className={`absolute inset-0 will-change-transform ${
+                          isActive ? 'cursor-pointer touch-none' : 'pointer-events-none'
+                        }`}
+                        style={{
+                          zIndex: slotZ,
+                          perspective: '1200px',
+                          transform: slotTransform,
+                          opacity: slotOpacity,
+                          transition: isDismissed
+                            ? 'transform 330ms cubic-bezier(0.16, 1, 0.3, 1), opacity 270ms ease-out'
+                            : 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease-out',
+                          visibility: isTooDeep ? 'hidden' : 'visible',
+                        }}
+                      >
+                        <div
+                          className="relative w-full h-full will-change-transform"
+                          style={{
+                            transform: `rotateY(${isFlipped ? 180 : 0}deg)`,
+                            transition: 'transform 430ms cubic-bezier(0.22, 1, 0.36, 1)',
+                            transformStyle: 'preserve-3d',
+                          }}
+                        >
+                          {/* 100 % EINHEITLICHE, SPOILERFREIE RÜCKSEITE */}
+                          <div
+                            className="absolute inset-0"
+                            style={{
+                              transform: 'rotateY(0deg) translateZ(1px)',
+                              backfaceVisibility: 'hidden',
+                              WebkitBackfaceVisibility: 'hidden',
+                            }}
+                          >
+                            <TradingCardBack in3dFlip />
+                          </div>
+
+                          {/* VORDERSEITE (erst sichtbar, sobald die Karte gedreht wird!) */}
+                          <div
+                            className="absolute inset-0"
+                            style={{
+                              transform: 'rotateY(180deg) translateZ(1px)',
+                              backfaceVisibility: 'hidden',
+                              WebkitBackfaceVisibility: 'hidden',
+                            }}
+                          >
+                            <TradingCard
+                              card={item.card}
+                              holo={item.isHolo}
+                              badgeText={getBadgeText(item)}
+                              in3dFlip
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              ) : (
-                <>
-                  {hitCallout ? (
-                    <span
-                      className="oct-pill px-3 py-0.5 text-[10px] font-black uppercase tracking-[0.2em]"
+              )}
+
+              {/* ========================================================== */}
+              {/* FOLIEN-PACK (reine GPU-Transforms, 0 animierte clip-paths) */}
+              {/* ========================================================== */}
+              {showPackStage && (
+                <div
+                  ref={packWrapperRef}
+                  className="absolute z-25 w-[248px] sm:w-[264px]"
+                  style={{ pointerEvents: phase === 'sealed' ? 'auto' : 'none' }}
+                >
+                  {/* OBERE FOLIEN-KAPPE (bleibt scharf & kippt beim Aufreißen hoch!) */}
+                  <div
+                    ref={topCapRef}
+                    onPointerDown={onTearPointerDown}
+                    onPointerMove={onTearPointerMove}
+                    onPointerUp={onTearPointerUp}
+                    onPointerCancel={() => {
+                      tearDragRef.current.active = false;
+                      if (phase === 'sealed') animateRipTo(0, 220);
+                    }}
+                    className="relative z-30 h-[52px] w-full cursor-grab active:cursor-grabbing touch-none will-change-transform"
+                    style={{ transformOrigin: '100% 100%' }}
+                  >
+                    <div
+                      className="w-full h-full overflow-hidden relative"
                       style={{
-                        backgroundColor: `${hitCallout.color}24`,
-                        color: hitCallout.color,
-                        border: `1px solid ${hitCallout.color}66`,
+                        clipPath: SAWTOOTH_TOP_CLIP,
+                        background: pack.foilGradient,
+                        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45)',
                       }}
                     >
-                      {hitCallout.label}
-                    </span>
-                  ) : (
-                    <div className="text-[11px] font-black uppercase tracking-[0.18em] text-white/75">
-                      {CARD_RARITY_META[current.card.type]?.label}
+                      <div className="h-[15px] w-full relative" style={crimpStyle}>
+                        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[1.5px] bg-black/55" />
+                      </div>
+                      <div className="relative px-4 pt-2 pb-2 flex items-center justify-between gap-2">
+                        <span
+                          className="text-[10px] font-black uppercase tracking-[0.22em] text-white"
+                          style={{ textShadow: '0 1px 4px rgba(0,0,0,0.85)' }}
+                        >
+                          AUFREISSEN
+                        </span>
+                        <span className="inline-flex items-center text-white/90">
+                          <ChevronRight size={14} strokeWidth={3} />
+                          <ChevronRight size={14} strokeWidth={3} className="-ml-2 opacity-60" />
+                        </span>
+                      </div>
                     </div>
-                  )}
+                  </div>
 
-                  {current.isDuplicate && !current.isHoloUpgrade && (
-                    <div className="text-[11px] font-semibold text-white/55">
-                      Doppelt (Wert: +{current.refundValue} Pkt)
+                  {/* LEUCHTENDER RISS-SPALT & FUNKEN AN DER PERFORATION (100 % GPU scaleX/translate3d!) */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none relative z-40 h-[3px] w-full -my-[1.5px]"
+                  >
+                    <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t border-dashed border-white/45" />
+                    <div
+                      ref={tearSlitRef}
+                      className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[4px] will-change-transform"
+                      style={{
+                        transformOrigin: '0% 50%',
+                        transform: 'scaleX(0)',
+                        opacity: 0,
+                        background: `linear-gradient(90deg, ${accent} 0%, #ffffff 78%, #ffffff 100%)`,
+                      }}
+                    />
+                    <div
+                      ref={tearSparkRef}
+                      className="absolute left-0 top-1/2 w-5 h-5 -ml-2.5 rounded-full will-change-transform"
+                      style={{
+                        transform: 'translate3d(0, -50%, 0)',
+                        opacity: 0,
+                        background: `radial-gradient(circle, #ffffff 0%, ${accent} 50%, transparent 74%)`,
+                      }}
+                    />
+                  </div>
+
+                  {/* FOLIEN-PACK-KÖRPER */}
+                  <div
+                    ref={pouchRef}
+                    onClick={triggerAutoRip}
+                    className="relative z-20 overflow-hidden cursor-pointer will-change-transform"
+                    style={{
+                      clipPath: SAWTOOTH_BOTTOM_CLIP,
+                      background: pack.foilGradient,
+                      boxShadow: '0 24px 44px -14px rgba(0,0,0,0.88)',
+                    }}
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="kb-foil-sweep pointer-events-none absolute inset-y-0 -left-1/3 w-1/2"
+                      style={{
+                        background:
+                          'linear-gradient(108deg, transparent 15%, rgba(255,255,255,0.28) 48%, rgba(255,255,255,0.08) 62%, transparent 85%)',
+                      }}
+                    />
+
+                    <div className="relative z-10 px-5 pt-6 pb-6 flex flex-col items-center text-center">
+                      <div className="text-[9px] font-black uppercase tracking-[0.28em] text-white/75">
+                        KICKBASE LIGA SYSTEM
+                      </div>
+
+                      <div
+                        className="relative my-5 w-28 h-28 flex items-center justify-center rounded-full"
+                        style={{
+                          background: `radial-gradient(circle, ${accent}48 0%, transparent 68%)`,
+                        }}
+                      >
+                        <img
+                          src={ligaLogo}
+                          alt="Kickbase Ligasystem"
+                          className="w-24 h-24 object-contain"
+                        />
+                      </div>
+
+                      <div className="text-xl font-black uppercase tracking-tight text-white leading-none">
+                        {pack.name}
+                      </div>
+                      <div
+                        className="mt-2 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] rounded-sm"
+                        style={{
+                          backgroundColor: accent,
+                          color: pack.id === 'collector' ? '#07080d' : '#ffffff',
+                        }}
+                      >
+                        {pack.cardCount} TRADING CARDS
+                      </div>
+                      <div className="mt-3 text-[8.5px] font-bold uppercase tracking-[0.22em] text-white/55">
+                        SEASON 26/27 · OFFICIAL PACK
+                      </div>
                     </div>
-                  )}
-                  {current.isNew && (
-                    <div className="text-[11px] font-bold text-emerald-400">
-                      Neu im Heft!
+
+                    <div className="h-[15px] w-full relative" style={crimpStyle}>
+                      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[1.5px] bg-black/55" />
                     </div>
-                  )}
-                </>
+                  </div>
+                </div>
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => (!cardFlipped ? handleFlip() : handleDismissCard(-1))}
-              className="mt-3 oct-md px-6 py-3 bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs font-black uppercase tracking-widest inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
-            >
-              <span>
-                {!cardFlipped
-                  ? 'Karte aufdecken'
-                  : cardIndex < cards.length - 1
-                    ? 'Nächste Karte'
-                    : 'Ausbeute ansehen'}
-              </span>
-              <ChevronRight size={14} />
-            </button>
+            {/* Status & Primär-Button unter der Bühne */}
+            {phase === 'sealed' || phase === 'opening' ? (
+              <button
+                type="button"
+                disabled={phase !== 'sealed'}
+                onClick={triggerAutoRip}
+                className="mt-4 oct-pill px-5 py-2.5 bg-white/10 hover:bg-white/18 border border-white/15 text-white/90 text-[10.5px] font-black uppercase tracking-[0.2em] cursor-pointer transition-opacity disabled:opacity-0"
+              >
+                Tippen zum Aufreißen
+              </button>
+            ) : (
+              <>
+                <div className="mt-3 text-center space-y-1 min-h-[44px] flex flex-col items-center justify-center">
+                  {!currentFlipped ? (
+                    <div className="text-[11px] font-black uppercase tracking-[0.2em] text-white/75">
+                      Tippen zum Aufdecken
+                    </div>
+                  ) : (
+                    <>
+                      {hitCallout ? (
+                        <span
+                          className="oct-pill px-3 py-0.5 text-[10px] font-black uppercase tracking-[0.2em]"
+                          style={{
+                            backgroundColor: `${hitCallout.color}24`,
+                            color: hitCallout.color,
+                            border: `1px solid ${hitCallout.color}66`,
+                          }}
+                        >
+                          {hitCallout.label}
+                        </span>
+                      ) : (
+                        <div className="text-[11px] font-black uppercase tracking-[0.18em] text-white/75">
+                          {CARD_RARITY_META[current?.card?.type]?.label}
+                        </div>
+                      )}
+
+                      {current?.isDuplicate && !current?.isHoloUpgrade && (
+                        <div className="text-[11px] font-semibold text-white/55">
+                          Doppelt (Wert: +{current.refundValue} Pkt)
+                        </div>
+                      )}
+                      {current?.isNew && (
+                        <div className="text-[11px] font-bold text-emerald-400">
+                          Neu im Heft!
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => (!currentFlipped ? handleFlipCurrent() : handleAdvanceCard(-1))}
+                  className="mt-2.5 oct-md px-6 py-3 bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs font-black uppercase tracking-widest inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
+                >
+                  <span>
+                    {!currentFlipped
+                      ? 'Karte aufdecken'
+                      : cardIndex < cards.length - 1
+                        ? 'Nächste Karte'
+                        : 'Ausbeute ansehen'}
+                  </span>
+                  <ChevronRight size={14} />
+                </button>
+              </>
+            )}
           </div>
         )}
 
         {/* ================================================================ */}
-        {/* AKT 4: PACK-AUSBEUTE                                             */}
+        {/* PACK-AUSBEUTE                                                    */}
         {/* ================================================================ */}
         {phase === 'summary' && (
           <div className="w-full space-y-4">
