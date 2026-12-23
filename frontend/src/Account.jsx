@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { HelpCircle, ChevronRight, Settings, Wallet, Sparkles, Layers } from './ui/icons';
+import { HelpCircle, ChevronRight, Settings, Wallet, Sparkles } from './ui/icons';
 import { useAuth } from './AuthContext';
 import { useTour } from './Tour';
 import { useNextMatchday } from './useNextMatchday';
@@ -9,6 +9,7 @@ import accountLogo from './assets/account_logo.png';
 import rulesLogo from './assets/rules_logo.png';
 import pokalLogo from './assets/pokal_logo.png';
 import archiveLogo from './assets/archive_logo.png';
+import albumLogo from './assets/album_logo.png';
 import remindersLogo from './assets/reminders_logo.png';
 import advisorLogo from './assets/advisor_logo.png';
 import adminLogo from './assets/admin_logo.png';
@@ -184,8 +185,12 @@ const Account = () => {
                   '--oct-bd': 'rgba(240, 194, 75, 0.36)',
                 }}
               >
-                <div className="oct-sm oct-bd-none w-8 h-8 rounded-xl bg-[#f0c24b]/15 text-[#f0c24b] flex items-center justify-center shrink-0">
-                  <Layers size={16} strokeWidth={2.2} />
+                <div className="w-8 h-8 flex items-center justify-center shrink-0">
+                  <img
+                    src={albumLogo}
+                    alt=""
+                    className="w-7 h-7 object-contain group-hover:scale-105 transition-transform"
+                  />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-[13px] font-bold text-gray-100 leading-tight truncate">Sammelalbum</div>

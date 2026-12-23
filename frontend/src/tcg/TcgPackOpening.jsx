@@ -601,10 +601,11 @@ export default function TcgPackOpening({
     <div
       className="theme-dark-locked fixed inset-0 z-[120] flex flex-col items-center justify-between p-4 sm:p-6 overflow-y-auto overflow-x-hidden select-none"
       style={{
-        // KEIN backdrop-blur -> 100 % 60/120fps flüssig auch auf älteren Smartphones!
-        background: `radial-gradient(circle at 50% 42%, ${
+        // 100 % blickdichter dunkler Studio-Hintergrund (nichts von der App darunter scheint durch!)
+        backgroundColor: '#05060b',
+        backgroundImage: `radial-gradient(circle at 50% 42%, ${
           phase === 'revealing' && cardFlipped && isCurrentBigHit ? currentGlowColor : accent
-        }28 0%, #070910 48%, #040509 100%)`,
+        }33 0%, rgba(7, 9, 16, 0.94) 48%, #040509 100%)`,
       }}
       role="dialog"
       aria-modal="true"
@@ -1011,7 +1012,7 @@ export default function TcgPackOpening({
                   )}
                   {current.isNew && (
                     <div className="text-[11px] font-bold text-emerald-400">
-                      Neu für dein Heft!
+                      Neu im Heft!
                     </div>
                   )}
                 </>
@@ -1092,7 +1093,7 @@ export default function TcgPackOpening({
                   }`}
                 >
                   <Layers size={14} />
-                  <span>Jetzt im Heft einheften</span>
+                  <span>Im Heft ansehen</span>
                 </button>
               )}
 

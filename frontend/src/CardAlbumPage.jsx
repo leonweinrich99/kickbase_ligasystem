@@ -5,7 +5,6 @@ import {
   ArrowLeftRight,
   ChevronLeft,
   ChevronRight,
-  Layers,
   Sparkles,
 } from './ui/icons';
 import { useAuth } from './AuthContext';
@@ -21,6 +20,7 @@ import { useUserAlbumCards } from './cardAlbum';
 import { canSeeTcg } from './tcg/tcgConfig';
 import TcgHub from './tcg/TcgHub';
 import archiveLogo from './assets/archive_logo.png';
+import albumLogo from './assets/album_logo.png';
 
 const swipeVariants = {
   enter: (dir) => ({
@@ -409,20 +409,6 @@ export default function CardAlbumPage() {
   return (
     <div className="min-h-screen bg-[#000000] p-3.5 sm:p-8">
       <div className="max-w-lg mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between gap-2.5 mb-3">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="oct-sm w-9 h-9 bg-[#102563]/60 border border-[#f0c24b]/40 text-[#f0c24b] flex items-center justify-center shrink-0">
-              <Layers size={18} />
-            </div>
-            <PageHeader
-              eyebrow={tcgEnabled ? 'TRADING CARDS · 26/27' : 'SAMMLUNG'}
-              title="Sammelalbum"
-            />
-          </div>
-          <CloseButton onClick={goBack} />
-        </div>
-
         {tcgEnabled ? (
           <TcgHub
             user={user}
@@ -433,9 +419,20 @@ export default function CardAlbumPage() {
             effectiveKickbaseId={effectiveKickbaseId}
             effectiveKickbaseName={effectiveKickbaseName}
             vitrineContent={vitrineContent}
+            onBack={goBack}
+            albumLogo={albumLogo}
           />
         ) : (
-          vitrineContent
+          <>
+            <div className="flex items-center justify-between gap-2.5 mb-3">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <img src={albumLogo} alt="" className="w-9 h-9 object-contain shrink-0" />
+                <PageHeader eyebrow="SAMMLUNG" title="Sammelalbum" />
+              </div>
+              <CloseButton onClick={goBack} />
+            </div>
+            {vitrineContent}
+          </>
         )}
       </div>
     </div>

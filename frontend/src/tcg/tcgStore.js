@@ -46,7 +46,7 @@ function sanitizeState(raw) {
       if (!entry || typeof entry !== 'object') continue;
       const count = Math.max(1, Number(entry.count) || 1);
       owned[id] = {
-        pasted: Boolean(entry.pasted),
+        pasted: true,
         holo: Boolean(entry.holo),
         count,
         firstAt: entry.firstAt || null,
@@ -493,7 +493,7 @@ export function useTcgState({
 
         if (isNew) {
           nextOwned[card.id] = {
-            pasted: false,
+            pasted: true,
             holo: isHolo,
             count: 1,
             firstAt: nowIso,
@@ -689,7 +689,7 @@ export function useTcgState({
           };
         } else {
           nextOwned[addCard.cardId] = {
-            pasted: false,
+            pasted: true,
             holo: Boolean(addCard.isHolo),
             count: 1,
             firstAt: new Date().toISOString(),

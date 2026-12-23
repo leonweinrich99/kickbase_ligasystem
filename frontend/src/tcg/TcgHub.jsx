@@ -15,6 +15,7 @@ import {
   Wallet,
 } from '../ui/icons';
 import ManagerAvatar from '../ui/ManagerAvatar';
+import CloseButton from '../ui/CloseButton';
 import TradingCard, { TradingCardEmptySlot, TradingCardInspectModal } from './TradingCard';
 import TcgPackOpening, { FoilPackVisual } from './TcgPackOpening';
 import TcgMarket from './TcgMarket';
@@ -47,6 +48,8 @@ export default function TcgHub({
   effectiveKickbaseId,
   effectiveKickbaseName,
   vitrineContent,
+  onBack,
+  albumLogo,
 }) {
   const { catalog, loading } = useTcgCatalog();
   const tcg = useTcgState({
@@ -233,10 +236,63 @@ export default function TcgHub({
     window.setTimeout(() => setBonusToast(null), 3400);
   };
 
+  const headerBar = (
+    <div className="flex items-center justify-between gap-2 mb-0.5">
+      <div className="flex items-center gap-2 min-w-0">
+        {albumLogo && (
+          <img src={albumLogo} alt="" className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0" />
+        )}
+        <h1 className="text-[17px] sm:text-xl font-black uppercase tracking-tight text-white leading-none truncate">
+          Sammelalbum
+        </h1>
+      </div>
+
+      <div className="flex items-center gap-1.5 shrink-0">
+        {!loading && catalog && (
+          <button
+            type="button"
+            onClick={() => setShowBudgetDetails((v) => !v)}
+            className="card-surface oct-sm px-2 py-1 border border-white/10 hover:border-[#ff5c3e]/50 flex flex-col items-end justify-center cursor-pointer transition-colors"
+            title={`Punkte-Details · Heute ${tcg.openedToday}/${TCG_CONFIG.maxPacksPerDay} Packs geöffnet`}
+          >
+            <div className="flex items-center gap-1 leading-none">
+              <Wallet size={10} className="text-[#ff5c3e] shrink-0" />
+              <span className="text-[11.5px] font-black text-white tabular-nums">
+                {tcg.balance.toLocaleString('de-DE')}
+              </span>
+              <span className="text-[8.5px] font-bold text-[#8b92a5]">Pkt</span>
+              {showBudgetDetails ? (
+                <ChevronUp size={10} className="text-[#788092]" />
+              ) : (
+                <ChevronDown size={10} className="text-[#788092]" />
+              )}
+            </div>
+            <div className="mt-1 flex items-center gap-[3px]">
+              {Array.from({ length: TCG_CONFIG.maxPacksPerDay }).map((_, idx) => {
+                const available = idx < tcg.remainingToday;
+                return (
+                  <span
+                    key={idx}
+                    className="w-[7px] h-[7px] hex-beacon"
+                    style={{
+                      backgroundColor: available ? '#ff5c3e' : 'rgba(139,146,165,0.24)',
+                    }}
+                  />
+                );
+              })}
+            </div>
+          </button>
+        )}
+        {onBack && <CloseButton onClick={onBack} />}
+      </div>
+    </div>
+  );
+
   if (loading || !catalog) {
     return (
-      <div className="space-y-3 py-4">
-        <div className="h-24 card-surface oct-box rounded-2xl animate-pulse" />
+      <div className="space-y-3">
+        {headerBar}
+        <div className="h-12 card-surface oct-box rounded-2xl animate-pulse" />
         <div className="h-56 card-surface oct-box rounded-2xl animate-pulse" />
       </div>
     );
@@ -248,16 +304,76 @@ export default function TcgHub({
     ? currentChapter.cardIds.map((id) => catalog.cardsById[id]).filter(Boolean)
     : [];
   const chapterOwnedCount = chapterCards.filter((c) => Boolean(tcg.state.owned[c.id])).length;
-  const chapterPastedCount = chapterCards.filter((c) => Boolean(tcg.state.owned[c.id]?.pasted)).length;
-  const chapterPendingIds = chapterCards
-    .filter((c) => tcg.state.owned[c.id] && !tcg.state.owned[c.id].pasted)
-    .map((c) => c.id);
-  const chapterComplete = !isOwnedOverview && chapterCards.length > 0 && chapterPastedCount === chapterCards.length;
+  const chapterComplete = !isOwnedOverview && chapterCards.length > 0 && chapterOwnedCount === chapterCards.length;
   const chapterBonusClaimed =
     !isOwnedOverview && currentChapter ? tcg.state.claimedPages.includes(currentChapter.id) : false;
 
   return (
     <div className="space-y-2.5">
+      {/* Einheitliche Kopfzeile: Logo + Titel + Sammelpunkte & Tages-Packs + Schließen */}
+      {headerBar}
+
+      {/* Aufklappbare Punkte-Herkunft (bei Tap auf die Punkte oben) */}
+      {showBudgetDetails && (
+        <div className="card-surface oct-md rounded-xl p-2.5 space-y-2">
+          <div className="flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wider text-[#8b92a5] px-0.5">
+            <span>Punkte-Übersicht</span>
+            <span className="tabular-nums text-white">
+              Heute {tcg.openedToday}/{TCG_CONFIG.maxPacksPerDay} Packs
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[10.5px] tabular-nums">
+            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
+              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">
+                {tcg.pointsBreakdown.usedMinFloor ? 'Start-Bonus' : 'Season 1'}
+              </div>
+              <div className="font-bold text-white mt-0.5">
+                +{tcg.pointsBreakdown.startingPoints.toLocaleString('de-DE')} Pkt
+              </div>
+            </div>
+            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
+              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">Season 2</div>
+              <div className="font-bold text-white mt-0.5">
+                +{tcg.pointsBreakdown.season2Points.toLocaleString('de-DE')} Pkt
+              </div>
+            </div>
+            {TCG_CONFIG.dailyLoginBonusEnabled && (
+              <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
+                <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">
+                  Login-Serie ({tcg.loginReward.currentStreak || 0}d)
+                </div>
+                <div className="font-bold text-amber-400 mt-0.5">
+                  +{tcg.loginBonusPoints.toLocaleString('de-DE')} Pkt
+                </div>
+              </div>
+            )}
+            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
+              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">Duplikate & Boni</div>
+              <div className="font-bold text-emerald-400 mt-0.5">
+                +{(tcg.state.refundedPoints + tcg.state.bonusPoints).toLocaleString('de-DE')} Pkt
+              </div>
+            </div>
+            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
+              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">Ausgegeben</div>
+              <div className="font-bold text-[#ff5c3e] mt-0.5">
+                −{tcg.state.spentPoints.toLocaleString('de-DE')} Pkt
+              </div>
+            </div>
+          </div>
+
+          {TCG_CONFIG.dailyLoginBonusEnabled && !tcg.loginReward.claimedToday && (
+            <button
+              type="button"
+              onClick={handleClaimDailyLogin}
+              className="oct-sm oct-bd-none w-full py-1.5 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[10px] font-black uppercase tracking-widest inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Flame size={11} />
+              <span>Tag {tcg.loginReward.nextStreak} Bonus: +{tcg.loginReward.todayReward} Pkt abholen</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Admin-Preview-Hinweis + Test-Reset-Button */}
       {!TCG_CONFIG.isPublic && isAdmin && (
         <div className="oct-sm px-2.5 py-1.5 bg-purple-500/12 border border-purple-400/35 flex items-center justify-between gap-2 text-[11px]">
@@ -279,135 +395,6 @@ export default function TcgHub({
         </div>
       )}
 
-      {/* Schlanke Sammler-Statusleiste: Punkte, Tages-Packs & Heft-Stand */}
-      <div className="card-surface kb-hero-surface oct-md rounded-xl px-3 py-2">
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setShowBudgetDetails((v) => !v)}
-            className="flex items-center gap-1.5 min-w-0 cursor-pointer group"
-          >
-            <Wallet size={13} className="text-[#ff5c3e] shrink-0" />
-            <span className="text-[15px] font-black text-white tabular-nums leading-none">
-              {tcg.balance.toLocaleString('de-DE')}
-            </span>
-            <span className="text-[10px] font-bold text-[#8b92a5] leading-none">Pkt</span>
-            {showBudgetDetails ? (
-              <ChevronUp size={12} className="text-[#788092]" />
-            ) : (
-              <ChevronDown size={12} className="text-[#788092]" />
-            )}
-          </button>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Tages-Login-Bonus erst nach Freigabe anzeigen */}
-            {TCG_CONFIG.dailyLoginBonusEnabled &&
-              (!tcg.loginReward.claimedToday ? (
-                <button
-                  type="button"
-                  onClick={handleClaimDailyLogin}
-                  className="oct-sm oct-bd-none px-2 py-1 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[9.5px] font-black uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer active:scale-95"
-                  title={`Tag ${tcg.loginReward.nextStreak} Login-Bonus abholen`}
-                >
-                  <Flame size={10} />
-                  <span>+{tcg.loginReward.todayReward} Pkt</span>
-                </button>
-              ) : (
-                <span
-                  className="inline-flex items-center gap-0.5 text-[10px] font-black text-amber-400 tabular-nums"
-                  title={`Login-Serie: Tag ${tcg.loginReward.currentStreak}`}
-                >
-                  <Flame size={11} />
-                  <span>{tcg.loginReward.currentStreak}d</span>
-                </span>
-              ))}
-
-            {/* 5 kompakte Pack-Hexagone */}
-            <div
-              className="flex items-center gap-0.5"
-              title={`Heute ${tcg.openedToday}/${TCG_CONFIG.maxPacksPerDay} Packs geöffnet`}
-            >
-              {Array.from({ length: TCG_CONFIG.maxPacksPerDay }).map((_, idx) => {
-                const available = idx < tcg.remainingToday;
-                return (
-                  <span
-                    key={idx}
-                    className="w-2.5 h-2.5 hex-beacon"
-                    style={{
-                      backgroundColor: available ? '#ff5c3e' : 'rgba(139,146,165,0.22)',
-                    }}
-                  />
-                );
-              })}
-            </div>
-
-            {/* Kompakter Heft-Zähler */}
-            <span className="text-[10.5px] font-bold text-[#9aa1b3] tabular-nums">
-              <strong className="text-white">{tcg.stats.ownedCount}</strong>/{tcg.stats.totalCount}
-            </span>
-          </div>
-        </div>
-
-        {/* Schmaler Heft-Fortschrittsbalken */}
-        <div className="mt-1.5 w-full h-1 rounded-full bg-[#242424] overflow-hidden">
-          <div
-            className="h-full rounded-full transition-all duration-500"
-            style={{
-              width: `${Math.max(tcg.stats.ownedCount > 0 ? 2 : 0, tcg.stats.progressPct)}%`,
-              background: 'linear-gradient(90deg, #ff5c3e, #f4c542)',
-            }}
-          />
-        </div>
-
-        {/* Aufklappbare Punkte-Herkunft (inkl. Login-Serie) */}
-        {showBudgetDetails && (
-          <div className="mt-2.5 pt-2.5 border-t border-white/[0.08] grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[10.5px] tabular-nums">
-            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
-              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">
-                {tcg.pointsBreakdown.usedMinFloor ? 'Start-Bonus' : 'Season 1'}
-              </div>
-              <div className="font-bold text-white mt-0.5">
-                +{tcg.pointsBreakdown.startingPoints.toLocaleString('de-DE')} Pkt
-              </div>
-            </div>
-            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
-              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">Season 2</div>
-              <div className="font-bold text-white mt-0.5">
-                +{tcg.pointsBreakdown.season2Points.toLocaleString('de-DE')} Pkt
-              </div>
-            </div>
-            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
-              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">
-                Login-Serie ({tcg.loginReward.currentStreak || 0}d)
-              </div>
-              <div className="font-bold text-amber-400 mt-0.5">
-                +{tcg.loginBonusPoints.toLocaleString('de-DE')} Pkt
-              </div>
-            </div>
-            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
-              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">Duplikate & Boni</div>
-              <div className="font-bold text-emerald-400 mt-0.5">
-                +{(tcg.state.refundedPoints + tcg.state.bonusPoints).toLocaleString('de-DE')} Pkt
-              </div>
-            </div>
-            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
-              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">Ausgegeben</div>
-              <div className="font-bold text-[#ff5c3e] mt-0.5">
-                −{tcg.state.spentPoints.toLocaleString('de-DE')} Pkt
-              </div>
-            </div>
-            <div className="oct-sm bg-[#0a0a0d] px-2 py-1.5">
-              <div className="text-[8.5px] font-black uppercase tracking-wider text-[#788092]">
-                Heft · {tcg.stats.progressPct} %
-              </div>
-              <div className="font-bold text-white mt-0.5">
-                {tcg.stats.holoCount} Holo · {tcg.openedToday}/{TCG_CONFIG.maxPacksPerDay} heute
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
       {/* Erfolgs-Toast (Seiten-Bonus / Duplikate) */}
       {bonusToast && (
         <div className="oct-md px-3.5 py-2.5 bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-bold flex items-center gap-2">
@@ -420,7 +407,6 @@ export default function TcgHub({
       <div className="oct-md bg-[#171717] border border-[#2e2e2e] rounded-xl p-1 grid grid-cols-5 gap-1 shadow-md">
         {TABS.map((t) => {
           const active = activeTab === t.id;
-          const showDot = t.id === 'album' && tcg.stats.pendingPasteCount > 0;
           return (
             <button
               key={t.id}
@@ -431,11 +417,6 @@ export default function TcgHub({
               }`}
             >
               <span>{t.label}</span>
-              {showDot && (
-                <span className="ml-1 inline-flex items-center justify-center min-w-[14px] h-[14px] px-1 rounded-full bg-[#ff5c3e] text-white text-[8px] font-black align-middle">
-                  {tcg.stats.pendingPasteCount}
-                </span>
-              )}
             </button>
           );
         })}
@@ -579,40 +560,15 @@ export default function TcgHub({
       {/* ==================================================================== */}
       {activeTab === 'album' && currentChapter && (
         <div className="space-y-3.5">
-          {/* Banner für neu gezogene, noch nicht eingeklebte Karten */}
-          {tcg.stats.pendingPasteCount > 0 && (
-            <div className="card-surface oct-md rounded-2xl p-3.5 border border-[#ff5c3e]/50 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-xs font-black uppercase tracking-wider text-[#ff5c3e]">
-                  {tcg.stats.pendingPasteCount}{' '}
-                  {tcg.stats.pendingPasteCount === 1 ? 'neue Karte bereit' : 'neue Karten bereit'}
-                </div>
-                <div className="text-[11px] text-[#8b92a5] mt-0.5">
-                  Tippe auf leuchtende Slots oder hefte alle auf einmal ein.
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => tcg.pasteCards()}
-                className="oct-sm oct-bd-none shrink-0 px-3.5 py-2 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[10px] font-black uppercase tracking-widest cursor-pointer"
-              >
-                Alle einheften
-              </button>
-            </div>
-          )}
-
           {/* Horizontaler Kapitel-Wähler (Meine Karten, danach Kategorien & alle 18 Clubs) */}
           <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5">
             {chapters.map((ch, idx) => {
               const active = idx === safeChapterIdx;
               const isOwnedPill = ch.kind === 'owned';
-              const pendingHere = ch.cardIds.some(
-                (id) => tcg.state.owned[id] && !tcg.state.owned[id].pasted
-              );
               const doneHere =
                 !isOwnedPill &&
                 ch.cardIds.length > 0 &&
-                ch.cardIds.every((id) => tcg.state.owned[id]?.pasted);
+                ch.cardIds.every((id) => Boolean(tcg.state.owned[id]));
               return (
                 <button
                   key={ch.id}
@@ -637,10 +593,7 @@ export default function TcgHub({
                       {tcg.stats.ownedCount}
                     </span>
                   )}
-                  {pendingHere && (
-                    <span className="w-2 h-2 rounded-full bg-[#ff5c3e] shrink-0" />
-                  )}
-                  {doneHere && !pendingHere && (
+                  {doneHere && (
                     <Check size={11} className="text-emerald-400 shrink-0" />
                   )}
                 </button>
@@ -685,10 +638,10 @@ export default function TcgHub({
                 <div className="text-sm font-black tabular-nums text-white">
                   {isOwnedOverview
                     ? `${tcg.stats.ownedCount} / ${catalog.totalCount}`
-                    : `${chapterPastedCount} / ${chapterCards.length}`}
+                    : `${chapterOwnedCount} / ${chapterCards.length}`}
                 </div>
                 <div className="text-[9px] font-bold uppercase tracking-wider text-[#8b92a5]">
-                  {isOwnedOverview ? 'gesammelt' : 'eingeheftet'}
+                  gesammelt
                 </div>
               </div>
             </div>
@@ -722,31 +675,19 @@ export default function TcgHub({
               </div>
             )}
 
-            {/* Aktionen für diese Seite */}
-            {!isOwnedOverview &&
-              (chapterPendingIds.length > 0 || (chapterComplete && !chapterBonusClaimed)) && (
-                <div className="flex flex-wrap gap-2">
-                  {chapterPendingIds.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => tcg.pasteCards(chapterPendingIds)}
-                      className="oct-sm oct-bd-none px-3.5 py-2 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[10px] font-black uppercase tracking-widest cursor-pointer"
-                    >
-                      {chapterPendingIds.length} auf dieser Seite einheften
-                    </button>
-                  )}
-                  {chapterComplete && !chapterBonusClaimed && (
-                    <button
-                      type="button"
-                      onClick={() => handleClaimPageBonus(currentChapter.id)}
-                      className="oct-sm oct-bd-none px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Sparkles size={12} />
-                      <span>+{TCG_CONFIG.pageBonusPoints} Pkt Seiten-Bonus abholen</span>
-                    </button>
-                  )}
-                </div>
-              )}
+            {/* Seiten-Bonus bei kompletter Seite */}
+            {!isOwnedOverview && chapterComplete && !chapterBonusClaimed && (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleClaimPageBonus(currentChapter.id)}
+                  className="oct-sm oct-bd-none px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Sparkles size={12} />
+                  <span>+{TCG_CONFIG.pageBonusPoints} Pkt Seiten-Bonus abholen</span>
+                </button>
+              </div>
+            )}
 
             {chapterComplete && chapterBonusClaimed && (
               <div className="oct-sm bg-emerald-500/12 border border-emerald-400/30 px-3 py-1.5 text-[11px] font-bold text-emerald-300 inline-flex items-center gap-1.5">
@@ -778,7 +719,6 @@ export default function TcgHub({
                       card={card}
                       holo={entry.holo}
                       count={entry.count}
-                      badgeText={!entry.pasted ? 'NEU' : null}
                       onClick={() => setInspectTarget({ card, entry })}
                     />
                   ))}
@@ -788,7 +728,7 @@ export default function TcgHub({
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
                 {chapterCards.map((card) => {
                   const entry = tcg.state.owned[card.id];
-                  if (entry?.pasted) {
+                  if (entry) {
                     return (
                       <TradingCard
                         key={card.id}
@@ -799,15 +739,7 @@ export default function TcgHub({
                       />
                     );
                   }
-                  return (
-                    <TradingCardEmptySlot
-                      key={card.id}
-                      card={card}
-                      readyToPaste={Boolean(entry && !entry.pasted)}
-                      holo={Boolean(entry?.holo)}
-                      onPaste={() => tcg.pasteCard(card.id)}
-                    />
-                  );
+                  return <TradingCardEmptySlot key={card.id} card={card} />;
                 })}
               </div>
             )}
@@ -825,9 +757,7 @@ export default function TcgHub({
               </button>
 
               <span className="text-[11px] font-bold text-[#8b92a5] tabular-nums">
-                {!isOwnedOverview && chapterOwnedCount > chapterPastedCount
-                  ? `${chapterOwnedCount - chapterPastedCount} offen`
-                  : `${safeChapterIdx + 1} / ${chapters.length}`}
+                {safeChapterIdx + 1} / {chapters.length}
               </span>
 
               <button
@@ -1041,7 +971,6 @@ export default function TcgHub({
           card={inspectTarget.card}
           entry={tcg.state.owned[inspectTarget.card.id] || inspectTarget.entry}
           onClose={() => setInspectTarget(null)}
-          onPaste={(id) => tcg.pasteCard(id)}
           onRecycle={(id, qty) => tcg.recycleDuplicate(id, qty)}
         />
       )}

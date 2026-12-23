@@ -1229,17 +1229,6 @@ export function TradingCardInspectModal({
             <span>{flipped ? 'Vorderseite zeigen' : 'Auf Rückseite umdrehen'}</span>
           </button>
 
-          {needsPaste && onPaste && (
-            <button
-              type="button"
-              onClick={() => onPaste(card.id)}
-              className="oct-md w-full py-3 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Check size={14} />
-              <span>Jetzt ins Heft einheften</span>
-            </button>
-          )}
-
           {extras > 0 && onRecycle && (
             <button
               type="button"
