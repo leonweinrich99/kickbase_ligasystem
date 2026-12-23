@@ -30,6 +30,7 @@ const EMPTY_STATE = {
   bonusPoints: 0,
   claimedPages: [],
   daily: { dateKey: '', count: 0 },
+  dailyShop: { dateKey: '', boughtIds: [] },
   loginStreak: { lastClaimDate: '', streak: 0, totalPoints: 0 },
   packsOpened: 0,
   updatedAt: null,
@@ -64,6 +65,12 @@ function sanitizeState(raw) {
     daily: {
       dateKey: typeof raw.daily?.dateKey === 'string' ? raw.daily.dateKey : '',
       count: Math.max(0, Number(raw.daily?.count) || 0),
+    },
+    dailyShop: {
+      dateKey: typeof raw.dailyShop?.dateKey === 'string' ? raw.dailyShop.dateKey : '',
+      boughtIds: Array.isArray(raw.dailyShop?.boughtIds)
+        ? [...new Set(raw.dailyShop.boughtIds.map(String))]
+        : [],
     },
     loginStreak: {
       lastClaimDate:
@@ -203,6 +210,118 @@ export function getCardRefundValue(card, isHolo = false) {
   const base = DUPLICATE_REFUND[card.type] ?? DUPLICATE_REFUND.standard;
   const holoExtra = isHolo && (card.type === 'standard' || card.type === 'star') ? DUPLICATE_REFUND.holoBonus : 0;
   return base + holoExtra;
+}
+
+// ============================================================================
+// Deterministische Daily Specials für die Börse (wechseln täglich um 00:00 Uhr)
+// ============================================================================
+function createSeededRng(seedStr) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return () => {
+    h = (h + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function getDailySpecialOffers(catalog, dateKey = getBerlinDateKey()) {
+  if (!catalog?.pools) return [];
+  const { pools } = catalog;
+  const rng = createSeededRng(`kb-daily-market-v1:${dateKey}`);
+  const used = new Set();
+
+  const pickFrom = (arr) => {
+    if (!Array.isArray(arr) || arr.length === 0) return null;
+    const avail = arr.filter((c) => !used.has(c.id));
+    const src = avail.length > 0 ? avail : arr;
+    const picked = src[Math.floor(rng() * src.length)];
+    if (picked) used.add(picked.id);
+    return picked;
+  };
+
+  const offers = [];
+
+  // Slot 1: Tages-Spieler (Standard, 25 % Chance auf Prism Holo!)
+  const stdCard = pickFrom(pools.standard);
+  if (stdCard) {
+    const isHolo = rng() < 0.25;
+    offers.push({
+      id: `daily:${dateKey}:0:${stdCard.id}`,
+      slotLabel: isHolo ? 'Tages-Holo' : 'Tages-Spieler',
+      card: stdCard,
+      isHolo,
+      price: isHolo ? 230 : 90,
+    });
+  }
+
+  // Slot 2: Tages-Star-Chrome (15 % Chance auf Prism Holo!)
+  const starCard = pickFrom(pools.star);
+  if (starCard) {
+    const isHolo = rng() < 0.15;
+    offers.push({
+      id: `daily:${dateKey}:1:${starCard.id}`,
+      slotLabel: isHolo ? 'Holo-Star' : 'Star Chrome',
+      card: starCard,
+      isHolo,
+      price: isHolo ? 420 : 260,
+    });
+  }
+
+  // Slot 3: Tages-Vereinswappen
+  const crestCard = pickFrom(pools.crest);
+  if (crestCard) {
+    offers.push({
+      id: `daily:${dateKey}:2:${crestCard.id}`,
+      slotLabel: 'Vereinswappen',
+      card: crestCard,
+      isHolo: false,
+      price: 280,
+    });
+  }
+
+  // Slot 4: Daily Highlight (rotiert zwischen Manager Prism, Prism Holo Star & selten Mythic Trophäe)
+  const hiRoll = rng();
+  if (hiRoll < 0.15 && pools.trophy?.length) {
+    const trophyCard = pickFrom(pools.trophy);
+    if (trophyCard) {
+      offers.push({
+        id: `daily:${dateKey}:3:${trophyCard.id}`,
+        slotLabel: 'Mythic-Deal',
+        card: trophyCard,
+        isHolo: false,
+        price: 980,
+      });
+    }
+  } else if (hiRoll < 0.6 && pools.manager?.length) {
+    const mgrCard = pickFrom(pools.manager);
+    if (mgrCard) {
+      offers.push({
+        id: `daily:${dateKey}:3:${mgrCard.id}`,
+        slotLabel: 'Manager-Deal',
+        card: mgrCard,
+        isHolo: false,
+        price: 580,
+      });
+    }
+  } else {
+    const holoStar = pickFrom(pools.star) || pickFrom(pools.standard);
+    if (holoStar) {
+      offers.push({
+        id: `daily:${dateKey}:3:${holoStar.id}`,
+        slotLabel: 'Holo-Highlight',
+        card: holoStar,
+        isHolo: true,
+        price: holoStar.type === 'star' ? 450 : 250,
+      });
+    }
+  }
+
+  return offers;
 }
 
 // ============================================================================
@@ -368,6 +487,10 @@ export function useTcgState({
   const todayKey = getBerlinDateKey();
   const openedToday = state.daily.dateKey === todayKey ? state.daily.count : 0;
   const remainingToday = Math.max(0, TCG_CONFIG.maxPacksPerDay - openedToday);
+  const dailyShopBoughtIds = useMemo(
+    () => (state.dailyShop?.dateKey === todayKey ? state.dailyShop.boughtIds || [] : []),
+    [state.dailyShop, todayKey]
+  );
   const loginReward = useMemo(
     () => computeDailyLoginStatus(state.loginStreak),
     [state.loginStreak]
@@ -654,6 +777,7 @@ export function useTcgState({
           refundedPoints: 0,
           bonusPoints: 0,
           daily: { dateKey: '', count: 0 },
+          dailyShop: { dateKey: '', boughtIds: [] },
           loginStreak: { lastClaimDate: '', streak: 0, totalPoints: 0 },
         });
       } else {
@@ -707,6 +831,54 @@ export function useTcgState({
     [state, persistState]
   );
 
+  // 9. Daily Special auf der Börse kaufen (1× pro Karte & Tag, ab 00:00 neu gemischt)
+  const buyDailySpecial = useCallback(
+    (offer) => {
+      if (!offer?.card) return { ok: false, error: 'Angebot ungültig.' };
+      const curDateKey = getBerlinDateKey();
+      const prevBought =
+        state.dailyShop?.dateKey === curDateKey ? state.dailyShop.boughtIds || [] : [];
+      if (prevBought.includes(offer.id)) {
+        return { ok: false, error: 'Heute bereits gekauft!' };
+      }
+      if (balance < offer.price) {
+        return {
+          ok: false,
+          error: `Dir fehlen noch ${(offer.price - balance).toLocaleString('de-DE')} Pkt.`,
+        };
+      }
+
+      const nextOwned = { ...state.owned };
+      const prev = nextOwned[offer.card.id];
+      if (prev) {
+        nextOwned[offer.card.id] = {
+          ...prev,
+          holo: Boolean(prev.holo || offer.isHolo),
+          count: (prev.count || 1) + 1,
+        };
+      } else {
+        nextOwned[offer.card.id] = {
+          pasted: true,
+          holo: Boolean(offer.isHolo),
+          count: 1,
+          firstAt: new Date().toISOString(),
+        };
+      }
+
+      persistState({
+        ...state,
+        owned: nextOwned,
+        spentPoints: state.spentPoints + offer.price,
+        dailyShop: {
+          dateKey: curDateKey,
+          boughtIds: [...prevBought, offer.id],
+        },
+      });
+      return { ok: true };
+    },
+    [state, balance, persistState]
+  );
+
   return {
     state,
     balance,
@@ -715,8 +887,10 @@ export function useTcgState({
     loginReward,
     openedToday,
     remainingToday,
+    dailyShopBoughtIds,
     stats,
     buyAndOpenPack,
+    buyDailySpecial,
     pasteCard,
     pasteCards,
     recycleDuplicate,

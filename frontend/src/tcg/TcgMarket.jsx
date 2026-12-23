@@ -14,13 +14,15 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Sparkles,
   Trash2,
   Wallet,
   X,
 } from '../ui/icons';
 import { db } from '../firebase';
 import TradingCard, { TradingCardBack } from './TradingCard';
-import { CARD_RARITY_META, getMarketPriceRange } from './tcgConfig';
+import { CARD_RARITY_META, getBerlinDateKey, getMarketPriceRange } from './tcgConfig';
+import { getDailySpecialOffers } from './tcgStore';
 
 // ============================================================================
 // Kickbase TCG Tauschbörse (4er-Grid, anonyme Verkäufer, Preis-Bearbeitung!)
@@ -82,7 +84,31 @@ export default function TcgMarket({
 
   // Detail-Modal beim Klick auf eine Karte im Markt
   const [inspectListing, setInspectListing] = useState(null);
+  const [inspectDaily, setInspectDaily] = useState(null);
   const [inspectFlipped, setInspectFlipped] = useState(false);
+
+  const todayKey = getBerlinDateKey();
+  const dailySpecials = useMemo(
+    () => getDailySpecialOffers(catalog, todayKey),
+    [catalog, todayKey]
+  );
+  const dailyBoughtSet = useMemo(
+    () => new Set(tcg.dailyShopBoughtIds || []),
+    [tcg.dailyShopBoughtIds]
+  );
+
+  const handleBuyDailySpecial = (offer) => {
+    setMarketError(null);
+    const res = tcg.buyDailySpecial(offer);
+    if (!res.ok) {
+      setMarketError(res.error);
+      return;
+    }
+    setInspectDaily(null);
+    onNotify?.(
+      `${offer.card.shortName || offer.card.name}${offer.isHolo ? ' (Holo)' : ''} für ${offer.price} Pkt gekauft!`
+    );
+  };
 
   // Bearbeiten-Modal beim Klick auf ein eigenes Inserat im "Meine"-Bereich
   const [editListing, setEditListing] = useState(null);
@@ -749,6 +775,117 @@ export default function TcgMarket({
     0
   );
 
+  // Detail-Modal für ein Daily Special (kaufbar 1× pro Tag)
+  const dailyModal = inspectDaily
+    ? (() => {
+        const card = inspectDaily.card;
+        const alreadyBought = dailyBoughtSet.has(inspectDaily.id);
+        const canAfford = tcg.balance >= inspectDaily.price;
+        const isMissing = !tcg.state.owned[card.id];
+
+        const content = (
+          <div
+            className="theme-dark-locked fixed inset-0 z-[115] bg-black/85 flex items-center justify-center p-4"
+            onClick={() => setInspectDaily(null)}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div
+              className="w-full max-w-sm flex flex-col items-center gap-3.5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="w-full flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.18em]">
+                    <span className="text-[#f4c542]">Daily Special</span>
+                    <span className="text-white/35">·</span>
+                    <span className="text-[#8b92a5]">{inspectDaily.slotLabel}</span>
+                    {inspectDaily.isHolo && <span className="text-purple-300">· HOLO</span>}
+                    {isMissing && <span className="text-emerald-400">· FEHLT DIR</span>}
+                  </div>
+                  <div className="text-lg font-black text-white leading-tight truncate">{card.name}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInspectDaily(null)}
+                  aria-label="Schließen"
+                  className="oct-sm w-9 h-9 bg-white/10 border border-white/15 text-white flex items-center justify-center hover:bg-white/20 cursor-pointer shrink-0"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div
+                onClick={() => setInspectFlipped((f) => !f)}
+                className="w-[238px] sm:w-[260px] cursor-pointer"
+                style={{ perspective: '1200px' }}
+              >
+                <div
+                  className="relative w-full aspect-[5/7] will-change-transform"
+                  style={{
+                    transform: `rotateY(${inspectFlipped ? 180 : 0}deg)`,
+                    transition: 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    transformStyle: 'preserve-3d',
+                  }}
+                >
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      transform: 'rotateY(0deg) translateZ(1px)',
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                  >
+                    <TradingCard card={card} holo={Boolean(inspectDaily.isHolo)} in3dFlip />
+                  </div>
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      transform: 'rotateY(180deg) translateZ(1px)',
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                  >
+                    <TradingCardBack in3dFlip />
+                  </div>
+                </div>
+              </div>
+
+              <div className="w-full oct-md bg-[#11131b] border border-white/10 p-3.5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#8b92a5]">
+                    Tagespreis
+                  </span>
+                  <span className="text-lg font-black text-[#f4c542] tabular-nums inline-flex items-center gap-1.5">
+                    <Wallet size={15} />
+                    {inspectDaily.price.toLocaleString('de-DE')} Pkt
+                  </span>
+                </div>
+
+                {alreadyBought ? (
+                  <div className="oct-md w-full py-2.5 bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-black uppercase tracking-widest text-center">
+                    Heute bereits gekauft ✓
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!canAfford}
+                    onClick={() => handleBuyDailySpecial(inspectDaily)}
+                    className="oct-md oct-bd-none w-full py-3 bg-[#ff5c3e] hover:bg-[#ff4b2b] disabled:opacity-35 text-white text-xs font-black uppercase tracking-widest cursor-pointer active:scale-[0.98]"
+                  >
+                    {canAfford
+                      ? `Für ${inspectDaily.price.toLocaleString('de-DE')} Pkt kaufen`
+                      : `Zu wenig Punkte (dir fehlen ${(inspectDaily.price - tcg.balance).toLocaleString('de-DE')} Pkt)`}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+        return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
+      })()
+    : null;
+
   // Detail-Modal fürs Kaufen / Tauschen (ohne Verkäufernamen!)
   const inspectModal =
     inspectListing && catalog.cardsById[inspectListing.cardId]
@@ -1265,32 +1402,107 @@ export default function TcgMarket({
       )}
 
       {/* ================================================================ */}
-      {/* SUB-TAB 1: MARKT (Kompaktes 4er-Grid, nur Preis / Tausch!)       */}
+      {/* SUB-TAB 1: MARKT (Daily Specials oben + Manager-Börse darunter)  */}
       {/* ================================================================ */}
       {subTab === 'browse' && (
-        <div className="space-y-2.5">
-          {/* Filter */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {[
-              { id: 'all', label: 'Alle' },
-              { id: 'sell', label: 'Verkauf' },
-              { id: 'trade', label: 'Tausch' },
-              { id: 'missing', label: 'Fehlt mir!' },
-            ].map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFilterMode(f.id)}
-                className={`oct-sm px-2.5 py-1 text-[10px] font-bold border transition-all cursor-pointer ${
-                  filterMode === f.id
-                    ? 'bg-white text-black border-white'
-                    : 'bg-[#171717] border-[#2e2e2e] text-[#8b92a5] hover:text-white'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+        <div className="space-y-3">
+          {/* DAILY SPECIALS (wechseln automatisch jeden Tag um 00:00 Uhr) */}
+          {dailySpecials.length > 0 && (
+            <div
+              className="card-surface oct-box rounded-2xl p-2.5 sm:p-3 space-y-2"
+              style={{ '--oct-bd': 'rgba(244, 197, 66, 0.34)' }}
+            >
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <div className="flex items-center gap-1.5">
+                  <Sparkles size={12} className="text-[#f4c542] shrink-0" />
+                  <span className="text-[10.5px] font-black uppercase tracking-[0.16em] text-[#f4c542]">
+                    Daily Specials
+                  </span>
+                </div>
+                <span className="text-[9.5px] font-bold text-[#8b92a5]">
+                  Täglich neu · 00:00
+                </span>
+              </div>
+
+              <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+                {dailySpecials.map((offer) => {
+                  const bought = dailyBoughtSet.has(offer.id);
+                  const isMissing = !tcg.state.owned[offer.card.id];
+                  return (
+                    <button
+                      key={offer.id}
+                      type="button"
+                      onClick={() => {
+                        setInspectFlipped(false);
+                        setInspectDaily(offer);
+                      }}
+                      className={`group relative flex flex-col gap-1 text-left cursor-pointer active:scale-[0.97] transition-transform ${
+                        bought ? 'opacity-55' : ''
+                      }`}
+                    >
+                      <div className="relative w-full">
+                        <TradingCard card={offer.card} holo={Boolean(offer.isHolo)} />
+                        {isMissing && !bought && (
+                          <span
+                            title="Fehlt dir noch im Heft"
+                            className="absolute top-1 left-1 z-30 w-2 h-2 rounded-full bg-emerald-400 shadow ring-1 ring-black/60"
+                          />
+                        )}
+                      </div>
+
+                      <div
+                        className="oct-sm w-full py-1 px-1 text-center text-[9.5px] sm:text-[10.5px] font-black tabular-nums leading-none truncate"
+                        style={
+                          bought
+                            ? {
+                                backgroundColor: 'rgba(16, 185, 129, 0.16)',
+                                color: '#34d399',
+                                '--oct-bd': 'rgba(16, 185, 129, 0.35)',
+                              }
+                            : {
+                                backgroundColor: 'rgba(244, 197, 66, 0.16)',
+                                color: '#f4c542',
+                                '--oct-bd': 'rgba(244, 197, 66, 0.38)',
+                              }
+                        }
+                      >
+                        {bought ? 'Gekauft ✓' : `${offer.price.toLocaleString('de-DE')} Pkt`}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* MANAGER-BÖRSE (Kaufen & Tauschen unter Managern) */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2 px-0.5">
+              <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#788092]">
+                Manager-Börse
+              </span>
+              <div className="flex items-center gap-1 flex-wrap">
+                {[
+                  { id: 'all', label: 'Alle' },
+                  { id: 'sell', label: 'Verkauf' },
+                  { id: 'trade', label: 'Tausch' },
+                  { id: 'missing', label: 'Fehlt mir!' },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setFilterMode(f.id)}
+                    className={`oct-sm px-2 py-0.5 text-[9.5px] font-bold border transition-all cursor-pointer ${
+                      filterMode === f.id
+                        ? 'bg-white text-black border-white'
+                        : 'bg-[#171717] border-[#2e2e2e] text-[#8b92a5] hover:text-white'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
           {loading ? (
             <div className="card-surface oct-box rounded-2xl p-6 text-center text-xs text-[#8b92a5]">
@@ -1369,6 +1581,7 @@ export default function TcgMarket({
               </div>
             </div>
           )}
+          </div>
         </div>
       )}
 
@@ -1681,6 +1894,7 @@ export default function TcgMarket({
         </div>
       )}
 
+      {dailyModal}
       {inspectModal}
       {editModal}
       {offerModal}
