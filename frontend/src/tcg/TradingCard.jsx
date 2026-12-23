@@ -775,10 +775,16 @@ export default function TradingCard({
     );
   }
 
-  // ── 3. TROPHÄEN- & HALL-OF-FAME-EHRENKARTEN ──────────────────────────────
-  if (card.type === 'trophy') {
-    const sec = card.secondaryAccent || '#f4c542';
-    const isHonor = Boolean(card.isHonor || card.honorBgImage);
+  // ── 3a. SEASON-1 HALL-OF-FAME EHRENKARTEN (100 % im App-Oktagon- & Key-Visual-Stil!) ─
+  if (card.type === 'trophy' && card.isHonor) {
+    const sec = card.secondaryAccent || '#f0c24b';
+    const initials = String(card.winnerName || card.name || 'S1')
+      .split(/\s+/)
+      .map((w) => w[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+
     return (
       <div
         onClick={onClick}
@@ -791,32 +797,296 @@ export default function TradingCard({
         style={{
           containerType: 'inline-size',
           clipPath: CARD_CHAMFER_UNIFORM,
-          background: isHonor
-            ? '#08090f'
-            : `radial-gradient(circle at 50% 38%, ${accent}34 0%, #090a11 58%, #05060a 100%)`,
+          background: `linear-gradient(158deg, #111420 0%, #090b12 52%, #05060a 100%)`,
+          filter: in3dFlip ? undefined : 'drop-shadow(0 12px 24px rgba(0,0,0,0.46))',
+        }}
+      >
+        {/* App-Hexagon-Gitter exakt wie auf allen Ligasystem-Karten */}
+        <CardHexOverlay dark opacity={0.085} />
+
+        {/* Scharfe architektonische Facetten & Doppel-Oktagon-Kanten (kein verschwommener Farbklecks!) */}
+        <svg viewBox="0 0 260 364" aria-hidden="true" className="pointer-events-none absolute inset-0 w-full h-full z-[4]">
+          <defs>
+            <linearGradient id={`hf-bdr-${cardUid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={accent} stopOpacity="0.95" />
+              <stop offset="48%" stopColor="#ffffff" stopOpacity="0.72" />
+              <stop offset="100%" stopColor={sec} stopOpacity="0.92" />
+            </linearGradient>
+            <linearGradient id={`hf-slash-${cardUid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={accent} stopOpacity="0.22" />
+              <stop offset="60%" stopColor={sec} stopOpacity="0.06" />
+              <stop offset="100%" stopColor={accent} stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {/* Scharfe diagonale Key-Visual-Facetten im Hintergrund */}
+          <polygon points="0,0 185,0 68,210 0,132" fill={`url(#hf-slash-${cardUid})`} />
+          <polygon points="260,72 175,180 260,264" fill={sec} opacity="0.07" />
+          {/* Präzise Ligasystem-Chevron-Linien hinter dem Portrait */}
+          <polyline points="20,92 130,36 240,92" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="1.2" />
+          <polyline points="20,108 130,52 240,108" fill="none" stroke={accent} strokeOpacity="0.32" strokeWidth="1.2" />
+          {/* Äußerer & innerer Oktagon-Rahmen */}
+          <polygon
+            points="14,1.5 246,1.5 258.5,14 258.5,350 246,362.5 14,362.5 1.5,350 1.5,14"
+            fill="none"
+            stroke={`url(#hf-bdr-${cardUid})`}
+            strokeWidth="2.4"
+          />
+          <polygon
+            points="22,10 238,10 250,22 250,342 238,354 22,354 10,342 10,22"
+            fill="none"
+            stroke="rgba(255,255,255,0.1)"
+            strokeWidth="0.9"
+          />
+        </svg>
+
+        {/* Edler metallischer Glanz-Sweep */}
+        <div
+          aria-hidden="true"
+          className="kb-foil-sweep pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 z-[6]"
+          style={{
+            background:
+              'linear-gradient(108deg, transparent 16%, rgba(255,255,255,0.22) 48%, rgba(255,244,196,0.28) 54%, transparent 82%)',
+            mixBlendMode: 'screen',
+          }}
+        />
+
+        {/* SCHWEBENDE TOP-ELEMENTE (1:1 wie auf den Spieler-Karten: App-Hexagon links + 3D-Pokal/Emblem rechts!) */}
+        <div
+          className="absolute inset-x-0 top-0 z-20 flex items-start justify-between pointer-events-none"
+          style={{ padding: '4cqw 4.5cqw 0 4.8cqw' }}
+        >
+          {/* Kompaktes Ligasystem-App-Hexagon für den Season-1-Rekordwert */}
+          <div
+            className="relative flex flex-col items-center justify-center shrink-0"
+            style={{ width: '19.5cqw', height: '22cqw' }}
+          >
+            <svg viewBox="0 0 56 64" aria-hidden="true" className="absolute inset-0 w-full h-full">
+              <polygon
+                points="28,1.5 53.5,16.2 53.5,47.8 28,62.5 2.5,47.8 2.5,16.2"
+                fill="#0b0e17"
+                stroke={accent}
+                strokeWidth="2.6"
+              />
+              <polygon
+                points="28,6 49,18.2 49,45.8 28,58 7,45.8 7,18.2"
+                fill="none"
+                stroke="rgba(255,255,255,0.16)"
+                strokeWidth="1"
+              />
+            </svg>
+            <span
+              className="relative z-10 font-black tabular-nums leading-none text-white"
+              style={{ fontSize: '5.1cqw' }}
+            >
+              {card.hexValue || 'S1'}
+            </span>
+            <span
+              className="relative z-10 font-black uppercase tracking-wider leading-none"
+              style={{ fontSize: '2.5cqw', marginTop: '0.8cqw', color: accent }}
+            >
+              {card.hexLabel || 'EHRE'}
+            </span>
+          </div>
+
+          {/* Rechts oben: 3D-Pokal-Cutout oder offizielles Ligasystem-Logo */}
+          {card.trophyCutout ? (
+            <img
+              src={card.trophyCutout}
+              alt=""
+              loading="lazy"
+              className="object-contain shrink-0"
+              style={{
+                width: '24cqw',
+                height: '24cqw',
+                marginTop: '-0.8cqw',
+                filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.72))',
+              }}
+            />
+          ) : (
+            <img
+              src={ligaLogo}
+              alt="Kickbase Ligasystem"
+              className="object-contain shrink-0"
+              style={{
+                width: '20cqw',
+                height: '20cqw',
+                marginTop: '0.6cqw',
+                filter: 'drop-shadow(0 4px 10px rgba(0,0,0,0.65))',
+              }}
+            />
+          )}
+        </div>
+
+        {/* ZENTRALES OKTAGON-PORTRAIT IM EXAKTEN APP-DESIGN (`oct-box` 45°-Kanten!) */}
+        <div
+          className="absolute inset-x-0 z-[12] flex items-center justify-center pointer-events-none"
+          style={{ top: '17%', bottom: '24%' }}
+        >
+          <div
+            className="relative flex items-center justify-center"
+            style={{ width: '54cqw', height: '54cqw' }}
+          >
+            {/* Feiner Oktagon-Rahmen in Akzentfarbe */}
+            <div
+              className="w-full h-full p-[1.2cqw]"
+              style={{
+                clipPath:
+                  'polygon(14% 0%, 86% 0%, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0% 86%, 0% 14%)',
+                background: `linear-gradient(135deg, ${accent}, rgba(255,255,255,0.65), ${sec})`,
+                filter: 'drop-shadow(0 12px 22px rgba(0,0,0,0.72))',
+              }}
+            >
+              <div
+                className="w-full h-full overflow-hidden flex items-center justify-center bg-[#0d1018]"
+                style={{
+                  clipPath:
+                    'polygon(14% 0%, 86% 0%, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0% 86%, 0% 14%)',
+                }}
+              >
+                {card.winnerImageUrl ? (
+                  <img
+                    src={card.winnerImageUrl}
+                    alt={card.winnerName || card.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-top"
+                  />
+                ) : (
+                  <span
+                    className="font-black text-white/80 tracking-tight"
+                    style={{ fontSize: '18cqw' }}
+                  >
+                    {initials}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ASYMMETRISCHES KEY-VISUAL-NAMENSBAND UNTEN (exakt identisch zu den Spielerkarten!) */}
+        <div className="relative z-20">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0"
+            style={{
+              top: '-8cqw',
+              height: '8.5cqw',
+              background: 'linear-gradient(to top, rgba(7,9,16,0.98), transparent)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            style={{
+              height: '1.1cqw',
+              width: '78%',
+              background: `linear-gradient(90deg, ${accent}, ${sec}, transparent)`,
+              clipPath: 'polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%)',
+            }}
+          />
+          <div
+            style={{
+              padding: '2.8cqw 5.5cqw 4.2cqw 6cqw',
+              backgroundColor: 'rgba(7,9,16,0.96)',
+            }}
+          >
+            <div className="flex items-center justify-between leading-none" style={{ gap: '2cqw' }}>
+              <span
+                className="font-black uppercase tracking-[0.18em] truncate"
+                style={{ fontSize: '3.2cqw', color: accent }}
+              >
+                {card.kicker}
+              </span>
+              <span
+                className="font-black tabular-nums shrink-0 text-white/45"
+                style={{ fontSize: '3.2cqw' }}
+              >
+                {card.code}
+              </span>
+            </div>
+
+            <div
+              className="font-black uppercase italic tracking-[-0.03em] text-white truncate leading-[1.02]"
+              style={{ fontSize: '7.8cqw', marginTop: '0.9cqw' }}
+            >
+              {card.name}
+            </div>
+
+            <div
+              className="flex items-center justify-between tabular-nums"
+              style={{ gap: '2cqw', marginTop: '1cqw', fontSize: '3.5cqw' }}
+            >
+              <span className="font-bold uppercase tracking-[0.08em] truncate text-white/60">
+                {card.subtitle}
+              </span>
+              {card.honorStat && (
+                <span className="font-black shrink-0" style={{ color: accent }}>
+                  {card.honorStat}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {count > 1 && (
+          <span
+            className="absolute bottom-[2.5%] right-[4%] z-30 rounded-sm font-black tabular-nums leading-none shadow"
+            style={{
+              fontSize: '4.4cqw',
+              padding: '1.1cqw 2.2cqw',
+              backgroundColor: '#07080d',
+              color: '#ffffff',
+              border: '1px solid rgba(255,255,255,0.22)',
+            }}
+          >
+            ×{count}
+          </span>
+        )}
+
+        {badgeText && (
+          <span
+            className="absolute top-[3.5%] left-1/2 -translate-x-1/2 z-30 rounded-sm font-black uppercase tracking-widest shadow-lg whitespace-nowrap"
+            style={{
+              fontSize: '3.5cqw',
+              padding: '1.1cqw 2.8cqw',
+              backgroundColor: badgeText === 'NEU' ? '#22c55e' : '#07080d',
+              color: badgeText === 'DOPPELT' ? '#e5e7eb' : '#07080d',
+            }}
+          >
+            {badgeText}
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  // ── 3b. DIE 4 HAUPT-TROPHÄEN (Ligasystem-Pyramiden-Pokale & Arena-Pokal) ─
+  if (card.type === 'trophy') {
+    const sec = card.secondaryAccent || '#f4c542';
+    return (
+      <div
+        onClick={onClick}
+        role={onClick ? 'button' : undefined}
+        tabIndex={onClick ? 0 : undefined}
+        onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && onClick() : undefined}
+        className={`theme-dark-locked relative aspect-[5/7] w-full select-none overflow-hidden flex flex-col justify-end transition-transform duration-200 ${
+          onClick ? 'cursor-pointer active:scale-[0.97]' : ''
+        } ${className}`}
+        style={{
+          containerType: 'inline-size',
+          clipPath: CARD_CHAMFER_UNIFORM,
+          background: `radial-gradient(circle at 50% 38%, ${accent}34 0%, #090a11 58%, #05060a 100%)`,
           filter: in3dFlip ? undefined : 'drop-shadow(0 12px 24px rgba(0,0,0,0.42))',
         }}
       >
-        {/* Eigenes vollflächiges Hall-of-Fame-Artwork für Season-1-Ehrenkarten */}
-        {card.honorBgImage ? (
-          <img
-            src={card.honorBgImage}
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            className="pointer-events-none absolute inset-0 w-full h-full object-cover z-[1]"
-          />
-        ) : (
-          <CardHexOverlay dark opacity={0.075} />
-        )}
+        <CardHexOverlay dark opacity={0.075} />
 
-        {/* Feiner gold/farbiger Mythic-Rahmen als SVG-Kante (kein doppelter Box-Clip!) */}
+        {/* Feiner gold/farbiger Mythic-Rahmen als SVG-Kante */}
         <svg viewBox="0 0 260 364" aria-hidden="true" className="pointer-events-none absolute inset-0 w-full h-full z-20">
           <polygon
             points="14,1.5 246,1.5 258.5,14 258.5,350 246,362.5 14,362.5 1.5,350 1.5,14"
             fill="none"
             stroke={accent}
-            strokeOpacity="0.86"
+            strokeOpacity="0.82"
             strokeWidth="2.4"
           />
         </svg>
@@ -831,32 +1101,23 @@ export default function TradingCard({
           }}
         />
 
-        {/* Großes Trophäen- oder Hall-of-Fame-Medaillon-Rendering */}
-        <div
-          className={`absolute inset-x-0 z-10 flex items-center justify-center px-[3%] ${
-            isHonor ? 'top-[9%] bottom-[24%]' : 'top-[4%] bottom-[23%]'
-          }`}
-        >
+        {/* Großes Trophäen-Rendering */}
+        <div className="absolute inset-x-0 top-[4%] bottom-[23%] z-10 flex items-center justify-center px-[3%]">
           <TrophyArtwork artKey={card.artKey} card={card} className="w-[95%] h-[95%]" />
         </div>
 
         {/* Kopfzeile */}
         <div
           className="absolute top-0 inset-x-0 z-20 flex items-center justify-between"
-          style={{
-            padding: '4.5cqw 6cqw 5cqw',
-            background: isHonor
-              ? 'linear-gradient(to bottom, rgba(5,6,10,0.52) 0%, transparent 100%)'
-              : undefined,
-          }}
+          style={{ padding: '4.5cqw 6cqw 0' }}
         >
           <span
             className="font-black uppercase tracking-[0.22em]"
             style={{ fontSize: '3.2cqw', color: '#fef08a' }}
           >
-            {isHonor ? 'HALL OF FAME' : 'MYTHIC'}
+            MYTHIC
           </span>
-          <span className="font-black tabular-nums text-white/70" style={{ fontSize: '3.4cqw' }}>
+          <span className="font-black tabular-nums text-white/60" style={{ fontSize: '3.4cqw' }}>
             {card.code}
           </span>
         </div>
