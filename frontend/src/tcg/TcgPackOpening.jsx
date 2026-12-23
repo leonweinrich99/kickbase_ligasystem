@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ChevronRight, Layers, Sparkles, X } from '../ui/icons';
 import ligaLogo from '../assets/logo.png';
 import TradingCard, { TradingCardBack } from './TradingCard';
-import { CARD_RARITY_META } from './tcgConfig';
+import { CARD_RARITY_META, getClubTheme } from './tcgConfig';
 import {
   isTcgSoundMuted,
   playCardFlipSound,
@@ -194,11 +194,12 @@ export default function TcgPackOpening({
     timersRef.current = [];
   }, []);
 
-  // Alle Kartenbilder direkt vorladen, damit beim Flip 0ms Nachladen entsteht
+  // Alle Kartenbilder (inkl. individuelle Wappen-Artworks) direkt vorladen
   useEffect(() => {
     if (!opening?.cards) return;
     opening.cards.forEach(({ card }) => {
-      [card?.imageUrl, card?.logoUrl, card?.teamLogoUrl].forEach((url) => {
+      const crestBg = card?.type === 'crest' ? getClubTheme(card.name)?.bgImage : null;
+      [card?.imageUrl, card?.logoUrl, card?.teamLogoUrl, crestBg].forEach((url) => {
         if (!url) return;
         const img = new Image();
         img.src = url;

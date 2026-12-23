@@ -621,11 +621,10 @@ export default function TradingCard({
     );
   }
 
-  // ── 2. VEREINSWAPPEN-KARTE: Individuelle Club-DNA + RIESIGES Wappen! ──────
+  // ── 2. VEREINSWAPPEN-KARTE: Eigenes vollflächiges Club-Artwork + RIESIGES Wappen! ─
   if (card.type === 'crest') {
     const clubTheme = getClubTheme(card.name);
     const primary = clubTheme.primary;
-    const secondary = clubTheme.secondary;
 
     return (
       <div
@@ -639,50 +638,46 @@ export default function TradingCard({
         style={{
           containerType: 'inline-size',
           clipPath: CARD_CHAMFER_UNIFORM,
-          background: `radial-gradient(ellipse at 50% 38%, ${primary}66 0%, ${clubTheme.bg} 62%, #05060a 100%)`,
+          backgroundColor: clubTheme.bg || '#0a0c12',
           filter: in3dFlip ? undefined : 'drop-shadow(0 10px 20px rgba(0,0,0,0.34))',
         }}
       >
-        <CardHexOverlay dark opacity={0.055} />
-        <ClubIdentityBackdrop theme={clubTheme} />
-
-        {/* Subtiles übergroßes Wappen-Wasserzeichen im Hintergrund für echte Club-Tiefe */}
-        {card.logoUrl && (
+        {/* 100 % INDIVIDUELLER FULL-BLEED CLUB-HINTERGRUND (komplett eigenes Artwork pro Verein!) */}
+        {clubTheme.bgImage ? (
           <img
-            src={card.logoUrl}
+            src={clubTheme.bgImage}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute z-[3] max-w-none object-contain"
-            style={{
-              width: '142cqw',
-              height: '142cqw',
-              right: '-34cqw',
-              top: '-10cqw',
-              opacity: 0.12,
-              transform: 'rotate(-10deg)',
-              mixBlendMode: 'luminosity',
-            }}
+            loading="lazy"
+            className="pointer-events-none absolute inset-0 w-full h-full object-cover z-[1]"
           />
+        ) : (
+          <ClubIdentityBackdrop theme={clubTheme} />
         )}
 
-        {/* Dezenter Glanz-Sweep im Hintergrund */}
+        {/* Dezenter Glanz-Sweep über das Club-Artwork */}
         <div
           aria-hidden="true"
           className="kb-foil-sweep pointer-events-none absolute inset-y-0 -left-1/3 w-1/2 z-[6]"
           style={{
-            background: `linear-gradient(108deg, transparent 15%, rgba(255,255,255,0.34) 48%, ${primary}33 62%, transparent 85%)`,
+            background:
+              'linear-gradient(108deg, transparent 15%, rgba(255,255,255,0.38) 48%, rgba(255,255,255,0.12) 62%, transparent 85%)',
             mixBlendMode: 'screen',
           }}
         />
 
+        {/* Feiner metallischer Oktagon-Kantenrahmen */}
+        <svg viewBox="0 0 260 364" aria-hidden="true" className="pointer-events-none absolute inset-0 w-full h-full z-[18]">
+          <polygon
+            points="14,1.5 246,1.5 258.5,14 258.5,350 246,362.5 14,362.5 1.5,350 1.5,14"
+            fill="none"
+            stroke="rgba(255,255,255,0.42)"
+            strokeWidth="2.2"
+          />
+        </svg>
+
         {/* RIESIGES freischwebendes Vereinswappen klar im Vordergrund */}
         <div className="absolute inset-x-0 top-[4%] bottom-[17%] z-[15] flex items-center justify-center pointer-events-none">
-          <div
-            className="absolute w-[88%] h-[76%] rounded-full opacity-55 pointer-events-none"
-            style={{
-              background: `radial-gradient(circle, ${primary}aa 0%, ${primary}22 48%, transparent 72%)`,
-            }}
-          />
           {card.logoUrl && (
             <img
               src={card.logoUrl}
@@ -690,28 +685,31 @@ export default function TradingCard({
               loading="lazy"
               className="relative z-10 shrink-0 max-w-none object-contain"
               style={{
-                width: '102cqw',
-                height: '102cqw',
-                filter: 'drop-shadow(0 12px 22px rgba(0,0,0,0.74))',
+                width: '96cqw',
+                height: '96cqw',
+                filter: 'drop-shadow(0 12px 24px rgba(0,0,0,0.68)) drop-shadow(0 2px 6px rgba(0,0,0,0.45))',
               }}
             />
           )}
         </div>
 
-        {/* Minimaler Saison-Tag oben */}
+        {/* Minimaler Saison-Tag oben mit sanftem Kontrast-Schleier (auch auf hellen Artworks lesbar!) */}
         <div
           className="absolute top-0 inset-x-0 z-20 flex items-center justify-between"
-          style={{ padding: '4.5cqw 6cqw 0' }}
+          style={{
+            padding: '4.5cqw 6cqw 7cqw',
+            background: 'linear-gradient(to bottom, rgba(5,6,10,0.58) 0%, rgba(5,6,10,0.22) 55%, transparent 100%)',
+          }}
         >
           <span
-            className="font-black uppercase tracking-[0.22em] text-white/70"
-            style={{ fontSize: '3.2cqw' }}
+            className="font-black uppercase tracking-[0.22em] text-white/90"
+            style={{ fontSize: '3.2cqw', textShadow: '0 1px 4px rgba(0,0,0,0.6)' }}
           >
             CLUB CREST
           </span>
           <span
-            className="font-black tabular-nums"
-            style={{ fontSize: '3.4cqw', color: secondary === '#18181b' ? primary : secondary }}
+            className="font-black tabular-nums text-white/90"
+            style={{ fontSize: '3.4cqw', textShadow: '0 1px 4px rgba(0,0,0,0.6)' }}
           >
             {card.code}
           </span>
@@ -721,8 +719,8 @@ export default function TradingCard({
         <div
           className="relative z-20"
           style={{
-            padding: '12cqw 6.5cqw 5.5cqw',
-            background: 'linear-gradient(to top, rgba(5,6,10,0.96) 54%, rgba(5,6,10,0.45) 82%, transparent 100%)',
+            padding: '13cqw 6.5cqw 5.5cqw',
+            background: 'linear-gradient(to top, rgba(5,6,10,0.92) 48%, rgba(5,6,10,0.42) 78%, transparent 100%)',
           }}
         >
           <div className="flex items-center" style={{ gap: '2cqw', marginBottom: '1cqw' }}>
