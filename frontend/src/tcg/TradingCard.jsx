@@ -160,36 +160,212 @@ const PrismHoloLayer = () => {
   );
 };
 
-// Gebürsteter Liquid-Chrome-Effekt (hinter dem Spielerbild für maximalen Kontrast!)
-const StarChromeLayer = ({ accent }) => {
+// Hilfsfunktion für exakte Pointy-Top-Hexagon-Geometrie im 260×364-Kartenkoordinatensystem
+const hexPts = (cx, cy, hw = 20.4, r = 23.6, hs = 11.8) =>
+  `${cx},${(cy - r).toFixed(2)} ${(cx + hw).toFixed(2)},${(cy - hs).toFixed(2)} ${(cx + hw).toFixed(2)},${(cy + hs).toFixed(2)} ${cx},${(cy + r).toFixed(2)} ${(cx - hw).toFixed(2)},${(cy + hs).toFixed(2)} ${(cx - hw).toFixed(2)},${(cy - hs).toFixed(2)}`;
+
+const hexTopHighlight = (cx, cy, hw = 20.4, r = 23.6, hs = 11.8) =>
+  `${(cx - hw).toFixed(2)},${(cy + hs).toFixed(2)} ${(cx - hw).toFixed(2)},${(cy - hs).toFixed(2)} ${cx},${(cy - r).toFixed(2)} ${(cx + hw).toFixed(2)},${(cy - hs).toFixed(2)}`;
+
+const hexBottomShadow = (cx, cy, hw = 20.4, r = 23.6, hs = 11.8) =>
+  `${(cx + hw).toFixed(2)},${(cy - hs).toFixed(2)} ${(cx + hw).toFixed(2)},${(cy + hs).toFixed(2)} ${cx},${(cy + r).toFixed(2)} ${(cx - hw).toFixed(2)},${(cy + hs).toFixed(2)}`;
+
+// Ausgewählte Metallic-Hero-Waben (exakt auf dem 44×76-Wabenraster), die wie
+// gefräste Chrom-Facetten das Studio-Licht & die Vereinsfarbe einfangen
+const CHROME_HERO_HEXES = [
+  { cx: 66, cy: 25.33, kind: 'bright' },
+  { cx: 110, cy: 25.33, kind: 'silver' },
+  { cx: 198, cy: 25.33, kind: 'accent' },
+  { cx: 44, cy: 63.33, kind: 'silver' },
+  { cx: 88, cy: 63.33, kind: 'bright' },
+  { cx: 176, cy: 63.33, kind: 'silver' },
+  { cx: 220, cy: 63.33, kind: 'bright' },
+  { cx: 22, cy: 101.33, kind: 'accent' },
+  { cx: 66, cy: 101.33, kind: 'bright' },
+  { cx: 198, cy: 101.33, kind: 'bright' },
+  { cx: 242, cy: 101.33, kind: 'silver' },
+  { cx: 44, cy: 139.33, kind: 'silver' },
+  { cx: 220, cy: 139.33, kind: 'accent' },
+  { cx: 22, cy: 177.33, kind: 'bright' },
+  { cx: 66, cy: 177.33, kind: 'accent' },
+  { cx: 198, cy: 177.33, kind: 'silver' },
+  { cx: 242, cy: 177.33, kind: 'bright' },
+  { cx: 44, cy: 215.33, kind: 'bright' },
+  { cx: 220, cy: 215.33, kind: 'silver' },
+  { cx: 66, cy: 253.33, kind: 'silver' },
+  { cx: 198, cy: 253.33, kind: 'accent' },
+];
+
+// 3D-Metallic-Hexagon-Chrom-Hintergrund (skaliert 100 % identisch in Klein & Groß!)
+const StarChromeLayer = ({ accent, subtle = false }) => {
   const uid = useId().replace(/[:]/g, '');
+  const tileCenters = [
+    { cx: 22, cy: 25.33 },
+    { cx: 0, cy: 63.33 },
+    { cx: 44, cy: 63.33 },
+    { cx: 0, cy: -12.67 },
+    { cx: 44, cy: -12.67 },
+  ];
+
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-[4] overflow-hidden"
+      style={{ opacity: subtle ? 0.55 : 1 }}
+    >
       <svg viewBox="0 0 260 364" className="absolute inset-0 w-full h-full">
         <defs>
-          <linearGradient id={`chr-beam-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.24" />
-            <stop offset="45%" stopColor="#cbd5e1" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          {/* Metallischer Liquid-Silver-Grundton jeder einzelnen gefrästen Chrom-Wabe */}
+          <linearGradient id={`chx-cell-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.88" />
+            <stop offset="28%" stopColor="#4f5f7a" stopOpacity="0.9" />
+            <stop offset="62%" stopColor="#263146" stopOpacity="0.94" />
+            <stop offset="100%" stopColor="#101726" stopOpacity="0.98" />
           </linearGradient>
+
+          {/* Hochglanz-Spiegelchrom für lichtfangende Hero-Waben */}
+          <linearGradient id={`chx-bright-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
+            <stop offset="34%" stopColor="#e2e8f0" stopOpacity="0.78" />
+            <stop offset="68%" stopColor="#64748b" stopOpacity="0.68" />
+            <stop offset="100%" stopColor="#253044" stopOpacity="0.82" />
+          </linearGradient>
+
+          {/* Gebürstetes Silber-Titan für mittlere Facetten-Waben */}
+          <linearGradient id={`chx-silver-${uid}`} x1="12%" y1="0%" x2="88%" y2="100%">
+            <stop offset="0%" stopColor="#f1f5f9" stopOpacity="0.68" />
+            <stop offset="46%" stopColor="#94a3b8" stopOpacity="0.56" />
+            <stop offset="100%" stopColor="#1e293b" stopOpacity="0.78" />
+          </linearGradient>
+
+          {/* Eloxierter Vereinsfarben-Chrom-Akzent auf einzelnen Waben */}
+          <linearGradient id={`chx-accent-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={accent} stopOpacity="0.56" />
+            <stop offset="48%" stopColor="#cbd5e1" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#172033" stopOpacity="0.78" />
+          </linearGradient>
+
+          {/* Gebürstete Metall-Haarlinien */}
+          <pattern id={`chx-brush-${uid}`} width="10" height="3.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
+            <line x1="0" y1="0" x2="10" y2="0" stroke="#ffffff" strokeOpacity="0.09" strokeWidth="0.6" />
+            <line x1="0" y1="1.8" x2="10" y2="1.8" stroke="#020617" strokeOpacity="0.18" strokeWidth="0.5" />
+          </pattern>
+
+          {/* Nahtloses 3D-gefastes Metallic-Waben-Muster (44×76) */}
+          <pattern id={`chx-grid-${uid}`} width="44" height="76" patternUnits="userSpaceOnUse">
+            <rect width="44" height="76" fill="#090d16" />
+            {tileCenters.map((c, i) => (
+              <g key={i}>
+                <polygon
+                  points={hexPts(c.cx, c.cy, 20.3, 23.4, 11.7)}
+                  fill={`url(#chx-cell-${uid})`}
+                />
+                {/* Obere linke Lichtfase (scharfe 3D-Chrom-Kante) */}
+                <polyline
+                  points={hexTopHighlight(c.cx, c.cy, 20.1, 23.2, 11.6)}
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeOpacity="0.66"
+                  strokeWidth="1.2"
+                  strokeLinejoin="miter"
+                />
+                {/* Untere rechte Schattenfase */}
+                <polyline
+                  points={hexBottomShadow(c.cx, c.cy, 20.1, 23.2, 11.6)}
+                  fill="none"
+                  stroke="#02040a"
+                  strokeOpacity="0.92"
+                  strokeWidth="1.35"
+                  strokeLinejoin="miter"
+                />
+                {/* Feine eingravierte Innenwabe */}
+                <polygon
+                  points={hexPts(c.cx, c.cy, 15.6, 18.0, 9.0)}
+                  fill="none"
+                  stroke="#f1f5f9"
+                  strokeOpacity="0.22"
+                  strokeWidth="0.7"
+                />
+              </g>
+            ))}
+          </pattern>
+
+          {/* Großflächiger Liquid-Chrome-Spiegelglanz diagonal über die Waben */}
+          <linearGradient id={`chx-sheen-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.44" />
+            <stop offset="18%" stopColor="#94a3b8" stopOpacity="0.08" />
+            <stop offset="38%" stopColor="#ffffff" stopOpacity="0.42" />
+            <stop offset="52%" stopColor="#0f172a" stopOpacity="0.24" />
+            <stop offset="74%" stopColor="#e2e8f0" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#070a12" stopOpacity="0.46" />
+          </linearGradient>
+
+          {/* Studio-Chrom-Spotlight direkt hinter dem Spieler */}
+          <radialGradient id={`chx-spot-${uid}`} cx="50%" cy="38%" r="54%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
+            <stop offset="36%" stopColor={accent} stopOpacity="0.22" />
+            <stop offset="72%" stopColor="#1e293b" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#060911" stopOpacity="0.48" />
+          </radialGradient>
         </defs>
-        {/* Gebürstete Metall-Facetten */}
-        <polygon points="0,0 132,0 44,230 0,185" fill={`url(#chr-beam-${uid})`} />
-        <polygon points="260,40 165,165 260,260" fill="#ffffff" opacity="0.06" />
-        {/* Gestaffelte Chrome-Winkel im Hintergrund */}
-        <polyline points="20,90 130,34 240,90" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="1.4" />
-        <polyline points="20,106 130,50 240,106" fill="none" stroke={accent} strokeOpacity="0.28" strokeWidth="1.2" />
+
+        {/* 1. Vollflächige 3D-Metallic-Wabenpanzerung */}
+        <rect width="260" height="364" fill={`url(#chx-grid-${uid})`} />
+
+        {/* 2. Einzelne spiegelnde Chrom- & Akzent-Waben für echte Tiefe */}
+        {CHROME_HERO_HEXES.map((h, idx) => (
+          <g key={idx}>
+            <polygon
+              points={hexPts(h.cx, h.cy, 20.1, 23.2, 11.6)}
+              fill={
+                h.kind === 'bright'
+                  ? `url(#chx-bright-${uid})`
+                  : h.kind === 'accent'
+                    ? `url(#chx-accent-${uid})`
+                    : `url(#chx-silver-${uid})`
+              }
+            />
+            <polyline
+              points={hexTopHighlight(h.cx, h.cy, 19.9, 23.0, 11.5)}
+              fill="none"
+              stroke={h.kind === 'accent' ? accent : '#ffffff'}
+              strokeOpacity={h.kind === 'bright' ? '0.82' : '0.62'}
+              strokeWidth="1.2"
+            />
+            {h.kind === 'bright' && (
+              <polygon
+                points={hexPts(h.cx, h.cy, 15.2, 17.6, 8.8)}
+                fill="none"
+                stroke="#ffffff"
+                strokeOpacity="0.3"
+                strokeWidth="0.7"
+              />
+            )}
+          </g>
+        ))}
+
+        {/* 3. Gebürstete Metall-Textur + diagonaler Chrom-Lichtspiegel */}
+        <rect width="260" height="364" fill={`url(#chx-brush-${uid})`} />
+        <rect width="260" height="364" fill={`url(#chx-sheen-${uid})`} />
+        <rect width="260" height="364" fill={`url(#chx-spot-${uid})`} />
+
+        {/* 4. Scharfe Chrom-Lichtstrahlen als subtiler Framing-Akzent hinter den Schultern */}
+        <line x1="0" y1="78" x2="128" y2="0" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="1" />
+        <line x1="138" y1="0" x2="260" y2="74" stroke={accent} strokeOpacity="0.34" strokeWidth="1.1" />
+        <line x1="0" y1="224" x2="260" y2="96" stroke="#ffffff" strokeOpacity="0.09" strokeWidth="1.4" />
       </svg>
 
-      {/* Kühler Silber-Titan-Sweep */}
-      <div
-        className="kb-foil-sweep absolute inset-y-0 -left-1/3 w-1/2"
-        style={{
-          background:
-            'linear-gradient(108deg, transparent 18%, rgba(226,232,240,0.28) 46%, rgba(255,255,255,0.52) 52%, rgba(148,163,184,0.2) 60%, transparent 82%)',
-          mixBlendMode: 'screen',
-        }}
-      />
+      {/* Hochglänzender Liquid-Chrome-Spiegel-Sweep über die gefasten Waben */}
+      {!subtle && (
+        <div
+          className="kb-foil-sweep absolute inset-y-0 -left-1/3 w-1/2"
+          style={{
+            background:
+              'linear-gradient(108deg, transparent 14%, rgba(203,213,225,0.22) 38%, rgba(255,255,255,0.62) 50%, rgba(148,163,184,0.28) 62%, transparent 86%)',
+            mixBlendMode: 'screen',
+          }}
+        />
+      )}
     </div>
   );
 };
@@ -1205,7 +1381,7 @@ export default function TradingCard({
   const cardBg = holo
     ? 'linear-gradient(148deg, #101326 0%, #1c1538 34%, #0f2538 66%, #1b1126 100%)'
     : isStar
-      ? 'linear-gradient(132deg, #0b0f19 0%, #1e273b 24%, #3c4966 38%, #0f1524 52%, #29344e 72%, #0a0d16 100%)'
+      ? 'linear-gradient(135deg, #0b101a 0%, #263147 26%, #4c5d7a 42%, #131a29 58%, #34425c 78%, #0a0e17 100%)'
       : 'linear-gradient(162deg, #f6f3ec 0%, #eae4d8 64%, #e2dbd0 100%)';
 
   return (
@@ -1224,7 +1400,8 @@ export default function TradingCard({
         filter: in3dFlip ? undefined : 'drop-shadow(0 8px 16px rgba(0,0,0,0.26))',
       }}
     >
-      <CardHexOverlay dark={!isLightEditorial} opacity={isLightEditorial ? 0.065 : 0.085} />
+      {/* Standard & Standard-Holo bekommen das dezente Wabenmuster; Star Chrome hat eigene 3D-Metallic-Waben! */}
+      {!isStar && <CardHexOverlay dark={!isLightEditorial} opacity={isLightEditorial ? 0.065 : 0.085} />}
 
       {/* Vereinsfarben-Akzentfläche im Hintergrund */}
       <div
@@ -1233,31 +1410,42 @@ export default function TradingCard({
         style={{
           background: isLightEditorial
             ? `linear-gradient(132deg, ${accent}24 0%, ${accent}0a 38%, transparent 64%)`
-            : `radial-gradient(ellipse at 54% 30%, ${accent}42 0%, transparent 66%)`,
+            : isStar
+              ? `radial-gradient(ellipse at 52% 28%, ${accent}34 0%, transparent 62%)`
+              : `radial-gradient(ellipse at 54% 30%, ${accent}42 0%, transparent 66%)`,
         }}
       />
 
-      {/* Besondere Surface-Layer HINTER dem Spielerbild (z-[5]) */}
-      {isStar && !holo && <StarChromeLayer accent={accent} />}
+      {/* Besondere Surface-Layer HINTER dem Spielerbild (Star Chrome Holo kombiniert Metallic-Hex + Prism!) */}
+      {isStar && <StarChromeLayer accent={accent} subtle={holo} />}
       {holo && <PrismHoloLayer />}
 
-      {/* Star-Chrome-Außenkante als scharfes SVG über den Ecken */}
+      {/* Star-Chrome-Doppelfasen-Rahmen aus poliertem Liquid Chrome */}
       {isStar && !holo && (
         <svg viewBox="0 0 260 364" aria-hidden="true" className="pointer-events-none absolute inset-0 w-full h-full z-20">
           <defs>
             <linearGradient id={`cb-${cardUid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
-              <stop offset="30%" stopColor="#94a3b8" stopOpacity="0.55" />
-              <stop offset="55%" stopColor={accent} stopOpacity="0.85" />
-              <stop offset="82%" stopColor="#f8fafc" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#64748b" stopOpacity="0.6" />
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
+              <stop offset="24%" stopColor="#94a3b8" stopOpacity="0.72" />
+              <stop offset="48%" stopColor="#f8fafc" stopOpacity="0.96" />
+              <stop offset="68%" stopColor={accent} stopOpacity="0.9" />
+              <stop offset="86%" stopColor="#e2e8f0" stopOpacity="0.94" />
+              <stop offset="100%" stopColor="#475569" stopOpacity="0.78" />
             </linearGradient>
           </defs>
+          {/* Äußere polierte Chrom-Kante */}
           <polygon
-            points="14,1.5 246,1.5 258.5,14 258.5,350 246,362.5 14,362.5 1.5,350 1.5,14"
+            points="14,1.6 246,1.6 258.4,14 258.4,350 246,362.4 14,362.4 1.6,350 1.6,14"
             fill="none"
             stroke={`url(#cb-${cardUid})`}
-            strokeWidth="2.4"
+            strokeWidth="3.2"
+          />
+          {/* Feine innere CNC-Gravur-Linie */}
+          <polygon
+            points="19,7 241,7 253,19 253,345 241,357 19,357 7,345 7,19"
+            fill="none"
+            stroke="rgba(255,255,255,0.22)"
+            strokeWidth="0.85"
           />
         </svg>
       )}
@@ -1340,12 +1528,13 @@ export default function TradingCard({
             </span>
           ) : isStar ? (
             <span
-              className="font-black uppercase tracking-widest leading-none rounded-sm shadow"
+              className="font-black uppercase tracking-[0.16em] leading-none rounded-sm shadow-md"
               style={{
-                fontSize: '2.6cqw',
-                padding: '0.9cqw 2cqw',
-                background: 'linear-gradient(90deg, #f8fafc, #94a3b8)',
-                color: '#07080d',
+                fontSize: '2.5cqw',
+                padding: '0.9cqw 2.1cqw',
+                background: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 48%, #64748b 54%, #e2e8f0 100%)',
+                color: '#070a12',
+                border: '0.4cqw solid rgba(255,255,255,0.7)',
               }}
             >
               CHROME
@@ -1387,12 +1576,12 @@ export default function TradingCard({
         <div
           aria-hidden="true"
           style={{
-            height: '1.1cqw',
-            width: '74%',
+            height: isStar && !holo ? '1.25cqw' : '1.1cqw',
+            width: isStar && !holo ? '82%' : '74%',
             background: holo
               ? 'linear-gradient(90deg, #fde047, #38bdf8, #e879f9, transparent)'
               : isStar
-                ? `linear-gradient(90deg, #ffffff, ${accent}, transparent)`
+                ? `linear-gradient(90deg, #ffffff 0%, #e2e8f0 32%, ${accent} 68%, transparent 100%)`
                 : `linear-gradient(90deg, ${accent}, ${accent}44, transparent)`,
             clipPath: 'polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%)',
           }}
@@ -1401,7 +1590,11 @@ export default function TradingCard({
         <div
           style={{
             padding: '2.8cqw 5.5cqw 4.2cqw 6cqw',
-            backgroundColor: isLightEditorial ? 'rgba(248,245,239,0.96)' : 'rgba(7,9,16,0.95)',
+            background: isLightEditorial
+              ? 'rgba(248,245,239,0.96)'
+              : isStar && !holo
+                ? 'linear-gradient(165deg, rgba(20,27,43,0.97) 0%, rgba(8,11,20,0.98) 100%)'
+                : 'rgba(7,9,16,0.95)',
           }}
         >
           {/* Eyebrow: Position + Vorname + Code */}
@@ -1444,7 +1637,7 @@ export default function TradingCard({
               marginTop: '0.8cqw',
               ...(isStar && !holo
                 ? {
-                    background: 'linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%)',
+                    background: 'linear-gradient(180deg, #ffffff 0%, #e2e8f0 42%, #94a3b8 56%, #f8fafc 100%)',
                     WebkitBackgroundClip: 'text',
                     WebkitTextFillColor: 'transparent',
                   }
