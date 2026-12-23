@@ -45,9 +45,23 @@ const MenuItem = ({ onClick, children, danger, accent }) => (
   </button>
 );
 
-const UserRow = ({ u, isSelf, onSetStatus, onSetRole, onApproveKickbaseChange, onRejectKickbaseChange, menuOpen, onToggleMenu, menuRef }) => {
+const UserRow = ({
+  u,
+  isSelf,
+  onSetStatus,
+  onSetRole,
+  onLinkKickbase,
+  kickbaseManagers = [],
+  takenKickbaseIds,
+  onApproveKickbaseChange,
+  onRejectKickbaseChange,
+  menuOpen,
+  onToggleMenu,
+  menuRef,
+}) => {
   const isPending = u.status === 'pending';
   const changeRequest = u.kickbaseChangeRequest;
+  const [editingLink, setEditingLink] = useState(false);
 
   return (
     <div className="flex flex-col gap-2">
@@ -88,6 +102,44 @@ const UserRow = ({ u, isSelf, onSetStatus, onSetRole, onApproveKickbaseChange, o
             </span>
           )}
         </div>
+
+        {/* 1-Klick-Kickbase-Verknüpfung (für unverknüpfte oder beim manuellen Ändern) */}
+        {(!u.kickbaseId || editingLink) && kickbaseManagers.length > 0 && u.status !== 'rejected' && (
+          <div className="mt-2 flex items-center gap-1.5">
+            <select
+              defaultValue={u.kickbaseId ? String(u.kickbaseId) : ''}
+              onChange={(e) => {
+                const selectedId = e.target.value;
+                if (!selectedId) return;
+                const mgr = kickbaseManagers.find((m) => String(m.id) === selectedId);
+                if (mgr && onLinkKickbase) {
+                  onLinkKickbase(u.id, mgr);
+                  setEditingLink(false);
+                }
+              }}
+              className="oct-sm bg-[#0f1016] border border-white/15 text-[11px] text-gray-200 px-2 py-1 rounded-lg max-w-[230px] focus:outline-none focus:border-[#ff5c3e]"
+            >
+              <option value="">Kickbase-Manager zuordnen…</option>
+              {kickbaseManagers.map((m) => {
+                const taken = takenKickbaseIds?.has(String(m.id)) && String(u.kickbaseId || '') !== String(m.id);
+                return (
+                  <option key={m.id} value={m.id}>
+                    {m.league} · {m.name}{taken ? ' (verknüpft)' : ''}
+                  </option>
+                );
+              })}
+            </select>
+            {editingLink && (
+              <button
+                type="button"
+                onClick={() => setEditingLink(false)}
+                className="text-[10px] font-bold text-[#8b92a5] hover:text-white px-1.5 cursor-pointer"
+              >
+                Abbrechen
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <StatusBadge status={u.status} />
@@ -120,7 +172,15 @@ const UserRow = ({ u, isSelf, onSetStatus, onSetRole, onApproveKickbaseChange, o
             <MoreVertical size={16} strokeWidth={2.5} />
           </button>
           {menuOpen && (
-            <div className="absolute right-0 top-full mt-1 w-44 bg-[#1f1f1f] border border-[#2e2e2e] rounded-xl shadow-2xl z-20 overflow-hidden py-1">
+            <div className="absolute right-0 top-full mt-1 w-48 bg-[#1f1f1f] border border-[#2e2e2e] rounded-xl shadow-2xl z-20 overflow-hidden py-1">
+              <MenuItem
+                onClick={() => {
+                  setEditingLink(true);
+                  onToggleMenu(u.id);
+                }}
+              >
+                Kickbase-Account zuordnen
+              </MenuItem>
               {u.status !== 'approved' && <MenuItem onClick={() => onSetStatus(u.id, 'approved')}>Freigeben</MenuItem>}
               {u.status !== 'rejected' && <MenuItem danger onClick={() => onSetStatus(u.id, 'rejected')}>Ablehnen</MenuItem>}
               {!isSelf && (
@@ -327,8 +387,18 @@ const AdminPanel = () => {
   const rejectKickbaseChange = (id) => {
     updateDoc(doc(db, 'users', id), { kickbaseChangeRequest: deleteField() });
   };
+  const linkKickbaseManually = (userId, manager) => {
+    updateDoc(doc(db, 'users', userId), {
+      kickbaseId: String(manager.id),
+      kickbaseName: manager.name,
+    });
+  };
 
   const activeUsersList = users.filter((u) => !u.mergedInto);
+  const takenKickbaseIds = new Set(
+    activeUsersList.filter((u) => u.kickbaseId).map((u) => String(u.kickbaseId))
+  );
+  const unlinkedKickbaseManagers = kickbaseManagers.filter((m) => !takenKickbaseIds.has(String(m.id)));
   const filteredUsers = activeUsersList.filter(u => filter === 'all' || (filter === 'admin' ? u.role === 'admin' : filter === 'unlinked' ? !u.kickbaseId : filter === 'changeRequests' ? Boolean(u.kickbaseChangeRequest) : u.status === filter));
   const pendingCount = activeUsersList.filter(u => u.status === 'pending').length;
   const openApplicationsCount = activeUsersList.filter(u => u.application && u.status === 'pending').length;
@@ -534,6 +604,24 @@ const AdminPanel = () => {
           ))}
         </div>
 
+        {filter === 'unlinked' && unlinkedKickbaseManagers.length > 0 && (
+          <div className="mb-4 card-surface oct-md rounded-xl px-3.5 py-2.5 border border-amber-400/25 bg-amber-500/8">
+            <div className="text-[10px] font-black uppercase tracking-wider text-amber-300 mb-1">
+              Noch nicht verknüpfte Kickbase-Manager ({unlinkedKickbaseManagers.length})
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {unlinkedKickbaseManagers.map((m) => (
+                <span
+                  key={m.id}
+                  className="text-[10px] font-bold px-2 py-0.5 rounded bg-black/40 text-gray-200 border border-white/10"
+                >
+                  {m.league} · {m.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
         {loading ? (
           <div className="text-center text-[#8b92a5] text-sm py-10">Lade Nutzer...</div>
         ) : filteredUsers.length === 0 ? (
@@ -547,6 +635,9 @@ const AdminPanel = () => {
                 isSelf={u.id === user?.uid}
                 onSetStatus={setStatus}
                 onSetRole={setRole}
+                onLinkKickbase={linkKickbaseManually}
+                kickbaseManagers={kickbaseManagers}
+                takenKickbaseIds={takenKickbaseIds}
                 onApproveKickbaseChange={approveKickbaseChange}
                 onRejectKickbaseChange={rejectKickbaseChange}
                 menuOpen={openMenuId === u.id}

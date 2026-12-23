@@ -160,6 +160,15 @@ export function buildSeason2PokalBracket(
  *   (entryFee.status === 'confirmed' | 'claimed' | 'opted_out' = aktiv rückgemeldet ohne Einsatz)
  * - Plus alle Neuanmeldungen (pending mit Bewerbung oder neu freigegeben ohne Season-1-Platz).
  */
+// Neu zur Season 2 in Liga 3 beigetretene Kickbase-Manager (immer als Neuanmeldung im Pokal!)
+const NEW_SEASON_2_KICKBASE_IDS = new Set([
+  '816538',  // mikiyas
+  '3533606', // thep
+  '3671755', // LIONEL CASHI
+  '2938464', // Die krustigste aller Kroketten
+  '1351171', // Niko018
+]);
+
 export function buildLiveFilteredPokalPreview(firestoreUsers, season2Data) {
   const { active } = partitionEntryFeeUsers(firestoreUsers, ENTRY_FEE_CONFIG.seasonKey);
   const season2Users = (season2Data?.leagues || []).flatMap((l) =>
@@ -177,8 +186,14 @@ export function buildLiveFilteredPokalPreview(firestoreUsers, season2Data) {
   const confirmedExistingIds = new Set();
   const newApplicantNames = [];
   const openExistingNames = [];
-
   const matchedExistingIds = new Set();
+
+  // Alle neu in Season 2 der Liga 3 beigetretenen Manager direkt als bestätigt aufnehmen
+  for (const u of season2Users) {
+    if (NEW_SEASON_2_KICKBASE_IDS.has(String(u.id))) {
+      confirmedExistingIds.add(String(u.id));
+    }
+  }
 
   for (const u of active) {
     const kbId = String(u.kickbaseId || '').trim();
@@ -193,11 +208,13 @@ export function buildLiveFilteredPokalPreview(firestoreUsers, season2Data) {
       null;
 
     const feeStatus = u._feeStatus;
-    const hasConfirmedReturn = feeStatus === 'confirmed' || feeStatus === 'claimed' || feeStatus === 'opted_out';
+    const hasConfirmedReturn =
+      feeStatus === 'confirmed' || feeStatus === 'claimed' || feeStatus === 'opted_out';
+    const isNewSignup = Boolean(u.application) || (existing && NEW_SEASON_2_KICKBASE_IDS.has(String(existing.id)));
 
     if (existing) {
       matchedExistingIds.add(String(existing.id));
-      if (hasConfirmedReturn) {
+      if (hasConfirmedReturn || isNewSignup) {
         confirmedExistingIds.add(String(existing.id));
       } else {
         openExistingNames.push(existing.name);
@@ -212,7 +229,7 @@ export function buildLiveFilteredPokalPreview(firestoreUsers, season2Data) {
   }
 
   for (const u of season2Users) {
-    if (!matchedExistingIds.has(String(u.id))) {
+    if (!matchedExistingIds.has(String(u.id)) && !confirmedExistingIds.has(String(u.id))) {
       openExistingNames.push(u.name);
     }
   }

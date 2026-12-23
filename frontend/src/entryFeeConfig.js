@@ -42,10 +42,31 @@ function toMillis(value) {
 
 // Bekannte Realname-/Alias-Zuordnungen für Startgeld & Pokal-Abgleich
 const ENTRY_FEE_ALIAS_MAP = [
-  { kickbaseName: 'AchtSieben', match: (s) => s.includes('florian nicholsen') || s.includes('nicholsen') },
-  { kickbaseName: 'Marci', match: (s) => s === 'marcel' || s.startsWith('marcel ') },
+  {
+    kickbaseName: 'AchtSieben',
+    match: (s) =>
+      /\bflorian\b/.test(s) ||
+      s.includes('nichols') ||
+      s.includes('nicols') ||
+      s.includes('nikols') ||
+      s.includes('achtsieben') ||
+      s.includes('acht sieben'),
+  },
+  { kickbaseName: 'Marci', match: (s) => s === 'marcel' || s.startsWith('marcel ') || /\bmarcel\b/.test(s) },
   { kickbaseName: 'thep', match: (s) => s === 'thep' || s.includes('thep') },
-  { kickbaseName: 'mikiyas', match: (s) => s === 'mikiyas' || s.startsWith('mikiyas ') },
+  { kickbaseName: 'mikiyas', match: (s) => s === 'mikiyas' || s.startsWith('mikiyas ') || /\bmikiyas\b/.test(s) },
+  {
+    kickbaseName: 'LIONEL CASHI',
+    match: (s) => /\blion\b/.test(s) || /\blionel\b/.test(s) || s.includes('cashi'),
+  },
+  {
+    kickbaseName: 'Niko018',
+    match: (s) => s.includes('niko018') || /\bniko\b/.test(s) || /\bnico\b/.test(s),
+  },
+  {
+    kickbaseName: 'Die krustigste aller Kroketten',
+    match: (s) => s.includes('krokette') || s.includes('krustig'),
+  },
 ];
 
 // Liefert den bevorzugten Kickbase-Namen eines Nutzer-Dokuments (inkl. Bewerbung & bekannter Aliase).

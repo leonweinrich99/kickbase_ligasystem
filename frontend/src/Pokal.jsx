@@ -9,6 +9,11 @@ import { fetchJsonCached } from './appPrefetch';
 import { db } from './firebase';
 import { useAuth } from './AuthContext';
 import { buildLiveFilteredPokalPreview } from './pokalPreview';
+import {
+  applyAdminAccountSync,
+  extractManagersFromData,
+  planAdminAccountSync,
+} from './accountAutoLinker';
 import ManagerAvatar from './ui/ManagerAvatar';
 import TabPageHeader from './ui/TabPageHeader';
 import { isMatchdayWindowBerlin, isPokalRoundLiveWindow } from './matchdaySchedule';
@@ -280,6 +285,7 @@ const Pokal = ({
   const [liveLoading, setLiveLoading] = useState(false);
   const [firestoreUsers, setFirestoreUsers] = useState(null);
   const liveFetchedRef = useRef(false);
+  const autoSyncRanRef = useRef('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -342,6 +348,23 @@ const Pokal = ({
   const adminLivePreview = useMemo(() => {
     if (!isPreview || !isAdmin || !firestoreUsers || !seasonLeagueData) return null;
     return buildLiveFilteredPokalPreview(firestoreUsers, seasonLeagueData);
+  }, [isPreview, isAdmin, firestoreUsers, seasonLeagueData]);
+
+  // Auch beim Öffnen der Pokal-Vorabansicht bekannte Zuordnungen (z. B. Florian -> AchtSieben,
+  // Lion -> LIONEL CASHI, Niko -> Niko018) automatisch in Firestore verknüpfen!
+  useEffect(() => {
+    if (!isPreview || !isAdmin || !firestoreUsers || !seasonLeagueData) return;
+    const managers = extractManagersFromData(seasonLeagueData);
+    if (managers.length === 0) return;
+    const plan = planAdminAccountSync(firestoreUsers, managers);
+    if (plan.linkUpdates.length === 0 && plan.mergePlans.length === 0) return;
+    const fp = [
+      ...plan.linkUpdates.map((x) => `L:${x.user.id}->${x.kickbaseId}`),
+      ...plan.mergePlans.map((m) => `M:${m.primary.id}:${m.secondaries.map((s) => s.id).join(',')}`),
+    ].sort().join('|');
+    if (autoSyncRanRef.current === fp) return;
+    autoSyncRanRef.current = fp;
+    applyAdminAccountSync(plan).catch(() => {});
   }, [isPreview, isAdmin, firestoreUsers, seasonLeagueData]);
 
   const baseBracketData = useMemo(() => {

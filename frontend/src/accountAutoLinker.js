@@ -14,9 +14,12 @@ const KNOWN_ALIAS_RULES = [
     kickbaseName: 'AchtSieben',
     kickbaseId: '3779246',
     match: (ctx) =>
-      ctx.haystack.includes('florian nicholsen') ||
-      ctx.haystack.includes('nicholsen') ||
-      ctx.tokens.includes('achtsieben'),
+      ctx.firstNames.includes('florian') ||
+      ctx.tokens.includes('florian') ||
+      ctx.haystack.includes('nichols') ||
+      ctx.haystack.includes('nicols') ||
+      ctx.haystack.includes('nikols') ||
+      ctx.compactHaystack.includes('achtsieben'),
   },
   {
     kickbaseName: 'Marci',
@@ -42,6 +45,32 @@ const KNOWN_ALIAS_RULES = [
       ctx.tokens.includes('mikiyas') ||
       ctx.firstNames.includes('mikiyas') ||
       ctx.emailLocal.includes('mikiyas'),
+  },
+  {
+    kickbaseName: 'LIONEL CASHI',
+    kickbaseId: '3671755',
+    match: (ctx) =>
+      ctx.firstNames.includes('lion') ||
+      ctx.firstNames.includes('lionel') ||
+      ctx.tokens.includes('lion') ||
+      ctx.tokens.includes('lionel') ||
+      ctx.haystack.includes('cashi'),
+  },
+  {
+    kickbaseName: 'Niko018',
+    kickbaseId: '1351171',
+    match: (ctx) =>
+      ctx.firstNames.includes('niko') ||
+      ctx.firstNames.includes('nico') ||
+      ctx.tokens.includes('niko018') ||
+      ctx.haystack.includes('niko018'),
+  },
+  {
+    kickbaseName: 'Die krustigste aller Kroketten',
+    kickbaseId: '2938464',
+    match: (ctx) =>
+      ctx.haystack.includes('krokette') ||
+      ctx.haystack.includes('krustig'),
   },
 ];
 
@@ -85,12 +114,13 @@ export function buildUserIdentityContext(userDoc) {
   const firstNames = exactNames.map((n) => n.split(' ')[0]).filter(Boolean);
   const emailLocal = stripAccents(String(userDoc?.email || '').split('@')[0]);
   const haystack = `${exactNames.join(' ')} ${emailLocal}`.trim();
+  const compactHaystack = compactKey(haystack);
   const tokens = haystack
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
     .filter(Boolean);
 
-  return { rawNames, exactNames, firstNames, emailLocal, haystack, tokens };
+  return { rawNames, exactNames, firstNames, emailLocal, haystack, compactHaystack, tokens };
 }
 
 /**
