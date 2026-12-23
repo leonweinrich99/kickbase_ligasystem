@@ -191,7 +191,7 @@ export default function TcgHub({
       { card: catalog.pools.star[0], holo: false, tag: 'Star Chrome' },
       { card: catalog.pools.crest[0], holo: false, tag: 'Vereinswappen Foil' },
       { card: catalog.pools.manager[0], holo: false, tag: 'Manager Prism' },
-      ...catalog.pools.trophy.slice(0, 4).map((c) => ({ card: c, holo: false, tag: c.name })),
+      ...catalog.pools.trophy.map((c) => ({ card: c, holo: false, tag: c.name })),
     ];
     return picks.filter((p) => p.card);
   }, [catalog]);

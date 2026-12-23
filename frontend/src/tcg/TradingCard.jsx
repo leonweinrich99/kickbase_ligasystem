@@ -775,9 +775,10 @@ export default function TradingCard({
     );
   }
 
-  // ── 3. TROPHÄEN- & SPECIAL-KARTEN (Ligasystem-Pyramiden-Pokale!) ──────────
+  // ── 3. TROPHÄEN- & HALL-OF-FAME-EHRENKARTEN ──────────────────────────────
   if (card.type === 'trophy') {
     const sec = card.secondaryAccent || '#f4c542';
+    const isHonor = Boolean(card.isHonor || card.honorBgImage);
     return (
       <div
         onClick={onClick}
@@ -790,11 +791,24 @@ export default function TradingCard({
         style={{
           containerType: 'inline-size',
           clipPath: CARD_CHAMFER_UNIFORM,
-          background: `radial-gradient(circle at 50% 38%, ${accent}34 0%, #090a11 58%, #05060a 100%)`,
+          background: isHonor
+            ? '#08090f'
+            : `radial-gradient(circle at 50% 38%, ${accent}34 0%, #090a11 58%, #05060a 100%)`,
           filter: in3dFlip ? undefined : 'drop-shadow(0 12px 24px rgba(0,0,0,0.42))',
         }}
       >
-        <CardHexOverlay dark opacity={0.075} />
+        {/* Eigenes vollflächiges Hall-of-Fame-Artwork für Season-1-Ehrenkarten */}
+        {card.honorBgImage ? (
+          <img
+            src={card.honorBgImage}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="pointer-events-none absolute inset-0 w-full h-full object-cover z-[1]"
+          />
+        ) : (
+          <CardHexOverlay dark opacity={0.075} />
+        )}
 
         {/* Feiner gold/farbiger Mythic-Rahmen als SVG-Kante (kein doppelter Box-Clip!) */}
         <svg viewBox="0 0 260 364" aria-hidden="true" className="pointer-events-none absolute inset-0 w-full h-full z-20">
@@ -802,7 +816,7 @@ export default function TradingCard({
             points="14,1.5 246,1.5 258.5,14 258.5,350 246,362.5 14,362.5 1.5,350 1.5,14"
             fill="none"
             stroke={accent}
-            strokeOpacity="0.82"
+            strokeOpacity="0.86"
             strokeWidth="2.4"
           />
         </svg>
@@ -817,23 +831,32 @@ export default function TradingCard({
           }}
         />
 
-        {/* Großes Trophäen-Rendering */}
-        <div className="absolute inset-x-0 top-[4%] bottom-[23%] z-10 flex items-center justify-center px-[3%]">
-          <TrophyArtwork artKey={card.artKey} className="w-[95%] h-[95%]" />
+        {/* Großes Trophäen- oder Hall-of-Fame-Medaillon-Rendering */}
+        <div
+          className={`absolute inset-x-0 z-10 flex items-center justify-center px-[3%] ${
+            isHonor ? 'top-[9%] bottom-[24%]' : 'top-[4%] bottom-[23%]'
+          }`}
+        >
+          <TrophyArtwork artKey={card.artKey} card={card} className="w-[95%] h-[95%]" />
         </div>
 
         {/* Kopfzeile */}
         <div
           className="absolute top-0 inset-x-0 z-20 flex items-center justify-between"
-          style={{ padding: '4.5cqw 6cqw 0' }}
+          style={{
+            padding: '4.5cqw 6cqw 5cqw',
+            background: isHonor
+              ? 'linear-gradient(to bottom, rgba(5,6,10,0.52) 0%, transparent 100%)'
+              : undefined,
+          }}
         >
           <span
             className="font-black uppercase tracking-[0.22em]"
             style={{ fontSize: '3.2cqw', color: '#fef08a' }}
           >
-            MYTHIC
+            {isHonor ? 'HALL OF FAME' : 'MYTHIC'}
           </span>
-          <span className="font-black tabular-nums text-white/60" style={{ fontSize: '3.4cqw' }}>
+          <span className="font-black tabular-nums text-white/70" style={{ fontSize: '3.4cqw' }}>
             {card.code}
           </span>
         </div>

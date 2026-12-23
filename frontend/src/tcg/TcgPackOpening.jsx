@@ -194,12 +194,20 @@ export default function TcgPackOpening({
     timersRef.current = [];
   }, []);
 
-  // Alle Kartenbilder (inkl. individuelle Wappen-Artworks) direkt vorladen
+  // Alle Kartenbilder (inkl. individuelle Wappen- & Hall-of-Fame-Artworks) direkt vorladen
   useEffect(() => {
     if (!opening?.cards) return;
     opening.cards.forEach(({ card }) => {
       const crestBg = card?.type === 'crest' ? getClubTheme(card.name)?.bgImage : null;
-      [card?.imageUrl, card?.logoUrl, card?.teamLogoUrl, crestBg].forEach((url) => {
+      [
+        card?.imageUrl,
+        card?.logoUrl,
+        card?.teamLogoUrl,
+        crestBg,
+        card?.honorBgImage,
+        card?.winnerImageUrl,
+        card?.trophyCutout,
+      ].forEach((url) => {
         if (!url) return;
         const img = new Image();
         img.src = url;
