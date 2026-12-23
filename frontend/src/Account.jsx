@@ -193,7 +193,7 @@ const Account = () => {
                     {tcgEnabled
                       ? tcgOwnedCount > 0
                         ? `${tcgOwnedCount} Karten · Store`
-                        : 'Store & Sammelheft'
+                        : 'Store & Heft'
                       : savedAlbumCards.length > 0
                         ? `${savedAlbumCards.length} ${savedAlbumCards.length === 1 ? 'Karte' : 'Karten'}`
                         : 'Deine Karten'}

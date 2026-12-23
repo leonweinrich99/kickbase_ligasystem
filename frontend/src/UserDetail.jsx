@@ -16,6 +16,7 @@ import { IconBackButton, SubpageActionButton } from './ui/CloseButton';
 import ManagerAvatar from './ui/ManagerAvatar';
 import ManagerRatingHex from './ui/ManagerRatingHex';
 import { useManagerRatings } from './useManagerRatings';
+import { getManagerTrophies } from './managerTrophies';
 import PlayerPhotoCard from './ui/PlayerPhotoCard';
 import PositionRow from './ui/PositionRow';
 import LiveLineupPitch from './ui/LiveLineupGrid';
@@ -663,6 +664,35 @@ const UserDetail = ({ dataBase = '', routeBase = '', mode = 'live' }) => {
                 </Link>
               )}
             </div>
+            {/* Freigestellte Meister-/Pokal-Trophäen des Managers */}
+            {(() => {
+              const mgrTrophies = getManagerTrophies(userData.id, userData.name);
+              if (mgrTrophies.length === 0) return null;
+              return (
+                <div className="flex items-center gap-2 mt-2.5 flex-wrap">
+                  {mgrTrophies.map((t) => (
+                    <Link
+                      key={t.id}
+                      to="/archiv"
+                      className="oct-sm inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 bg-white/[0.04] border hover:bg-white/[0.08] transition-colors"
+                      style={{ borderColor: `${t.accent}48` }}
+                    >
+                      <img
+                        src={t.image}
+                        alt={t.title}
+                        className="h-8 w-auto object-contain drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]"
+                      />
+                      <div className="leading-tight">
+                        <div className="text-[10px] font-black uppercase tracking-wider" style={{ color: t.accent }}>
+                          {t.title}
+                        </div>
+                        <div className="text-[9px] font-semibold text-[#8b92a5]">{t.season}</div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
 
           <div className="relative shrink-0">

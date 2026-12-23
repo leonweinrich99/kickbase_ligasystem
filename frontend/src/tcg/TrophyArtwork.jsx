@@ -10,12 +10,12 @@ import ligaLogo from '../assets/logo.png';
  */
 
 const TROPHY_IMAGE_MAP = {
-  liga1: { src: '/tcg/trophy-liga1.jpg?v=2', alt: 'Meisterpokal Liga 1' },
-  liga2: { src: '/tcg/trophy-liga2.jpg?v=2', alt: 'Meisterpokal Liga 2' },
-  liga3: { src: '/tcg/trophy-liga3.jpg?v=2', alt: 'Meisterpokal Liga 3' },
-  pokal: { src: '/tcg/trophy-pokal.jpg', alt: 'Ligasystem-Pokal' },
-  's1-champion': { src: '/tcg/trophy-liga1.jpg?v=2', alt: 'Season 1 Meister' },
-  's1-pokal': { src: '/tcg/trophy-pokal.jpg', alt: 'Season 1 Pokalsieger' },
+  liga1: { src: '/tcg/cutout-liga1.png', alt: 'Meisterpokal Liga 1' },
+  liga2: { src: '/tcg/cutout-liga2.png', alt: 'Meisterpokal Liga 2' },
+  liga3: { src: '/tcg/cutout-liga3.png', alt: 'Meisterpokal Liga 3' },
+  pokal: { src: '/tcg/cutout-pokal.png', alt: 'Ligasystem-Pokal' },
+  's1-champion': { src: '/tcg/cutout-liga1.png', alt: 'Season 1 Meister' },
+  's1-pokal': { src: '/tcg/cutout-pokal.png', alt: 'Season 1 Pokalsieger' },
 };
 
 const BrokenHexCrest = ({ stroke = '#94a3b8' }) => (
@@ -75,14 +75,8 @@ export default function TrophyArtwork({ artKey, className = 'w-full h-full' }) {
           src={img.src}
           alt={img.alt}
           loading="lazy"
-          className="w-full h-full object-contain select-none"
-          style={{
-            mixBlendMode: 'lighten',
-            WebkitMaskImage:
-              'radial-gradient(circle at 50% 50%, #000000 58%, rgba(0,0,0,0.88) 76%, transparent 98%)',
-            maskImage:
-              'radial-gradient(circle at 50% 50%, #000000 58%, rgba(0,0,0,0.88) 76%, transparent 98%)',
-          }}
+          className="w-[88%] h-[88%] object-contain select-none"
+          style={{ filter: 'drop-shadow(0 12px 22px rgba(0,0,0,0.68))' }}
         />
       </div>
     );

@@ -8,6 +8,7 @@ import { useManagerRatings } from './useManagerRatings';
 import ManagerAvatar from './ui/ManagerAvatar';
 import ManagerRatingHex from './ui/ManagerRatingHex';
 import { TIER_ACCENT } from './ui/FifaManagerCard';
+import { getManagerTrophies } from './managerTrophies';
 import pokalLogo from './assets/pokal_logo.png';
 
 const STATUS_THEME = {
@@ -35,12 +36,16 @@ const ManagerHeroCard = ({ kickbaseId, kickbaseName, photoURL, entry, nextMatchd
   const rating = kickbaseId && allRatings ? allRatings[kickbaseId] : null;
   const tierAccent = rating ? (TIER_ACCENT[rating.cardTier] || TIER_ACCENT.bronze) : '#f4c542';
   const leagueColor = entry?.leagueColor || '#ff5c3e';
+  const trophies = useMemo(
+    () => getManagerTrophies(kickbaseId, kickbaseName || entry?.name),
+    [kickbaseId, kickbaseName, entry?.name]
+  );
 
   return (
     <div
       className="card-surface kb-hero-surface oct-box rounded-2xl p-4 sm:p-5 mb-3.5 relative overflow-hidden"
     >
-      {/* Obere Identitaets-Zeile */}
+      {/* Obere Identitaets-Zeile (+ freigestellte 3D-Meister-/Pokal-Trophäen für Sieger) */}
       <div className="flex items-center gap-3.5">
         <div className="relative shrink-0">
           <Link to={`/user/${kickbaseId}`} aria-label="Eigenes Manager-Profil öffnen" className="block">
@@ -97,6 +102,36 @@ const ManagerHeroCard = ({ kickbaseId, kickbaseName, photoURL, entry, nextMatchd
               : 'Dein aktueller Saison-Überblick'}
           </div>
         </div>
+
+        {/* Freigestellte 3D-Meisterpokale / Pokal-Trophäe direkt für Sieger */}
+        {trophies.length > 0 && (
+          <Link
+            to="/archiv"
+            title={trophies.map((t) => `${t.title} (${t.season})`).join(' · ')}
+            className="shrink-0 flex items-end gap-1.5 pl-1 group"
+          >
+            {trophies.map((t) => (
+              <div key={t.id} className="relative flex flex-col items-center">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-full blur-xl opacity-35 group-hover:opacity-55 transition-opacity"
+                  style={{ backgroundColor: t.accent }}
+                />
+                <img
+                  src={t.image}
+                  alt={`${t.title} (${t.season})`}
+                  className="relative h-[66px] w-auto object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)] group-hover:scale-105 transition-transform"
+                />
+                <span
+                  className="relative mt-0.5 text-[8px] font-black uppercase tracking-wider leading-none whitespace-nowrap"
+                  style={{ color: t.accent }}
+                >
+                  {t.shortLabel}
+                </span>
+              </div>
+            ))}
+          </Link>
+        )}
       </div>
 
       {/* 3 Kernzahlen kompakt im Hero integriert */}
