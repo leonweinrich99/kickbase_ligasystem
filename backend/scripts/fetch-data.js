@@ -31,7 +31,66 @@ async function run() {
     console.log(`Current Matchday identified: ${currentMatchday}`);
 
     if (currentMatchday < minMatchday) {
-        console.log(`Kickbase meldet noch Spieltag ${currentMatchday} (< Saison-Start ST ${minMatchday}) – aktuelle Saison-Daten bleiben unverändert.`);
+        // Saison-Start noch nicht erreicht (z.B. Winterpause): Punkte bleiben bei 0,
+        // aber neu beigetretene Manager werden automatisch in data.json nachgezogen!
+        if (fs.existsSync(dataPath)) {
+            try {
+                const existing = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+                const transformed = transformIndependentLeagues(rawResults, null);
+                if (!transformed.error && Array.isArray(transformed.leagues)) {
+                    let added = 0;
+                    for (const liveLeague of transformed.leagues) {
+                        const target = (existing.leagues || []).find((l) => l.name === liveLeague.name);
+                        if (!target) continue;
+                        const knownIds = new Set((target.users || []).map((u) => String(u.id)));
+                        for (const u of liveLeague.users || []) {
+                            if (!knownIds.has(String(u.id))) {
+                                target.users.push({
+                                    id: String(u.id),
+                                    rank: target.users.length + 1,
+                                    name: String(u.name || '').trim(),
+                                    points: '0',
+                                    pointsMatchday: '0',
+                                    estimatedBudget: '0 €',
+                                    isTrophy: false,
+                                    trophyColor: '',
+                                    status: '',
+                                });
+                                knownIds.add(String(u.id));
+                                added += 1;
+                            }
+                        }
+                        if (added > 0) {
+                            const n = target.users.length;
+                            target.users = target.users.map((u, idx) => {
+                                const rank = idx + 1;
+                                let status = '';
+                                if (rank <= 2) status = 'green';
+                                else if (rank === 3) status = 'yellow';
+                                else if (n >= 6 && rank >= n - 1) status = 'red';
+                                else if (n >= 6 && rank === n - 2) status = 'yellow';
+                                return {
+                                    ...u,
+                                    rank,
+                                    isTrophy: rank <= 3,
+                                    trophyColor: rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '',
+                                    status,
+                                };
+                            });
+                        }
+                    }
+                    if (added > 0) {
+                        existing.participants = (existing.leagues || []).reduce((s, l) => s + (l.users?.length || 0), 0);
+                        existing.timestamp = new Date().toISOString();
+                        fs.writeFileSync(dataPath, JSON.stringify(existing, null, 2) + '\n');
+                        console.log(`Pre-Season-Sync: ${added} neu beigetretene(r) Manager in data.json ergänzt.`);
+                    }
+                }
+            } catch (e) {
+                console.warn('Pre-Season-Manager-Sync übersprungen:', e.message);
+            }
+        }
+        console.log(`Kickbase meldet noch Spieltag ${currentMatchday} (< Saison-Start ST ${minMatchday}) – Punkte bleiben unverändert.`);
         process.exit(0);
     }
 

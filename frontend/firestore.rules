@@ -132,5 +132,16 @@ service cloud.firestore {
       allow create, update: if (isApproved() || isAdmin()) && isSelf(userId);
       allow delete: if isAdmin();
     }
+
+    // Tauschbörse für das Sammelkartenspiel (Karten kaufen, verkaufen & tauschen):
+    // Freigegebene Manager & Admins dürfen Inserate lesen, einstellen, kaufen/tauschen und abwickeln.
+    match /tcg_market/{listingId} {
+      allow read: if isApproved() || isAdmin();
+      allow create: if (isApproved() || isAdmin()) &&
+        request.resource.data.sellerUid == request.auth.uid &&
+        request.resource.data.status == 'open';
+      allow update: if isApproved() || isAdmin();
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.sellerUid == request.auth.uid);
+    }
   }
 }

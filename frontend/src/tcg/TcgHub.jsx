@@ -8,6 +8,7 @@ import {
   Eye,
   Flame,
   Layers,
+  RotateCcw,
   ShieldCheck,
   Sparkles,
   Trophy,
@@ -16,6 +17,7 @@ import {
 import ManagerAvatar from '../ui/ManagerAvatar';
 import TradingCard, { TradingCardEmptySlot, TradingCardInspectModal } from './TradingCard';
 import TcgPackOpening, { FoilPackVisual } from './TcgPackOpening';
+import TcgMarket from './TcgMarket';
 import { CARD_RARITY_META, PACK_DEFS, TCG_CONFIG } from './tcgConfig';
 import { useTcgCatalog } from './tcgCatalog';
 import { getCardRefundValue, useTcgLeaderboard, useTcgState } from './tcgStore';
@@ -31,8 +33,9 @@ import { getCardRefundValue, useTcgLeaderboard, useTcgState } from './tcgStore';
 const TABS = [
   { id: 'album', label: 'Heft' },
   { id: 'store', label: 'Store' },
-  { id: 'vault', label: 'Doppelte & Vitrine' },
-  { id: 'ranking', label: 'Rangliste' },
+  { id: 'market', label: 'Börse' },
+  { id: 'vault', label: 'Vitrine' },
+  { id: 'ranking', label: 'Rang' },
 ];
 
 export default function TcgHub({
@@ -224,6 +227,12 @@ export default function TcgHub({
     }
   };
 
+  const handleAdminTestReset = () => {
+    tcg.resetTestState(false);
+    setBonusToast('Testphase zurückgesetzt: Punkte, 0/5 Tages-Packs & Heft sind wieder frisch!');
+    window.setTimeout(() => setBonusToast(null), 3400);
+  };
+
   if (loading || !catalog) {
     return (
       <div className="space-y-3 py-4">
@@ -249,22 +258,28 @@ export default function TcgHub({
 
   return (
     <div className="space-y-2.5">
-      {/* Admin-Preview-Hinweis (kompakt) */}
+      {/* Admin-Preview-Hinweis + Test-Reset-Button */}
       {!TCG_CONFIG.isPublic && isAdmin && (
         <div className="oct-sm px-2.5 py-1.5 bg-purple-500/12 border border-purple-400/35 flex items-center justify-between gap-2 text-[11px]">
           <div className="flex items-center gap-1.5 min-w-0">
             <ShieldCheck size={12} className="text-purple-400 shrink-0" />
             <span className="font-bold text-purple-300 truncate">
-              Admin-Preview · Nur für Admins sichtbar
+              Testphase (Admin)
             </span>
           </div>
-          <span className="text-[8.5px] font-black uppercase tracking-widest text-purple-300 shrink-0">
-            Vorschau
-          </span>
+          <button
+            type="button"
+            onClick={handleAdminTestReset}
+            className="oct-sm px-2 py-0.5 bg-purple-500/25 hover:bg-purple-500/40 text-purple-100 text-[9px] font-black uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer shrink-0"
+            title="Setzt Punkte, 0/5 Tages-Packs und Heft für die Testphase zurück"
+          >
+            <RotateCcw size={10} />
+            <span>Test-Reset</span>
+          </button>
         </div>
       )}
 
-      {/* Schlanke Sammler-Statusleiste: Punkte, Tages-Packs, Heft-Stand & Login-Serie */}
+      {/* Schlanke Sammler-Statusleiste: Punkte, Tages-Packs & Heft-Stand */}
       <div className="card-surface kb-hero-surface oct-md rounded-xl px-3 py-2">
         <div className="flex items-center justify-between gap-2">
           <button
@@ -285,26 +300,27 @@ export default function TcgHub({
           </button>
 
           <div className="flex items-center gap-2 shrink-0">
-            {/* Tages-Login-Bonus-Chip oder aktive Streak */}
-            {!tcg.loginReward.claimedToday ? (
-              <button
-                type="button"
-                onClick={handleClaimDailyLogin}
-                className="oct-sm oct-bd-none px-2 py-1 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[9.5px] font-black uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer active:scale-95"
-                title={`Tag ${tcg.loginReward.nextStreak} Login-Bonus abholen`}
-              >
-                <Flame size={10} />
-                <span>+{tcg.loginReward.todayReward} Pkt</span>
-              </button>
-            ) : (
-              <span
-                className="inline-flex items-center gap-0.5 text-[10px] font-black text-amber-400 tabular-nums"
-                title={`Login-Serie: Tag ${tcg.loginReward.currentStreak} (morgen +${tcg.loginReward.tomorrowReward} Pkt)`}
-              >
-                <Flame size={11} />
-                <span>{tcg.loginReward.currentStreak}d</span>
-              </span>
-            )}
+            {/* Tages-Login-Bonus erst nach Freigabe anzeigen */}
+            {TCG_CONFIG.dailyLoginBonusEnabled &&
+              (!tcg.loginReward.claimedToday ? (
+                <button
+                  type="button"
+                  onClick={handleClaimDailyLogin}
+                  className="oct-sm oct-bd-none px-2 py-1 bg-[#ff5c3e] hover:bg-[#ff4b2b] text-white text-[9.5px] font-black uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer active:scale-95"
+                  title={`Tag ${tcg.loginReward.nextStreak} Login-Bonus abholen`}
+                >
+                  <Flame size={10} />
+                  <span>+{tcg.loginReward.todayReward} Pkt</span>
+                </button>
+              ) : (
+                <span
+                  className="inline-flex items-center gap-0.5 text-[10px] font-black text-amber-400 tabular-nums"
+                  title={`Login-Serie: Tag ${tcg.loginReward.currentStreak}`}
+                >
+                  <Flame size={11} />
+                  <span>{tcg.loginReward.currentStreak}d</span>
+                </span>
+              ))}
 
             {/* 5 kompakte Pack-Hexagone */}
             <div
@@ -400,8 +416,8 @@ export default function TcgHub({
         </div>
       )}
 
-      {/* 4 Haupt-Tabs */}
-      <div className="oct-md bg-[#171717] border border-[#2e2e2e] rounded-xl p-1 grid grid-cols-4 gap-1 shadow-md">
+      {/* 5 Haupt-Tabs */}
+      <div className="oct-md bg-[#171717] border border-[#2e2e2e] rounded-xl p-1 grid grid-cols-5 gap-1 shadow-md">
         {TABS.map((t) => {
           const active = activeTab === t.id;
           const showDot = t.id === 'album' && tcg.stats.pendingPasteCount > 0;
@@ -829,7 +845,27 @@ export default function TcgHub({
       )}
 
       {/* ==================================================================== */}
-      {/* TAB 3: DOPPELTE & EHREN-VITRINE (Wrapped POTY / Manager-Rating)      */}
+      {/* TAB 3: TAUSCHBÖRSE (Kaufen, Verkaufen & 1:1 Kartentausch)            */}
+      {/* ==================================================================== */}
+      {activeTab === 'market' && (
+        <TcgMarket
+          user={user}
+          profile={profile}
+          effectiveKickbaseId={effectiveKickbaseId}
+          effectiveKickbaseName={effectiveKickbaseName}
+          isFirebaseConfigured={isFirebaseConfigured}
+          catalog={catalog}
+          tcg={tcg}
+          onInspectCard={(target) => setInspectTarget(target)}
+          onNotify={(msg) => {
+            setBonusToast(msg);
+            window.setTimeout(() => setBonusToast(null), 3400);
+          }}
+        />
+      )}
+
+      {/* ==================================================================== */}
+      {/* TAB 4: DOPPELTE & EHREN-VITRINE (Wrapped POTY / Manager-Rating)      */}
       {/* ==================================================================== */}
       {activeTab === 'vault' && (
         <div className="space-y-5">

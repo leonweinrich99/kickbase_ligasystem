@@ -4,9 +4,14 @@
 
 export const TCG_CONFIG = {
   // Admin-Preview-Schalter: auf `true` stellen, um das Sammelkartenspiel
-  // inkl. Store, Sammelheft & Rangliste für alle freigegebenen Manager
+  // inkl. Store, Heft, Börse & Rangliste für alle freigegebenen Manager
   // freizuschalten (genau wie WRAPPED_CONFIG.isPublic).
   isPublic: false,
+  // App-Öffnen-Login-Bonus erst nach deinem OK freischalten!
+  dailyLoginBonusEnabled: false,
+  // Testphasen-Reset-Version: beim Hochzählen starten Test-Konten wieder frisch
+  // mit vollem Punkte-Guthaben und 0/5 Tages-Packs.
+  testResetVersion: 2,
   seasonId: 'season-26-27',
   seasonLabel: 'SAISON 26/27',
   maxPacksPerDay: 5,
@@ -30,6 +35,28 @@ export const DUPLICATE_REFUND = {
   trophy: 400,
   holoBonus: 60,
 };
+
+// Fair-Play-Preisrahmen für Verkäufe auf der Tauschbörse
+export const MARKET_PRICE_BOUNDS = {
+  standard: { min: 40, suggested: 90, max: 400 },
+  star: { min: 100, suggested: 240, max: 900 },
+  crest: { min: 100, suggested: 260, max: 900 },
+  manager: { min: 250, suggested: 550, max: 2000 },
+  trophy: { min: 400, suggested: 950, max: 3500 },
+  holoExtra: { min: 60, suggested: 180, max: 600 },
+};
+
+export function getMarketPriceRange(card, isHolo = false) {
+  const base = MARKET_PRICE_BOUNDS[card?.type] || MARKET_PRICE_BOUNDS.standard;
+  const extra = isHolo && (card?.type === 'standard' || card?.type === 'star')
+    ? MARKET_PRICE_BOUNDS.holoExtra
+    : { min: 0, suggested: 0, max: 0 };
+  return {
+    min: base.min + extra.min,
+    suggested: base.suggested + extra.suggested,
+    max: base.max + extra.max,
+  };
+}
 
 export const CARD_RARITY_META = {
   standard: {

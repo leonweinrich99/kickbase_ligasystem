@@ -23,6 +23,7 @@ let leaderboardCache = { ts: 0, entries: [] };
 
 const EMPTY_STATE = {
   version: 1,
+  testResetVersion: TCG_CONFIG.testResetVersion,
   owned: {}, // { [cardId]: { pasted: boolean, holo: boolean, count: number, firstAt: string } }
   spentPoints: 0,
   refundedPoints: 0,
@@ -36,6 +37,9 @@ const EMPTY_STATE = {
 
 function sanitizeState(raw) {
   if (!raw || typeof raw !== 'object') return { ...EMPTY_STATE };
+  if (raw.testResetVersion !== TCG_CONFIG.testResetVersion) {
+    return { ...EMPTY_STATE };
+  }
   const owned = {};
   if (raw.owned && typeof raw.owned === 'object') {
     for (const [id, entry] of Object.entries(raw.owned)) {
@@ -51,6 +55,7 @@ function sanitizeState(raw) {
   }
   return {
     version: 1,
+    testResetVersion: TCG_CONFIG.testResetVersion,
     owned,
     spentPoints: Math.max(0, Number(raw.spentPoints) || 0),
     refundedPoints: Math.max(0, Number(raw.refundedPoints) || 0),
@@ -624,6 +629,7 @@ export function useTcgState({
 
   // 6. Tägliche Anmelde-Belohnung abholen (steigt täglich bis max. 200 Pkt)
   const claimDailyLogin = useCallback(() => {
+    if (!TCG_CONFIG.dailyLoginBonusEnabled) return { ok: false, reward: 0, streak: 0 };
     const info = computeDailyLoginStatus(state.loginStreak);
     if (info.claimedToday) return { ok: false, reward: 0, streak: info.currentStreak };
     const nextState = {
@@ -637,6 +643,69 @@ export function useTcgState({
     persistState(nextState);
     return { ok: true, reward: info.todayReward, streak: info.nextStreak };
   }, [state, persistState]);
+
+  // 7. Admin-Testphasen-Reset: Punkte, Tageslimit (0/5), Karten & Streak sauber zurücksetzen
+  const resetTestState = useCallback(
+    (keepCards = false) => {
+      if (keepCards) {
+        persistState({
+          ...state,
+          spentPoints: 0,
+          refundedPoints: 0,
+          bonusPoints: 0,
+          daily: { dateKey: '', count: 0 },
+          loginStreak: { lastClaimDate: '', streak: 0, totalPoints: 0 },
+        });
+      } else {
+        persistState({
+          ...EMPTY_STATE,
+          testResetVersion: TCG_CONFIG.testResetVersion,
+        });
+      }
+    },
+    [state, persistState]
+  );
+
+  // 8. Hilfsfunktionen für die Tauschbörse (Karten reservieren / gutschreiben / Punkte anpassen)
+  const adjustForMarket = useCallback(
+    ({ removeCardId = null, addCard = null, spendPoints = 0, gainPoints = 0 }) => {
+      const nextOwned = { ...state.owned };
+      if (removeCardId) {
+        const cur = nextOwned[removeCardId];
+        if (!cur) return false;
+        if ((cur.count || 1) <= 1) {
+          delete nextOwned[removeCardId];
+        } else {
+          nextOwned[removeCardId] = { ...cur, count: cur.count - 1 };
+        }
+      }
+      if (addCard?.cardId) {
+        const prev = nextOwned[addCard.cardId];
+        if (prev) {
+          nextOwned[addCard.cardId] = {
+            ...prev,
+            holo: Boolean(prev.holo || addCard.isHolo),
+            count: (prev.count || 1) + 1,
+          };
+        } else {
+          nextOwned[addCard.cardId] = {
+            pasted: false,
+            holo: Boolean(addCard.isHolo),
+            count: 1,
+            firstAt: new Date().toISOString(),
+          };
+        }
+      }
+      persistState({
+        ...state,
+        owned: nextOwned,
+        spentPoints: Math.max(0, state.spentPoints + (Number(spendPoints) || 0)),
+        refundedPoints: Math.max(0, state.refundedPoints + (Number(gainPoints) || 0)),
+      });
+      return true;
+    },
+    [state, persistState]
+  );
 
   return {
     state,
@@ -654,6 +723,8 @@ export function useTcgState({
     recycleAllDuplicates,
     claimPageBonus,
     claimDailyLogin,
+    resetTestState,
+    adjustForMarket,
   };
 }
 

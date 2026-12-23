@@ -16,6 +16,7 @@ import {
   canSeeTcg,
   DAILY_LOGIN_REWARDS,
   getBerlinDateKey,
+  TCG_CONFIG,
 } from './tcgConfig';
 import {
   claimDailyLoginForUser,
@@ -64,7 +65,9 @@ export default function DailyLoginRewardModal() {
   const [statusTick, setStatusTick] = useState(0);
   const closeTimerRef = useRef(null);
 
-  const hasAccess = canSeeTcg({ isAdmin, isApproved, isFirebaseConfigured });
+  const hasAccess =
+    TCG_CONFIG.dailyLoginBonusEnabled &&
+    canSeeTcg({ isAdmin, isApproved, isFirebaseConfigured });
   const isOnWrappedRoute =
     pathname === WRAPPED_CONFIG.route || pathname === WRAPPED_CONFIG.adminRoute;
 
