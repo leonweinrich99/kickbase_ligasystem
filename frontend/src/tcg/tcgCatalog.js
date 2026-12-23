@@ -322,8 +322,8 @@ export function loadTcgCatalog() {
         const avgPts = Number(p.ap) || 0;
         const totalPts = Number(p.tp) || 0;
         const marketValue = Number(p.mv) || 0;
-        // Top-Leistungsträger (~Top 20 % der Bundesliga) werden automatisch Star-Chrome-Karten
-        const isStar = avgPts >= 92 || marketValue >= 24_000_000 || totalPts >= 1150;
+        // Echte Top-Leistungsträger (~Top 11–12 % der Bundesliga, keine 1-Spiel-Ausreißer) werden Star Chrome
+        const isStar = (avgPts >= 112 && totalPts >= 900) || marketValue >= 34_000_000 || totalPts >= 1750;
         const card = {
           id: `player-${p.i}`,
           type: isStar ? 'star' : 'standard',

@@ -246,29 +246,29 @@ export function getDailySpecialOffers(catalog, dateKey = getBerlinDateKey()) {
 
   const offers = [];
 
-  // Slot 1: Tages-Spieler (Standard, 25 % Chance auf Prism Holo!)
+  // Slot 1: Tages-Spieler (Standard, seltene 5 %-Chance auf Prism Holo!)
   const stdCard = pickFrom(pools.standard);
   if (stdCard) {
-    const isHolo = rng() < 0.25;
+    const isHolo = rng() < 0.05;
     offers.push({
       id: `daily:${dateKey}:0:${stdCard.id}`,
       slotLabel: isHolo ? 'Tages-Holo' : 'Tages-Spieler',
       card: stdCard,
       isHolo,
-      price: isHolo ? 230 : 90,
+      price: isHolo ? 320 : 90,
     });
   }
 
-  // Slot 2: Tages-Star-Chrome (15 % Chance auf Prism Holo!)
+  // Slot 2: Tages-Star-Chrome (seltene 4 %-Chance auf Prism Holo!)
   const starCard = pickFrom(pools.star);
   if (starCard) {
-    const isHolo = rng() < 0.15;
+    const isHolo = rng() < 0.04;
     offers.push({
       id: `daily:${dateKey}:1:${starCard.id}`,
       slotLabel: isHolo ? 'Holo-Star' : 'Star Chrome',
       card: starCard,
       isHolo,
-      price: isHolo ? 420 : 260,
+      price: isHolo ? 560 : 280,
     });
   }
 
@@ -284,9 +284,9 @@ export function getDailySpecialOffers(catalog, dateKey = getBerlinDateKey()) {
     });
   }
 
-  // Slot 4: Daily Highlight (rotiert zwischen Manager Prism, Prism Holo Star & selten Mythic Trophäe)
+  // Slot 4: Daily Highlight (rotiert: selten Mythic 6 %, Manager 44 %, Star Chrome 35 %, seltenes Holo 15 %)
   const hiRoll = rng();
-  if (hiRoll < 0.15 && pools.trophy?.length) {
+  if (hiRoll < 0.06 && pools.trophy?.length) {
     const trophyCard = pickFrom(pools.trophy);
     if (trophyCard) {
       offers.push({
@@ -294,10 +294,10 @@ export function getDailySpecialOffers(catalog, dateKey = getBerlinDateKey()) {
         slotLabel: 'Mythic-Deal',
         card: trophyCard,
         isHolo: false,
-        price: 980,
+        price: 1150,
       });
     }
-  } else if (hiRoll < 0.6 && pools.manager?.length) {
+  } else if (hiRoll < 0.5 && pools.manager?.length) {
     const mgrCard = pickFrom(pools.manager);
     if (mgrCard) {
       offers.push({
@@ -305,18 +305,29 @@ export function getDailySpecialOffers(catalog, dateKey = getBerlinDateKey()) {
         slotLabel: 'Manager-Deal',
         card: mgrCard,
         isHolo: false,
-        price: 580,
+        price: 620,
+      });
+    }
+  } else if (hiRoll < 0.85 && pools.star?.length) {
+    const extraStar = pickFrom(pools.star);
+    if (extraStar) {
+      offers.push({
+        id: `daily:${dateKey}:3:${extraStar.id}`,
+        slotLabel: 'Star-Deal',
+        card: extraStar,
+        isHolo: false,
+        price: 290,
       });
     }
   } else {
-    const holoStar = pickFrom(pools.star) || pickFrom(pools.standard);
-    if (holoStar) {
+    const holoPick = (rng() < 0.35 ? pickFrom(pools.star) : null) || pickFrom(pools.standard);
+    if (holoPick) {
       offers.push({
-        id: `daily:${dateKey}:3:${holoStar.id}`,
+        id: `daily:${dateKey}:3:${holoPick.id}`,
         slotLabel: 'Holo-Highlight',
-        card: holoStar,
+        card: holoPick,
         isHolo: true,
-        price: holoStar.type === 'star' ? 450 : 250,
+        price: holoPick.type === 'star' ? 580 : 340,
       });
     }
   }
@@ -346,10 +357,10 @@ export function rollPackCards(packId, catalog, currentOwned = {}) {
     // 100 % Duplikat-frei: bevorzugt noch fehlende Karten mit natürlicher Seltenheits-Mischung
     const missingCards = cards.filter((c) => !currentOwned[c.id]);
     if (missingCards.length === 0) {
-      // Sammelheft komplett voll -> garantiert Star/Manager/Trophäe als Holo-Jagd
+      // Sammelheft komplett voll -> Rare-Karten mit erhöhter Holo-Jagd (18 %)
       const highPool = [...pools.star, ...pools.crest, ...pools.manager, ...pools.trophy];
       for (let i = 0; i < pack.cardCount; i++) {
-        addRoll(pickRandom(highPool, pickedIds), true);
+        addRoll(pickRandom(highPool, pickedIds), Math.random() < 0.18);
       }
       return results;
     }
@@ -364,11 +375,11 @@ export function rollPackCards(packId, catalog, currentOwned = {}) {
 
     for (let i = 0; i < pack.cardCount; i++) {
       const weights = [
-        { pool: missingByType.standard, weight: missingByType.standard.length ? 46 : 0 },
-        { pool: missingByType.star, weight: missingByType.star.length ? 26 : 0 },
-        { pool: missingByType.crest, weight: missingByType.crest.length ? 12 : 0 },
-        { pool: missingByType.manager, weight: missingByType.manager.length ? 11 : 0 },
-        { pool: missingByType.trophy, weight: missingByType.trophy.length ? 5 : 0 },
+        { pool: missingByType.standard, weight: missingByType.standard.length ? 62 : 0 },
+        { pool: missingByType.star, weight: missingByType.star.length ? 19 : 0 },
+        { pool: missingByType.crest, weight: missingByType.crest.length ? 9 : 0 },
+        { pool: missingByType.manager, weight: missingByType.manager.length ? 7.5 : 0 },
+        { pool: missingByType.trophy, weight: missingByType.trophy.length ? 2.5 : 0 },
       ].filter((w) => w.weight > 0);
       const chosenPool = weights.length ? pickWeighted(weights) : missingCards;
       const chosen = pickRandom(chosenPool, pickedIds) || pickRandom(missingCards, pickedIds) || pickRandom(cards, pickedIds);
@@ -378,57 +389,58 @@ export function rollPackCards(packId, catalog, currentOwned = {}) {
   }
 
   if (pack.id === 'collector') {
-    // Slot 1-2: Standard/Star Mix
-    addRoll(pickRandom(Math.random() < 0.45 ? pools.star : pools.standard, pickedIds));
-    addRoll(pickRandom(Math.random() < 0.55 ? pools.star : pools.standard, pickedIds));
+    // Slot 1-2: Überwiegend Standard mit Star-Chance
+    addRoll(pickRandom(Math.random() < 0.22 ? pools.star : pools.standard, pickedIds));
+    addRoll(pickRandom(Math.random() < 0.30 ? pools.star : pools.standard, pickedIds));
     // Slot 3: Garantiert Star oder Vereinswappen
-    addRoll(pickRandom(Math.random() < 0.42 ? pools.crest : pools.star, pickedIds));
-    // Slot 4: Hohe Chance auf Star/Wappen/Holo
+    addRoll(pickRandom(Math.random() < 0.32 ? pools.crest : pools.star, pickedIds));
+    // Slot 4: Rare-Slot
     addRoll(
       pickRandom(
         pickWeighted([
-          { pool: pools.star, weight: 52 },
-          { pool: pools.crest, weight: 28 },
-          { pool: pools.manager, weight: 15 },
-          { pool: pools.trophy, weight: 5 },
+          { pool: pools.star, weight: 62 },
+          { pool: pools.crest, weight: 24 },
+          { pool: pools.manager, weight: 11 },
+          { pool: pools.trophy, weight: 3 },
         ]),
         pickedIds
       )
     );
-    // Slot 5 (Hit-Slot): Garantiert Manager oder Trophäe/Special!
-    const hitPool = Math.random() < 0.28 ? pools.trophy : pools.manager;
+    // Slot 5 (Hit-Slot): Garantiert Manager oder seltene Trophäe/Ehre (16 %)
+    const hitPool = Math.random() < 0.16 ? pools.trophy : pools.manager;
     addRoll(pickRandom(hitPool, pickedIds));
     return results;
   }
 
   if (pack.id === 'star') {
-    // Slot 1-3: Bundesliga-Spieler (mit erhöhter Star-Chance)
+    // Slot 1-3: Bundesliga-Spieler (10 % Star-Chance)
     for (let i = 0; i < 3; i++) {
-      addRoll(pickRandom(Math.random() < 0.22 ? pools.star : pools.standard, pickedIds));
+      addRoll(pickRandom(Math.random() < 0.10 ? pools.star : pools.standard, pickedIds));
     }
     // Slot 4: Garantiert Star-Spieler oder Vereinswappen
-    addRoll(pickRandom(Math.random() < 0.35 ? pools.crest : pools.star, pickedIds));
-    // Slot 5 (Glanz-Slot): Star, Wappen, Manager oder Trophäe
+    addRoll(pickRandom(Math.random() < 0.26 ? pools.crest : pools.star, pickedIds));
+    // Slot 5 (Glanz-Slot): seltene Manager & Trophäen
     const shinePool = pickWeighted([
-      { pool: pools.star, weight: 46 },
-      { pool: pools.crest, weight: 24 },
-      { pool: pools.manager, weight: 22 },
-      { pool: pools.trophy, weight: 8 },
+      { pool: pools.standard, weight: 24 },
+      { pool: pools.star, weight: 42 },
+      { pool: pools.crest, weight: 18 },
+      { pool: pools.manager, weight: 12 },
+      { pool: pools.trophy, weight: 4 },
     ]);
     addRoll(pickRandom(shinePool, pickedIds));
     return results;
   }
 
-  // Basis-Pack (200 Pkt): 4× Bundesliga-Spieler + 1× spannender Glanz-Slot
+  // Basis-Pack (200 Pkt): 4× Bundesliga-Spieler (6 % Star) + 1× Glanz-Slot
   for (let i = 0; i < 4; i++) {
-    addRoll(pickRandom(Math.random() < 0.14 ? pools.star : pools.standard, pickedIds));
+    addRoll(pickRandom(Math.random() < 0.06 ? pools.star : pools.standard, pickedIds));
   }
   const bonusPool = pickWeighted([
-    { pool: pools.standard, weight: 32 },
-    { pool: pools.star, weight: 36 },
-    { pool: pools.crest, weight: 16 },
-    { pool: pools.manager, weight: 12 },
-    { pool: pools.trophy, weight: 4 },
+    { pool: pools.standard, weight: 56 },
+    { pool: pools.star, weight: 25 },
+    { pool: pools.crest, weight: 10 },
+    { pool: pools.manager, weight: 7 },
+    { pool: pools.trophy, weight: 2 },
   ]);
   addRoll(pickRandom(bonusPool, pickedIds));
   return results;

@@ -116,7 +116,7 @@ export const PACK_DEFS = [
     crimpColor: '#ff5c3e',
     guarantees: '4× Bundesliga-Spieler + 1× Glanz-Slot (Chance auf Star, Wappen, Manager & Trophäe)',
     odds: {
-      holoChance: 0.07,
+      holoChance: 0.015,
     },
   },
   {
@@ -132,7 +132,7 @@ export const PACK_DEFS = [
     crimpColor: '#60a5fa',
     guarantees: 'Mind. 1× Star-Spieler oder Vereinswappen + höhere Holo- & Manager-Chance',
     odds: {
-      holoChance: 0.15,
+      holoChance: 0.035,
     },
   },
   {
@@ -148,7 +148,7 @@ export const PACK_DEFS = [
     crimpColor: '#f4c542',
     guarantees: 'Garantiert 1× Manager-Karte oder Trophäe/Special + mind. 1× Star oder Wappen',
     odds: {
-      holoChance: 0.26,
+      holoChance: 0.07,
     },
   },
   {
@@ -164,7 +164,7 @@ export const PACK_DEFS = [
     crimpColor: '#a855f7',
     guarantees: 'Enthält ausschließlich 3 Karten, die dir im Heft noch fehlen!',
     odds: {
-      holoChance: 0.2,
+      holoChance: 0.05,
     },
   },
 ];
