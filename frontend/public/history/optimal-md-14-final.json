@@ -1,8 +1,8 @@
 {
   "matchday": 14,
-  "totalPoints": 2665,
-  "totalBudget": 149901034,
-  "timestamp": "2026-12-26T01:03:52.133Z",
+  "totalPoints": 2654,
+  "totalBudget": 149180147,
+  "timestamp": "2026-12-27T00:33:58.060Z",
   "lineup": [
     {
       "id": "12368",
@@ -10,7 +10,7 @@
       "name": "Tangvik",
       "lastName": "Tangvik",
       "position": 1,
-      "marketValue": 1623828,
+      "marketValue": 1926955,
       "points": 158,
       "imagePath": "content/file/3d7ab89b5e874e77bbb6b1fb6724745f.png",
       "teamName": "Hamburg"
@@ -21,31 +21,31 @@
       "name": "Stanišić",
       "lastName": "Stanišić",
       "position": 2,
-      "marketValue": 20492860,
+      "marketValue": 20661007,
       "points": 296,
       "imagePath": "content/file/e5f36d7812254f3cb4534802eb6cd7e9.png",
       "teamName": "Bayern"
     },
     {
-      "id": "7745",
-      "teamId": 14,
-      "name": "Coufal",
-      "lastName": "Coufal",
+      "id": "2006",
+      "teamId": 18,
+      "name": "Posch",
+      "lastName": "Posch",
       "position": 2,
-      "marketValue": 24921894,
-      "points": 264,
-      "imagePath": "content/file/83abc32cc8dd4513a67e67d16aa3b7e4.png",
-      "teamName": "Hoffenheim"
+      "marketValue": 12025861,
+      "points": 218,
+      "imagePath": "content/file/890290d8b9bd491fb3c624f1c57d47bd.png",
+      "teamName": "Mainz"
     },
     {
-      "id": "1689",
+      "id": "2522",
       "teamId": 43,
-      "name": "Henrichs",
-      "lastName": "Henrichs",
+      "name": "Raum",
+      "lastName": "Raum",
       "position": 2,
-      "marketValue": 6334687,
-      "points": 166,
-      "imagePath": "content/file/c091f35a668e446caa75ecc93b1084dd.png",
+      "marketValue": 34159332,
+      "points": 307,
+      "imagePath": "content/file/ff40a7c5554548ee8a8a51168c408d77.png",
       "teamName": "Leipzig"
     },
     {
@@ -54,7 +54,7 @@
       "name": "Ayhan",
       "lastName": "Ayhan",
       "position": 2,
-      "marketValue": 5899960,
+      "marketValue": 6141610,
       "points": 187,
       "imagePath": "content/file/130406d171884bb486982e8fe381150c.png",
       "teamName": "Schalke"
@@ -65,7 +65,7 @@
       "name": "Bischof",
       "lastName": "Bischof",
       "position": 3,
-      "marketValue": 26040831,
+      "marketValue": 26104316,
       "points": 324,
       "imagePath": "content/file/9d622fb218a14c90ad0a75266080e027.png",
       "teamName": "Bayern"
@@ -76,7 +76,7 @@
       "name": "Martel",
       "lastName": "Martel",
       "position": 3,
-      "marketValue": 5569203,
+      "marketValue": 5768636,
       "points": 148,
       "imagePath": "content/file/8744ec1d907e4042b8afa0f7d030628c.png",
       "teamName": "Mainz"
@@ -87,21 +87,10 @@
       "name": "Claude-Maurice",
       "lastName": "Claude-Maurice",
       "position": 3,
-      "marketValue": 10780073,
+      "marketValue": 10975651,
       "points": 312,
       "imagePath": "content/file/6fcd0e7bf78f4355ac28aecef9efb589.png",
       "teamName": "Augsburg"
-    },
-    {
-      "id": "15199",
-      "teamId": 7,
-      "name": "Moreira",
-      "lastName": "Moreira",
-      "position": 4,
-      "marketValue": 22911420,
-      "points": 270,
-      "imagePath": "content/file/91b4b5c394a1464f98589ffa59af5aec.png",
-      "teamName": "Leverkusen"
     },
     {
       "id": "3471",
@@ -109,7 +98,7 @@
       "name": "Hložek",
       "lastName": "Hložek",
       "position": 4,
-      "marketValue": 10277913,
+      "marketValue": 10511376,
       "points": 213,
       "imagePath": "content/file/0606d17707ec41e88e6b708a7c7d69e1.png",
       "teamName": "Hoffenheim"
@@ -120,10 +109,21 @@
       "name": "Daghim",
       "lastName": "Daghim",
       "position": 4,
-      "marketValue": 15048365,
+      "marketValue": 15290663,
       "points": 327,
       "imagePath": "content/file/02e4560826f9430fa4273e60e3670aa0.png",
       "teamName": "Hoffenheim"
+    },
+    {
+      "id": "2449",
+      "teamId": 8,
+      "name": "Hwang",
+      "lastName": "Hwang",
+      "position": 4,
+      "marketValue": 5614740,
+      "points": 164,
+      "imagePath": "content/file/ffb05193e0c14c8bae670d5b4bf10ec4.png",
+      "teamName": "Schalke"
     }
   ]
 }
