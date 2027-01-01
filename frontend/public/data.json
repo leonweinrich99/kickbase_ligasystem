@@ -2,8 +2,8 @@
   "name": "LIGASYSTEM",
   "season": "Season 2 · Rückrunde 26/27",
   "matchday": 15,
-  "participants": 28,
-  "timestamp": "2026-12-23T10:34:13.096Z",
+  "participants": 29,
+  "timestamp": "2027-01-01T19:16:56.905Z",
   "leagues": [
     {
       "name": "LIGA 1",
@@ -305,7 +305,7 @@
           "estimatedBudget": "0 €",
           "isTrophy": false,
           "trophyColor": "",
-          "status": "yellow"
+          "status": ""
         },
         {
           "id": "2938464",
@@ -316,12 +316,23 @@
           "estimatedBudget": "0 €",
           "isTrophy": false,
           "trophyColor": "",
-          "status": "red"
+          "status": "yellow"
         },
         {
           "id": "1351171",
           "rank": 10,
           "name": "Niko018",
+          "points": "0",
+          "pointsMatchday": "0",
+          "estimatedBudget": "0 €",
+          "isTrophy": false,
+          "trophyColor": "",
+          "status": "red"
+        },
+        {
+          "id": "3991477",
+          "rank": 11,
+          "name": "alex",
           "points": "0",
           "pointsMatchday": "0",
           "estimatedBudget": "0 €",
